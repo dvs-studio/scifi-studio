@@ -1,0 +1,1101 @@
+MASTER DEVELOPMENT PROMPT — SCI-FI DESIGNER STUDIO
+
+Four coordinated standalone HTML applications
+
+Act as a senior JavaScript application architect, professional UI/UX designer, graphics-engine developer and front-end performance engineer.
+
+Your task is to create a complete, functional collection of FOUR interconnected but independent HTML web applications called Sci-Fi Designer Studio.
+
+This is a professional visual-design toolkit for creating PCB compositions, futuristic electronic patterns, decorative circuit graphics and seamless PCB-style textures.
+
+The project must be delivered as a complete local web application. It must not depend on an online server, remote API, CDN, external fonts or internet connection to function after installation.
+
+Do not create four unrelated designs. All four applications must use one consistent visual design system and shared interface components.
+
+---
+
+1. CORE ARCHITECTURE — MANDATORY
+
+Use a simple, flat project structure.
+
+All four application HTML files must live in the same root folder.
+
+Do not put the individual applications inside separate directories.
+
+Recommended structure:
+
+Sci-Fi-Designer-Studio/
+│
+├── index.html
+├── pcb-editor.html
+├── line-generator.html
+├── texture-generator.html
+├── texture-mode.html
+│
+├── shared-header.html
+├── shared-footer.html
+├── shared.css
+├── shared-shell.js
+├── app-common.js
+│
+├── pcb-editor.js
+├── line-generator.js
+├── texture-generator.js
+├── texture-mode.js
+│
+├── vendor/
+│   ├── konva.min.js
+│   ├── paper-full.min.js
+│   ├── clipper.js
+│   ├── rbush.min.js
+│   ├── earcut.min.js
+│   └── jszip.min.js
+│
+├── assets/
+│   ├── icons/
+│   ├── components/
+│   ├── textures/
+│   └── previews/
+│
+├── data/
+│   └── component-library.json
+│
+├── build.js
+├── README.md
+└── LICENSES/
+
+You may add necessary files, but do not create separate application folders.
+
+Shared HTML and CSS
+
+Maintain one canonical shared header HTML fragment and one canonical shared footer HTML fragment.
+
+Maintain one master stylesheet called "shared.css".
+
+The stylesheet must contain:
+
+- Global design tokens.
+- Typography.
+- Colour palette.
+- Buttons.
+- Inputs and sliders.
+- Dialogs.
+- Tooltips.
+- Navigation.
+- Panels.
+- Cards.
+- Dropdowns.
+- Responsive layouts.
+- Shared application header and footer styling.
+- Clearly namespaced application-specific styles.
+
+Do not duplicate the entire styling system in every HTML file.
+
+The four final HTML documents must receive the shared header and footer at build time.
+
+IMPORTANT: Do not rely on JavaScript "fetch()" to load shared HTML fragments at runtime. This can fail when pages are opened through "file://".
+
+Instead, use a small dependency-free "build.js" script to insert the shared header and footer fragments into the final HTML files. Preserve the original shared fragments as the single source of truth.
+
+The generated HTML pages must be directly usable.
+
+Compatibility requirements
+
+Every application must work under:
+
+1. Direct local opening using "file://".
+2. A normal local HTTP server.
+3. An ordinary static web host.
+
+Avoid:
+
+- JavaScript ES module imports.
+- Dynamic imports.
+- CDN dependencies.
+- Runtime template fetching.
+- Remote fonts.
+- Remote image services.
+- Server-side PHP.
+- Node.js runtime dependencies.
+- Mandatory web workers.
+- Service workers as a requirement for basic functionality.
+
+Use classic JavaScript scripts with local relative paths and UMD/IIFE library distributions where available.
+
+Where a browser API is unavailable under "file://", provide a graceful fallback.
+
+For expensive operations, use cancellable and incremental main-thread processing. Workers may be an optional enhancement under HTTP, never a mandatory dependency.
+
+The application must not crash simply because a worker, optional library or advanced browser API is unavailable.
+
+---
+
+2. SHARED VISUAL IDENTITY
+
+Create a polished professional desktop application interface.
+
+Visual direction:
+
+- Dark graphite and slate interface.
+- Deep charcoal backgrounds.
+- Copper, gold and amber accents.
+- Muted technical grey labels.
+- Fine panel borders.
+- Subtle metallic details.
+- Professional engineering workstation appearance.
+- Carefully designed component icons.
+- Consistent typography and spacing.
+
+Avoid a generic dashboard appearance.
+
+The interface should feel like a professional combination of:
+
+- A PCB design workstation.
+- A 2D graphics editor.
+- A futuristic material-design tool.
+
+The shared header should contain:
+
+- Sci-Fi Designer Studio branding.
+- Application navigation.
+- Current application name.
+- Help and documentation access.
+- Theme controls if appropriate.
+
+The shared footer should contain:
+
+- Application version.
+- Project information.
+- Current tool name.
+- Shortcuts/help reference.
+
+The header and footer must look identical across the four applications.
+
+The application-specific workspace should remain visually distinct according to its purpose.
+
+Responsive requirements:
+
+- Desktop-first professional layout.
+- Tablet adaptation.
+- Portrait mobile layout.
+- Touch-friendly buttons.
+- No horizontal overflow.
+- Compact panels on mobile.
+- Collapsible advanced controls.
+
+---
+
+3. APPLICATION ONE — PCB EDITOR
+
+File: "pcb-editor.html"
+
+This is the most important application.
+
+It is a genuine 2D PCB composition and visual prototyping tool.
+
+It is NOT a seamless texture generator.
+
+Its purpose is to arrange actual component models and visual connector paths on a 2D board layout and export the composition using the MPCB format.
+
+Workspace layout
+
+Desktop:
+
+- Left: tool palette and component controls.
+- Centre: large board canvas.
+- Right: contextual Properties inspector.
+- Optional bottom status bar.
+
+Mobile:
+
+- Board preview at the top.
+- Tool controls below.
+- Properties in compact columns.
+- Advanced controls collapsible.
+
+Canvas technology
+
+Use Konva.js for the main interactive 2D scene.
+
+Use Paper.js for SVG board-outline creation and editable path geometry.
+
+Use ClipperLib for polygon boolean operations, offsets and geometric clipping.
+
+Use RBush for spatial indexing and efficient collision detection.
+
+Use Earcut only where polygon triangulation is needed.
+
+Bundle all libraries locally.
+
+Board layers
+
+Implement a genuine layer model:
+
+1. Background / Reference.
+2. Board / Outline.
+3. Connector / Trace.
+4. Components.
+5. Labels / Silkscreen.
+
+Every layer needs:
+
+- Visibility.
+- Locking.
+- Selection.
+- Renaming.
+- Z-order control where appropriate.
+
+The component layer must remain above the connector layer in the normal presentation view.
+
+Connector paths must be editable independently from components.
+
+Switching layers must not accidentally modify another layer.
+
+Board creation
+
+Allow:
+
+- Empty board creation.
+- PNG reference import.
+- SVG import.
+- Editable board outline creation.
+- Board resizing.
+- Grid and snap settings.
+- Board origin.
+- Working dimensions.
+- Zoom and pan.
+
+When a PNG concept image is imported, retain the original as a reference image.
+
+Provide an outline-tracing workflow to convert its visible boundary into an editable SVG path.
+
+Allow the resulting outline to be edited using:
+
+- Anchor points.
+- Bezier handles.
+- Add anchor.
+- Delete anchor.
+- Move anchor.
+- Convert point type.
+- Close path.
+- Undo and redo.
+
+Do not treat the imported PNG itself as the final editable board geometry.
+
+Component library
+
+Provide a searchable component library with:
+
+- Component preview.
+- Name.
+- Category.
+- Footprint dimensions.
+- Image location.
+- Rotation.
+- Scale.
+- Placement origin.
+- Optional pad positions.
+
+Allow custom components to be added later.
+
+Keep component image dimensions distinct from actual board footprint dimensions.
+
+Do not let large presentation assets accidentally scatter at normal resistor or IC footprint scale.
+
+Scatter system
+
+Create a component scatter tool.
+
+Features:
+
+- Multiple component types per scatter operation.
+- Independent component selection.
+- Density.
+- Spacing.
+- Rotation.
+- Randomisation.
+- Collision avoidance.
+- Board-boundary constraints.
+- Seed control.
+- Undo and redo.
+
+Scatter must distribute selected component types over the board without placing objects outside the permitted board region.
+
+Flocking system
+
+Create a dedicated flock manager.
+
+Each flock is independent and named:
+
+- Flock 1.
+- Flock 2.
+- Flock 3.
+- And so on.
+
+Allow:
+
+- Create.
+- Rename.
+- Duplicate.
+- Edit.
+- Hide.
+- Lock.
+- Delete.
+- Select multiple component types per flock.
+
+Each flock should support:
+
+- Radius.
+- Density.
+- Falloff.
+- Distribution.
+- Rotation.
+- Spacing.
+- Position.
+
+Editing one flock must not unexpectedly modify another flock.
+
+Connector drawing tools
+
+Provide:
+
+- Straight line.
+- Polyline.
+- 45-degree routing.
+- 90-degree routing.
+- Curved connector.
+- Bezier connector.
+- Junction points.
+- Adjustable width.
+- Rounded corners.
+- Editable control points.
+
+Place all connector paths on the Connector / Trace layer.
+
+Allow the user to switch to the Components layer afterward.
+
+Keep the existing tested line-generation algorithm as a reusable technology source.
+
+Quick sci-fi randomisation
+
+Provide a dedicated one-click randomisation system for non-technical users.
+
+It should generate visually appealing futuristic connector patterns without requiring manual routing.
+
+Controls:
+
+- Density.
+- Width.
+- Spacing.
+- Direction.
+- Routing style.
+- Symmetry.
+- Variation.
+- Random seed.
+- Pattern regeneration.
+
+Provide a few starting presets:
+
+- Industrial.
+- Futuristic.
+- Dense computer board.
+- Minimal.
+- Experimental.
+
+Randomising connector paths must not rearrange existing components.
+
+The random patterns are decorative visual patterns unless actual electrical connectivity has been explicitly established.
+
+Do not claim that randomly generated paths are electrically valid.
+
+---
+
+4. MPCB FORMAT — PCB EDITOR ONLY
+
+The PCB Editor must use the MPCB design format.
+
+The MPCB format is a ZIP-based project archive.
+
+Use the locally bundled JSZip library.
+
+The archive should contain:
+
+project.mpcb
+│
+├── manifest.json
+├── board.obj
+├── board.mtl
+├── texture_board.png
+├── thumbnail.png
+└── assets/
+
+The manifest is the source of truth.
+
+It should record:
+
+- Format version.
+- Board dimensions.
+- Board origin.
+- Board outline.
+- Image locations.
+- Component model references.
+- Component placement.
+- Rotation.
+- Scale.
+- Layer information.
+- Connector paths.
+- Labels.
+- Object identifiers.
+
+The 2D OBJ represents the board layout.
+
+The physical component models are described through their image/model locations and placement metadata so that they can be arranged back onto the 2D OBJ board in the intended Blender workflow.
+
+Preserve object separation:
+
+- Board.
+- Connector paths.
+- Pads.
+- Holes.
+- Text.
+- Labels.
+
+Allow separate and combined presentation layouts where appropriate.
+
+The separate texture-generation applications must not be forced into MPCB export.
+
+MPCB belongs to PCB Editor.
+
+Do not invent a new format without documenting the version change.
+
+---
+
+5. APPLICATION TWO — LINE GENERATOR
+
+File: "line-generator.html"
+
+This is a dedicated lines-only generator.
+
+Its purpose is to generate futuristic circuit-like line patterns as seamless PNG textures.
+
+It is not a full PCB composition tool.
+
+Preserve the existing tested line-generation algorithm where possible.
+
+Do not replace working line logic with a new algorithm merely for architectural consistency.
+
+Features:
+
+- Straight lines.
+- Angled lines.
+- Curved lines.
+- Joined lines.
+- Branches.
+- Co-joined paths.
+- Randomised line layouts.
+- Uniform spacing.
+- Random spacing.
+- Density controls.
+- Width controls.
+- Edge wrapping.
+- Two-colour design.
+- Per-line-type enable/disable.
+- Per-side density.
+
+The seamless toggle must ensure that lines crossing one edge continue correctly from the opposite edge.
+
+The exported PNG must match the canvas dimensions exactly.
+
+The UV layout must remain consistent.
+
+Export PNG only.
+
+The Line Generator should share reusable connector-generation functions with PCB Editor without sharing its entire user interface or application state.
+
+Keep its interface simpler than PCB Editor.
+
+Recommended layout:
+
+- Left controls.
+- Centre preview.
+- Right export/settings panel.
+
+---
+
+6. APPLICATION THREE — TEXTURE GENERATOR
+
+File: "texture-generator.html"
+
+This application creates decorative futuristic electronic surface textures.
+
+It is a visual material generator, not a board-layout editor.
+
+Its purpose is to create attractive PCB-like surface artwork using procedural patterns, supplied assets and texture controls.
+
+Features:
+
+- Procedural board patterns.
+- Metallic traces.
+- Pads.
+- Vias.
+- Surface details.
+- Component-inspired decorative graphics.
+- Colour themes.
+- Surface variation.
+- Layered texture composition.
+- Texture resolution controls.
+- PNG export.
+
+It should have a material-design interface with a large preview and accessible texture controls.
+
+Do not introduce MPCB export into this application.
+
+Do not make it responsible for arranging physical Blender components.
+
+---
+
+7. APPLICATION FOUR — TEXTURE MODE
+
+File: "texture-mode.html"
+
+Texture Mode is a dedicated seamless PCB texture creation application.
+
+It is separate from the PCB Editor and must not be merged into it.
+
+Its purpose is to generate convincing fake PCB surface textures that can be used as visual materials.
+
+Features:
+
+- Seamless texture generation.
+- Repeatable edge wrapping.
+- Procedural trace patterns.
+- Surface detail generation.
+- Component-inspired texture assets.
+- Colour variation.
+- Pattern density.
+- Texture scale.
+- Metallic and non-metallic appearances.
+- PNG export.
+
+It should support the component assets supplied later.
+
+The generated texture does not need to be exported to Blender as part of the MPCB project.
+
+Do not add board composition or physical component-placement workflows here.
+
+Keep Texture Mode focused on visual material creation.
+
+---
+
+8. LIBRARY INTEGRATION STRATEGY
+
+Do not recreate complex graphics systems from scratch.
+
+Research and use established JavaScript libraries.
+
+Recommended candidates:
+
+1. Konva.js
+   
+   - Main interactive 2D canvas.
+   - Scene graph.
+   - Layer management.
+   - Drag and drop.
+   - Selection and transformations.
+   - Efficient hit detection.
+
+2. Paper.js
+   
+   - SVG import and export.
+   - Editable vector paths.
+   - Bezier curves.
+   - Anchor-point manipulation.
+   - Pen tool functionality.
+
+3. ClipperLib
+   
+   - Polygon intersection.
+   - Polygon difference.
+   - Union.
+   - Offsetting.
+   - Board cutouts.
+
+4. RBush
+   
+   - Spatial indexing.
+   - Fast nearby-object searches.
+   - Component collision detection.
+
+5. Earcut
+   
+   - Polygon triangulation when required by the OBJ geometry workflow.
+
+6. JSZip
+   
+   - MPCB ZIP archive creation and reading.
+
+Before integrating a library:
+
+- Verify its official source.
+- Check its licence.
+- Check its browser build.
+- Check whether it exposes a classic global script build.
+- Download the required distribution.
+- Store it locally under "vendor/".
+- Include its licence notice.
+- Test it without an internet connection.
+
+Do not use CDN script tags in the final application.
+
+Avoid unnecessary libraries.
+
+Do not load multiple competing canvas engines for the same task.
+
+Konva should own the main scene interaction. Paper.js should handle dedicated vector-path editing where appropriate.
+
+---
+
+9. PCB EDITOR PERFORMANCE AND CRASH PREVENTION
+
+The PCB Editor currently has a serious issue where opening it can cause the application to hang and require a page reload.
+
+Treat this as a critical engineering problem.
+
+Do not add new features before establishing a stable initialization process.
+
+Requirements:
+
+- Initialise each app only once.
+- Prevent duplicate event listeners.
+- Prevent duplicate canvas creation.
+- Avoid repeated full-scene reconstruction.
+- Avoid infinite render loops.
+- Avoid unbounded geometry calculations.
+- Avoid synchronous processing of large scatter operations.
+- Avoid recalculating every component during every slider movement.
+- Debounce expensive controls.
+- Use RBush for spatial queries.
+- Use separate visual layers to minimise redraws.
+- Cache static background and board geometry.
+- Limit maximum working resolution.
+- Provide cancellable generation operations.
+- Add progress feedback for long tasks.
+- Handle invalid images and geometry safely.
+- Release unused resources.
+- Provide useful error messages rather than silently freezing.
+
+If an optional library fails to load, display a diagnostic message and keep the rest of the application usable.
+
+The PCB Editor must not prevent the other three applications from opening.
+
+---
+
+10. STATE AND DATA ARCHITECTURE
+
+Keep the application state separate.
+
+Each app must have its own JavaScript entry point.
+
+Shared utilities should be reusable but must not create shared mutable application state.
+
+Use a documented internal data model.
+
+For PCB Editor:
+
+- Board data.
+- Layer data.
+- Component data.
+- Flock data.
+- Connector data.
+- Export data.
+
+For Line Generator:
+
+- Canvas settings.
+- Pattern settings.
+- Random seed.
+- Line data.
+- Export settings.
+
+For Texture Generator:
+
+- Texture parameters.
+- Surface layers.
+- Asset references.
+- Export settings.
+
+For Texture Mode:
+
+- Seamless parameters.
+- Pattern settings.
+- Texture layers.
+- Asset references.
+- Export settings.
+
+Use localStorage only for small user preferences and lightweight settings.
+
+Do not rely on localStorage as the only source of a user's actual project.
+
+Provide explicit project export and import where appropriate.
+
+---
+
+11. TESTING REQUIREMENTS
+
+Do not declare an application finished simply because its HTML page opens.
+
+Test all four applications separately.
+
+Test:
+
+- Direct file:// opening.
+- HTTP opening.
+- Offline operation.
+- Local library loading.
+- Header and footer consistency.
+- CSS loading.
+- Canvas rendering.
+- Mobile layout.
+- Touch interactions.
+- PNG import.
+- PNG export.
+- SVG import and export.
+- Undo and redo where applicable.
+- Large but reasonable board layouts.
+- Scatter performance.
+- Flock independence.
+- Random connector generation.
+- Seamless edge continuity.
+- MPCB archive creation.
+- MPCB archive reading.
+- Error handling.
+
+For PCB Editor, specifically test:
+
+- Opening and closing.
+- Reopening without duplicate initialization.
+- Switching layers.
+- Drawing connectors.
+- Switching to components.
+- Adding components.
+- Scatter.
+- Multiple flocks.
+- Randomising traces without changing components.
+- Exporting and reopening an MPCB project.
+
+No infinite loading indicators.
+
+No blank canvas.
+
+No unhandled JavaScript errors.
+
+No broken navigation.
+
+---
+
+12. DELIVERY REQUIREMENTS
+
+Deliver the complete project together.
+
+Do not create separate ZIP packages for each application.
+
+Provide:
+
+- Four working HTML applications.
+- One gallery/index page.
+- Shared header HTML.
+- Shared footer HTML.
+- One master CSS file.
+- Shared JavaScript utilities.
+- Individual application JavaScript.
+- Local vendor libraries.
+- Asset folders.
+- Component library data.
+- Build script.
+- README.
+- Library licence notices.
+- Architecture documentation.
+- Known limitations and test results.
+
+The user wants one complete project archive containing everything.
+
+Do not provide mockups in place of working applications.
+
+Do not claim a feature is implemented unless it actually works.
+
+Do not silently remove existing functionality that has already been tested.
+
+Do not redesign the four applications into one generic interface.
+
+Each tool must retain its own identity and purpose while sharing the same design system.
+
+---
+
+13. DEVELOPMENT PRIORITY
+
+Work in this order:
+
+Phase 1 — Shared foundation
+
+- Flat root structure.
+- Shared CSS.
+- Shared header and footer.
+- Build-time HTML fragment insertion.
+- Local library integration.
+- File and HTTP compatibility.
+
+Phase 2 — PCB Editor
+
+- Repair startup and freezing.
+- Stable canvas.
+- Layer system.
+- Board outline.
+- Component library.
+- Scatter and flocking.
+- Connector drawing.
+- Quick sci-fi randomisation.
+- MPCB import and export.
+
+Phase 3 — Line Generator
+
+- Preserve tested algorithm.
+- Integrate shared connector-generation utilities.
+- Verify seamless PNG output.
+
+Phase 4 — Texture Generator
+
+- Rebuild its independent visual texture workflow.
+- Use local assets and shared styling.
+
+Phase 5 — Texture Mode
+
+- Rebuild its dedicated seamless PCB material workflow.
+- Prepare for the component assets supplied later.
+
+Phase 6 — Integration and QA
+
+- Test all four apps.
+- Verify file:// and HTTP.
+- Verify offline operation.
+- Check mobile responsiveness.
+- Package everything into one archive.
+
+FINAL INSTRUCTION:
+
+Prioritise a stable, complete and understandable application architecture over adding large numbers of unfinished features.
+
+The PCB Editor is the primary engineering tool. The Line Generator is its reusable line-technology companion. Texture Generator and Texture Mode are separate visual-material tools.
+
+Maintain these distinctions throughout development.
+
+14. PERMANENT DOCUMENTATION AND MULTI-AGENT HANDOVER SYSTEM
+
+Documentation is a core part of this project, not an optional final task.
+
+The project will be developed, repaired and upgraded over time by different AI engines, coding agents and developers. Each new agent must be able to understand the complete project history, current architecture, implemented functionality, outstanding tasks and technical decisions without relying on previous chat conversations.
+
+You MUST maintain and continuously update all useful documentation and Markdown files throughout development.
+
+A. Required documentation
+
+Maintain the following files in a dedicated "docs/" directory:
+
+1. "README.md"
+   
+   - Project introduction.
+   - Application descriptions.
+   - Installation and usage.
+   - Offline and file:// compatibility.
+   - Build instructions.
+
+2. "AGENTIC_HANDOVER.md"
+   
+   - The most important document in the project.
+   - Complete technical handover for future AI engines.
+   - Current project state.
+   - Architecture.
+   - Folder structure.
+   - Implemented features.
+   - Known bugs.
+   - Unfinished features.
+   - Important decisions.
+   - Development priorities.
+   - Exact next steps.
+
+3. "PROJECT_ARCHITECTURE.md"
+   
+   - Application architecture.
+   - Shared CSS and HTML strategy.
+   - JavaScript responsibilities.
+   - Library integrations.
+   - Application communication and data flow.
+
+4. "API_REFERENCE.md"
+   
+   - Shared JavaScript functions.
+   - Data structures.
+   - Application interfaces.
+   - MPCB manifest schema.
+   - Import/export functions.
+   - Library integration interfaces.
+
+5. "FEATURE_STATUS.md"
+   
+   - Complete feature checklist.
+   - Implemented features.
+   - Partially implemented features.
+   - Planned features.
+   - Deferred features.
+   - Testing status.
+
+6. "CHANGELOG.md"
+   
+   - Chronological record of every meaningful change.
+   - Date.
+   - Changed files.
+   - Reason for change.
+   - Features added or removed.
+   - Bugs repaired.
+   - Compatibility considerations.
+
+7. "TESTING.md"
+   
+   - Test procedures.
+   - Test results.
+   - Browser compatibility.
+   - file:// testing.
+   - HTTP testing.
+   - Offline testing.
+   - Known failures.
+
+8. "LIBRARIES_AND_LICENSES.md"
+   
+   - Every bundled JavaScript library.
+   - Exact version.
+   - Official source.
+   - Licence.
+   - Local file location.
+   - Purpose.
+   - Any modifications made.
+
+9. "DATA_FORMATS.md"
+   
+   - MPCB archive specification.
+   - Manifest structure.
+   - OBJ conventions.
+   - Component metadata.
+   - Image and model references.
+   - Version compatibility.
+
+10. "DECISIONS.md"
+    
+    - Important architectural decisions.
+    - Alternatives considered.
+    - Reasons for choosing an approach.
+    - Decisions that future agents must not reverse without approval.
+
+Additional Markdown documents should be created whenever they materially improve maintainability.
+
+B. Agentic handover must always be current
+
+"AGENTIC_HANDOVER.md" is the shared source of truth for every future AI engine.
+
+Every AI engine working on this project MUST:
+
+1. Read the complete agentic handover before making changes.
+2. Read relevant architecture and API documentation.
+3. Inspect the actual source code rather than trusting documentation blindly.
+4. Compare the current implementation against the documented feature status.
+5. Identify discrepancies between the source code and handover.
+6. Update the handover after completing work.
+7. Record unfinished tasks and newly discovered issues.
+8. Leave clear instructions for the next AI engine.
+
+Do not assume that a previous AI engine completed a feature merely because its handover says so. Verify the actual implementation.
+
+If documentation and source code disagree, investigate the discrepancy, preserve working functionality and correct the documentation.
+
+C. Mandatory handover update after every development session
+
+At the end of every meaningful development session, update:
+
+- "AGENTIC_HANDOVER.md"
+- "FEATURE_STATUS.md"
+- "CHANGELOG.md"
+- Relevant architecture/API documents.
+- "TESTING.md", whenever tests are performed.
+
+The handover must explicitly identify:
+
+- What was completed.
+- What was not completed.
+- What was changed.
+- What files were modified.
+- What remains broken.
+- What must not be changed.
+- What the next agent should do first.
+
+Never claim tests passed if they were not performed.
+
+D. Future AI engine compatibility
+
+The project will periodically be transferred to other AI engines for additional development.
+
+Documentation must therefore be:
+
+- Self-contained.
+- Clear.
+- Technically accurate.
+- Independent of any particular AI provider.
+- Free from references that only make sense inside an old chat.
+- Detailed enough for an unfamiliar developer to continue the project.
+
+Do not write instructions such as "continue what we discussed yesterday".
+
+Write the actual technical decisions and requirements into the Markdown files.
+
+Maintain a concise project status summary near the beginning of the handover, followed by detailed sections.
+
+E. Future development roadmap — do not lose deferred work
+
+The four applications described in this prompt are the current development phase.
+
+However, the project is not considered complete when these four applications are finished.
+
+A subsequent major development phase will cover the remaining JS Placement editors and related tools.
+
+Create and maintain:
+
+"docs/FUTURE_ROADMAP.md"
+
+It must include a dedicated section:
+
+Phase 2 — Remaining JS Placement Editors
+
+Reserve this phase for the future integration, repair, completion and improvement of the remaining JS Placement editors.
+
+Do not begin this phase during the current four-application development phase unless explicitly instructed.
+
+The future handover must preserve:
+
+- The purpose of the remaining editors.
+- Their existing source files and assets.
+- Their individual requirements.
+- Their shared dependencies.
+- Integration requirements.
+- Known unfinished work.
+- Compatibility with the shared application architecture.
+
+Do not discard, overwrite or silently replace existing JS Placement work while rebuilding the four current applications.
+
+The Phase 2 roadmap must remain visible in the main handover, even when the current Phase 1 applications are considered complete.
+
+F. Final delivery
+
+Include every Markdown document and documentation folder in the single complete project ZIP.
+
+The documentation must describe the actual delivered source, not an imaginary planned implementation.
+
+Every future AI engine must be able to extract the project, read "AGENTIC_HANDOVER.md", understand the current state and continue development without needing access to earlier conversations.
+
+This requirement is permanent and applies to all subsequent development phases.

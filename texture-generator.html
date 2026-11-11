@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Texture Generator (Fake PCB) — Sci-Fi Designer Studio</title>
+  <meta name="description" content="Asset-driven seamless fake PCB texture generator with draggable component gallery and procedural electronic surfaces.">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- INJECT_SHARED_HEADER -->
+<header class="studio-header">
+  <div class="studio-brand">
+    <a href="index.html" class="studio-brand-link" style="display: flex; align-items: center; gap: 8px;">
+      <svg class="studio-brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="2" width="20" height="20" rx="3"></rect>
+        <path d="M7 2v4M17 2v4M2 7h4M2 17h4M22 7h-4M22 17h-4M7 22v-4M17 22v-4"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <span>Sci-Fi Designer Studio</span>
+    </a>
+    <span class="app-kicker" id="current-app-badge">Workstation</span>
+  </div>
+
+  <nav class="studio-nav" aria-label="Studio Applications">
+    <a href="index.html" class="nav-link" data-app="index">Studio Hub</a>
+    <a href="pcb-editor.html" class="nav-link" data-app="pcb-editor">PCB Editor</a>
+    <a href="line-generator.html" class="nav-link" data-app="line-generator">Line Generator</a>
+    <a href="texture-generator.html" class="nav-link" data-app="texture-generator">Texture Generator</a>
+    <a href="texture-mode.html" class="nav-link" data-app="texture-mode">Texture Mode (PBR 3D)</a>
+  </nav>
+
+  <div class="studio-header-actions">
+    <button class="btn btn-sm" id="btn-open-docs" title="View Handover Documentation & Architecture">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10M6 10h10"></path></svg>
+      <span>Docs</span>
+    </button>
+    <button class="btn btn-sm btn-primary" id="btn-download-studio-zip" title="Package & Download Entire Offline Suite (.zip)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      <span>Studio ZIP</span>
+    </button>
+  </div>
+</header>
+<!-- /INJECT_SHARED_HEADER -->
+
+    <!-- Main Workspace -->
+    <div class="studio-workspace">
+      <!-- Left Sidebar: Asset Gallery & Placement -->
+      <aside class="tool-sidebar">
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Asset Gallery Library</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">
+            Drag & drop or click components into the canvas to anchor the procedural PCB texture generator.
+          </p>
+          <div id="tex-asset-gallery" style="display: flex; flex-direction: column; gap: 6px; max-height: 280px; overflow-y: auto;">
+            <!-- Dynamically populated -->
+          </div>
+        </div>
+
+        <!-- Procedural Surface Parameters -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Surface Generation</span>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Color Theme</span></div>
+            <select class="form-select" id="tex-theme">
+              <option value="obsidian_gold" selected>Obsidian & Gold (Stealth)</option>
+              <option value="classic_green">Classic FR4 Green & Copper</option>
+              <option value="cyber_cyan">Cyber Cyan & Slate</option>
+              <option value="industrial_amber">Industrial Amber & Charcoal</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Bus Trace Density</span><span class="slider-val" id="val-trace-density">70%</span></div>
+            <input type="range" class="form-range" id="param-trace-density" min="20" max="100" value="70">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Via Array Density</span><span class="slider-val" id="val-via-density">60%</span></div>
+            <input type="range" class="form-range" id="param-via-density" min="10" max="100" value="60">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Copper Pour / Ground Plane</span></div>
+            <select class="form-select" id="param-ground-plane">
+              <option value="hatched" selected>Cross-Hatched Mesh</option>
+              <option value="solid">Solid Copper Foil</option>
+              <option value="isolated">Island Clearances</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Parallel Pairing (Max Array)</span><span class="slider-val" id="val-tex-pairs">2 Pairs</span></div>
+            <input type="range" class="form-range" id="param-tex-pairs" min="1" max="4" value="2">
+          </div>
+        </div>
+
+        <!-- Bus Gradient & Inline Glow -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Bus Gradient & Inline Glow</span>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Color Mode</span></div>
+            <div class="segmented-control">
+              <button class="segmented-btn active" id="tex-col-theme">Theme</button>
+              <button class="segmented-btn" id="tex-col-grad">Gradient</button>
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+            <div>
+              <div class="form-label">Gradient Start</div>
+              <input type="color" class="form-input" id="tex-color-start" value="#f59e0b" style="height: 32px; padding: 2px;">
+            </div>
+            <div>
+              <div class="form-label">Gradient Finish</div>
+              <input type="color" class="form-input" id="tex-color-finish" value="#06b6d4" style="height: 32px; padding: 2px;">
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label">Inline Core Glow</div>
+            <input type="color" class="form-input" id="tex-color-glow" value="#fbbf24" style="height: 32px; padding: 2px;">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Glow Blur Radius</span><span class="slider-val" id="val-tex-glow">3 px</span></div>
+            <input type="range" class="form-range" id="param-tex-glow" min="0" max="15" value="3">
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Canvas Clear & Seed</span>
+          </div>
+          <div style="display: flex; gap: 6px;">
+            <button class="btn btn-sm btn-cyan" id="btn-tex-regen" style="flex: 1;">Synthesize Surface</button>
+            <button class="btn btn-sm" id="btn-tex-clear">Clear Assets</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: Large Texture Canvas Preview -->
+      <main class="canvas-viewport" id="tex-canvas-stage">
+        <div class="floating-toolbar">
+          <button class="btn btn-sm btn-cyan" id="btn-tex-random-distrib">Distribute Random Assets</button>
+          <div style="width: 1px; height: 16px; background: var(--border-subtle);"></div>
+          <button class="btn btn-sm" id="btn-tex-tile-preview">Toggle 2x2 Tiling</button>
+        </div>
+
+        <div id="canvas-frame" style="box-shadow: 0 8px 32px rgba(0,0,0,0.8); border: 1px solid var(--border-subtle); display: flex;">
+          <canvas id="texture-canvas" width="600" height="600"></canvas>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: Texture Maps & Export -->
+      <aside class="properties-sidebar">
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Active Placed Assets</span>
+            <span class="tabular-nums" id="stat-tex-assets">0 Placed</span>
+          </div>
+          <div id="placed-assets-list" style="display: flex; flex-direction: column; gap: 4px; max-height: 180px; overflow-y: auto;">
+            <p style="font-size: 11px; color: var(--text-muted);">No assets placed yet. Click items in the gallery on the left to add anchors.</p>
+          </div>
+        </div>
+
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Texture Resolution</span>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Resolution</span></div>
+            <select class="form-select" id="tex-res-select">
+              <option value="512">512 × 512 px</option>
+              <option value="1024" selected>1024 × 1024 px</option>
+              <option value="2048">2048 × 2048 px</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="panel-section" style="background-color: var(--bg-deep); border-top: 1px solid var(--border-active);">
+          <div class="panel-header">
+            <span class="panel-title" style="color: var(--accent-gold);">Export Fake PCB Texture</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 12px;">
+            Exports seamless tileable high-resolution diffuse PNG texture with procedural circuitry and embedded asset graphics.
+          </p>
+          <button class="btn btn-primary" id="btn-export-tex-png" style="width: 100%;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Download Seamless PCB PNG</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- INJECT_SHARED_FOOTER -->
+<footer class="studio-footer">
+  <div class="footer-left">
+    <span>Sci-Fi Designer Studio <strong style="color: var(--text-primary);">v1.0.0</strong></span>
+    <span style="color: var(--border-active);">|</span>
+    <span id="footer-active-tool">Workbench: Ready</span>
+  </div>
+
+  <div class="footer-center">
+    <span>Shortcuts: <kbd style="background: var(--bg-panel); padding: 1px 4px; border-radius: 3px; border: 1px solid var(--border-subtle);">Space + Drag</kbd> Pan · <kbd style="background: var(--bg-panel); padding: 1px 4px; border-radius: 3px; border: 1px solid var(--border-subtle);">Scroll</kbd> Zoom · <kbd style="background: var(--bg-panel); padding: 1px 4px; border-radius: 3px; border: 1px solid var(--border-subtle);">G</kbd> Grid Snap</span>
+  </div>
+
+  <div class="footer-right">
+    <span class="status-label">STATUS: <span class="status-nominal" id="studio-status-indicator">● NOMINAL</span></span>
+  </div>
+</footer>
+<!-- /INJECT_SHARED_FOOTER -->
+  </div>
+
+  <script src="app-common.js"></script>
+  <script src="shared-shell.js"></script>
+  <script src="texture-generator.js"></script>
+</body>
+</html>
