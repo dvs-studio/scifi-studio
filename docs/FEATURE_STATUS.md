@@ -24,6 +24,10 @@ This document tracks the current implementation status of all core systems acros
 | **PCB Editor** | Connector Heads & Scatter Terminal Pads | **COMPLETE** | Verified | 7 head styles (Via, Pin, Solder, Arrow, Male/Female Header, Test Point) + unsnapped scatter heads |
 | **PCB Editor** | Auto-Expanding Tool Accordion | **COMPLETE** | Verified | Clicking tool icons or layers smoothly auto-expands active options and collapses inactive panes |
 | **PCB Editor** | CAD Engineering Bus Standards | **COMPLETE** | Verified | Signal (0.3mm), Data (0.5mm), Power (1.6mm), Ground (2.5mm); clean copper without glow |
+| **PCB Editor** | Offset-Aware Bus Polylines | **COMPLETE** | Verified | Miter bisector normal with acute turn overlap prevention ($D_{\max} \le 0.45 \times \min(L_1, L_2)$); no trace crossing |
+| **PCB Editor** | Full-Width Bus End Cap Modes | **COMPLETE** | Verified | Merged Rectangle Header (covers entire track width with pin slots) vs Individual circular via pads per trace |
+| **PCB Editor** | Active Layer-Based Selector | **COMPLETE** | Verified | Select/move tool strictly prioritizes active layer (`components`, `traces`, `outline`, `silkscreen`) with secondary fallback |
+| **PCB Editor** | Rich Visual Feedback HUD | **COMPLETE** | Verified | Cyan dashed bounding boxes, rotation handles, dimension badges, diamond vertex handles, hole crosshairs |
 | **Texture Mode** | Standout Chromium Connection Traces | **COMPLETE** | Verified | Polished chromium traces, specular glints, double-bevel groove shadows, toroidal wrapping |
 | **Texture Mode** | Inline Illuminated Glowing Conduits | **COMPLETE** | Verified | Neon core wires with configurable glow radius and color, projecting into 3D triplanar mesh |
 | **Line Generator** | Bus Gradient & Inline Core Glow | **COMPLETE** | Verified | Selectable gradient start/end, core glow color, and blur radius slider |

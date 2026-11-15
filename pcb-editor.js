@@ -94,6 +94,8 @@
       spacing: 1.2,
       width: 0.5,
       customWidth: 1.6, // Decoupled custom bus width (mm)
+      capMode: 'merged_rect', // 'merged_rect', 'individual_vias', 'individual_heads', 'center_only'
+      mergeEndCaps: true, // option to merge terminals together into rectangle covering all track ends
       gradientStart: '#f59e0b',
       gradientFinish: '#06b6d4',
       glowColor: '#38bdf8',
@@ -297,7 +299,9 @@
         glowRadius: state.busConfig.glowRadius,
         startHead: state.busConfig.startHead,
         endHead: state.busConfig.endHead,
-        headSize: state.busConfig.headSize
+        headSize: state.busConfig.headSize,
+        capMode: state.busConfig.capMode || 'merged_rect',
+        mergeEndCaps: state.busConfig.mergeEndCaps !== false
       };
       state.buses.push(newBus);
       selectItem(newBus, 'bus');
@@ -776,7 +780,38 @@
     if (endHeadSelect) endHeadSelect.addEventListener('change', function (e) {
       state.busConfig.endHead = e.target.value;
       if (state.selectedBus) state.selectedBus.endHead = e.target.value;
+      render();
     });
+
+    // Bus Terminal End Cap Coverage (Merged Rectangle vs Individual Vias)
+    var capModeSelect = document.getElementById('select-bus-cap-mode');
+    var chkMergeEndCaps = document.getElementById('chk-merge-end-caps');
+    if (capModeSelect) {
+      capModeSelect.addEventListener('change', function (e) {
+        state.busConfig.capMode = e.target.value;
+        var isMerged = (e.target.value === 'merged_rect');
+        if (chkMergeEndCaps) chkMergeEndCaps.checked = isMerged;
+        state.busConfig.mergeEndCaps = isMerged;
+        if (state.selectedBus) {
+          state.selectedBus.capMode = e.target.value;
+          state.selectedBus.mergeEndCaps = isMerged;
+        }
+        render();
+      });
+    }
+    if (chkMergeEndCaps) {
+      chkMergeEndCaps.addEventListener('change', function (e) {
+        state.busConfig.mergeEndCaps = e.target.checked;
+        var newMode = e.target.checked ? 'merged_rect' : 'individual_vias';
+        state.busConfig.capMode = newMode;
+        if (capModeSelect) capModeSelect.value = newMode;
+        if (state.selectedBus) {
+          state.selectedBus.mergeEndCaps = e.target.checked;
+          state.selectedBus.capMode = newMode;
+        }
+        render();
+      });
+    }
 
     // Preset Stamping Cards
     var stampPresets = ['straight', 'chamfer', 'zstep', 'fanout', 'dualdogleg'];
@@ -922,7 +957,9 @@
       glowRadius: state.busConfig.glowRadius,
       startHead: state.busConfig.startHead,
       endHead: state.busConfig.endHead,
-      headSize: state.busConfig.headSize
+      headSize: state.busConfig.headSize,
+      capMode: state.busConfig.capMode || 'merged_rect',
+      mergeEndCaps: state.busConfig.mergeEndCaps !== false
     };
 
     state.buses.push(newBus);
@@ -993,7 +1030,9 @@
             glowRadius: state.busConfig.glowRadius,
             startHead: state.busConfig.startHead,
             endHead: state.busConfig.endHead,
-            headSize: state.busConfig.headSize
+            headSize: state.busConfig.headSize,
+            capMode: state.busConfig.capMode || 'merged_rect',
+            mergeEndCaps: state.busConfig.mergeEndCaps !== false
           });
           importedCount++;
         }
@@ -1048,7 +1087,9 @@
       glowRadius: state.busConfig.glowRadius,
       startHead: state.busConfig.startHead,
       endHead: state.busConfig.endHead,
-      headSize: state.busConfig.headSize
+      headSize: state.busConfig.headSize,
+      capMode: state.busConfig.capMode || 'merged_rect',
+      mergeEndCaps: state.busConfig.mergeEndCaps !== false
     };
 
     state.buses.push(bus);
@@ -1691,8 +1732,15 @@
     state.selectedItem = item;
     state.selectedItemType = type;
     if (type !== 'anchor') state.selectedAnchorIndex = -1;
-    if (type === 'bus') state.selectedBus = item;
-    else state.selectedBus = null;
+    if (type === 'bus') {
+      state.selectedBus = item;
+      var capModeSelect = document.getElementById('select-bus-cap-mode');
+      var chkMergeEndCaps = document.getElementById('chk-merge-end-caps');
+      if (item.capMode && capModeSelect) capModeSelect.value = item.capMode;
+      if (chkMergeEndCaps) chkMergeEndCaps.checked = (item.mergeEndCaps !== false);
+    } else {
+      state.selectedBus = null;
+    }
   }
 
   function findComponentAt(x, y) {
@@ -2085,73 +2133,135 @@
       var spacingMm = bus.spacing || 1.2;
       var halfSpan = (linesCount - 1) * spacingMm * 0.5;
 
-      // Draw multi-line bundle along vector polyline
+      // 1. Draw multi-line bundle along offset-aware vector polylines (no overlapping at bends)
+      var bundleLinePoints = [];
       for (var l = 0; l < linesCount; l++) {
         var offsetMm = -halfSpan + l * spacingMm;
+        var offsetPts = StudioCommon.computeOffsetPolyline(bus.points, offsetMm);
+        bundleLinePoints.push(offsetPts);
 
-        ctx.beginPath();
-        for (var i = 0; i < bus.points.length; i++) {
-          var pt = bus.points[i];
-          // Normal offset angle
-          var nx = 0, ny = 0;
-          if (i < bus.points.length - 1) {
-            var dx = bus.points[i + 1].x - pt.x;
-            var dy = bus.points[i + 1].y - pt.y;
-            var len = Math.hypot(dx, dy) || 1;
-            nx = -dy / len;
-            ny = dx / len;
-          } else {
-            var pdx = pt.x - bus.points[i - 1].x;
-            var pdy = pt.y - bus.points[i - 1].y;
-            var plen = Math.hypot(pdx, pdy) || 1;
-            nx = -pdy / plen;
-            ny = pdx / plen;
+        if (offsetPts.length >= 2) {
+          ctx.beginPath();
+          var p0Scr = mmToScreen(offsetPts[0].x, offsetPts[0].y);
+          ctx.moveTo(p0Scr.x, p0Scr.y);
+          for (var i = 1; i < offsetPts.length; i++) {
+            var piScr = mmToScreen(offsetPts[i].x, offsetPts[i].y);
+            ctx.lineTo(piScr.x, piScr.y);
           }
-
-          var offPt = { x: pt.x + nx * offsetMm, y: pt.y + ny * offsetMm };
-          var scr = mmToScreen(offPt.x, offPt.y);
-
-          if (i === 0) ctx.moveTo(scr.x, scr.y);
-          else ctx.lineTo(scr.x, scr.y);
+          // Clean Solid Copper Stroke
+          ctx.strokeStyle = copperColor;
+          ctx.lineWidth = Math.max(1.5, (bus.width || 1.6) * state.view.zoom);
+          ctx.stroke();
         }
-
-        // Clean Solid Copper Stroke
-        ctx.strokeStyle = copperColor;
-        ctx.lineWidth = Math.max(1.5, (bus.width || 1.6) * state.view.zoom);
-        ctx.stroke();
       }
 
-      // Draw Hardware Connector Heads at Start & Finish
+      // 2. Hardware Connector End Caps (Merged Rectangle covering entire track OR Individual Vias)
       var startPt = bus.points[0];
       var nextPt = bus.points[1];
-      var startAngle = Math.atan2(nextPt.y - startPt.y, nextPt.x - startPt.x);
+      var startAngle = Math.atan2(startPt.y - nextPt.y, startPt.x - nextPt.x);
       var headSizePx = (bus.headSize || 2.8) * state.view.zoom;
       var startScr = mmToScreen(startPt.x, startPt.y);
-
-      StudioCommon.drawConnectorHead(
-        ctx,
-        startScr,
-        startAngle + Math.PI,
-        bus.startHead || state.busConfig.startHead,
-        headSizePx,
-        copperColor,
-        '#ffffff'
-      );
 
       var endPt = bus.points[bus.points.length - 1];
       var prevPt = bus.points[bus.points.length - 2];
       var endAngle = Math.atan2(endPt.y - prevPt.y, endPt.x - prevPt.x);
       var endScr = mmToScreen(endPt.x, endPt.y);
 
-      StudioCommon.drawConnectorHead(
-        ctx,
-        endScr,
-        endAngle,
-        bus.endHead || state.busConfig.endHead,
-        headSizePx,
-        copperColor,
-        '#ffffff'
-      );
+      var capMode = bus.capMode || (bus.mergeEndCaps !== false ? 'merged_rect' : 'individual_vias');
+      var totalSpanMm = (linesCount - 1) * spacingMm;
+      var depthMm = Math.max(2.5, spacingMm * 1.5);
+      var accentBorder = isSelected ? '#38bdf8' : '#ffffff';
+
+      if (capMode === 'merged_rect' || bus.mergeEndCaps === true) {
+        // Option A: Merged Header Bar covering the ENTIRE track width with individual pin slots
+        StudioCommon.drawMergedBusHeader(
+          ctx,
+          startScr,
+          startAngle,
+          totalSpanMm,
+          depthMm,
+          state.view.zoom,
+          linesCount,
+          spacingMm,
+          copperColor,
+          accentBorder
+        );
+
+        StudioCommon.drawMergedBusHeader(
+          ctx,
+          endScr,
+          endAngle,
+          totalSpanMm,
+          depthMm,
+          state.view.zoom,
+          linesCount,
+          spacingMm,
+          copperColor,
+          accentBorder
+        );
+      } else if (capMode === 'individual_vias') {
+        // Option B: Each trace line has its own individual circular via pad
+        var viaRadPx = Math.max(3.0, (spacingMm * 0.42) * state.view.zoom);
+        for (var vl = 0; vl < bundleLinePoints.length; vl++) {
+          var linePts = bundleLinePoints[vl];
+          if (linePts.length > 0) {
+            var stPScr = mmToScreen(linePts[0].x, linePts[0].y);
+            StudioCommon.drawIndividualVia(ctx, stPScr, viaRadPx, copperColor, accentBorder);
+
+            var enPScr = mmToScreen(linePts[linePts.length - 1].x, linePts[linePts.length - 1].y);
+            StudioCommon.drawIndividualVia(ctx, enPScr, viaRadPx, copperColor, accentBorder);
+          }
+        }
+      } else if (capMode === 'individual_heads') {
+        // Option C: Individual selected connector heads per trace
+        for (var hl = 0; hl < bundleLinePoints.length; hl++) {
+          var hLinePts = bundleLinePoints[hl];
+          if (hLinePts.length > 0) {
+            var hStScr = mmToScreen(hLinePts[0].x, hLinePts[0].y);
+            StudioCommon.drawConnectorHead(
+              ctx,
+              hStScr,
+              startAngle,
+              bus.startHead || state.busConfig.startHead,
+              headSizePx * 0.75,
+              copperColor,
+              accentBorder
+            );
+
+            var hEnScr = mmToScreen(hLinePts[hLinePts.length - 1].x, hLinePts[hLinePts.length - 1].y);
+            StudioCommon.drawConnectorHead(
+              ctx,
+              hEnScr,
+              endAngle,
+              bus.endHead || state.busConfig.endHead,
+              headSizePx * 0.75,
+              copperColor,
+              accentBorder
+            );
+          }
+        }
+      } else {
+        // Option D: Single Center Head (Legacy)
+        StudioCommon.drawConnectorHead(
+          ctx,
+          startScr,
+          startAngle,
+          bus.startHead || state.busConfig.startHead,
+          headSizePx,
+          copperColor,
+          accentBorder
+        );
+
+        StudioCommon.drawConnectorHead(
+          ctx,
+          endScr,
+          endAngle,
+          bus.endHead || state.busConfig.endHead,
+          headSizePx,
+          copperColor,
+          accentBorder
+        );
+      }
 
       // Node Handles (when Bus Node Edit is Active)
       if (state.isBusNodeEditActive && isSelected) {

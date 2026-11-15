@@ -80,6 +80,167 @@ var StudioCommon = (function () {
     return lines;
   }
 
+  // Offset-Aware Polyline Generator with Miter Bisector and Overlap Prevention
+  // Computes a parallel polyline at a given perpendicular offset, preventing inner tracks from crossing on acute turns
+  function computeOffsetPolyline(points, offsetMm) {
+    if (!points || points.length === 0) return [];
+    if (points.length === 1) return [{ x: points[0].x, y: points[0].y }];
+    if (Math.abs(offsetMm) < 1e-5) {
+      return points.map(function (p) { return { x: p.x, y: p.y }; });
+    }
+
+    var n = points.length;
+    var result = [];
+
+    // Calculate unit segment directions and perpendicular normals
+    var segVecs = [];
+    var segNormals = [];
+    var segLens = [];
+
+    for (var s = 0; s < n - 1; s++) {
+      var dx = points[s + 1].x - points[s].x;
+      var dy = points[s + 1].y - points[s].y;
+      var len = Math.sqrt(dx * dx + dy * dy);
+      if (len < 1e-4) {
+        dx = 1; dy = 0; len = 1;
+      }
+      var ux = dx / len;
+      var uy = dy / len;
+      segVecs.push({ x: ux, y: uy });
+      segNormals.push({ x: -uy, y: ux });
+      segLens.push(len);
+    }
+
+    // Start vertex: perpendicular to first segment
+    result.push({
+      x: points[0].x + segNormals[0].x * offsetMm,
+      y: points[0].y + segNormals[0].y * offsetMm
+    });
+
+    // Interior vertices: bisector normal with acute overlap prevention
+    for (var i = 1; i < n - 1; i++) {
+      var n1 = segNormals[i - 1];
+      var n2 = segNormals[i];
+      var sumX = n1.x + n2.x;
+      var sumY = n1.y + n2.y;
+      var sumLen = Math.sqrt(sumX * sumX + sumY * sumY);
+
+      var bisectX, bisectY, miterScale;
+
+      if (sumLen < 1e-4) {
+        // Degenerate / 180-degree turn
+        bisectX = n1.x;
+        bisectY = n1.y;
+        miterScale = 1.0;
+      } else {
+        bisectX = sumX / sumLen;
+        bisectY = sumY / sumLen;
+        var dot = bisectX * n1.x + bisectY * n1.y;
+        miterScale = 1.0 / Math.max(dot, 0.25);
+      }
+
+      // Overlap prevention: clamp miter displacement on acute turns so it never exceeds 45% of adjacent segment lengths
+      var maxDisp = Math.min(segLens[i - 1], segLens[i]) * 0.45;
+      var desiredDisp = offsetMm * miterScale;
+      if (Math.abs(desiredDisp) > maxDisp) {
+        desiredDisp = Math.sign(desiredDisp) * maxDisp;
+      }
+
+      result.push({
+        x: points[i].x + bisectX * desiredDisp,
+        y: points[i].y + bisectY * desiredDisp
+      });
+    }
+
+    // End vertex: perpendicular to last segment
+    result.push({
+      x: points[n - 1].x + segNormals[n - 2].x * offsetMm,
+      y: points[n - 1].y + segNormals[n - 2].y * offsetMm
+    });
+
+    return result;
+  }
+
+  // Draw Merged Full-Width Rectangular Header Bar covering all bus track ends
+  function drawMergedBusHeader(ctx, centerPt, angleRad, totalSpanMm, depthMm, zoom, linesCount, spacingMm, copperColor, accentColor) {
+    var spanPx = (totalSpanMm + spacingMm * 1.2) * zoom;
+    var depthPx = Math.max(8, depthMm * zoom);
+    var col = copperColor || '#f59e0b';
+    var strokeCol = accentColor || '#ffffff';
+
+    ctx.save();
+    ctx.translate(centerPt.x, centerPt.y);
+    ctx.rotate(angleRad || 0);
+
+    // 1. Shrouded IDC/Terminal Header Body
+    ctx.fillStyle = '#0f172a';
+    ctx.strokeStyle = col;
+    ctx.lineWidth = 1.8;
+
+    var x = -depthPx * 0.5;
+    var y = -spanPx * 0.5;
+    ctx.beginPath();
+    if (ctx.roundRect) {
+      ctx.roundRect(x, y, depthPx, spanPx, 3);
+    } else {
+      ctx.rect(x, y, depthPx, spanPx);
+    }
+    ctx.fill();
+    ctx.stroke();
+
+    // 2. Beveled Metallic Lip
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 1.5, y + 1.5, depthPx - 3, spanPx - 3);
+
+    // 3. Gold/Copper Contact Pins aligned with each track line
+    var count = linesCount || 8;
+    var spPx = spacingMm * zoom;
+    var halfSpanPx = (count - 1) * spPx * 0.5;
+
+    ctx.fillStyle = col;
+    ctx.strokeStyle = strokeCol;
+    for (var i = 0; i < count; i++) {
+      var pinY = -halfSpanPx + i * spPx;
+      // Rectangular gold contact finger
+      ctx.fillRect(-depthPx * 0.3, pinY - 1.5, depthPx * 0.6, 3);
+      ctx.strokeRect(-depthPx * 0.3, pinY - 1.5, depthPx * 0.6, 3);
+
+      // Bright contact highlight
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(0, pinY, 1.2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = col;
+    }
+
+    ctx.restore();
+  }
+
+  // Draw Individual Circular Via Pad for a single track termination
+  function drawIndividualVia(ctx, pt, radiusPx, copperColor, strokeColor) {
+    var r = Math.max(2.5, radiusPx || 4);
+    var col = copperColor || '#f59e0b';
+    var strokeCol = strokeColor || '#ffffff';
+
+    ctx.save();
+    // Outer annular copper pad
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r, 0, Math.PI * 2);
+    ctx.fillStyle = col;
+    ctx.fill();
+    ctx.strokeStyle = strokeCol;
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    // Inner dark drill void
+    ctx.beginPath();
+    ctx.arc(pt.x, pt.y, r * 0.42, 0, Math.PI * 2);
+    ctx.fillStyle = '#0a0d14';
+    ctx.fill();
+    ctx.restore();
+  }
+
   // Draw hardware connector & terminal heads for bus ends and independent scatter
   function drawConnectorHead(ctx, pt, angleRad, type, size, color, strokeColor) {
     if (!type || type === 'none') return;
@@ -628,8 +789,11 @@ var StudioCommon = (function () {
     lerp: lerp,
     clamp: clamp,
     routeOrtho45: routeOrtho45,
+    computeOffsetPolyline: computeOffsetPolyline,
     generateBusArray: generateBusArray,
     drawConnectorHead: drawConnectorHead,
+    drawMergedBusHeader: drawMergedBusHeader,
+    drawIndividualVia: drawIndividualVia,
     generateProceduralTraces: generateProceduralTraces,
     generateNormalMap: generateNormalMap,
     generateHeightMap: generateHeightMap,

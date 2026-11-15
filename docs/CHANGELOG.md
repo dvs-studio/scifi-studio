@@ -4,6 +4,34 @@ All notable changes, bug repairs, and compatibility considerations are documente
 
 ---
 
+## [1.3.2] — Offset-Aware Bus Polylines, Full-Width End Caps & Master Handover Protocol (2026-11-11)
+
+### Added
+- **Offset-Aware Polyline Bundle Engine (`StudioCommon.computeOffsetPolyline`)**:
+  - Replaced naive forward segment offsetting with angle bisector normal calculation at polyline vertices.
+  - Added **Acute Turn Overlap Prevention**: Constrains miter displacement on interior bends to at most $45\%$ of the shortest adjacent segment length ($D_{\max} \le 0.45 \times \min(L_{i-1}, L_i)$) with a maximum miter factor of $2.0$.
+  - Guarantees that parallel lines in multi-line bus bundles **never overlap, cross, or self-intersect**, preserving uniform perpendicular track pitch along the entire route.
+- **Full-Width Terminal End Cap Coverage (`StudioCommon.drawMergedBusHeader` & `StudioCommon.drawIndividualVia`)**:
+  - **Option A: Merged Rectangle Header Bar (`merged_rect`)**:
+    - Creates a solid shrouded connector header block covering the **entire bus track width** (from track 1 to track N, with outer padding).
+    - Aligns perpendicular to the bus terminal tangent angle.
+    - Features distinct gold/copper pin contacts and white metallic highlights aligned with every individual track.
+  - **Option B: Individual Circular Vias (`individual_vias`)**:
+    - Each track line in the bundle terminates with its own distinct circular via pad (outer copper annulus and center drill void).
+  - **Option C: Individual Selected Heads (`individual_heads`)**:
+    - Each track line terminates with its chosen connector head style (via, pin, solder, male header, female socket, test point).
+  - **Option D: Single Center Head (`center_only`)**:
+    - Legacy single head centered on the bus axis.
+- **Interactive Bus Terminal Controls**:
+  - Added `Terminal End Cap Style` dropdown (`#select-bus-cap-mode`) and `Merge to Header Bar` checkbox (`#chk-merge-end-caps`) in `#pane-bus` of `pcb-editor.html`.
+  - Automatically bidirectionally synchronizes when selecting any bus in the canvas or changing presets.
+- **Master Handover Document (`HANDOVER.md`)**:
+  - Established a comprehensive engineering handover document in the repository root.
+  - Contains mandatory 3-step loop: Pre-Execution Checklist, Implementation Rules, and Post-Execution Checklist that every engineer or AI agent must follow.
+  - Features complete architectural documentation, chronological work record, data models, and an active master To-Do list.
+
+---
+
 ## [1.3.1] — PCB Live View Repair & Layer-Based Selector Upgrade (2026-11-11)
 
 ### Fixed
