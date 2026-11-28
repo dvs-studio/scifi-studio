@@ -15,19 +15,19 @@ function localStart(name){
 function globalFrame(f){window.__studioAppFrame=f;}
 function injectStyles(doc,base){
  Array.prototype.forEach.call(doc.querySelectorAll('style,link[rel="stylesheet"]'),function(node){
-  if(node.tagName==='STYLE'){var s=document.createElement('style');s.textContent=node.textContent;document.head.appendChild(s);}
-  else{var l=document.createElement('link');l.rel='stylesheet';l.href=new URL(node.getAttribute('href'),base).href;document.head.appendChild(l);}
+  if(node.tagName==='STYLE'){var s=document.createElement('style');s.textContent=node.textContent;s.setAttribute('data-studio-app-style','');document.head.appendChild(s);}
+  else{var l=document.createElement('link');l.rel='stylesheet';l.href=new URL(node.getAttribute('href'),base).href;l.setAttribute('data-studio-app-style','');document.head.appendChild(l);}
  });
 }
 function runScripts(doc,base){
  var scripts=Array.prototype.slice.call(doc.querySelectorAll('script'));
  return scripts.reduce(function(chain,old){return chain.then(function(){
-  var s=document.createElement('script');if(old.src){s.src=new URL(old.getAttribute('src'),base).href;s.async=false;return new Promise(function(resolve,reject){s.onload=resolve;s.onerror=function(){reject(new Error('Could not load '+s.src));};document.body.appendChild(s);});}
+  var s=document.createElement('script');s.setAttribute('data-studio-app-script','');if(old.src){s.src=new URL(old.getAttribute('src'),base).href;s.async=false;return new Promise(function(resolve,reject){s.onload=resolve;s.onerror=function(){reject(new Error('Could not load '+s.src));};document.body.appendChild(s);});}
   s.textContent=old.textContent;document.body.appendChild(s);return Promise.resolve();
  });},Promise.resolve());
 }
 function loadApp(name,updateUrl){
- var url=appUrl(name);if(localMode){localStart(name);return Promise.resolve();}
+ var url=appUrl(name);if(active){window.dispatchEvent(new CustomEvent('studio:appwillchange',{detail:{app:active,next:name}}));}document.querySelectorAll('[data-studio-app-style]').forEach(function(n){n.remove();});document.querySelectorAll('[data-studio-app-script]').forEach(function(n){n.remove();});if(localMode){localStart(name);return Promise.resolve();}
  appMount.textContent='Loading '+name+'…';
  return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status+' loading '+url);return r.text();}).then(function(markup){
   var doc=new DOMParser().parseFromString(markup,'text/html');injectStyles(doc,new URL(url,location.href));
