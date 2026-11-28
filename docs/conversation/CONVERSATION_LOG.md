@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated:** 2026-11-28T07:53:33Z  
+**Last updated:** 2026-11-28T08:10:00Z
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -58,3 +58,15 @@
 - **Assistant action / repository changes:**
 - **Verification:**
 - **Open items / next step:**
+
+
+## 2026-11-28T08:10:00Z — New application shell and runtime architecture
+
+- **User direction (summary):** Begin implementation in the main repository. Keep the active root minimal: a logo asset and `index.html`; place shared general UI styling in the shared `header.html` fragment, with a separate `footer.html`. Put JavaScript in `.js/`; keep the gallery's dedicated stylesheet at `gallery/style.css`; place replaceable application body documents under `app/`; store PNG assets under `contents/`.
+- **Application loading:** Selecting the PCB Editor should load `app/pcb-editor.html` and replace the active application body while retaining the shared shell. The same shell should work from `file://`, a local HTTP server, and a hosted website.
+- **Database direction:** Design one shared browser-side asset/catalogue database that can be accessed by both the editor and gallery, with a stable schema, shared module, and persistence fallback suitable for local-file restrictions.
+- **Implementation plan:** Audit the preserved PCB Editor markup/controller and shared shell; build the minimal shell and shared fragments; add the application-body loader and navigation; implement a same-document shared database module; then adapt and integrate the preserved editor in controlled steps.
+- **Compatibility constraint discovered:** Standard browser security does not guarantee `fetch(file://...)` access to local HTML documents. HTTP mode can fetch and inject the HTML body. Local-file mode must use a browser-safe fallback (same-document embedded template or an isolated local document/iframe fallback) rather than claiming unrestricted local fetch works.
+- **Conversation completeness:** This entry records the requirements available in this conversation and the project context. It is not a verbatim export of unavailable historical chat messages; the prior reconstructed log remains explicitly labelled as such.
+- **Verification:** Preserved source files were fetched from `backup/github-original/`; no new application code or browser test has been run yet.
+- **Next:** Commit this architecture and implementation plan before creating the new shell files.
