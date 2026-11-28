@@ -1,58 +1,56 @@
-# Project Architecture — Sci-Fi Designer Studio
+# Project Architecture — Pre-Consolidation Source Review
 
-This document details the software architecture, design token system, graphics pipeline, and data lifecycle across Sci-Fi Designer Studio.
+## 1. GitHub snapshot structure
 
----
+The pre-consolidation GitHub project is preserved at `backup/github-original/`. Its application files are a flat root set:
+- `index.html` — Studio Hub.
+- `pcb-editor.html` + `pcb-editor.js`.
+- `line-generator.html` + `line-generator.js`.
+- `texture-generator.html` + `texture-generator.js`.
+- `texture-mode.html` + `texture-mode.js`.
 
-## 1. Unified Design Token System & Master Stylesheet (`shared.css`)
+Shared root modules:
+- `shared.css` — shared visual system.
+- `shared-header.html`, `shared-footer.html` — canonical fragments.
+- `shared-shell.js` — navigation, docs modal, and ZIP packaging.
+- `app-common.js` — geometry, trace helpers, PBR image operations, worker fallbacks.
+- `build.js` — injects header/footer fragments into five HTML files.
 
-All applications reference a single master stylesheet `shared.css`. The styling is namespaced and structured into:
+Other source areas:
+- `vendor/` — JSZip, RBush, Three.js.
+- `workers/` — app scanner and asset scanner.
+- `data/component-library.json` — component definitions.
+- `assets/` — component PNGs and background asset.
+- `scripts/` — asset and thumbnail scripts.
+- `public/`, `src/`, and Vite/React/Tailwind config — additional scaffolding whose role in the static app needs assessment.
 
-1. **Global Tokens (`:root`)**:
-   - Deep obsidian canvas: `--bg-deep: #0a0d14`
-   - Slate structural panels: `--bg-panel: #131824`, `--border-subtle: #1e2638`
-   - Precision accents: `--accent-copper: #d97706`, `--accent-gold: #f59e0b`, `--accent-cyan: #06b6d4`
-   - Technical typefaces: Clean sans for UI labels, `ui-monospace` with `font-variant-numeric: tabular-nums` for coordinates and dimensional inputs.
-2. **Standard Components**:
-   - Buttons (`.btn`, `.btn-primary`, `.btn-cyan`, `.btn-sm`)
-   - Forms & Steppers (`.form-input`, `.form-select`, `.form-range`)
-   - Segmented Controls (`.segmented-control`, `.segmented-btn`)
-   - Modal Dialogs (`.modal-overlay`, `.modal-card`, `.modal-header`, `.modal-body`)
-   - Floating Toolbars & Coordinate HUDs (`.floating-toolbar`, `.coord-hud`)
+## 2. Application responsibilities
 
----
+### PCB Editor
+The controller maintains a millimetre-based board state with outline, holes, components, buses, traces, layers, selection, and view state. It uses a canvas rendering pipeline, RBush spatial index, pointer/touch interactions, undo/redo, and JSZip-based MPCB import/export.
 
-## 2. Shared Shell & Build Injection Architecture
+### Line Generator
+A separate controller maintains a seeded procedural generator state. Its own PRNG drives line path generation; rendering supports line styles, branches/pairs, seamless wrap, styling, a 2×2 tile preview, and PNG export.
 
-### Zero-Fetch Runtime Contract
-Opening files locally via the `file://` protocol causes browsers to block asynchronous `fetch()` calls for HTML templates due to cross-origin security rules.
+### Texture Generator
+A separate asset-driven procedural surface tool. It manages theme, trace/via density, placed assets, line pairing, color styling, tile preview, and PNG export.
 
-To guarantee that each application works instantly out-of-the-box when double-clicked locally:
-1. `shared-header.html` and `shared-footer.html` exist as the single source of truth for navigation, branding, and status footers.
-2. `build.js` parses each application's HTML file and injects the header and footer between `<!-- INJECT_SHARED_HEADER -->` and `<!-- INJECT_SHARED_FOOTER -->` markers.
-3. At runtime, `shared-shell.js` inspects `window.location.pathname`, dynamically sets the `.active` link on the navigation bar, updates the tool status badge, and hooks up the global documentation modal and offline ZIP bundle exporter.
+### Texture Mode
+An image-based material workflow. It performs image blending and offset/edge processing, generates PBR canvases, and creates a Three.js viewport with triplanar-style material code, OBJ loading, and UV-related export operations.
 
----
+## 3. Shared runtime and build assumptions
 
-## 3. Graphics & Computation Engines
+The standalone pages use classic script tags and local relative paths. The root package also contains a Vite/React/Tailwind scaffold; the static pages do not appear to be React entry points. These two execution paths must be distinguished before any new architecture is selected.
 
-### 1. 2D Multi-Layer Canvas Engine (`pcb-editor.js`)
-- **Coordinate Space**: The board exists in physical millimeters ($mm$). A unified transformation pipeline (`mmToScreen` and `screenToMm`) translates between canvas screen pixels and physical dimensions based on current zoom and pan.
-- **Layer Stacking**:
-  - `Layer 1 (Reference)`: Imported raster concept image with adjustable alpha transparency.
-  - `Layer 2 (Outline)`: Closed vector polygon representing the physical FR4 PCB edge, with interactive anchor handles.
-  - `Layer 3 (Traces)`: 45°/90° orthogonal tracks, high-power rails, and multi-line bus arrays.
-  - `Layer 4 (Components)`: SMT and through-hole component models with solder pads and pin 1 markers.
-  - `Layer 5 (Silkscreen)`: White reference designator lettering (U1, R1, C1) and board telemetry markings.
-- **Spatial Indexing**: `RBush` 2D R-Tree structure indices all placed components. Bounded collision checking runs in $O(\log n)$ time, ensuring that flocking and scatter operations never freeze the main thread.
+The documented intent is local/offline use. Actual source inspection found runtime fetch operations for component data and ZIP packaging, so full `file://` support must be verified rather than assumed.
 
-### 2. Procedural Circuit Line Engine (`line-generator.js`)
-- Uses a deterministic seed-based pseudorandom generator.
-- Bounded grid walk algorithms step forward, bend at 45°/90° angles, and spawn secondary branches.
-- Toroidal edge wrapping calculates coordinate modular overflow (`x % size`, `y % size`) and splits boundary-crossing vectors into continuous paired segments on opposing edges.
+## 4. Known implementation risks
 
-### 3. WebGL Triplanar Shader & UV Baker (`texture-mode.js`)
-- Real-time WebGL rendering powered by bundled `Three.js`.
-- **Intelligent Triplanar Mapping**: A custom GLSL shader samples the texture along the world-space $X$, $Y$, and $Z$ axes simultaneously, blending them weighted by the absolute surface normal:
-  $$\text{weight} = \frac{|\vec{N}|}{\sum |\vec{N}_i|}$$
-- **UV Baking**: An offscreen render-to-texture pass renders the triplanar projection into the mesh's 2D UV layout, allowing users to bake seamless materials directly into imported 3D models.
+- PCB component data parsing expects an object with a `components` field, while the current JSON file is an array.
+- The PCB editor redraws the entire canvas continuously via `requestAnimationFrame`.
+- The hub and ZIP exporter use runtime fetch operations.
+- Texture Mode starts a WebGL viewport as part of initialization; startup and idle GPU costs need measurement.
+- The UV baking implementation needs a mesh/UV correctness review before relying on its export claims.
+- Historical docs contain architecture and testing claims that do not fully match the source.
+
+This document records the pre-rebuild architecture only. It is not an approved architecture for the redesigned application.
