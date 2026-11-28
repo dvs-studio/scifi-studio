@@ -89,7 +89,7 @@ Finish preserving both original project versions and their Markdown source mater
 
 ## 10. Approved redesign direction — latest user decisions
 
-**Last updated:** 2026-11-28T08:18:00Z
+**Last updated:** 2026-11-28T13:28:00Z
 This section supersedes older statements above that say the rebuild direction is unapproved. The redesign direction below has been discussed and is the current working specification; do not treat unmentioned details as approved.
 
 ### Product goal
@@ -207,3 +207,24 @@ The minimal shell, logo, shared header/footer, loader, shared database and bridg
 
 ### Next action
 Run the shell in a browser through both local HTTP and `file://`, fix observed integration issues, migrate PNGs, then continue with the editor redesign. Do not claim runtime compatibility until those checks pass.
+
+
+## 14. Corrective rebuild direction — 2026-11-28T13:28:00Z
+
+The initial active PCB Editor was a port of the legacy implementation. That was the wrong interpretation of the request. It is not the new app. The approved correction is to author a new application using the old projects only as conceptual references for capabilities and data requirements.
+
+**Hard rule:** Do not transplant the legacy PCB page HTML, its CSS, its controller, or its shared shell into the new active application. Preserve them under `backup/` only. New application markup, styles, modules, interaction flow, and rendering code must be original.
+
+The user-approved file layout remains:
+- root `index.html`, logo asset, `header.html`, `footer.html`;
+- shared general UI CSS embedded in `header.html`;
+- JavaScript modules under `.js/`;
+- replaceable page/body documents under `app/`;
+- gallery-specific `gallery/style.css`;
+- PNG and other image content under `contents/`.
+
+The new editor starts as a fresh responsive design workspace: a compact tool shelf, layer dock, central board/canvas stage, and contextual inspector. Board and seamless modes, the agreed layer concepts, procedural artwork, shared component/gallery database, and PNG/project export are product requirements; they are not reasons to reproduce the old layout.
+
+The runtime remains dual-mode: HTTP/local/hosted uses fetched HTML to replace the app mount; `file://` uses a local-frame fallback because local-file fetching is browser-restricted. Database access must be shared between the shell, editor, and gallery, including the frame bridge.
+
+The prior initial-port implementation is superseded. Only features newly implemented and checked in this rebuild may be labelled active. Historical files stay preserved in backups.
