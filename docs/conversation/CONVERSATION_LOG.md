@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated:** 2026-11-28T08:10:00Z
+**Last updated:** 2026-11-28T08:18:00Z
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -70,3 +70,15 @@
 - **Conversation completeness:** This entry records the requirements available in this conversation and the project context. It is not a verbatim export of unavailable historical chat messages; the prior reconstructed log remains explicitly labelled as such.
 - **Verification:** Preserved source files were fetched from `backup/github-original/`; no new application code or browser test has been run yet.
 - **Next:** Commit this architecture and implementation plan before creating the new shell files.
+
+
+## 2026-11-28T08:18:00Z — Initial shell implementation
+
+- **User request / decision:** Begin the rebuild using a minimal root, shared header/footer, JavaScript under `.js/`, replaceable app documents under `app/`, gallery-only `gallery/style.css`, PNG destination `contents/`, and one database shared by the PCB Editor and gallery. The editor app document should replace the body mount when selected and support `file://`, local HTTP, and hosted use.
+- **Plan committed first:** Updated the handover and implementation plan before creating application files. The plan specifies the HTTP fetch/injection route and a local-file iframe fallback because strict browser file-origin rules do not guarantee local HTML fetch.
+- **Files created:** `index.html`, `logo.svg`, `header.html`, `footer.html`, `.js/app-loader.js`, `.js/database.js`, `.js/database-seed.js`, `.js/database-bridge.js`, `.js/shared-shell.js`, `.js/app-common.js`, `.js/apps/pcb-editor.js`, `.js/apps/gallery.js`, `.js/vendor/jszip.min.js`, `.js/vendor/rbush.min.js`, `app/pcb-editor.html`, `app/gallery.html`, `gallery/style.css`, and `contents/database.json`.
+- **Source used:** PCB Editor markup/controller, shared CSS/header/footer/shell, common utilities, JSZip, RBush, and the component catalogue were copied from the preserved `backup/github-original/` snapshot. The legacy controller's catalogue loading was redirected to the shared database API; its render loop now stops when its body is removed.
+- **Database:** Shared version-1 API with IndexedDB preference, guarded localStorage/memory fallback, soft-delete/restore, and JSON import/export. The initial catalogue seed contains 12 component metadata records. PNG records are currently empty; binary PNG migration into `contents/` remains outstanding.
+- **Checks:** JavaScript syntax parsing passed for the loader, database, bridge, shared shell, common utilities, PCB controller, gallery controller, and both vendor scripts. The database JSON parsed and contains 12 component records. Static checks confirmed the PCB body document has its workspace and six migrated script references, no legacy root script references, and the header embeds CSS and has top-level local navigation.
+- **Not tested:** No real browser session, mobile/touch check, local-file browser check, HTTP server run, IndexedDB persistence test, MPCB round-trip, or visual regression has been performed. Static syntax checks are not runtime verification.
+- **Next:** Verify loader behaviour in browsers; migrate referenced PNGs into `contents/`; test the component drawer and gallery against the shared DB; then adapt the PCB controller to the approved new layer/geometry design.
