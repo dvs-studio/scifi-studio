@@ -102,6 +102,17 @@ jobs:
               destination.parent.mkdir(parents=True, exist_ok=True)
               shutil.copy2(source, destination)
 
+          # Remove only the incorrectly nested copies created by the first run.
+          # The correctly placed files above are now stored directly under backup/.
+          for legacy in (
+              backup / "backup" / "assistant-original",
+              backup / "backup" / "user-source-bundle",
+          ):
+              shutil.rmtree(legacy, ignore_errors=True)
+          legacy_parent = backup / "backup"
+          if legacy_parent.exists() and not any(legacy_parent.iterdir()):
+              legacy_parent.rmdir()
+
           print(f"Extracted {extracted} archive files; {collisions} filename collisions preserved separately.")
           PY
 
