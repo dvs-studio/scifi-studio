@@ -1,0 +1,6 @@
+{
+  "name": "Sci-Fi Designer Studio",
+  "description": "Professional offline workstation for 2D PCB composition, procedural circuit lines, asset-driven textures, and seamless 3D PBR materials.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

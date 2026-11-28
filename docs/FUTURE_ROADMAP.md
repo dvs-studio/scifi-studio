@@ -1,37 +1,30 @@
-# Future Development Roadmap — Sci-Fi Designer Studio
+# Future Roadmap — Rebuild Preparation
 
-This document defines planned upcoming development phases for subsequent engineering agents.
+## Phase 0 — Preserve and reconcile originals (current)
+- Preserve the pre-consolidation GitHub tree under `backup/github-original/`.
+- Mirror the assistant-generated ZIP snapshots and user-provided source bundle into their own backup folders.
+- Preserve historical conversation-origin Markdown, agentic handovers, prompts, and technical references without silently rewriting them.
+- Maintain one central agentic handover and an explicit source index.
 
----
+## Phase 1 — Understand the existing project
+- Review all four apps, shared utilities, workers, assets, vendor libraries, build scripts, data formats, and historical requirements.
+- Identify actual capabilities, duplicated systems, dead scaffolding, bugs, and unverified claims.
+- Do not begin implementation or choose a new framework during this phase.
 
-## Current Status: Phase 1 (Completed)
-- **Application 1**: PCB Editor & MPCB Studio (`pcb-editor.html`)
-- **Application 2**: Circuit Line Generator (`line-generator.html`)
-- **Application 3**: Texture Generator (`texture-generator.html`)
-- **Application 4**: Texture Mode (`texture-mode.html`)
-- **Studio Hub**: Application Launcher & Workspace (`index.html`)
-- **Shared Foundation**: `shared.css`, `shared-shell.js`, `app-common.js`, `build.js`
+## Phase 2 — Discuss the new product direction with Victory
+- Establish the new purpose and boundaries of the application.
+- Discuss each app's role, whether tools remain separate or become one workspace, and what should be retained, simplified, replaced, or retired.
+- Confirm user workflows, target devices, project data, file formats, and export needs.
+- Record decisions only after Victory approves them.
 
----
+## Phase 3 — Produce an approved implementation plan
+- Define the architecture, app boundaries, shared systems, rendering strategy, data model, library choices, testing plan, and migration strategy.
+- Identify dependencies and performance budgets before implementation.
+- Keep the remaining JS Placement editors as a separate deferred workstream unless Victory explicitly changes that scope.
 
-## Phase 2 — Remaining JS Placement Editors
+## Phase 4 — Rebuild in approved increments
+- Implement only the agreed plan, one coherent milestone at a time.
+- Maintain full handover, feature status, changelog, and testing records after each milestone.
 
-> [!IMPORTANT]
-> This phase is reserved for the future integration, repair, completion, and improvement of the remaining JS Placement editors. Future coding agents MUST NOT discard, overwrite, or replace existing JS Placement work or the Phase 1 applications when executing this phase.
-
-### Objectives of Phase 2
-1. **Integration of Specialized Placement Tools**:
-   - Integrate modular placement tools for high-density surface-mount packaging, cable harness wire-routing, and multi-board panelization arrays.
-   - Preserve existing placement algorithms, pad definitions, and geometry calculators.
-2. **Shared Foundation Compatibility**:
-   - Adapt each incoming JS Placement editor to use `shared.css` design tokens and the canonical shared header and footer.
-   - Expose each editor as an independent standalone HTML application in the root folder.
-   - Register new editors in `workers/app-scanner.worker.js` and provide root `[name].png` thumbnail previews.
-3. **Unified Component & MPCB Interoperability**:
-   - Ensure all placement editors share `data/component-library.json` so footprints, pinouts, and 3D Blender asset references remain synchronized across tools.
-   - Maintain compatibility with the MPCB project archive format (`manifest.json` and 2D `.obj` meshes).
-
-### Guidelines for Future Agents Executing Phase 2
-- Review `docs/AGENTIC_HANDOVER.md` and `docs/DATA_FORMATS.md` before making architectural modifications.
-- Do not introduce external CDN dependencies; bundle all required scripts in `/vendor`.
-- Update `docs/FEATURE_STATUS.md` and `docs/CHANGELOG.md` upon completing each editor.
+## Deferred work
+The remaining JS Placement editors and their related source, prompts, assets, schemas, and requirements must be preserved. They are not part of the current consolidation or redesign-discussion phase.

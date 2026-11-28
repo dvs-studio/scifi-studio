@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Texture Mode (Image PBR & 3D UV) — Sci-Fi Designer Studio</title>
+  <meta name="description" content="Image-only infinite canvas blending, PBR material synthesis, 3D triplanar viewport, and UV texture baking.">
+  <link rel="stylesheet" href="shared.css">
+</head>
+<body>
+  <div class="studio-shell">
+    <!-- INJECT_SHARED_HEADER -->
+<header class="studio-header">
+  <div class="studio-brand">
+    <a href="index.html" class="studio-brand-link" style="display: flex; align-items: center; gap: 8px;">
+      <svg class="studio-brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <rect x="2" y="2" width="20" height="20" rx="3"></rect>
+        <path d="M7 2v4M17 2v4M2 7h4M2 17h4M22 7h-4M22 17h-4M7 22v-4M17 22v-4"></path>
+        <circle cx="12" cy="12" r="3"></circle>
+      </svg>
+      <span>Sci-Fi Designer Studio</span>
+    </a>
+    <span class="app-kicker" id="current-app-badge">Workstation</span>
+  </div>
+
+  <nav class="studio-nav" aria-label="Studio Applications">
+    <a href="index.html" class="nav-link" data-app="index">Studio Hub</a>
+    <a href="pcb-editor.html" class="nav-link" data-app="pcb-editor">PCB Editor</a>
+    <a href="line-generator.html" class="nav-link" data-app="line-generator">Line Generator</a>
+    <a href="texture-generator.html" class="nav-link" data-app="texture-generator">Texture Generator</a>
+    <a href="texture-mode.html" class="nav-link" data-app="texture-mode">Texture Mode (PBR 3D)</a>
+  </nav>
+
+  <div class="studio-header-actions">
+    <button class="btn btn-sm" id="btn-open-docs" title="View Handover Documentation & Architecture">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1-2.5-2.5Z"></path><path d="M6 6h10M6 10h10"></path></svg>
+      <span>Docs</span>
+    </button>
+    <button class="btn btn-sm btn-primary" id="btn-download-studio-zip" title="Package & Download Entire Offline Suite (.zip)">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+      <span>Studio ZIP</span>
+    </button>
+  </div>
+</header>
+<!-- /INJECT_SHARED_HEADER -->
+
+    <!-- Main Workspace -->
+    <div class="studio-workspace">
+      <!-- Left Sidebar: Image Blend & PBR Controls -->
+      <aside class="tool-sidebar">
+        <!-- Image Inputs & Presets -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Source Image Input</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-muted); margin-bottom: 8px;">
+            Texture Mode operates strictly on images for seamless blending and PBR map extraction.
+          </p>
+          <div class="form-group">
+            <label class="btn btn-sm btn-cyan" style="width: 100%; cursor: pointer; justify-content: center;">
+              <span>Upload Source Image (PNG/JPG)</span>
+              <input type="file" id="input-source-image" accept="image/*" style="display: none;">
+            </label>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Built-in Material Patches</span></div>
+            <select class="form-select" id="select-patch">
+              <option value="sci_fi_hull">Sci-Fi Plated Hull</option>
+              <option value="brushed_copper">Brushed Copper Electronic</option>
+              <option value="hex_carbon">Hexagonal Carbon Grid</option>
+              <option value="circuit_substrate">Silicon Wafer Substrate</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Seamless Blending & Offset Parameters -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title" style="color: var(--accent-gold);">Seamless Edge Blending & Offset</span>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Edge Blend Feather</span><span class="slider-val" id="val-blend-feather">25%</span></div>
+            <input type="range" class="form-range" id="param-blend-feather" min="5" max="50" value="25">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Mirror Symmetry</span></div>
+            <select class="form-select" id="param-symmetry">
+              <option value="none">Toroidal Overlap</option>
+              <option value="mirror_x">Mirror Horizontal</option>
+              <option value="mirror_xy">Mirror Quad (Seamless)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Texture Repeat Scale</span><span class="slider-val" id="val-tex-scale">2.0x</span></div>
+            <input type="range" class="form-range" id="param-tex-scale" min="1.0" max="6.0" step="0.5" value="2.0">
+          </div>
+
+          <!-- Offset Dialogue & Edge Blur -->
+          <div style="margin-top: 10px; padding: 8px; background: var(--bg-input); border-radius: 4px; border: 1px solid var(--border-subtle);">
+            <div style="font-size: 11px; font-weight: 600; color: var(--accent-cyan); margin-bottom: 6px; display: flex; justify-content: space-between;">
+              <span>Seamless Offset & Edge Blur</span>
+            </div>
+            <div class="form-group" style="margin-bottom: 6px;">
+              <div class="form-label"><span style="font-size: 10px;">Offset X (Wrap)</span><span class="slider-val" id="val-offset-x">0 px</span></div>
+              <input type="range" class="form-range" id="param-offset-x" min="-300" max="300" value="0">
+            </div>
+            <div class="form-group" style="margin-bottom: 6px;">
+              <div class="form-label"><span style="font-size: 10px;">Offset Y (Wrap)</span><span class="slider-val" id="val-offset-y">0 px</span></div>
+              <input type="range" class="form-range" id="param-offset-y" min="-300" max="300" value="0">
+            </div>
+            <div class="form-group" style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px;">
+              <label style="display: flex; align-items: center; gap: 6px; font-size: 11px; cursor: pointer;">
+                <input type="checkbox" id="check-edge-blur" checked style="accent-color: var(--accent-cyan);">
+                <span>Edge Blur on Seam</span>
+              </label>
+              <span class="slider-val" id="val-blur-radius" style="font-size: 10px;">8 px</span>
+            </div>
+            <div class="form-group" style="margin-bottom: 8px;">
+              <input type="range" class="form-range" id="param-blur-radius" min="2" max="24" value="8">
+            </div>
+            <button class="btn btn-sm btn-cyan" id="btn-apply-offset" style="width: 100%; justify-content: center;">Apply Offset & Blur</button>
+          </div>
+        </div>
+
+        <!-- Chromium Connection Traces & Glowing Conduits (Texture Mode Only) -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title" style="color: var(--accent-cyan);">Chromium Traces & Glow Conduits</span>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Graphic Trace Effect</span></div>
+            <select class="form-select" id="select-chrome-mode">
+              <option value="none">None (Base Image Only)</option>
+              <option value="chromium" selected>Polished Chromium Traces</option>
+              <option value="conduits">Illuminated Glowing Conduits</option>
+              <option value="hybrid">Chromium + Inline Core Glow</option>
+            </select>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+            <div>
+              <div class="form-label">Chromium Specular</div>
+              <input type="color" class="form-input" id="color-chrome-base" value="#e2e8f0" style="height: 32px; padding: 2px;">
+            </div>
+            <div>
+              <div class="form-label">Accent Conductor</div>
+              <input type="color" class="form-input" id="color-chrome-accent" value="#38bdf8" style="height: 32px; padding: 2px;">
+            </div>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;" class="form-group">
+            <div>
+              <div class="form-label">Inline Core Glow</div>
+              <input type="color" class="form-input" id="color-chrome-glow" value="#22d3ee" style="height: 32px; padding: 2px;">
+            </div>
+            <div>
+              <div class="form-label"><span>Glow Radius</span><span class="slider-val" id="val-chrome-glow">10 px</span></div>
+              <input type="range" class="form-range" id="param-chrome-glow" min="0" max="25" value="10" style="margin-top: 6px;">
+            </div>
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Chromium Metallic Lustre</span><span class="slider-val" id="val-chrome-lustre">1.8x</span></div>
+            <input type="range" class="form-range" id="param-chrome-lustre" min="0.5" max="3.0" step="0.1" value="1.8">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Trace Density</span><span class="slider-val" id="val-chrome-density">36 Traces</span></div>
+            <input type="range" class="form-range" id="param-chrome-density" min="8" max="72" value="36">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Interconnect Routing Style</span></div>
+            <select class="form-select" id="select-chrome-routing">
+              <option value="ortho45" selected>45° Chamfered Interconnects</option>
+              <option value="bus_array">Multi-Conductor Bus Trunk</option>
+              <option value="ortho90">Strict 90° Micro-Grid</option>
+            </select>
+          </div>
+          <div style="display: flex; gap: 6px; margin-top: 8px;">
+            <button class="btn btn-sm btn-cyan" id="btn-regen-chrome" style="flex: 1; justify-content: center;">Synthesize Traces</button>
+            <button class="btn btn-sm" id="btn-toggle-chrome-only" title="Toggle between blending over background or showing traces only">Traces Only</button>
+          </div>
+        </div>
+
+        <!-- Expanded PBR Material Map Parameters -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Expanded PBR Map Synthesis</span>
+          </div>
+          <!-- Displacement / Height -->
+          <div class="form-group">
+            <div class="form-label"><span>Displacement Contrast</span><span class="slider-val" id="val-pbr-disp">1.0x</span></div>
+            <input type="range" class="form-range" id="param-pbr-disp" min="0.2" max="3.0" step="0.1" value="1.0">
+          </div>
+          <div class="form-group" style="display: flex; align-items: center; gap: 8px;">
+            <input type="checkbox" id="param-disp-invert" style="accent-color: var(--accent-cyan);">
+            <label for="param-disp-invert" style="font-size: 11px; color: var(--text-secondary); cursor: pointer;">Invert Displacement Map</label>
+          </div>
+
+          <!-- Bump & Normal Map -->
+          <div class="form-group">
+            <div class="form-label"><span>Bump / Normal Depth</span><span class="slider-val" id="val-pbr-bump">2.5x</span></div>
+            <input type="range" class="form-range" id="param-pbr-bump" min="0.5" max="5.0" step="0.1" value="2.5">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Normal Smoothness</span><span class="slider-val" id="val-pbr-norm-smooth">1 px</span></div>
+            <input type="range" class="form-range" id="param-pbr-norm-smooth" min="1" max="5" step="1" value="1">
+          </div>
+
+          <!-- Roughness -->
+          <div class="form-group">
+            <div class="form-label"><span>Roughness Base</span><span class="slider-val" id="val-pbr-rough">0.40</span></div>
+            <input type="range" class="form-range" id="param-pbr-rough" min="0.05" max="1.0" step="0.05" value="0.40">
+          </div>
+          <div class="form-group">
+            <div class="form-label"><span>Roughness Contrast</span><span class="slider-val" id="val-pbr-rough-contrast">1.0x</span></div>
+            <input type="range" class="form-range" id="param-pbr-rough-contrast" min="0.2" max="3.0" step="0.1" value="1.0">
+          </div>
+
+          <!-- Metallic -->
+          <div class="form-group">
+            <div class="form-label"><span>Metallic Threshold</span><span class="slider-val" id="val-pbr-metal">120</span></div>
+            <input type="range" class="form-range" id="param-pbr-metal" min="20" max="230" value="120">
+          </div>
+
+          <!-- Ambient Occlusion (AO) -->
+          <div class="form-group">
+            <div class="form-label"><span>Ambient Occlusion (AO)</span><span class="slider-val" id="val-pbr-ao">0.60</span></div>
+            <input type="range" class="form-range" id="param-pbr-ao" min="0.0" max="1.0" step="0.05" value="0.60">
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center: Infinite 2D Blend Canvas OR 3D Viewport Toggle -->
+      <main class="canvas-viewport" id="viewport-container" style="flex-direction: column;">
+        <div class="floating-toolbar">
+          <div class="segmented-control">
+            <button class="segmented-btn active" id="view-mode-2d">2D Infinite Canvas</button>
+            <button class="segmented-btn" id="view-mode-3d">3D Model Viewport</button>
+          </div>
+          <div style="width: 1px; height: 16px; background: var(--border-subtle);"></div>
+          
+          <div id="controls-2d-toolbar" style="display: flex; align-items: center; gap: 6px;">
+            <button class="btn btn-sm" id="btn-zoom-in-2d" title="Zoom In">+</button>
+            <button class="btn btn-sm" id="btn-zoom-out-2d" title="Zoom Out">-</button>
+            <button class="btn btn-sm" id="btn-reset-view-2d" title="Reset Canvas View">Reset View</button>
+            <span style="font-size: 11px; color: var(--text-muted); margin-left: 4px;">Touch: 1-Finger Pan · Pinch Zoom</span>
+          </div>
+
+          <div id="controls-3d-toolbar" style="display: none; align-items: center; gap: 6px;">
+            <span style="font-size: 11px; color: var(--text-muted);">Model:</span>
+            <select class="form-select" id="select-3d-primitive" style="width: 90px; padding: 2px 4px; font-size: 11px;">
+              <option value="cube" selected>Cube</option>
+              <option value="plane">Plane</option>
+              <option value="sphere">Sphere</option>
+            </select>
+            <label class="btn btn-sm" style="cursor: pointer;">
+              <span>Load OBJ</span>
+              <input type="file" id="input-custom-obj" accept=".obj" style="display: none;">
+            </label>
+            <button class="btn btn-sm btn-cyan" id="btn-bake-uv" title="Bake Triplanar Texture to Model UVs">Bake to UV</button>
+            <button class="btn btn-sm" id="btn-reset-3d-cam" title="Reset 3D Camera">Reset Cam</button>
+            <span style="font-size: 11px; color: var(--text-muted); margin-left: 4px;">Touch: 1-Finger Orbit · 2-Finger Pan/Zoom</span>
+          </div>
+        </div>
+
+        <!-- 2D Infinite Canvas Wrapper -->
+        <div id="wrapper-2d" style="width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; position: relative; overflow: hidden;">
+          <div id="infinite-canvas-transform" style="transform-origin: 0 0; position: absolute; left: 50%; top: 50%;">
+            <canvas id="blend-canvas" width="600" height="600" style="box-shadow: 0 8px 32px rgba(0,0,0,0.8); border: 1px solid var(--border-subtle); display: block;"></canvas>
+          </div>
+          <div class="coord-hud" id="blend-hud">Seamless Tile: 600 × 600 px · Infinite Touch & Mouse Pan Active</div>
+        </div>
+
+        <!-- 3D WebGL Viewport Container -->
+        <div id="wrapper-3d" style="width: 100%; height: 100%; display: none; position: relative; touch-action: none;">
+          <div id="webgl-canvas-mount" style="width: 100%; height: 100%; touch-action: none;"></div>
+          <div class="coord-hud" id="hud-3d">
+            Projection: <span style="color: var(--accent-cyan);">Intelligent Triplanar / Box Mapping</span> · HDRI: <span style="color: var(--accent-gold);">background.bg</span>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Sidebar: PBR Maps & Export Suffixes -->
+      <aside class="properties-sidebar">
+        <!-- PBR Maps Previews -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">Extracted PBR Maps (6 Channels)</span>
+          </div>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <div style="text-align: center;">
+              <span style="font-size: 10px; color: var(--text-muted);">Diffuse Color</span>
+              <canvas id="preview-diffuse" width="120" height="120" style="width: 100%; border: 1px solid var(--border-subtle); border-radius: 4px; margin-top: 2px;"></canvas>
+              <button class="btn btn-sm" id="btn-dl-diffuse" style="width: 100%; font-size: 10px; margin-top: 4px;">_diffuse.png</button>
+            </div>
+            <div style="text-align: center;">
+              <span style="font-size: 10px; color: var(--text-muted);">Normal Map</span>
+              <canvas id="preview-normal" width="120" height="120" style="width: 100%; border: 1px solid var(--border-subtle); border-radius: 4px; margin-top: 2px;"></canvas>
+              <button class="btn btn-sm" id="btn-dl-normal" style="width: 100%; font-size: 10px; margin-top: 4px;">_normal.png</button>
+            </div>
+            <div style="text-align: center;">
+              <span style="font-size: 10px; color: var(--text-muted);">Displacement / Bump</span>
+              <canvas id="preview-height" width="120" height="120" style="width: 100%; border: 1px solid var(--border-subtle); border-radius: 4px; margin-top: 2px;"></canvas>
+              <button class="btn btn-sm" id="btn-dl-bump" style="width: 100%; font-size: 10px; margin-top: 4px;">_bump.png</button>
+            </div>
+            <div style="text-align: center;">
+              <span style="font-size: 10px; color: var(--text-muted);">Metallic Map</span>
+              <canvas id="preview-metallic" width="120" height="120" style="width: 100%; border: 1px solid var(--border-subtle); border-radius: 4px; margin-top: 2px;"></canvas>
+              <button class="btn btn-sm" id="btn-dl-metallic" style="width: 100%; font-size: 10px; margin-top: 4px;">_metallic.png</button>
+            </div>
+            <div style="text-align: center;">
+              <span style="font-size: 10px; color: var(--text-muted);">Roughness Map</span>
+              <canvas id="preview-roughness" width="120" height="120" style="width: 100%; border: 1px solid var(--border-subtle); border-radius: 4px; margin-top: 2px;"></canvas>
+              <button class="btn btn-sm" id="btn-dl-roughness" style="width: 100%; font-size: 10px; margin-top: 4px;">_roughness.png</button>
+            </div>
+            <div style="text-align: center;">
+              <span style="font-size: 10px; color: var(--text-muted);">Ambient Occlusion</span>
+              <canvas id="preview-ao" width="120" height="120" style="width: 100%; border: 1px solid var(--border-subtle); border-radius: 4px; margin-top: 2px;"></canvas>
+              <button class="btn btn-sm" id="btn-dl-ao" style="width: 100%; font-size: 10px; margin-top: 4px;">_ao.png</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- UV Baking Status -->
+        <div class="panel-section">
+          <div class="panel-header">
+            <span class="panel-title">UV Baking Engine</span>
+          </div>
+          <div id="baking-status-card" style="padding: 8px; background: var(--bg-input); border-radius: 4px; border: 1px solid var(--border-subtle); font-size: 11px;">
+            <p style="color: var(--text-secondary); margin-bottom: 4px;">Status: <span id="label-uv-status" style="color: var(--accent-emerald);">Ready for Projection</span></p>
+            <p style="color: var(--text-muted);">Triplanar box mapping projects seamlessly onto any 3D model. Click "Bake to UV" to fix the texture permanently to the mesh.</p>
+          </div>
+        </div>
+
+        <!-- Bundle Export -->
+        <div class="panel-section" style="background-color: var(--bg-deep); border-top: 1px solid var(--border-active);">
+          <div class="panel-header">
+            <span class="panel-title" style="color: var(--accent-gold);">Export Complete PBR Bundle</span>
+          </div>
+          <p style="font-size: 11px; color: var(--text-secondary); margin-bottom: 10px;">
+            Downloads a single ZIP package containing all maps with standard suffixes (<code>_diffuse</code>, <code>_normal</code>, <code>_bump</code>, <code>_displacement</code>, <code>_metallic</code>, <code>_roughness</code>, <code>_ao</code>, <code>_baked_uv</code>).
+          </p>
+          <button class="btn btn-primary" id="btn-export-pbr-zip" style="width: 100%;">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+            <span>Download PBR Bundle (.zip)</span>
+          </button>
+        </div>
+      </aside>
+    </div>
+
+    <!-- INJECT_SHARED_FOOTER -->
+<footer class="studio-footer">
+  <div class="footer-left">
+    <span>Sci-Fi Designer Studio <strong style="color: var(--text-primary);">v1.0.0</strong></span>
+    <span style="color: var(--border-active);">|</span>
+    <span id="footer-active-tool">Workbench: Ready</span>
+  </div>
+
+  <div class="footer-center">
+    <span>Shortcuts: <kbd style="background: var(--bg-panel); padding: 1px 4px; border-radius: 3px; border: 1px solid var(--border-subtle);">Space + Drag</kbd> Pan · <kbd style="background: var(--bg-panel); padding: 1px 4px; border-radius: 3px; border: 1px solid var(--border-subtle);">Scroll</kbd> Zoom · <kbd style="background: var(--bg-panel); padding: 1px 4px; border-radius: 3px; border: 1px solid var(--border-subtle);">G</kbd> Grid Snap</span>
+  </div>
+
+  <div class="footer-right">
+    <span class="status-label">STATUS: <span class="status-nominal" id="studio-status-indicator">● NOMINAL</span></span>
+  </div>
+</footer>
+<!-- /INJECT_SHARED_FOOTER -->
+  </div>
+
+  <script src="vendor/jszip.min.js"></script>
+  <script src="vendor/three.min.js"></script>
+  <script src="app-common.js"></script>
+  <script src="shared-shell.js"></script>
+  <script src="texture-mode.js"></script>
+</body>
+</html>

@@ -1,134 +1,85 @@
-# AGENTIC HANDOVER — SCI-FI DESIGNER STUDIO
+# SCI-FI DESIGNER STUDIO — CENTRAL AGENTIC HANDOVER
 
-**Document Status:** Current & Authoritative  
-**Last Updated:** Phase 1 Final Delivery  
-**Target Audience:** Future AI Coding Agents, Engineers, and Maintainers
+**Status:** Consolidation baseline; rebuild direction not yet approved.  
+**Owner:** Victory Ukpong.  
+**Repository:** `dvs-studio/scifi-studio`.  
+**This is the single authoritative handover for future AI agents and human contributors.**
 
----
+## 1. Mandatory first-read protocol
 
-## 1. Executive Summary
+Before changing any project file:
 
-Sci-Fi Designer Studio is a complete, four-application visual electronic design suite built for local desktop, `file://`, and static HTTP environments. It produces 2D PCB compositions, procedural circuit lines, asset-driven PCB textures, and seamless 3D PBR materials with zero external network dependencies.
+1. Read this document completely.
+2. Read `docs/SOURCE_RECONCILIATION.md`, `docs/PROJECT_ARCHITECTURE.md`, `docs/FEATURE_STATUS.md`, `docs/FUTURE_ROADMAP.md`, and `docs/ORIGINAL_DOCUMENTS_INDEX.md`.
+3. Inspect the actual source files for the area being discussed. Documentation is historical evidence, not proof that a feature works.
+4. Identify which source version a claim refers to: GitHub original, assistant-generated package, Claude-era export, or Grok-era export.
+5. Do not silently merge incompatible designs, schemas, algorithms, or file layouts.
+6. Do not start the redesign or implementation until Victory has discussed and approved the new direction.
 
-All four applications share a unified dark CAD workstation design system (`shared.css`), canonical header/footer fragments injected at build time via `build.js`, and shared utilities (`app-common.js`, `shared-shell.js`).
+After every meaningful work session, update this handover, feature status, roadmap, and consolidation/change log. Record exact files changed, checks actually run, results, known limitations, and remaining work. Never mark a feature verified merely because an older Markdown file says it passed.
 
----
+## 2. Current phase and intent
 
-## 2. Directory & Architecture Map
+The immediate task is to consolidate and preserve the existing project versions in GitHub, understand the complete history and current code, and then discuss a new direction.
 
-```
-/
-├── index.html                  # Studio Hub & App Launcher (WebWorker indexer)
-├── pcb-editor.html             # Application 1: PCB 2D Editor & Blender MPCB Studio
-├── line-generator.html         # Application 2: Circuit Line Generator (Seamless Wrap)
-├── texture-generator.html      # Application 3: Fake PCB Texture Generator (Draggable Assets)
-├── texture-mode.html           # Application 4: Image PBR & 3D Triplanar UV Baker
-├── shared-header.html          # Canonical shared header fragment
-├── shared-footer.html          # Canonical shared footer fragment
-├── shared.css                  # Master shared stylesheet & dark CAD tokens
-├── shared-shell.js             # Shell navigation, docs modal, and ZIP bundle exporter
-├── app-common.js               # Shared geometry, bus generator, PBR filters, worker fallbacks
-├── pcb-editor.js               # Application 1 controller & multi-layer canvas
-├── line-generator.js           # Application 2 controller & procedural generator
-├── texture-generator.js        # Application 3 controller & procedural renderer
-├── texture-mode.js             # Application 4 controller & 3D triplanar WebGL engine
-├── build.js                    # Ingestion script for shared fragments
-├── package.json                # Local dev server & build scripts
-├── pcb-editor.png              # Root thumbnail for App 1
-├── line-generator.png          # Root thumbnail for App 2
-├── texture-generator.png       # Root thumbnail for App 3
-├── texture-mode.png            # Root thumbnail for App 4
-├── vendor/                     # Self-contained bundled libraries
-│   ├── jszip.min.js           # ZIP archive creation/reading
-│   ├── rbush.min.js           # 2D R-Tree spatial indexing for collision avoidance
-│   └── three.min.js           # WebGL 3D renderer for triplanar shading & UV baking
-├── workers/
-│   ├── app-scanner.worker.js   # Scans root HTML (excludes index.html, pairs [name].png)
-│   └── asset-scanner.worker.js # Indexes component library PNGs & models
-├── data/
-│   └── component-library.json  # Comprehensive ICs, QFP, BGA, passives, and cores
-├── assets/
-│   ├── icons/background.bg     # Equirectangular studio reflection environment map (JPEG)
-│   ├── components/
-│   └── textures/
-└── docs/                       # Permanent Multi-Agent Handover Suite
-    ├── README.md
-    ├── AGENTIC_HANDOVER.md
-    ├── PROJECT_ARCHITECTURE.md
-    ├── API_REFERENCE.md
-    ├── FEATURE_STATUS.md
-    ├── CHANGELOG.md
-    ├── TESTING.md
-    ├── LIBRARIES_AND_LICENSES.md
-    ├── DATA_FORMATS.md
-    ├── DECISIONS.md
-    └── FUTURE_ROADMAP.md
-```
+Victory has said that the existing work is limited and has drifted out of proportion. The intention is to rebuild and redesign the application after the project has been understood. This is not permission to choose a new architecture or begin coding the redesign now.
 
----
+## 3. Existing GitHub project — observed structure
 
-## 3. Implemented Features by Application
+The pre-consolidation GitHub repository contains five root HTML pages:
+- `index.html`: Studio Hub and application launcher.
+- `pcb-editor.html`: PCB Editor and MPCB workflow.
+- `line-generator.html`: procedural circuit line generator.
+- `texture-generator.html`: asset-driven fake PCB texture generator.
+- `texture-mode.html`: image/PBR/3D texture workflow.
 
-### 1. Studio Hub (`index.html`)
-- Discovers applications via `workers/app-scanner.worker.js`.
-- Strictly excludes `index.html` from the card list.
-- Dynamically pairs with root thumbnails (`pcb-editor.png`, `line-generator.png`, `texture-generator.png`, `texture-mode.png`).
-- Seamless automatic fallback executes synchronously if WebWorkers fail under `file://`.
-- Live in-app iframe preview launcher allowing live interactive testing of all 4 apps.
-- One-click "Download Complete Suite (.zip)" button.
+The main JavaScript controllers are separate root files: `pcb-editor.js`, `line-generator.js`, `texture-generator.js`, and `texture-mode.js`. Shared code is in `app-common.js`, `shared-shell.js`, and `shared.css`. Header/footer source fragments are `shared-header.html` and `shared-footer.html`. Other important directories are `vendor/`, `workers/`, `assets/`, `data/`, `scripts/`, `public/`, and `docs/`.
 
-### 2. PCB Editor (`pcb-editor.html` & `pcb-editor.js`)
-- 5 Genuine Independent Layers: Reference Image, Board Outline, Connector/Traces, Components, Silkscreen.
-- Vector Board Outline Tool: Anchor points, bezier handles, add/delete anchors, reference image tracing.
-- Engineer Multi-Trace Bus Array Tool: Drag-and-drop parallel lines with adjustable repetition count (1–32 lines), custom pitch/spacing, and specialized width presets (Signal 0.3mm, Standard 0.5mm, Power Rail 1.2mm, Ground Bus 2.5mm).
-- Searchable Component Library: Accurate millimeter footprints matching Blender coordinates.
-- Collision-Aware Scatter & Flocking: Uses `RBush` 2D spatial indexing to prevent overlapping components and constrain them within board boundaries.
-- 1-Click Sci-Fi Trace Randomizer: Industrial, Futuristic, and Dense Computer Board presets without rearranging existing components.
-- MPCB Project Archive Packaging: Exports and re-imports `.mpcb` ZIP files with `manifest.json`, `board.obj` (2D planar mesh), `board.mtl`, and rendered board texture.
+The current package also contains Vite/React/Tailwind scaffolding (`package.json`, `vite.config.ts`, `src/`, `tsconfig.json`, and `bun.lock`). Do not assume this scaffold is the runtime architecture of the standalone HTML applications.
 
-### 3. Circuit Line Generator (`line-generator.html` & `line-generator.js`)
-- Straight, 45° angled, 90° orthogonal, and curved bezier paths.
-- Branches and co-joined trace networks.
-- Seamless toroidal edge wrapping: Lines crossing borders wrap seamlessly to the opposing edge.
-- Two-color design (Primary trace, Secondary bus, Substrate).
-- 2x2 tile test preview.
-- High-resolution PNG export (512, 1024, 2048).
+## 4. Existing application purposes
 
-### 4. Texture Generator (`texture-generator.html` & `texture-generator.js`)
-- Interactive Draggable Asset Gallery: Components can be dragged onto the canvas or clicked to add anchors.
-- Procedural Fake PCB Synthesis: Synthesizes copper ground planes, cross-hatching, via clusters, solder pads, and connecting buses around placed components.
-- Color themes (Obsidian & Gold, Classic FR4 Green, Cyber Cyan, Industrial Amber).
-- Seamless tileable PNG export.
+- **PCB Editor:** 2D board composition with a millimetre-based coordinate model, outline, reference image, holes, traces/buses, components, silkscreen, scatter/flocking controls, and MPCB import/export code.
+- **Line Generator:** standalone seeded procedural circuit-line artwork with several path styles, branches/pairs, seamless wrapping, tiling preview, styling, and PNG export.
+- **Texture Generator:** independent asset-driven procedural PCB-like surface generator with draggable component assets, themes, traces/vias, tiling preview, and PNG export.
+- **Texture Mode:** image blending and seamless processing, chromium/conduit styling, PBR map generation, a Three.js viewport, OBJ loading, and UV-related export code.
 
-### 5. Texture Mode (`texture-mode.html` & `texture-mode.js`)
-- Works strictly with images on an infinite canvas workspace.
-- Real-time PBR Map Extraction: Diffuse Color, Normal Map (Sobel filter), Height/Bump, and Metallic.
-- 3D Model Viewport (WebGL / Three.js):
-  - Built-in primitives: Cube, Plane, Sphere.
-  - Custom Wavefront `.obj` file loader.
-  - Intelligent Triplanar / Box-Mapping Shader: Seamlessly projects texture along X, Y, and Z world normals with zero UV unwrapping required.
-  - Environment reflection map from `assets/icons/background.bg`.
-- UV Texture Baking Engine:
-  - Detects if model has UV coordinates.
-  - If UVs are missing, prompts user and automatically generates unwrapped box UVs.
-  - Bakes the projected triplanar texture directly into the model's UV layout on an offscreen canvas.
-- Standardized Suffix Export:
-  - Individual PNG downloads: `_diffuse.png`, `_normal.png`, `_bump.png`, `_metallic.png`.
-  - Complete bundled PBR ZIP: contains all maps, `_displacement.png`, `_baked_uv.png`, and `_model.obj`.
+These descriptions identify the existing scope; they are not a statement that every feature is complete, correct, electrically meaningful, or tested. The visual trace systems must not be represented as electrical connectivity or simulation unless that is actually implemented and verified.
 
----
+## 5. Important observed discrepancies and risks
 
-## 4. Critical Invariants (DO NOT VIOLATE)
+- The current `data/component-library.json` is a top-level JSON array. The current PCB controller assigns `data.components || []` after fetching it, which does not match that shape and can leave its component drawer empty.
+- The PCB and hub pages use runtime `fetch('data/component-library.json')`. The PCB catch path calls `StudioCommon.scanAssets(null)`, which maps an empty list; this is not a real local-library fallback.
+- The Texture Generator has a small hard-coded fallback asset list, unlike the PCB controller.
+- `shared-shell.js` builds the Studio ZIP by fetching local project files. This path needs separate validation under `file://`; do not assume that build-time header injection makes every runtime fetch compatible.
+- `build.js` currently injects shared header/footer fragments into five root HTML files. It does not, by itself, perform all the generated-manifest, fallback-bundle, icon-generation, or archive-build tasks described in some historical handovers.
+- `pcb-editor.js` runs a continuous `requestAnimationFrame` render loop and redraws the canvas each frame. This is a concrete performance-review target, not proof by itself of the cause of every reported hang.
+- The Line Generator controller contains its own seeded generation algorithm. Do not replace it with another shared algorithm without Victory's explicit direction and comparative tests.
+- The current Texture Mode UV bake implementation requires a deeper correctness review; do not assume its documented triplanar-to-UV claims are fully validated.
+- Existing documentation has conflicting architecture descriptions, feature claims, and test assertions. See `docs/SOURCE_RECONCILIATION.md`.
 
-1. **Flat Single-Directory Root**: All five `.html` files must live in the root directory. Never move them into subfolders.
-2. **Zero CDN Dependencies**: Never introduce external `<script src="https://cdn...">` tags. All scripts must remain local in `vendor/` or project roots.
-3. **No Runtime Fetch for Header/Footer**: Use `build.js` for injection. Runtime `fetch()` fails under local `file://`.
-4. **Worker Fallback Required**: Any WebWorker must have an instant synchronous fallback in case local browser security blocks worker instantiation.
-5. **Phase 2 JS Placement Reservation**: Do NOT discard or overwrite the JS placement architecture. The future roadmap in `docs/FUTURE_ROADMAP.md` is permanent.
+## 6. Preservation and backup rules
 
----
+- `backup/github-original/` is the exact Git tree snapshot of the repository before this consolidation branch. Do not edit files inside it.
+- The previous assistant-generated ZIP packages are catalogued in `backup/assistant-original/SOURCE_ARCHIVE.md`. The binary ZIPs still need to be mirrored into this GitHub repository; until then, do not claim that both project trees have been fully moved into GitHub backup.
+- The user-provided source bundle is catalogued in `backup/user-source-bundle/SOURCE_ARCHIVE.md`. Preserve its Claude/Grok material and nested project archives; do not treat the Grok platform instructions as application requirements.
+- Historical handovers and prompts must remain identifiable as historical documents. Do not merge their incompatible instructions into the central handover without explicitly reconciling them.
 
-## 5. Next Steps for Subsequent Agents
+## 7. Future JS Placement editors
 
-- Consult `docs/FUTURE_ROADMAP.md` before planning Phase 2.
-- When adding new standalone HTML tools, add them to the root directory, register them in `candidateApps`, and create the matching `[name].png` thumbnail in the root folder.
+The remaining JS Placement editors are a later project phase. Preserve all related source, prompts, assets, schemas, and requirements. Do not delete, replace, or begin implementing that phase during the current consolidation and redesign-discussion phase.
+
+## 8. Verification standard
+
+For every future task, report separately:
+- static inspection performed;
+- syntax/build checks actually run;
+- browser/device checks actually run;
+- tests not run;
+- observed failures and unresolved risks.
+
+The existing `docs/TESTING.md` and earlier handovers contain historical PASS statements. They are not evidence that those tests were rerun during this consolidation. Current consolidation work has not yet performed a full browser test of the five pages.
+
+## 9. Next action
+
+Finish preserving both original project versions and their Markdown source material in GitHub. Then review the complete project with Victory and discuss the intended new product direction. Do not start implementation until that discussion produces an approved plan.
