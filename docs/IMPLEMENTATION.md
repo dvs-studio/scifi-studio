@@ -1,7 +1,7 @@
 # Implementation Plan
 
-**Last updated:** 2026-11-28T08:18:00Z
-**Status:** Minimal shell and initial PCB Editor/gallery integration implemented; runtime validation and asset migration remain.
+**Last updated:** 2026-11-28T13:28:00Z
+**Status:** Corrective rebuild underway; replace initial legacy port with original application code.
 **Repository:** `dvs-studio/scifi-studio`
 
 ## 1. Goal
@@ -272,3 +272,29 @@ Use IndexedDB as primary storage where available, guarded localStorage fallback 
 
 ### Next milestone
 Browser verification and PNG asset migration, followed by Phase 1 shared data/geometry model work.
+
+
+## 14. Corrective rebuild milestone
+
+### Cause of rework
+The first active app copied legacy PCB Editor markup and controller code into the new directory structure. This violated the user's requirement to make a new web app, not clone the prior one. Treat that first implementation as superseded.
+
+### New implementation constraints
+- Author fresh HTML, CSS, UI structure, render loop, controls, data operations, and app controllers.
+- Do not copy source code or styling from the legacy editor into active files. Legacy projects remain under `backup/`.
+- Keep the minimal shell and requested folder layout unchanged.
+- New UI: compact application toolbar, layer dock, central board canvas, contextual inspector and a responsive touch-friendly arrangement.
+- Preserve the approved physical-board/seamless modes, layer semantics, shared gallery/catalogue concept, and later geometry/emboss/gradient requirements as a roadmap. Do not claim later capabilities before implementation.
+- Preserve app-body replacement for fetched HTTP pages and the `file://` local-frame fallback.
+
+### Corrective tasks
+- [ ] Replace the active PCB Editor HTML with original workspace markup and styles.
+- [ ] Replace all copied legacy controllers/shared modules/vendor files with original JavaScript modules.
+- [ ] Implement the new canvas renderer and starter drawing interactions.
+- [ ] Implement shared database access for assets/projects/tags/pads/settings.
+- [ ] Implement gallery PNG import, search/filter, previews, and metadata.
+- [ ] Verify app switching, local file and HTTP modes, data persistence and PNG export.
+- [ ] Update all living documentation with exact test outcomes.
+
+### Scope honesty
+This is a staged original rebuild. The first corrective pass should establish the new application structure and a usable starter editor, not pretend the entire geometry engine or full MPCB compatibility is complete.
