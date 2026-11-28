@@ -3,10 +3,11 @@
 var NAME='sfd-studio-library',VERSION=1;
 var stores=['assets','projects','tags','contactPads','footprints','settings'];
 var fallback={assets:[],projects:[],tags:[],contactPads:[],footprints:[],settings:[]};
+var memoryState=copy(fallback);
 var dbPromise=null;
 function copy(value){return JSON.parse(JSON.stringify(value));}
-function localRead(){try{var raw=localStorage.getItem(NAME);return raw?JSON.parse(raw):copy(fallback);}catch(e){return copy(fallback);}}
-function localWrite(data){try{localStorage.setItem(NAME,JSON.stringify(data));return true;}catch(e){return false;}}
+function localRead(){try{var raw=localStorage.getItem(NAME);return raw?JSON.parse(raw):memoryState;}catch(e){return memoryState;}}
+function localWrite(data){memoryState=data;try{localStorage.setItem(NAME,JSON.stringify(data));return true;}catch(e){return false;}}
 function open(){
  if(!global.indexedDB)return Promise.reject(new Error('IndexedDB unavailable'));
  if(dbPromise)return dbPromise;
