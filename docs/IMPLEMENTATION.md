@@ -1,7 +1,7 @@
 # Implementation Plan
 
-**Last updated:** 2026-11-28T08:10:00Z
-**Status:** New minimal shell architecture approved; implementation started after source preservation.
+**Last updated:** 2026-11-28T08:18:00Z
+**Status:** Minimal shell and initial PCB Editor/gallery integration implemented; runtime validation and asset migration remain.
 **Repository:** `dvs-studio/scifi-studio`
 
 ## 1. Goal
@@ -229,13 +229,13 @@ Use IndexedDB as primary storage where available, guarded localStorage fallback 
 
 ### Milestone tasks
 
-- [ ] Commit this plan and current conversation summary before implementation.
-- [ ] Create root shell, logo, header/footer fragments and navigation.
-- [ ] Implement app-body loader and strict local-file fallback.
-- [ ] Implement shared database API and schema validation.
-- [ ] Create the PCB Editor body document from preserved source, removing duplicated shell markup.
-- [ ] Adapt the original controller to initialize/teardown on app activation.
-- [ ] Add gallery styling and shared catalogue access.
+- [x] Commit this plan and current conversation summary before implementation.
+- [x] Create root shell, logo, header/footer fragments and navigation.
+- [x] Implement app-body loader and strict local-file fallback (static implementation; browser test pending).
+- [x] Implement shared database API and schema seed/export schema (runtime persistence test pending).
+- [x] Create the PCB Editor body document from preserved source, removing duplicated shell markup.
+- [x] Adapt the original controller to use shared catalogue data and stop its render loop on deactivation.
+- [x] Add gallery styling and shared catalogue access (PNG migration pending).
 - [ ] Run JavaScript syntax checks; validate local HTTP and `file://` in supported browsers when runtime access is available.
 
 ### Current progress and verification
@@ -244,3 +244,31 @@ Use IndexedDB as primary storage where available, guarded localStorage fallback 
 - No active shell files have been created yet.
 - No browser verification has been performed.
 - Key open technical point: strict `file://` HTML fetch is not portable; the fallback must be validated rather than represented as identical to HTTP injection.
+
+
+## 13. Implementation session — 2026-11-28T08:18:00Z
+
+### Completed
+- Added the minimal root host and SVG logo.
+- Added shared header/footer documents; general UI CSS is embedded in `header.html`.
+- Added HTTP fetch-and-inject application switching and a `file://` iframe fallback.
+- Added a shared version-1 database API with IndexedDB preference, localStorage/memory fallback, JSON import/export, and parent-frame message bridge.
+- Migrated the preserved PCB Editor body markup and its JSZip/RBush/common/controller dependencies into the new layout.
+- Added a gallery document and dedicated `gallery/style.css`; its controller reads the shared asset catalogue.
+- Seeded 12 component metadata records from the preserved component library.
+
+### Static checks performed
+- Parsed all active JavaScript files with the JavaScript engine; all passed after correcting an intermediate controller-edit syntax error.
+- Parsed `contents/database.json` and confirmed 12 component records.
+- Checked the PCB document's six script references and confirmed the old root-relative script references were removed.
+- Checked the shared header for embedded CSS and local top-level navigation links.
+
+### Outstanding
+- Browser runtime checks for `file://`, local HTTP, hosted subdirectory paths, app switching, and storage.
+- Migrate the original component PNG binaries into `contents/`; current image records count is zero.
+- Validate component drawer images and gallery asset previews.
+- Rework legacy controller layers, geometry, and interactions to the approved redesign specification.
+- Test MPCB save/load and PNG export after integration.
+
+### Next milestone
+Browser verification and PNG asset migration, followed by Phase 1 shared data/geometry model work.
