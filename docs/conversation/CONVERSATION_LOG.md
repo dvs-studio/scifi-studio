@@ -1,0 +1,60 @@
+# Conversation Log
+
+**Last updated:** 2026-11-28T07:53:33Z  
+**Timezone:** UTC  
+**Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
+
+## 2026-11-09 — Project identity and preservation context
+- **User direction (summary):** Sci-Fi Designer is a static browser-based PCB/layout application. The PCB generators precede the later JS Placement phase. MPCB supports Blender-oriented output.
+- **Project constraint:** Preserve the earlier versions, prompts, and agent handovers so the project can be reviewed and rebuilt without losing historical context.
+
+## 2026-11-28 — Consolidation and redesign decisions
+
+### 01:14:58 UTC — Consolidation plan (retrieved conversation summary)
+- **User direction (summary):** Consolidate project versions under `backup/`, preserving the GitHub original, assistant-generated source, user-provided source bundle, and historical agentic handovers.
+- **Working branch:** `project-consolidation/backup-and-handover` was used during consolidation.
+- **Preservation rule:** Do not begin the redesign until the source material has been preserved and reviewed.
+
+### 01:15:19 UTC — Prior consolidation status (retrieved assistant summary)
+- GitHub original source was preserved under `backup/github-original/`.
+- The combined source archive was prepared for repository upload; extraction had not yet been verified at that point.
+
+### 03:02:40 UTC — Redesign requirements (retrieved conversation summary)
+- **Board modes:** Support physical PCB board and seamless canvas workflows; seamless mode wraps around edges.
+- **Layer direction:** Board, Holes, Procedural buses, Line cutter, Hand-drawn bus, Line stamps, Connector items, Scatter, Component text, Manual labels.
+- **Vector editing:** Replace visible Bezier anchors/tangents with draggable handles using Curve, Inverted, and Bevel modes.
+- **Bus systems:** Procedural and hand-drawn buses share geometry foundations but remain separate editing systems.
+- **Cutters:** Behave as erasers/Boolean modifiers for procedural buses only; preserve source geometry.
+- **Components:** PNG assets with normalized contact-point definitions; independent connector terminals; editable generated footprints.
+- **Persistence/export:** MPCB retains editable vectors and project metadata; Blender receives resolved flat 2D geometry plus component JSON; basic selected-layer PNG export first; no standalone SVG export for this stage.
+- **AI handoff:** Use Markdown prompts/instructions and structured project summary assets.
+
+### 07:34:41 UTC — Appearance and procedural-engine clarifications (retrieved conversation summary)
+- **Gradient:** Optional CorelDRAW-style visual gradient editor for bus lines only; editable colour stops/positions, angle, and shifting; applies to bus lines and can be disabled for export.
+- **Embossing:** The intended effect is embossing, not glow. Embossing is separate from gradient and glow controls.
+- **Textures:** Independent seamless texture inputs for board/background and bus lines; controls should function in the initial PNG export.
+- **Unified engine:** Combine useful procedural capabilities from both original seamless generation methods. Physical board mode uses configurable inner padding and board boundaries; seamless mode uses toroidal wrapping and no physical-board padding.
+- **Pattern quality:** Preserve useful straight/curved paths and repeating contours; avoid tangled noodle-like paths, overlaps, and unintended intersections.
+- **Texture Mode boundary:** Texture Mode is not part of the PCB procedural engine rebuild. Its chromium circuit-trace technique is a reference only.
+
+## 2026-11-28 — Repository extraction and documentation request
+
+### 07:46:28 UTC — Nested archive extraction workflow (GitHub Actions run)
+- Updated the extraction workflow to unpack the supplied outer archive and nested ZIP archives recursively into separate `*-extracted` directories under `backup/`.
+- First extraction pass revealed incorrect nested `backup/backup/` paths and incomplete recursive extraction. The workflow was corrected to strip the archive's `backup/` prefix and recursively process nested ZIP files.
+- **Verified outcome:** GitHub tree inspection showed 1,171 extracted paths containing files under the backup extraction folders, with no remaining `backup/backup/` prefix. Original ZIPs remain preserved.
+- **Workflow run:** https://github.com/dvs-studio/scifi-studio/actions/runs/46122781754
+- **Repository:** https://github.com/dvs-studio/scifi-studio/tree/main/backup
+
+### 07:53:33 UTC — Living documentation and AI entry points
+- **User request:** Create a continuously updated conversation log with the latest timestamp, keep it synchronized with the agentic handover and an implementation document, make all three accessible from the main repository, update the main README with a brief project goal/overview, and provide an AI-friendly repository entry point.
+- **Action in progress:** Create/update the root overview, conversation log, agentic handover, implementation plan, and cross-agent instruction files.
+- **Important limitation:** This log cannot claim to contain verbatim messages from historical chats that are not available in the current conversation context. It records the retrieved chronology and decisions, and must be appended to in future sessions.
+
+## Ongoing append format
+
+### YYYY-MM-DDTHH:MM:SSZ — Short session title
+- **User request / decision:**
+- **Assistant action / repository changes:**
+- **Verification:**
+- **Open items / next step:**
