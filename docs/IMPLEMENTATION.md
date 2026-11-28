@@ -1,7 +1,7 @@
 # Implementation Plan
 
-**Last updated:** 2026-11-28T07:53:33Z  
-**Status:** Design direction established; implementation sequencing and source reconciliation underway.  
+**Last updated:** 2026-11-28T08:10:00Z
+**Status:** New minimal shell architecture approved; implementation started after source preservation.
 **Repository:** `dvs-studio/scifi-studio`
 
 ## 1. Goal
@@ -180,3 +180,67 @@ For every meaningful session, record:
 - unresolved issues and next action.
 
 Update this file, `docs/AGENTIC_HANDOVER.md`, and `docs/conversation/CONVERSATION_LOG.md` together.
+
+
+## 12. Minimal shell implementation milestone
+
+### User-approved target structure
+
+```text
+/
+├── index.html
+├── logo.svg
+├── header.html              # shared header + embedded general UI CSS
+├── footer.html              # shared footer fragment
+├── .js/
+│   ├── app-loader.js
+│   ├── navigation.js
+│   ├── database.js
+│   └── apps/
+│       └── pcb-editor.js
+├── app/
+│   └── pcb-editor.html      # replaceable application body content
+├── gallery/
+│   └── style.css            # gallery-only styles
+└── contents/
+    ├── database.json        # portable seed/export format
+    └── ...                  # PNG assets
+```
+
+The root should remain minimal; the preserved legacy source stays under `backup/` and is not copied wholesale into the active root.
+
+### Loader and compatibility design
+
+- HTTP/local server/hosted: fetch `app/pcb-editor.html`, parse its body content, and replace the shell's app mount. Reinitialize the selected controller after replacement and clean up the previous app.
+- `file://`: browsers may block fetch/XHR between local files. Do not rely on flags or browser-specific exceptions. Build a fallback that uses an isolated iframe/document navigation or an embedded build-time template for the initial app, depending on the verified browser behaviour. Keep the visual shell and app-switching contract consistent; document any unavoidable difference between injection and local fallback.
+- Use root-relative-to-shell URL resolution rather than leading-slash paths, so deployments in subdirectories work.
+- Treat app HTML as trusted first-party application content; do not use unsanitized external HTML.
+
+### Shared database model
+
+Versioned database API with stores/collections:
+- `assets`: stable id, relative PNG path, display name, category, tags, dimensions, created/updated timestamps, deleted flag.
+- `contactPads`: asset id, named pad id, normalized x/y, pad type and optional dimensions.
+- `footprints`: asset id, boundary metadata and pad-derived geometry.
+- `tags`: canonical tag id, label and optional grouping.
+- `settings`: schema version and user preferences.
+
+Use IndexedDB as primary storage where available, guarded localStorage fallback where permitted, and JSON import/export for portability. The editor and gallery call the same `.js/database.js` API in the same shell document. PNG binaries remain in `contents/`; database records store relative paths, not duplicate image bytes by default. Soft-delete assets and preserve any asset referenced by saved projects.
+
+### Milestone tasks
+
+- [ ] Commit this plan and current conversation summary before implementation.
+- [ ] Create root shell, logo, header/footer fragments and navigation.
+- [ ] Implement app-body loader and strict local-file fallback.
+- [ ] Implement shared database API and schema validation.
+- [ ] Create the PCB Editor body document from preserved source, removing duplicated shell markup.
+- [ ] Adapt the original controller to initialize/teardown on app activation.
+- [ ] Add gallery styling and shared catalogue access.
+- [ ] Run JavaScript syntax checks; validate local HTTP and `file://` in supported browsers when runtime access is available.
+
+### Current progress and verification
+
+- Preserved source located at `backup/github-original/pcb-editor.html`, `pcb-editor.js`, `shared-header.html`, `shared-footer.html`, `shared.css`, and `app-common.js`.
+- No active shell files have been created yet.
+- No browser verification has been performed.
+- Key open technical point: strict `file://` HTML fetch is not portable; the fallback must be validated rather than represented as identical to HTTP injection.
