@@ -1,7 +1,7 @@
 # Implementation Plan
 
-**Last updated:** 2026-11-28T13:38:50Z
-**Status:** Original canvas-first editor and shared PNG gallery implemented; static checks pass; browser validation outstanding.
+**Last updated:** 2026-11-28T14:50:37Z
+**Status:** Dedicated 14-tool shelf and object-level editing controls added; static checks pass; browser verification outstanding.
 **Repository:** `dvs-studio/scifi-studio`
 
 ## 1. Goal
@@ -324,3 +324,31 @@ This is a staged original rebuild. The first corrective pass should establish th
 
 ### Feature boundary
 The starter editor has basic seeded route generation, simple hand-drawn paths, holes, and component markers. It is not yet the final topology/collision engine and does not yet implement the full approved layer-modifier and pad/terminal workflow.
+
+
+## 16. Tool shelf and object editing milestone
+
+### Completed in this pass
+- [x] Add a visible Tool Shelf above the layer stack, grouped into Select & Edit, Geometry & Routing, and Board Elements.
+- [x] Add Select, Move, Edit handles, Board, Procedural bus, Hand bus, Line cutter, Line stamp, Hole, Component, Connector, Scatter, Component text, and Manual label tools.
+- [x] Add path segment selection and draggable vertex handles.
+- [x] Add Curve, Inverted, and Bevel handle modes with corresponding path rendering behaviour.
+- [x] Add non-destructive rectangle/ellipse masks that cut only procedural-bus rendering, preserving source paths and leaving hand-drawn buses unaffected.
+- [x] Add object-specific inspector controls for path width/colour/name, hole radius, component label/size, connector kind/label/size, cutter shape/dimensions, stamp shape/size, scatter size, and label text/size/colour.
+- [x] Wire duplicate/delete to selected object collections; retain project save/load and PNG export.
+- [x] Reuse the procedural offscreen canvas for cutter masking instead of creating a fresh bitmap on every redraw.
+
+### Static checks performed
+- [x] JavaScript syntax passed for `.js/apps/pcb-editor.js`, `.js/database.js`, `.js/database-bridge.js`, and `.js/app-loader.js`.
+- [x] Confirmed all 14 distinct shelf tool types are represented in markup and handled by the controller.
+- [x] Confirmed node modes, cutter masking, object field bindings, and all 10 layer visibility keys are present.
+
+### Outstanding browser checks
+- [ ] Click through all shelf tools and verify the relevant canvas action.
+- [ ] Drag buses and individual handles on mouse and touch.
+- [ ] Create, resize, move, duplicate, and delete cutters; confirm only procedural paths are masked.
+- [ ] Verify responsive dock opening and inspector controls at phone/tablet widths.
+- [ ] Verify save/load round-trip preserves all new object collections.
+
+### Remaining implementation items
+Full boolean geometry resolution, collision-aware routing, seamless wrap-aware cutter topology, asset-backed component placement/contact-pad snapping, advanced transform handles, and undo/redo remain open.
