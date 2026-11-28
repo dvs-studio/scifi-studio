@@ -1,27 +1,26 @@
 # Sci-Fi Designer Studio
 
-A local-first browser design studio for PCB-inspired artwork and editable board layouts. The active application is being rebuilt around a small shared shell, replaceable app-body documents, and one catalogue database used by the editor and gallery.
+A new local-first, browser-based PCB artwork and board-layout studio. The active application is being authored as a new product experience; earlier implementations are preserved as reference material, not copied into the new UI.
 
-## Active application structure
+## Active project layout
 
-- `index.html` — minimal application host.
-- `logo.svg` — studio mark.
-- `header.html` — shared header and embedded general UI CSS.
+- `index.html`, `logo.svg` — minimal root host and brand mark.
+- `header.html` — shared header with embedded general UI CSS.
 - `footer.html` — shared footer.
-- `.js/` — loader, shared database, gallery and PCB controllers, and local vendor scripts.
-- `app/` — replaceable body documents, currently PCB Editor and Component Gallery.
+- `.js/` — original app loader, database, and application modules.
+- `app/` — replaceable editor and gallery body documents.
 - `gallery/style.css` — gallery-only styles.
-- `contents/` — portable database seed/export file and PNG asset destination.
+- `contents/` — PNG assets and portable database export/seed data.
 
-The HTTP/local-server/hosted loader fetches the selected app document and replaces the application mount while preserving the shared shell. Strict `file://` mode uses local document frames as a browser-security fallback; local HTML fetch is not assumed to work.
+HTTP/local-server/hosted mode fetches the selected HTML page and replaces the app mount. Strict `file://` mode uses local document frames rather than relying on restricted local-file fetch.
+
+## New editor direction
+
+The new workspace uses a tool shelf, layer dock, central board canvas, and contextual inspector. It will support physical board and seamless canvas modes, procedural and hand-drawn bus workflows, components, connectors, gallery assets, and editable project data in stages.
 
 ## Preserved source
 
-Original GitHub, assistant-generated, and user-provided archives remain under [backup/](backup/). The active app is being migrated incrementally; preserved source is reference material and must not be overwritten.
-
-## Project direction
-
-Physical-board and seamless-canvas workflows will share a deterministic procedural bus geometry core. Physical mode respects board boundaries and padding; seamless mode wraps toroidally. Texture Mode remains a separate general-purpose tool and is not merged into the PCB engine.
+All old implementations and historical archives remain under [backup/](backup/). They are conceptual and technical references only. **Do not transplant their interface markup, styles, or controllers into the active application.**
 
 ## Documentation
 
@@ -33,8 +32,8 @@ Physical-board and seamless-canvas workflows will share a deterministic procedur
 
 ## Running
 
-Open `index.html` directly for the local-file fallback, or serve the repository root with any static HTTP server for fetch-and-inject app switching. Browser-specific `file://` storage support varies; use the database JSON export/import path for portable backups.
+Open `index.html` directly for the local-file fallback, or serve the repository root using any static HTTP server for fetch-and-inject app switching. Browser-specific `file://` storage behaviour must be tested; use JSON export/import for portable backups.
 
 ## Working rule
 
-Preserve historical source. Update the conversation log, handover, and implementation plan together after each meaningful work session. Report static checks, browser checks, and untested behaviour separately.
+Build the active app from original source. Update the conversation log, handover, and implementation plan after meaningful changes. Record actual static, browser, and persistence checks separately.
