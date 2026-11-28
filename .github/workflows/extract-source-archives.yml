@@ -62,13 +62,15 @@ jobs:
               # folders land directly in this repository's backup/ directory.
               first_parts = {p.parts[0] for _, p in safe_entries if p.parts}
               has_root_files = any(len(p.parts) == 1 for _, p in safe_entries)
-              strip_backup = first_parts == {"backup"}
               strip_wrapper = len(first_parts) == 1 and not has_root_files
 
               extracted = 0
               collisions = 0
               for info, path in safe_entries:
-                  parts = path.parts[1:] if (strip_backup or strip_wrapper) else path.parts
+                  if path.parts and path.parts[0] == "backup":
+                      parts = path.parts[1:]
+                  else:
+                      parts = path.parts[1:] if strip_wrapper else path.parts
                   if not parts:
                       continue
                   relative = Path(*parts)
