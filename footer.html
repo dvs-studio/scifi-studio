@@ -1,12 +1,14 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>
-:root{color-scheme:dark;--bg-panel:#131824;--border-subtle:#1e2638;--text-primary:#f1f5f9;--text-secondary:#94a3b8}
-*{box-sizing:border-box}html,body{margin:0;height:100%;background:var(--bg-panel);color:var(--text-secondary);font:11px system-ui, sans-serif;overflow:hidden}
-.studio-footer{height:32px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;border-top:1px solid var(--border-subtle);white-space:nowrap}
-.footer-left,.footer-center,.footer-right{display:flex;align-items:center;gap:8px}
-.status-nominal{color:#10b981}
-@media(max-width:700px){.footer-center{display:none}.studio-footer{font-size:10px}}
-</style></head><body><footer class="studio-footer">
-<div class="footer-left"><strong style="color:var(--text-primary)">Sci-Fi Designer Studio</strong><span>·</span><span id="footer-active-tool">PCB Workbench</span></div>
-<div class="footer-center">Space + Drag: Pan · Scroll: Zoom · G: Grid</div>
-<div class="footer-right">STATUS: <span class="status-nominal">● READY</span></div>
-</footer></body></html>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#10191c;color:#91a5a4;font:10px Inter,system-ui,sans-serif}
+.studio-footer{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-top:1px solid #2a3b3d;letter-spacing:.04em}
+.footer-group{display:flex;align-items:center;gap:9px}.footer-key{color:#dce8e2}.footer-state{color:#78d9ba}.footer-sep{color:#415452}
+@media(max-width:580px){.footer-center{display:none}.studio-footer{padding:0 9px}}
+</style></head><body>
+<footer class="studio-footer">
+<div class="footer-group"><span class="footer-key">SFD / 01</span><span class="footer-sep">·</span><span id="footer-tool">Board Studio</span></div>
+<div class="footer-group footer-center"><span>SPACE + DRAG · PAN</span><span class="footer-sep">/</span><span>SCROLL · ZOOM</span><span class="footer-sep">/</span><span>G · GRID</span></div>
+<div class="footer-group"><span class="footer-state">● READY</span></div>
+</footer>
+</body></html>
