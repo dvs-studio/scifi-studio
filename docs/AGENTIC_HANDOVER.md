@@ -89,7 +89,7 @@ Finish preserving both original project versions and their Markdown source mater
 
 ## 10. Approved redesign direction — latest user decisions
 
-**Last updated:** 2026-11-28T13:28:00Z
+**Last updated:** 2026-11-28T13:38:50Z
 This section supersedes older statements above that say the rebuild direction is unapproved. The redesign direction below has been discussed and is the current working specification; do not treat unmentioned details as approved.
 
 ### Product goal
@@ -228,3 +228,29 @@ The new editor starts as a fresh responsive design workspace: a compact tool she
 The runtime remains dual-mode: HTTP/local/hosted uses fetched HTML to replace the app mount; `file://` uses a local-frame fallback because local-file fetching is browser-restricted. Database access must be shared between the shell, editor, and gallery, including the frame bridge.
 
 The prior initial-port implementation is superseded. Only features newly implemented and checked in this rebuild may be labelled active. Historical files stay preserved in backups.
+
+
+## 15. Corrective rebuild results — 2026-11-28T13:38:50Z
+
+### Original active application delivered
+- Replaced the copied legacy PCB page with a newly designed canvas-first Board Studio: compact command bar, left layer stack, central drawing surface, contextual inspector, and status strip.
+- Authored a new canvas renderer and seeded path generator. Added Select, Bus, Hole, and Component tools; board/seamless switching; inner padding; grid and palette controls; zoom and pan; deterministic path regeneration; project save/load; and PNG export.
+- Added a new Asset Gallery with PNG import, search, category filters, metadata editing, soft-delete archive, and library JSON import/export.
+- Rebuilt the shared header, footer, logo, application loader, database API, and frame bridge in original code.
+- Extended the shared database to store assets (including PNG data), projects, tags, named contact-pad records, footprint metadata, and settings. Editor and gallery use the same API in HTTP injection mode and the frame bridge in file mode.
+- Removed the copied legacy controller/common/shared-shell and vendor library files from the active JavaScript runtime. Their original source remains preserved under backup/github-original/.
+
+### Verified statically
+- JavaScript parser checks passed for app-loader.js, database.js, database-bridge.js, apps/pcb-editor.js, and apps/gallery.js.
+- Root loader references only the new database and app loader.
+- PCB Editor loads only the new database bridge and new PCB controller.
+- Gallery uses gallery/style.css, the database bridge, and the new gallery controller.
+- header.html contains its embedded shared CSS and links to both app destinations.
+- The database schema file parses as JSON and declares assets, projects, tags, contactPads, footprints, and settings.
+- Superseded legacy runtime dependencies are absent from the active JavaScript folder.
+
+### Not verified in a browser
+No interactive browser, touch-device, HTTP-server, strict file-mode, IndexedDB persistence, PNG export, or project round-trip test was completed. Do not describe those as passed.
+
+### Current limitation
+This is an original first working-stage interface, not the entire approved roadmap. Advanced geometry validation/collision handling, editable Curve/Inverted/Bevel handles, non-destructive cutters, line stamps, pad/terminal snapping, full material appearance controls, and MPCB migration remain future work.
