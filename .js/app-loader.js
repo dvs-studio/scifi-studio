@@ -84,7 +84,7 @@ global.addEventListener('popstate',function(){if(isFile)loadFileMode(requestedAp
 global.addEventListener('message',function(e){
  var msg=e.data;if(!msg||msg.type!=='sfd:database:request'||!e.source||!global.StudioDB)return;
  if(!appFrame||e.source!==appFrame.contentWindow)return;
- var allowed=['listAssets','saveAsset','deleteAsset','restoreAsset','saveProject','listProjects','loadProject','exportAll','importAll'];
+ var allowed=['listAssets','saveAsset','deleteAsset','restoreAsset','saveProject','listProjects','loadProject','listTags','saveTag','listContactPads','saveContactPad','listFootprints','saveFootprint','listSettings','saveSetting','exportAll','importAll'];
  if(allowed.indexOf(msg.method)<0)return;
  Promise.resolve().then(function(){return global.StudioDB[msg.method].apply(global.StudioDB,msg.args||[]);}).then(function(value){
   e.source.postMessage({type:'sfd:database:response',id:msg.id,value:value},'*');
