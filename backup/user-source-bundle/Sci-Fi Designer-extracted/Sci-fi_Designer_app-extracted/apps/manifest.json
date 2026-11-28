@@ -1,0 +1,20 @@
+{
+  "apps": [
+    {
+      "id": "line-generator",
+      "index": "apps/line-generator/index.html"
+    },
+    {
+      "id": "pcb-placement",
+      "index": "apps/pcb-placement/index.html"
+    },
+    {
+      "id": "texture-generator",
+      "index": "apps/texture-generator/index.html"
+    },
+    {
+      "id": "texture-mode",
+      "index": "apps/texture-mode/index.html"
+    }
+  ]
+}

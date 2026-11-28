@@ -1,0 +1,33 @@
+<div data-slot="side">
+  <h2 class="panel-title">Colour</h2>
+  <div class="group">
+    <h3>Editable hex</h3>
+    <label class="swatch">Board <input id="color-board" type="color" value="#14382f"> <input id="hex-board" class="text-input" value="#14382f"></label>
+    <label class="swatch">Trace <input id="color-trace" type="color" value="#e08a3c"> <input id="hex-trace" class="text-input" value="#e08a3c"></label>
+    <label class="swatch">Pad <input id="color-pad" type="color" value="#e6d3b3"> <input id="hex-pad" class="text-input" value="#e6d3b3"></label>
+    <label class="swatch">Hole <input id="color-hole" type="color" value="#070808"> <input id="hex-hole" class="text-input" value="#070808"></label>
+    <label class="swatch">Text <input id="color-text" type="color" value="#eeeae3"> <input id="hex-text" class="text-input" value="#eeeae3"></label>
+    <label class="swatch">Silk <input id="color-silk" type="color" value="#b7c4bc"> <input id="hex-silk" class="text-input" value="#b7c4bc"></label>
+  </div>
+  <div class="group" id="sel-panel" hidden>
+    <h3>Selected part</h3>
+    <label class="field"><span>Name</span><input id="sel-name" class="text-input"></label>
+    <label class="field"><span>Rotation <b data-for="sel-rot">0</b></span>
+      <input id="sel-rot" type="range" min="-180" max="180" step="1" value="0">
+    </label>
+    <label class="field"><span>Scale <b data-for="sel-scale">1</b></span>
+      <input id="sel-scale" type="range" min="0.4" max="2.5" step="0.05" value="1">
+    </label>
+    <label class="field"><span>Outline <b data-for="sel-outline">1.5</b></span>
+      <input id="sel-outline" type="range" min="0.5" max="6" step="0.1" value="1.5">
+    </label>
+    <label class="field"><span>Boundary <b data-for="sel-boundary">1</b></span>
+      <input id="sel-boundary" type="range" min="0.5" max="2.5" step="0.1" value="1">
+    </label>
+    <button type="button" id="sel-delete">Delete</button>
+  </div>
+  <div class="group">
+    <h3>Layers</h3>
+    <ul class="layer-list" id="layer-list"></ul>
+  </div>
+</div>

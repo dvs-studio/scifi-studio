@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Line Generator</title>
+  <meta name="sfd:id" content="line-generator">
+  <meta name="sfd:name" content="Line Generator">
+  <meta name="sfd:description" content="Seamless lines-only textures. Uniform or random spacing, wrap, and a 2×2 tile check.">
+  <meta name="sfd:thumbnail" content="icons/thumb.svg">
+  <link rel="stylesheet" href="../../shared/shared.css">
+</head>
+<body>
+  <div id="sfd-header"></div>
+  <main id="sfd-main"></main>
+  <div id="sfd-footer"></div>
+  <!-- SFD:TEMPLATES:START -->
+<template id="frag-line-generator-export-dialog">
+<div class="dialog-back" id="export-dialog" data-slot="overlay">
+  <div class="dialog" role="dialog" aria-label="Export lines">
+    <h2 class="panel-title">Export PNG</h2>
+    <label class="field"><span>Resolution <b data-for="line-export-res">1024</b></span>
+      <input id="line-export-res" type="range" min="256" max="2048" step="128" value="1024">
+    </label>
+    <p>Plain PNG texture. The canvas is the UV layout.</p>
+    <div class="tool-row">
+      <button type="button" class="primary" id="btn-line-png">Download PNG</button>
+      <button type="button" id="btn-export-close">Close</button>
+    </div>
+  </div>
+</div>
+
+</template>
+<template id="frag-line-generator-stage">
+<div data-slot="stage">
+  <div class="stage-canvas">
+    <canvas id="board" class="board" width="512" height="512"></canvas>
+  </div>
+  <div class="tile-wrap" id="tile-wrap">
+    <canvas id="tile-preview" class="preview-tile" width="512" height="512"></canvas>
+  </div>
+  <div class="stage-bar">
+    <span id="status-readout">Ready</span>
+  </div>
+</div>
+
+</template>
+<template id="frag-line-generator-tools">
+<div data-slot="tools">
+  <h2 class="panel-title">Line Generator</h2>
+  <div class="group">
+    <h3>Lines</h3>
+    <label class="field"><span>Density <b data-for="line-density">16</b></span>
+      <input id="line-density" type="range" min="2" max="48" step="1" value="16">
+    </label>
+    <label class="field"><span>Width <b data-for="line-width">2.5</b></span>
+      <input id="line-width" type="range" min="1" max="12" step="0.5" value="2.5">
+    </label>
+    <label class="field"><span>Spacing</span>
+      <select id="spacing-mode" class="select">
+        <option value="random">Randomised</option>
+        <option value="uniform">Uniform</option>
+      </select>
+    </label>
+    <label class="field"><span>Distance <b data-for="line-distance">28</b></span>
+      <input id="line-distance" type="range" min="8" max="96" step="1" value="28">
+    </label>
+    <label class="field"><span>Contour</span>
+      <select id="contour" class="select">
+        <option value="random">Random runs of 2–4 with gaps</option>
+        <option value="solid">Continuous</option>
+      </select>
+    </label>
+    <label class="field"><span>Seed <b data-for="line-seed">7</b></span>
+      <input id="line-seed" type="range" min="1" max="999" step="1" value="7">
+    </label>
+    <div class="checks">
+      <label><input id="toggle-wrap" type="checkbox" checked> Wrap</label>
+      <label><input id="toggle-thin" type="checkbox"> Thinning</label>
+    </div>
+  </div>
+  <div class="group">
+    <h3>Keep or scrap</h3>
+    <div class="checks">
+      <label><input id="type-trunk" type="checkbox" checked> Trunk lines</label>
+      <label><input id="type-join" type="checkbox" checked> Joins</label>
+      <label><input id="type-cojoin" type="checkbox" checked> Co-joins</label>
+      <label><input id="type-shape" type="checkbox" checked> Shapes</label>
+    </div>
+  </div>
+  <div class="group">
+    <h3>Density per side</h3>
+    <label class="field"><span>Top <b data-for="side-top">1</b></span>
+      <input id="side-top" type="range" min="0" max="1" step="0.05" value="1">
+    </label>
+    <label class="field"><span>Right <b data-for="side-right">1</b></span>
+      <input id="side-right" type="range" min="0" max="1" step="0.05" value="1">
+    </label>
+    <label class="field"><span>Bottom <b data-for="side-bottom">1</b></span>
+      <input id="side-bottom" type="range" min="0" max="1" step="0.05" value="1">
+    </label>
+    <label class="field"><span>Left <b data-for="side-left">1</b></span>
+      <input id="side-left" type="range" min="0" max="1" step="0.05" value="1">
+    </label>
+  </div>
+  <div class="group">
+    <h3>Two colours</h3>
+    <label class="swatch">A <input id="color-a" type="color" value="#e08a3c"> <input id="hex-a" class="text-input" value="#e08a3c"></label>
+    <label class="swatch">B <input id="color-b" type="color" value="#7d8b9a"> <input id="hex-b" class="text-input" value="#7d8b9a"></label>
+    <label class="swatch">Background <input id="color-bg" type="color" value="#0c0d10"> <input id="hex-bg" class="text-input" value="#0c0d10"></label>
+    <div class="tool-row"><button type="button" id="btn-colours">Randomise colours</button></div>
+  </div>
+  <div class="tool-row">
+    <button type="button" id="btn-generate">Regenerate</button>
+    <button type="button" id="btn-tile">Tile 2×2</button>
+    <button type="button" class="primary" id="btn-export">Export</button>
+  </div>
+  <script>
+    window.SFD_FRAG_OK = (window.SFD_FRAG_OK || 0) + 1;
+  </script>
+</div>
+
+</template>
+<!-- SFD:TEMPLATES:END -->
+  <script>window.SFD_ROOT = window.SFD_ROOT || "../../";</script>
+  <script src="../../shared/fallback-bundle.js"></script>
+  <script src="../../shared/geometry.js"></script>
+  <script src="../../shared/mpcb.js"></script>
+  <script src="../../shared/shared.js"></script>
+  <script src="../../shared/line-engine.js"></script>
+  <script>
+    SFD.mountApp({ id: "line-generator", engine: "line" });
+  </script>
+</body>
+</html>

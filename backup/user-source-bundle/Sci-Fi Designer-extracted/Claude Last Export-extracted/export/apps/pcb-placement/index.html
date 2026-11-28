@@ -1,0 +1,1175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="sfd:id" content="pcb-placement">
+<meta name="sfd:name" content="PCB Placement">
+<meta name="sfd:description" content="Board from image or pen outline. Footprints on a 45/90 degree routed grid with pads on every lead, flocks, size control, seamless export.">
+<meta name="sfd:thumbnail" content="icons/thumb.svg">
+<meta name="sfd:author" content="Victory Ukpong">
+<title>PCB Placement</title>
+<style>
+  :root { --bg:#111418; --panel:#1b2028; --line:#2c3440; --txt:#dfe6ee; --acc:#5fb3ff; --mut:#8a94a3; }
+  @media (prefers-color-scheme: light) { :root:not([data-theme="dark"]) { --bg:#eef1f5; --panel:#ffffff; --line:#d5dbe3; --txt:#1d2530; --acc:#2b6cb0; --mut:#5b6573; } }
+  * { box-sizing: border-box; }
+  body { margin:0; height:100vh; overflow:hidden; background:var(--bg); color:var(--txt); font:13px system-ui, sans-serif; display:grid; grid-template-rows:auto minmax(0,1fr) auto; }
+  header, footer { background:var(--panel); padding:8px 14px; display:flex; gap:12px; align-items:center; border-color:var(--line); }
+  header { border-bottom:1px solid var(--line); }
+  footer { border-top:1px solid var(--line); font-size:11px; color:var(--mut); }
+  header h1 { font-size:15px; margin:0; }
+  main { display:grid; grid-template-columns:280px minmax(0,1fr); min-height:0; }
+  #side { background:var(--panel); padding:10px; overflow:auto; border-right:1px solid var(--line); }
+  #side h3 { margin:14px 0 6px; font-size:11px; color:var(--acc); text-transform:uppercase; letter-spacing:.06em; }
+  .row { display:grid; grid-template-columns:92px minmax(0,1fr) 44px; gap:6px; align-items:center; margin:3px 0; }
+  .row.wide { grid-template-columns:1fr; }
+  .row label { color:var(--mut); }
+  input[type=range] { width:100%; }
+  input[type=number], select, input[type=text] { background:var(--bg); color:var(--txt); border:1px solid var(--line); padding:3px 5px; width:100%; min-width:0; font:inherit; }
+  select option { background:var(--panel); color:var(--txt); }
+  button { background:var(--bg); color:var(--txt); border:1px solid var(--line); padding:5px 8px; cursor:pointer; border-radius:3px; }
+  button:hover, button.on { border-color:var(--acc); }
+  button.primary { background:var(--acc); color:#06121f; border-color:var(--acc); font-weight:600; }
+  .btns { display:flex; flex-wrap:wrap; gap:6px; margin:6px 0; }
+  .lib { display:grid; grid-template-columns:repeat(5,1fr); gap:6px; }
+  .lib button { padding:4px; display:flex; flex-direction:column; align-items:center; font-size:10px; }
+  .lib img { width:40px; height:40px; object-fit:contain; }
+  #stage { position:relative; min-width:0; min-height:0; display:flex; align-items:center; justify-content:center; padding:12px; overflow:hidden; }
+  #board { display:block; width:512px; height:512px; background:#000; touch-action:none; cursor:crosshair; border:1px solid var(--line); flex:none; }
+  #status { position:absolute; left:14px; bottom:12px; font-size:12px; color:var(--mut); }
+  #ctx { position:fixed; background:var(--panel); border:1px solid var(--line); display:none; z-index:20; box-shadow:0 4px 14px #0006; }
+  #ctx button { display:block; width:100%; text-align:left; border:0; border-radius:0; }
+  dialog { background:var(--panel); color:var(--txt); border:1px solid var(--line); border-radius:6px; min-width:300px; }
+  dialog::backdrop { background:#0008; }
+  .hint { font-size:11px; color:var(--mut); }
+  .tabs button.on { background:var(--acc); color:#06121f; }
+  @media (max-width: 800px) {
+    body { height:auto; min-height:100vh; overflow:auto; grid-template-rows:auto auto auto; }
+    main { grid-template-columns:1fr; }
+    #side { max-height:55vh; border-right:0; border-bottom:1px solid var(--line); }
+    #stage { height:78vh; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER/FOOTER FETCH BLOCK - START
+  Commented out until shared/header.html and shared/footer.html exist.
+  Remove the comment markers below to enable it. The header and footer
+  below are static in the meantime.
+
+<script>
+async function loadShell(){
+  document.getElementById('shell-header').innerHTML = await (await fetch('../../shared/header.html')).text();
+  document.getElementById('shell-footer').innerHTML = await (await fetch('../../shared/footer.html')).text();
+}
+loadShell();
+</script>
+HEADER/FOOTER FETCH BLOCK - END -->
+
+<header id="shell-header">
+  <h1>PCB Placement</h1>
+  <span class="hint">Victory Ukpong · Sci-fi Designer</span>
+  <span style="flex:1"></span>
+  <button type="button" onclick="location.href='../../index.html'">Home</button>
+</header>
+
+<main>
+<aside id="side">
+
+  <h3>Board</h3>
+  <div class="row wide"><button type="button" class="primary" id="btnRandom">Randomise</button></div>
+  <div class="row"><label>Outline</label><select id="outlineMode"><option value="none">Rounded rectangle</option><option value="image">From imported image</option><option value="pen">Pen path</option></select><span></span></div>
+  <div class="row wide"><input type="file" id="importImg" accept="image/png,image/webp,image/jpeg,image/svg+xml"></div>
+  <div class="btns">
+    <button type="button" id="penTool">Pen tool</button>
+    <button type="button" id="penClose">Close path</button>
+    <button type="button" id="penClear">Clear path</button>
+  </div>
+  <p class="hint" id="penHint">Pen tool: click the board to add points. Close path to finish.</p>
+  <div class="row"><label>Seamless</label><input type="checkbox" id="seamless"><span></span></div>
+  <div class="row"><label>Edge pad</label><input type="number" id="pad-n" value="12" min="0" max="60"><input type="range" id="pad" min="0" max="60" value="12"><span></span></div>
+  <div class="row"><label>Grid view</label><input type="checkbox" id="gridView"><span></span></div>
+
+  <h3>Components</h3>
+  <div class="lib" id="lib"></div>
+  <p class="hint">Right-click a part to add it or to set it as the flock part.</p>
+  <div class="row"><label>Layout</label><select id="style"><option value="mixed">Mixed (reference style)</option><option value="smd">SMD rows</option><option value="pads">Pad grids</option><option value="ic">IC clusters</option><option value="scatter">Scatter</option></select><span></span></div>
+  <div class="row"><label>Decor traces</label><input type="checkbox" id="decor"><span></span></div>
+  <div class="row"><label>Count</label><input type="number" id="count-n" value="40" min="0" max="120"><input type="range" id="count" min="0" max="120" value="40"><span></span></div>
+  <div class="row"><label>Size mode</label><select id="sizeMode"><option value="uniform">Uniform</option><option value="random">Random range</option></select><span></span></div>
+  <div class="row"><label>Scale</label><input type="number" id="scale-n" value="1" step="0.1" min="0.5" max="2.5"><input type="range" id="scale" min="0.5" max="2.5" step="0.1" value="1"><span></span></div>
+  <div class="row"><label>Min</label><input type="number" id="smin-n" value="0.8" step="0.1" min="0.5" max="2.5"><input type="range" id="smin" min="0.5" max="2.5" step="0.1" value="0.8"><span></span></div>
+  <div class="row"><label>Max</label><input type="number" id="smax-n" value="1.5" step="0.1" min="0.5" max="2.5"><input type="range" id="smax" min="0.5" max="2.5" step="0.1" value="1.5"><span></span></div>
+  <div class="row"><label>Traces</label><input type="number" id="nets-n" value="16" min="0" max="40"><input type="range" id="nets" min="0" max="40" value="16"><span></span></div>
+
+  <h3>Flock</h3>
+  <div class="row"><label>Part</label><select id="flockItem"></select><span></span></div>
+  <div class="row"><label>Shape</label><select id="flockShape"><option value="circle">Circle</option><option value="square">Square (bevelled)</option></select><span></span></div>
+  <div class="row"><label>Radius</label><input type="number" id="fr-n" value="44" min="10" max="150"><input type="range" id="fr" min="10" max="150" value="44"><span></span></div>
+  <div class="row"><label>Bevel</label><input type="number" id="fb-n" value="0.3" step="0.05" min="0" max="0.6"><input type="range" id="fb" min="0" max="0.6" step="0.05" value="0.3"><span></span></div>
+  <div class="row"><label>Parts</label><input type="number" id="fc-n" value="26" min="1" max="120"><input type="range" id="fc" min="1" max="120" value="26"><span></span></div>
+  <div class="row"><label>Part min</label><input type="number" id="fmin-n" value="0.4" step="0.05" min="0.2" max="1.5"><input type="range" id="fmin" min="0.2" max="1.5" step="0.05" value="0.4"><span></span></div>
+  <div class="row"><label>Part max</label><input type="number" id="fmax-n" value="0.7" step="0.05" min="0.2" max="1.5"><input type="range" id="fmax" min="0.2" max="1.5" step="0.05" value="0.7"><span></span></div>
+  <div class="btns">
+    <button type="button" id="flockTool">Place flock</button>
+    <button type="button" id="flockClear">Clear flocks</button>
+  </div>
+  <p class="hint">Place flock: click the board to drop a flock. Flocks may overlap each other. Their parts avoid components but not traces.</p>
+
+  <h3>Mode</h3>
+  <div class="row"><label>Mode</label><select id="mode"><option value="pcb">PCB board</option><option value="lines">Line texture</option></select><span></span></div>
+  <div class="row"><label>Spacing</label><select id="lspacing"><option value="random">Randomised</option><option value="uniform">Uniform</option></select><span></span></div>
+  <div class="row"><label>Lines</label><input type="number" id="ldensity-n" value="16" min="2" max="48"><input type="range" id="ldensity" min="2" max="48" value="16"><span></span></div>
+  <div class="row"><label>Distance</label><input type="number" id="ldist-n" value="28" min="8" max="96"><input type="range" id="ldist" min="8" max="96" value="28"><span></span></div>
+  <div class="row"><label>Contour</label><select id="lcontour"><option value="random">Runs of 2–4 with gaps</option><option value="solid">Continuous</option></select><span></span></div>
+  <div class="row"><label>Line A</label><input type="color" id="lca" value="#e08a3c"><input type="text" id="lha" value="#e08a3c"><span></span></div>
+  <div class="row"><label>Line B</label><input type="color" id="lcb" value="#7d8b9a"><input type="text" id="lhb" value="#7d8b9a"><span></span></div>
+  <div class="btns"><button type="button" id="lcolours">Randomise line colours</button></div>
+
+  <h3>Colours</h3>
+  <div class="row"><label>Background</label><input type="color" id="c-bg" value="#0c0d10"><input type="text" id="h-bg" value="#0c0d10"><span></span></div>
+  <div class="row"><label>Board</label><input type="color" id="c-board" value="#2f7d4f"><input type="text" id="h-board" value="#2f7d4f"><span></span></div>
+  <div class="row"><label>Trace</label><input type="color" id="c-trace" value="#e6d27a"><input type="text" id="h-trace" value="#e6d27a"><span></span></div>
+  <div class="row"><label>Pad</label><input type="color" id="c-pad" value="#d9c25e"><input type="text" id="h-pad" value="#d9c25e"><span></span></div>
+  <div class="row"><label>Leads</label><input type="color" id="c-part" value="#f2f2f2"><input type="text" id="h-part" value="#f2f2f2"><span></span></div>
+
+  <h3>Export</h3>
+  <div class="row"><label>Pixels</label><input type="number" id="exRes" value="1024" min="256" max="4096" step="128"><span></span></div>
+  <div class="btns">
+    <button type="button" class="primary" id="btnPng">Export PNG</button>
+    <button type="button" id="btnSeamDlg">Seamless texture…</button>
+  </div>
+</aside>
+
+<section id="stage">
+  <canvas id="board" width="1024" height="1024"></canvas>
+  <div id="status">Ready</div>
+</section>
+</main>
+
+<div id="ctx"><button type="button" data-act="add">Add to board</button><button type="button" data-act="flock">Flock this part</button></div>
+
+<dialog id="seamDlg">
+  <h3 style="margin-top:0">Seamless texture export</h3>
+  <p class="hint">Plain PNG for texture painting. Tiles without seams. Outline and flocks are included. Colours below apply to this export only.</p>
+  <div class="row"><label>Pixels</label><input type="number" id="seamRes" value="1024" min="256" max="4096" step="128"><span></span></div>
+  <div class="row"><label>Background</label><input type="color" id="s-bg" value="#0c0d10"><span></span></div>
+  <div class="row"><label>Board</label><input type="color" id="s-board" value="#2f7d4f"><span></span></div>
+  <div class="row"><label>Trace</label><input type="color" id="s-trace" value="#e6d27a"><span></span></div>
+  <div class="row"><label>Pad</label><input type="color" id="s-pad" value="#d9c25e"><span></span></div>
+  <div class="row"><label>Leads</label><input type="color" id="s-part" value="#f2f2f2"><span></span></div>
+  <div class="btns"><button type="button" class="primary" id="seamGo">Download PNG</button><button type="button" id="seamClose">Close</button></div>
+</dialog>
+
+<footer>
+  <span>Victory Ukpong · Sci-fi Designer · PCB Placement</span>
+  <span style="flex:1"></span>
+  <span class="hint" id="footNote">Routing: 45° and 90° grid · no external libraries</span>
+</footer>
+
+<script src="../../library/icons.js"></script>
+<script src="../../shared/geometry.js"></script>
+<script src="../../shared/line-engine.js"></script>
+<script>
+(function () {
+'use strict';
+
+/* ---------- constants ---------- */
+const WORK = 512;          // design units (px)
+const G = 4;               // routing grid pitch (px)
+const N = WORK / G;        // grid cells per tile edge
+const LEAD = 6;            // lead length beyond a pad (px at scale 1)
+const GAP = 5;             // minimum gap between footprints (px)
+const TRACE_W = 2.2;
+const CORNER = 8;
+const DIRS = [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
+const ICON_DIR = '../../library/icons/';
+
+/* Footprints match library/library.json. Used when fetch is unavailable (file://). */
+const LIB_FALLBACK = [
+  {id:'bulb',name:'Bulb',icon:'bulb.png',w:28,h:28,pads:[[-6,10],[6,10]]},
+  {id:'resistor',name:'Resistor',icon:'resistor.png',w:36,h:16,pads:[[-16,0],[16,0]]},
+  {id:'capacitor',name:'Capacitor',icon:'capacitor.png',w:28,h:24,pads:[[-8,8],[8,8]]},
+  {id:'ic',name:'IC',icon:'ic.png',w:40,h:28,pads:[[-18,-8],[-18,0],[-18,8],[18,-8],[18,0],[18,8]]},
+  {id:'connector',name:'Connector',icon:'connector.png',w:36,h:18,pads:[[-12,0],[-4,0],[4,0],[12,0]]},
+  {id:'crystal',name:'Crystal',icon:'crystal.png',w:26,h:26,pads:[[-8,10],[8,10]]},
+  {id:'transistor',name:'Transistor',icon:'transistor.png',w:26,h:28,pads:[[-8,10],[0,10],[8,10]]},
+  {id:'via',name:'Via',icon:'via.png',w:16,h:16,pads:[[0,0]]},
+  {id:'diode',name:'Diode',icon:'diode.png',w:32,h:16,pads:[[-14,0],[14,0]]},
+  {id:'inductor',name:'Inductor',icon:'inductor.png',w:36,h:16,pads:[[-16,0],[16,0]]}
+];
+let LIB = LIB_FALLBACK;
+
+/* ---------- state ---------- */
+const S = {
+  seed: 7, seamless: false,
+  outline: 'none', mask: null, poly: [], polyClosed: false, tool: 'select',
+  pad: 12, count: 40, style: 'mixed', decor: false, sizeMode: 'uniform', scale: 1, smin: 0.8, smax: 1.5, nets: 16,
+  grid: false,
+  flockItem: 'bulb', flocks: [],
+  flockDef: { shape: 'circle', r: 44, bevel: 0.3, count: 26, fmin: 0.4, fmax: 0.7 },
+  colours: { bg: '#0c0d10', board: '#2f7d4f', trace: '#e6d27a', pad: '#d9c25e', part: '#f2f2f2' },
+  design: null,
+  exportRes: 1024,
+  mode: 'pcb',
+  line: { spacingMode: 'random', density: 16, distance: 28, contour: 'random', colA: '#e08a3c', colB: '#7d8b9a' },
+};
+
+/* ---------- small utilities ---------- */
+function mulberry(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a |= 0; a = (a + 0x6D2B79F5) | 0;
+    let t = Math.imul(a ^ (a >>> 15), 1 | a);
+    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const $ = id => document.getElementById(id);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const mod = (a, n) => ((a % n) + n) % n;
+const wrapPx = v => mod(v, WORK);
+function setStatus(t) { $('status').textContent = t; }
+function fitBoard() {
+  const st = $('stage'), cv = $('board');
+  const avail = Math.min(st.clientWidth - 28, st.clientHeight - 28);
+  const size = Math.max(200, Math.floor(avail));
+  cv.style.width = size + 'px';
+  cv.style.height = size + 'px';
+}
+window.addEventListener('resize', fitBoard);
+
+/* Binary heap keyed by cost, used by A*. */
+function Heap() { this.a = []; }
+Heap.prototype.push = function (k, v) {
+  const a = this.a; a.push([k, v]);
+  let i = a.length - 1;
+  while (i > 0) {
+    const p = (i - 1) >> 1;
+    if (a[p][0] <= a[i][0]) break;
+    const t = a[p]; a[p] = a[i]; a[i] = t; i = p;
+  }
+};
+Heap.prototype.pop = function () {
+  const a = this.a, top = a[0], last = a.pop();
+  if (a.length) {
+    a[0] = last;
+    let i = 0;
+    for (;;) {
+      const l = 2 * i + 1, r = l + 1;
+      let m = i;
+      if (l < a.length && a[l][0] < a[m][0]) m = l;
+      if (r < a.length && a[r][0] < a[m][0]) m = r;
+      if (m === i) break;
+      const t = a[m]; a[m] = a[i]; a[i] = t; i = m;
+    }
+  }
+  return top[1];
+};
+Object.defineProperty(Heap.prototype, 'size', { get: function () { return this.a.length; } });
+
+/* ---------- board shape ---------- */
+function inBoard(x, y) {
+  if (S.seamless) return true;
+  if (S.outline === 'image' && S.mask) {
+    const ix = Math.floor(x), iy = Math.floor(y);
+    if (ix < 0 || iy < 0 || ix >= WORK || iy >= WORK) return false;
+    return S.mask[iy * WORK + ix] === 1;
+  }
+  if (S.outline === 'pen' && S.polyClosed && S.poly.length > 2) return pointInPoly(x, y, S.poly);
+  const m = S.pad;
+  return x >= m && y >= m && x <= WORK - m && y <= WORK - m;
+}
+function pointInPoly(x, y, pts) {
+  let inside = false;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const xi = pts[i].x, yi = pts[i].y, xj = pts[j].x, yj = pts[j].y;
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi + 1e-12) + xi)) inside = !inside;
+  }
+  return inside;
+}
+/* A point is usable if it and a ring at radius pad are all on the board. */
+function edgeOK(x, y) {
+  if (S.seamless) return true;
+  if (!inBoard(x, y)) return false;
+  const d = S.pad;
+  for (let k = 0; k < 8; k++) {
+    const a = k * Math.PI / 4;
+    if (!inBoard(x + Math.cos(a) * d, y + Math.sin(a) * d)) return false;
+  }
+  return true;
+}
+
+/* ---------- footprints ---------- */
+function snapSize(v) { return Math.max(0.5, Math.round(v * 10) / 10); }
+
+function footprint(lib, x, y, scale, rot) {
+  const r = mod(rot, 4);
+  const c = [1, 0, -1, 0][r], s = [0, 1, 0, -1][r];
+  const T = function (px, py) { return { x: x + (px * c - py * s) * scale, y: y + (px * s + py * c) * scale }; };
+  const hw = lib.w / 2 * scale, hh = lib.h / 2 * scale;
+  const body = [T(-hw, -hh), T(hw, -hh), T(hw, hh), T(-hw, hh)];
+  const pins = lib.pads.map(function (p) {
+    const len = Math.hypot(p[0], p[1]);
+    let tx = p[0], ty = p[1];
+    if (len > 0.01) { tx = p[0] + p[0] / len * LEAD; ty = p[1] + p[1] / len * LEAD; }
+    // Pad (tip) sits LEAD px beyond the body; the lead runs from the tip back to the body edge.
+    const tip = T(tx * scale, ty * scale);
+    const ex = p[0] === 0 ? 0 : Math.sign(p[0]) * hw;
+    const ey = p[1] === 0 ? 0 : Math.sign(p[1]) * hh;
+    const edge = T(ex, ey);
+    return { x: tip.x, y: tip.y, ex: edge.x, ey: edge.y, bx: tip.x, by: tip.y };
+  });
+  const all = body.concat(pins.map(function (q) { return { x: q.x, y: q.y }; }));
+  return { lib: lib, x: x, y: y, scale: scale, rot: r, corners: body, pins: pins, aabb: bbox(all), body: bbox(body) };
+}
+function bbox(pts) {
+  let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+  pts.forEach(function (p) {
+    if (p.x < x0) x0 = p.x; if (p.x > x1) x1 = p.x;
+    if (p.y < y0) y0 = p.y; if (p.y > y1) y1 = p.y;
+  });
+  return { x0: x0, y0: y0, x1: x1, y1: y1 };
+}
+function boxesOverlap(a, b, gap) {
+  const offs = S.seamless ? [-WORK, 0, WORK] : [0];
+  for (let i = 0; i < offs.length; i++) for (let j = 0; j < offs.length; j++) {
+    const ox = offs[i], oy = offs[j];
+    if (a.x0 < b.x1 + ox + gap && a.x1 + gap > b.x0 + ox && a.y0 < b.y1 + oy + gap && a.y1 + gap > b.y0 + oy) return true;
+  }
+  return false;
+}
+function pickLib(rng) {
+  const list = LIB.filter(function (l) { return l.id !== 'via'; });
+  return list[Math.floor(rng() * list.length)];
+}
+function sizeFor(rng) {
+  if (S.sizeMode === 'uniform') return snapSize(S.scale);
+  return snapSize(S.smin + rng() * Math.max(0, S.smax - S.smin));
+}
+
+/* ---------- placement ---------- */
+function libById(id) { return LIB.find(function (l) { return l.id === id; }); }
+function placeRow(rng, parts) {
+  const ids = ['resistor', 'capacitor', 'diode', 'inductor'];
+  const lib = libById(ids[Math.floor(rng() * ids.length)]) || LIB[0];
+  const scale = snapSize(clamp(S.scale * (0.7 + rng() * 0.2), 0.3, 2.5));
+  const rot = rng() < 0.5 ? 0 : 1;
+  const n = 3 + Math.floor(rng() * 6);
+  const pitch = lib.w * scale + 4 + Math.floor(rng() * 3);
+  const ax = wrapPx((Math.floor(rng() * N) + 0.5) * G), ay = wrapPx((Math.floor(rng() * N) + 0.5) * G);
+  let added = 0;
+  for (let k = 0; k < n; k++) {
+    const x = wrapPx(ax + (rot === 0 ? k * pitch : 0)), y = wrapPx(ay + (rot === 0 ? 0 : k * pitch));
+    const p = footprint(lib, x, y, scale, rot);
+    if (!partFits(p, parts)) break;
+    parts.push(p); added++;
+  }
+  return added;
+}
+function placeViaGrid(rng, parts) {
+  const lib = libById('via') || LIB[0];
+  const scale = snapSize(clamp(0.5 + rng() * 0.3, 0.3, 1));
+  const cols = 3 + Math.floor(rng() * 5), rows = 2 + Math.floor(rng() * 4);
+  const pitch = 9 + Math.floor(rng() * 5);
+  const ax = wrapPx((Math.floor(rng() * N) + 0.5) * G), ay = wrapPx((Math.floor(rng() * N) + 0.5) * G);
+  let added = 0;
+  for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+    const p = footprint(lib, wrapPx(ax + c * pitch), wrapPx(ay + r * pitch), scale, 0);
+    p.deco = true; // pad-grid vias are drawn but never routed
+    if (partFits(p, parts)) { parts.push(p); added++; }
+  }
+  return added;
+}
+function placeIC(rng, parts) {
+  const lib = libById(rng() < 0.7 ? 'ic' : 'connector') || LIB[0];
+  const scale = snapSize(clamp(S.scale * (0.9 + rng() * 0.3), 0.5, 2.5));
+  for (let t = 0; t < 30; t++) {
+    const p = footprint(lib, wrapPx((Math.floor(rng() * N) + 0.5) * G), wrapPx((Math.floor(rng() * N) + 0.5) * G), scale, Math.floor(rng() * 4));
+    if (partFits(p, parts)) { parts.push(p); return 1; }
+  }
+  return 0;
+}
+function placeSingle(rng, parts) {
+  for (let t = 0; t < 20; t++) {
+    const lib = pickLib(rng);
+    const p = footprint(lib, wrapPx((Math.floor(rng() * N) + 0.5) * G), wrapPx((Math.floor(rng() * N) + 0.5) * G), sizeFor(rng), Math.floor(rng() * 4));
+    if (partFits(p, parts)) { parts.push(p); return 1; }
+  }
+  return 0;
+}
+function placeParts(rng) {
+  const parts = [];
+  const want = S.count;
+  let tries = 0;
+  while (parts.length < want && tries++ < want * 40) {
+    const roll = rng();
+    let kind = S.style;
+    if (kind === 'mixed') kind = roll < 0.4 ? 'smd' : roll < 0.6 ? 'pads' : roll < 0.75 ? 'ic' : 'scatter';
+    if (kind === 'smd') placeRow(rng, parts);
+    else if (kind === 'pads') placeViaGrid(rng, parts);
+    else if (kind === 'ic') placeIC(rng, parts);
+    else placeSingle(rng, parts);
+  }
+  return parts;
+}
+function partFits(p, parts) {
+  const pts = p.corners.concat(p.pins.map(function (q) { return { x: q.bx, y: q.by }; }));
+  for (let i = 0; i < pts.length; i++) if (!edgeOK(pts[i].x, pts[i].y)) return false;
+  for (let i = 0; i < parts.length; i++) if (boxesOverlap(p.aabb, parts[i].aabb, GAP)) return false;
+  return true;
+}
+
+/* ---------- routing grid ---------- */
+function mc(v) { return S.seamless ? mod(v, N) : v; }
+function cellIndex(cx, cy) {
+  const x = mc(cx), y = mc(cy);
+  if (x < 0 || y < 0 || x >= N || y >= N) return -1;
+  return y * N + x;
+}
+function cellOfPx(px, py) { return [Math.floor(px / G), Math.floor(py / G)]; }
+
+function makeGrid(parts) {
+  const fp = new Uint8Array(N * N);
+  const owner = new Int16Array(N * N).fill(-1);
+  // Cells outside the board outline are blocked, so traces stay on the board.
+  if (!S.seamless) {
+    for (let cy = 0; cy < N; cy++) for (let cx = 0; cx < N; cx++) {
+      if (!inBoard(cx * G + G / 2, cy * G + G / 2)) fp[cy * N + cx] = 1;
+    }
+  }
+  parts.forEach(function (p) {
+    const b = p.body;
+    const x0 = Math.floor(b.x0 / G), x1 = Math.floor((b.x1 - 0.001) / G);
+    const y0 = Math.floor(b.y0 / G), y1 = Math.floor((b.y1 - 0.001) / G);
+    for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) {
+      const i = cellIndex(x, y); if (i >= 0) fp[i] = 1;
+    }
+    p.pins.forEach(function (q) {
+      // Leads are blocked for traces. The pad (tip) cell stays open.
+      const tip = cellOfPx(q.x, q.y);
+      const len = Math.hypot(q.x - q.ex, q.y - q.ey);
+      const steps = Math.max(2, Math.ceil(len * 2));
+      for (let s = 0; s <= steps; s++) {
+        const t = s / steps;
+        const cell = cellOfPx(q.ex + (q.x - q.ex) * t, q.ey + (q.y - q.ey) * t);
+        if (cell[0] === tip[0] && cell[1] === tip[1]) continue;
+        const i = cellIndex(cell[0], cell[1]);
+        if (i >= 0 && owner[i] === -1) owner[i] = -2;
+      }
+    });
+  });
+  return { fp: fp, owner: owner };
+}
+function blocked(grid, net, cx, cy) {
+  const i = cellIndex(cx, cy);
+  if (i < 0) return true;
+  if (grid.fp[i] || grid.owner[i] === -2) return true;
+  if (grid.owner[i] >= 0 && grid.owner[i] !== net) return true;
+  const n4 = [[1,0],[-1,0],[0,1],[0,-1]];
+  for (let k = 0; k < 4; k++) {
+    const j = cellIndex(cx + n4[k][0], cy + n4[k][1]);
+    if (j >= 0 && grid.owner[j] >= 0 && grid.owner[j] !== net) return true;
+  }
+  return false;
+}
+
+/* A* on (cell, heading). Diagonal steps are 45 degrees and turns cost extra so routes stay straight. */
+function astar(grid, net, starts, goal) {
+  const SZ = N * N * 9;
+  const g = new Float32Array(SZ).fill(Infinity);
+  const par = new Int32Array(SZ).fill(-1);
+  const ux = new Int32Array(SZ), uy = new Int32Array(SZ);
+  const closed = new Uint8Array(SZ);
+  const heap = new Heap();
+  function h(x, y) {
+    let dx = Math.abs(x - goal[0]), dy = Math.abs(y - goal[1]);
+    if (S.seamless) { dx = Math.min(dx, N - dx); dy = Math.min(dy, N - dy); }
+    return Math.max(dx, dy) + (Math.SQRT2 - 1) * Math.min(dx, dy);
+  }
+  starts.forEach(function (c) {
+    const s = (c[1] * N + c[0]) * 9 + 8;
+    g[s] = 0; ux[s] = c[0]; uy[s] = c[1];
+    heap.push(h(c[0], c[1]), s);
+  });
+  let goalState = -1, guard = 0;
+  while (heap.size && guard++ < 250000) {
+    const s = heap.pop();
+    if (closed[s]) continue;
+    closed[s] = 1;
+    const dir = s % 9;
+    const cu = ux[s], cv = uy[s];
+    if (mc(cu) === goal[0] && mc(cv) === goal[1]) { goalState = s; break; }
+    for (let d = 0; d < 8; d++) {
+      const dx = DIRS[d][0], dy = DIRS[d][1];
+      const nu = cu + dx, nv = cv + dy;
+      if (!S.seamless && (nu < 0 || nv < 0 || nu >= N || nv >= N)) continue;
+      const nx = mc(nu), ny = mc(nv);
+      if (blocked(grid, net, nx, ny)) continue;
+      if (dx && dy) {
+        // Diagonals may not squeeze between two blocked neighbours.
+        if (blocked(grid, net, mc(cu + dx), mc(cv)) || blocked(grid, net, mc(cu), mc(cv + dy))) continue;
+      }
+      const ns = (ny * N + nx) * 9 + d;
+      const turn = (dir !== 8 && dir !== d) ? 0.6 : 0;
+      const ng = g[s] + (dx && dy ? Math.SQRT2 : 1) + turn;
+      if (ng < g[ns]) {
+        g[ns] = ng; par[ns] = s; ux[ns] = nu; uy[ns] = nv;
+        heap.push(ng + h(nx, ny), ns);
+      }
+    }
+  }
+  if (goalState < 0) return null;
+  const path = [];
+  for (let s = goalState; s !== -1; s = par[s]) path.push([ux[s], uy[s]]);
+  path.reverse();
+  return path;
+}
+function simplify(cells) {
+  if (cells.length < 3) return cells.slice();
+  const out = [cells[0]];
+  for (let i = 1; i < cells.length - 1; i++) {
+    const a = cells[i - 1], b = cells[i], c = cells[i + 1];
+    if (b[0] - a[0] !== c[0] - b[0] || b[1] - a[1] !== c[1] - b[1]) out.push(b);
+  }
+  out.push(cells[cells.length - 1]);
+  return out;
+}
+
+/* Routes every net: a short MST-style tree per net, each pin reached by A*. */
+function routeAll(rng, parts, grid) {
+  const pins = [];
+  parts.forEach(function (p, pi) {
+    if (p.deco) return;
+    p.pins.forEach(function (q, qi) {
+      pins.push({ pi: pi, qi: qi, px: q.bx, py: q.by, cell: cellOfPx(q.bx, q.by), used: false });
+    });
+  });
+  const traces = [], vias = [];
+  let netId = 0;
+  for (let n = 0; n < S.nets; n++) {
+    // A net may need a few starting pins before one of them routes.
+    let ok = false;
+    for (let attempt = 0; attempt < 6 && !ok; attempt++) {
+      const free = pins.filter(function (p) { return !p.used; });
+      if (free.length < 2) break;
+      const first = free[Math.floor(rng() * free.length)];
+      const others = free.filter(function (p) { return p.pi !== first.pi; })
+        .sort(function (a, b) { return Math.hypot(a.px - first.px, a.py - first.py) - Math.hypot(b.px - first.px, b.py - first.py); });
+      if (!others.length) break;
+      const group = [first];
+      const extra = rng() < 0.4 ? 2 : 1;
+      for (let k = 0; k < extra && others.length; k++) {
+        const pick = others.splice(Math.floor(rng() * Math.min(3, others.length)), 1)[0];
+        if (group.every(function (g) { return g.pi !== pick.pi; })) group.push(pick);
+      }
+      const tree = [[mc(first.cell[0]), mc(first.cell[1])]];
+      const i0 = cellIndex(first.cell[0], first.cell[1]);
+      const netTraces = [];
+      const netVias = [];
+      const cellsTaken = [];
+      if (i0 >= 0 && grid.owner[i0] === -1) { grid.owner[i0] = netId; cellsTaken.push(i0); }
+      for (let k = 1; k < group.length; k++) {
+        const g = group[k];
+        const goal = [mc(g.cell[0]), mc(g.cell[1])];
+        if (tree.some(function (c) { return c[0] === goal[0] && c[1] === goal[1]; })) continue;
+        const path = astar(grid, netId, tree, goal);
+        if (!path) continue;
+        path.forEach(function (c) {
+          const i = cellIndex(c[0], c[1]);
+          if (i >= 0 && grid.owner[i] === -1) { grid.owner[i] = netId; cellsTaken.push(i); }
+          tree.push([mc(c[0]), mc(c[1])]);
+        });
+        const pts = simplify(path);
+        netTraces.push({ net: netId, pts: pts });
+        for (let v = 1; v < pts.length - 1; v++) {
+          if (rng() < 0.12) netVias.push({ x: (pts[v][0] + 0.5) * G, y: (pts[v][1] + 0.5) * G });
+        }
+        g.used = true;
+      }
+      if (netTraces.length) {
+        first.used = true;
+        netTraces.forEach(function (t) { traces.push(t); });
+        netVias.forEach(function (v) { vias.push(v); });
+        ok = true;
+      } else {
+        // Undo this attempt's cells so the next attempt starts clean.
+        cellsTaken.forEach(function (i) { grid.owner[i] = -1; });
+      }
+    }
+    if (ok) netId++;
+  }
+  return { pins: pins, traces: traces, vias: vias };
+}
+
+/* ---------- flocks ---------- */
+function placeFlock(rng, flock, parts, existing) {
+  const lib = LIB.find(function (l) { return l.id === flock.item; }) || LIB[0];
+  const out = [];
+  const r = flock.r;
+  let tries = 0;
+  while (out.length < flock.count && tries < flock.count * 60) {
+    tries++;
+    let dx, dy;
+    if (flock.shape === 'circle') {
+      const a = rng() * Math.PI * 2, rr = Math.sqrt(rng()) * r;
+      dx = Math.cos(a) * rr; dy = Math.sin(a) * rr;
+    } else {
+      dx = (rng() * 2 - 1) * r; dy = (rng() * 2 - 1) * r;
+      const cut = flock.bevel * r;
+      if (Math.abs(dx) + Math.abs(dy) > 2 * r - cut) continue;
+    }
+    const x = wrapPx(flock.cx + dx), y = wrapPx(flock.cy + dy);
+    if (!edgeOK(x, y)) continue;
+    const scale = Math.max(0.2, Math.round((flock.fmin + rng() * Math.max(0, flock.fmax - flock.fmin)) * 20) / 20);
+    const p = footprint(lib, x, y, scale, Math.floor(rng() * 4));
+    if (parts.some(function (o) { return boxesOverlap(p.aabb, o.aabb, 0); })) continue;
+    if (out.some(function (o) { return boxesOverlap(p.aabb, o.aabb, 1); })) continue;
+    out.push(p);
+  }
+  return out;
+}
+
+/* ---------- full design ---------- */
+let designCounter = 0;
+function generate() {
+  const rng = mulberry(S.seed);
+  const parts = placeParts(rng);
+  const grid = makeGrid(parts);
+  const routed = routeAll(rng, parts, grid);
+  const flockParts = [];
+  S.flocks.forEach(function (f) {
+    placeFlock(mulberry(f.seed || 1), f, parts, flockParts).forEach(function (p) { flockParts.push(p); });
+  });
+  let decor = null;
+  if (S.decor && window.SFDLine) {
+    decor = window.SFDLine.generate({
+      density: 14, distance: 26, wrap: true, sides: { top: 1, right: 1, bottom: 1, left: 1 },
+      seed: S.seed + 5, spacingMode: 'random', types: { trunk: 'keep', join: 'keep', cojoin: 'keep', shape: 'scrap' },
+      width: 1.6, contour: 'random',
+    }, WORK, 1).lines;
+  }
+  designCounter++;
+  return { id: designCounter, parts: parts, pins: routed.pins, traces: routed.traces, vias: routed.vias, flockParts: flockParts, decor: decor };
+}
+
+/* ---------- image icons ---------- */
+const imgCache = {};
+function iconFor(id, onReady) {
+  if (imgCache[id]) return imgCache[id].complete && imgCache[id].naturalWidth ? imgCache[id] : null;
+  const lib = LIB.find(function (l) { return l.id === id; });
+  const img = new Image();
+  img.onload = function () { if (onReady) onReady(); };
+  img.src = (window.SFD_ICONS && window.SFD_ICONS[id]) || ICON_DIR + (lib ? lib.icon : id + '.png');
+  imgCache[id] = img;
+  return null;
+}
+
+/* ---------- drawing ---------- */
+function roundPoly(ctx, pts, r) {
+  if (pts.length < 2) return;
+  ctx.beginPath();
+  ctx.moveTo(pts[0].x, pts[0].y);
+  for (let i = 1; i < pts.length - 1; i++) {
+    const a = pts[i - 1], b = pts[i], c = pts[i + 1];
+    const d1 = Math.hypot(a.x - b.x, a.y - b.y), d2 = Math.hypot(c.x - b.x, c.y - b.y);
+    if (d1 < 1e-6 || d2 < 1e-6) { ctx.lineTo(b.x, b.y); continue; }
+    const rr = Math.min(r, d1 / 2, d2 / 2);
+    ctx.lineTo(b.x + (a.x - b.x) / d1 * rr, b.y + (a.y - b.y) / d1 * rr);
+    ctx.quadraticCurveTo(b.x, b.y, b.x + (c.x - b.x) / d2 * rr, b.y + (c.y - b.y) / d2 * rr);
+  }
+  const l = pts[pts.length - 1];
+  ctx.lineTo(l.x, l.y);
+  ctx.stroke();
+}
+
+let boardCache = { key: '', canvas: null };
+function boardCanvas() {
+  const key = S.colours.board + '|' + (S.mask ? S.mask.length + ':' + S.maskId : '');
+  if (boardCache.key === key) return boardCache.canvas;
+  const c = document.createElement('canvas'); c.width = WORK; c.height = WORK;
+  const g = c.getContext('2d');
+  const img = g.createImageData(WORK, WORK);
+  const rgb = hexRgb(S.colours.board);
+  for (let i = 0; i < WORK * WORK; i++) {
+    if (S.mask[i]) { img.data[i * 4] = rgb[0]; img.data[i * 4 + 1] = rgb[1]; img.data[i * 4 + 2] = rgb[2]; img.data[i * 4 + 3] = 255; }
+  }
+  g.putImageData(img, 0, 0);
+  boardCache = { key: key, canvas: c };
+  return c;
+}
+/* Shape of the board at scale k, used to clip decorative traces. */
+function boardShape(k, seam) {
+  const c = document.createElement('canvas'); c.width = Math.round(WORK * k); c.height = c.width;
+  const g = c.getContext('2d');
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.fillStyle = '#fff';
+  if (seam) g.fillRect(0, 0, WORK, WORK);
+  else if (S.outline === 'image' && S.mask) g.drawImage(boardCanvas(), 0, 0, WORK, WORK);
+  else if (S.outline === 'pen' && S.polyClosed && S.poly.length > 2) {
+    g.beginPath(); S.poly.forEach(function (p, i) { if (i) g.lineTo(p.x, p.y); else g.moveTo(p.x, p.y); }); g.closePath(); g.fill();
+  } else {
+    const m = S.pad * 0.5;
+    g.beginPath(); if (g.roundRect) g.roundRect(m, m, WORK - 2 * m, WORK - 2 * m, 18); else g.rect(m, m, WORK - 2 * m, WORK - 2 * m);
+    g.fill();
+  }
+  return c;
+}
+let decorCache = { key: '', canvas: null };
+function decorLayer(k, D, seam) {
+  const key = D.id + '|' + k + '|' + seam + '|' + S.colours.trace + '|' + S.outline + '|' + S.pad;
+  if (decorCache.key === key) return decorCache.canvas;
+  const c = document.createElement('canvas'); c.width = Math.round(WORK * k); c.height = c.width;
+  const g = c.getContext('2d');
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.strokeStyle = S.colours.trace; g.lineWidth = 1.6; g.lineCap = 'round'; g.lineJoin = 'round';
+  g.globalAlpha = 0.85;
+  D.decor.forEach(function (runs) { runs.forEach(function (run) { roundPoly(g, run, 6); }); });
+  g.setTransform(1, 0, 0, 1, 0, 0);
+  g.globalAlpha = 1;
+  g.globalCompositeOperation = 'destination-in';
+  g.drawImage(boardShape(k, seam), 0, 0);
+  decorCache = { key: key, canvas: c };
+  return c;
+}
+
+function hexRgb(h) {
+  const n = parseInt(h.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+}
+
+function drawBoard(ctx, seam) {
+  const c = S.colours;
+  ctx.fillStyle = c.board;
+  if (seam) { ctx.fillRect(0, 0, WORK, WORK); return; }
+  if (S.outline === 'image' && S.mask) {
+    ctx.drawImage(boardCanvas(), 0, 0, WORK, WORK);
+    return;
+  }
+  if (S.outline === 'pen' && S.polyClosed && S.poly.length > 2) {
+    ctx.beginPath();
+    S.poly.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+    return;
+  }
+  const m = S.pad * 0.5;
+  ctx.beginPath();
+  if (ctx.roundRect) ctx.roundRect(m, m, WORK - 2 * m, WORK - 2 * m, 18);
+  else ctx.rect(m, m, WORK - 2 * m, WORK - 2 * m);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.lineWidth = 1.5; ctx.stroke();
+}
+
+function drawDesign(ctx, k, D, seam) {
+  const offs = seam ? [-1, 0, 1] : [0];
+  const c = S.colours;
+  offs.forEach(function (oy) {
+    offs.forEach(function (ox) {
+      ctx.save();
+      ctx.setTransform(k, 0, 0, k, ox * WORK * k, oy * WORK * k);
+      drawBoard(ctx, seam);
+      if (D.decor) ctx.drawImage(decorLayer(k, D, seam), 0, 0, WORK, WORK);
+      ctx.strokeStyle = c.trace; ctx.lineWidth = TRACE_W; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      D.traces.forEach(function (t) {
+        roundPoly(ctx, t.pts.map(function (p) { return { x: (p[0] + 0.5) * G, y: (p[1] + 0.5) * G }; }), CORNER);
+      });
+      D.vias.forEach(function (v) { drawPad(ctx, v.x, v.y, 4.2, 1.8); });
+      D.pins.forEach(function (q) { drawPad(ctx, q.px, q.py, 3.4, 1.4); });
+      D.parts.forEach(function (p) {
+        ctx.strokeStyle = c.part; ctx.lineWidth = 1.2;
+        p.pins.forEach(function (q) {
+          ctx.beginPath(); ctx.moveTo(q.bx, q.by); ctx.lineTo(q.ex, q.ey); ctx.stroke();
+        });
+        drawIcon(ctx, p);
+      });
+      D.flockParts.forEach(function (p) { drawIcon(ctx, p); });
+      ctx.restore();
+    });
+  });
+}
+function drawPad(ctx, x, y, r, hole) {
+  ctx.fillStyle = S.colours.pad;
+  ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+  ctx.fillStyle = S.colours.board;
+  ctx.beginPath(); ctx.arc(x, y, hole, 0, Math.PI * 2); ctx.fill();
+}
+function drawIcon(ctx, p) {
+  const img = iconFor(p.lib.id, requestRender);
+  if (!img) return;
+  const side = Math.max(p.lib.w, p.lib.h) * p.scale;
+  ctx.save();
+  ctx.translate(p.x, p.y);
+  ctx.rotate(p.rot * Math.PI / 2);
+  ctx.drawImage(img, -side / 2, -side / 2, side, side);
+  ctx.restore();
+}
+
+function drawFlockAreas(ctx, k) {
+  ctx.save();
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = 'rgba(95,179,255,.8)'; ctx.lineWidth = 1;
+  S.flocks.forEach(function (f) {
+    ctx.beginPath();
+    if (f.shape === 'circle') ctx.arc(f.cx, f.cy, f.r, 0, Math.PI * 2);
+    else {
+      const r = f.r, cut = f.bevel * r;
+      ctx.moveTo(f.cx - r + cut, f.cy - r); ctx.lineTo(f.cx + r - cut, f.cy - r);
+      ctx.lineTo(f.cx + r, f.cy - r + cut); ctx.lineTo(f.cx + r, f.cy + r - cut);
+      ctx.lineTo(f.cx + r - cut, f.cy + r); ctx.lineTo(f.cx - r + cut, f.cy + r);
+      ctx.lineTo(f.cx - r, f.cy + r - cut); ctx.lineTo(f.cx - r, f.cy - r + cut); ctx.closePath();
+    }
+    ctx.stroke();
+  });
+  ctx.restore();
+}
+
+function drawGrid(ctx, k) {
+  ctx.save();
+  ctx.setTransform(k, 0, 0, k, 0, 0);
+  ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
+  for (let v = 0; v <= WORK; v += 16) {
+    ctx.beginPath(); ctx.moveTo(v, 0); ctx.lineTo(v, WORK); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(0, v); ctx.lineTo(WORK, v); ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function renderTo(canvas, D, seam) {
+  const k = canvas.width / WORK;
+  const ctx = canvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.fillStyle = S.colours.bg;
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+  if (D) drawDesign(ctx, k, D, seam);
+  return ctx;
+}
+
+function requestRender() { if (!requestRender.pending) { requestRender.pending = true; requestAnimationFrame(function () { requestRender.pending = false; paint(); }); } }
+function lineState(res) {
+  return {
+    workRes: res, exportRes: res,
+    density: S.line.density, width: 2.5, spacingMode: S.line.spacingMode, distance: S.line.distance,
+    wrap: true, thinning: false,
+    types: { trunk: 'keep', join: 'keep', cojoin: 'keep', shape: 'keep' },
+    sides: { top: 1, right: 1, bottom: 1, left: 1 },
+    colors: { a: S.line.colA, b: S.line.colB, bg: S.colours.bg },
+    contour: S.line.contour, seed: S.seed,
+  };
+}
+function paint() {
+  const cv = $('board');
+  if (S.mode === 'lines') {
+    const ctx0 = cv.getContext('2d');
+    const src = window.SFDLine.renderCanvas(lineState(cv.width), cv.width);
+    ctx0.drawImage(src, 0, 0);
+    return;
+  }
+  const ctx = renderTo(cv, S.design, S.seamless);
+  const k = cv.width / WORK;
+  if (S.outline === 'pen' && S.poly.length) {
+    ctx.save(); ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.strokeStyle = '#5fb3ff'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); S.poly.forEach(function (p, i) { if (i) ctx.lineTo(p.x, p.y); else ctx.moveTo(p.x, p.y); });
+    if (S.polyClosed) ctx.closePath();
+    ctx.stroke();
+    ctx.fillStyle = '#5fb3ff';
+    S.poly.forEach(function (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 2.5, 0, Math.PI * 2); ctx.fill(); });
+    ctx.restore();
+  }
+  if (S.grid) drawGrid(ctx, k);
+  if (S.flocks.length) drawFlockAreas(ctx, k);
+}
+
+/* ---------- regeneration ---------- */
+function regenerate() {
+  S.design = generate();
+  paint();
+  setStatus('Seed ' + S.seed + ' · ' + S.design.parts.length + ' parts · ' + S.design.traces.length + ' traces · ' +
+    S.design.flockParts.length + ' flock parts' + (S.seamless ? ' · seamless' : ''));
+}
+function randomise() {
+  S.seed = 1 + Math.floor(Math.random() * 99998);
+  $('seed-disp') && ($('seed-disp').textContent = S.seed);
+  regenerate();
+}
+
+/* ---------- image import ---------- */
+function buildMask(img) {
+  const c = document.createElement('canvas'); c.width = WORK; c.height = WORK;
+  const g = c.getContext('2d');
+  const sc = Math.min(WORK / img.width, WORK / img.height);
+  const w = img.width * sc, h = img.height * sc;
+  g.clearRect(0, 0, WORK, WORK);
+  g.drawImage(img, (WORK - w) / 2, (WORK - h) / 2, w, h);
+  const d = g.getImageData(0, 0, WORK, WORK).data;
+  const m = new Uint8Array(WORK * WORK);
+  let hasAlpha = false;
+  for (let i = 0; i < WORK * WORK; i++) if (d[i * 4 + 3] < 250) { hasAlpha = true; break; }
+  if (hasAlpha) {
+    for (let i = 0; i < WORK * WORK; i++) m[i] = d[i * 4 + 3] > 127 ? 1 : 0;
+  } else {
+    // Opaque image: background is taken from the corners and removed.
+    const corners = [0, (WORK - 1) * 4, (WORK * (WORK - 1)) * 4, (WORK * WORK - 1) * 4];
+    let r = 0, gg = 0, b = 0;
+    corners.forEach(function (i) { r += d[i]; gg += d[i + 1]; b += d[i + 2]; });
+    r /= 4; gg /= 4; b /= 4;
+    for (let i = 0; i < WORK * WORK; i++) {
+      const dr = d[i * 4] - r, dg = d[i * 4 + 1] - gg, db = d[i * 4 + 2] - b;
+      m[i] = Math.sqrt(dr * dr + dg * dg + db * db) > 70 ? 1 : 0;
+    }
+  }
+  S.maskId = (S.maskId || 0) + 1;
+  return m;
+}
+
+/* ---------- library UI ---------- */
+function buildLibrary() {
+  const box = $('lib');
+  box.innerHTML = '';
+  const sel = $('flockItem');
+  sel.innerHTML = '';
+  LIB.forEach(function (l) {
+    if (l.id === 'via') return;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.dataset.id = l.id;
+    b.innerHTML = '<img alt="" src="' + ICON_DIR + l.icon + '"><span>' + l.name + '</span>';
+    b.addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      const menu = $('ctx');
+      menu.dataset.id = l.id;
+      menu.style.left = e.clientX + 'px';
+      menu.style.top = e.clientY + 'px';
+      menu.style.display = 'block';
+    });
+    b.addEventListener('click', function () { addOne(l.id); });
+    box.appendChild(b);
+    const o = document.createElement('option');
+    o.value = l.id; o.textContent = l.name;
+    sel.appendChild(o);
+  });
+  sel.value = S.flockItem;
+}
+function addOne(id) {
+  S.count += 1;
+  $('count').value = S.count; $('count-n').value = S.count;
+  regenerate();
+  setStatus('Count now ' + S.count + ' (added ' + id + ' through the generator)');
+}
+
+/* ---------- pointer ---------- */
+function toWork(e) {
+  const r = $('board').getBoundingClientRect();
+  return { x: (e.clientX - r.left) / r.width * WORK, y: (e.clientY - r.top) / r.height * WORK };
+}
+$('board').addEventListener('pointerdown', function (e) {
+  const p = toWork(e);
+  if (S.tool === 'pen') {
+    if (S.polyClosed) return;
+    S.poly.push({ x: clamp(p.x, 0, WORK), y: clamp(p.y, 0, WORK) });
+    S.outline = 'pen';
+    $('outlineMode').value = 'pen';
+    regenerate();
+  } else if (S.tool === 'flock') {
+    const d = Object.assign({}, S.flockDef, { cx: p.x, cy: p.y, item: $('flockItem').value, seed: 1 + Math.floor(Math.random() * 99998) });
+    d.shape = $('flockShape').value;
+    d.bevel = S.flockDef.bevel;
+    S.flocks.push(d);
+    regenerate();
+  }
+});
+document.addEventListener('click', function (e) {
+  if (!e.target.closest || !e.target.closest('#ctx')) $('ctx').style.display = 'none';
+});
+$('ctx').addEventListener('click', function (e) {
+  const act = e.target.dataset.act;
+  const id = $('ctx').dataset.id;
+  $('ctx').style.display = 'none';
+  if (act === 'add') addOne(id);
+  if (act === 'flock') {
+    S.flockItem = id; $('flockItem').value = id;
+    setTool('flock');
+    setStatus('Flock part set to ' + id + '. Click the board to place a flock.');
+  }
+});
+
+/* ---------- controls ---------- */
+function setTool(t) {
+  S.tool = t;
+  $('penTool').classList.toggle('on', t === 'pen');
+  $('flockTool').classList.toggle('on', t === 'flock');
+  $('board').style.cursor = t === 'select' ? 'default' : 'crosshair';
+}
+function bindPair(id, key, opts) {
+  const n = $(id + '-n'), s = $(id);
+  if (!n || !s) return;
+  const apply = function (v) {
+    v = Number(v);
+    if (Number.isNaN(v)) return;
+    S[key] = v;
+    if (n.value !== String(v)) n.value = v;
+    if (s.value !== String(v)) s.value = v;
+    if (opts && opts.live) paint(); else regenerate();
+  };
+  s.addEventListener('input', function () { apply(s.value); });
+  n.addEventListener('change', function () { apply(n.value); });
+  S[key] = Number(s.value);
+}
+
+function bindUI() {
+  bindPair('count', 'count');
+  $('style').value = S.style;
+  bindPair('nets', 'nets');
+  bindPair('pad', 'pad');
+  bindPair('scale', 'scale');
+  bindPair('smin', 'smin');
+  bindPair('smax', 'smax');
+  $('fr').addEventListener('input', function () { S.flockDef.r = Number($('fr').value); $('fr-n').value = $('fr').value; });
+  $('fr-n').addEventListener('change', function () { S.flockDef.r = Number($('fr-n').value); $('fr').value = $('fr-n').value; });
+  $('fb').addEventListener('input', function () { S.flockDef.bevel = Number($('fb').value); $('fb-n').value = $('fb').value; });
+  $('fb-n').addEventListener('change', function () { S.flockDef.bevel = Number($('fb-n').value); $('fb').value = $('fb-n').value; });
+  $('fc').addEventListener('input', function () { S.flockDef.count = Number($('fc').value); $('fc-n').value = $('fc').value; });
+  $('fc-n').addEventListener('change', function () { S.flockDef.count = Number($('fc-n').value); $('fc').value = $('fc-n').value; });
+  $('fmin').addEventListener('input', function () { S.flockDef.fmin = Number($('fmin').value); $('fmin-n').value = $('fmin').value; });
+  $('fmin-n').addEventListener('change', function () { S.flockDef.fmin = Number($('fmin-n').value); $('fmin').value = $('fmin-n').value; });
+  $('fmax').addEventListener('input', function () { S.flockDef.fmax = Number($('fmax').value); $('fmax-n').value = $('fmax').value; });
+  $('fmax-n').addEventListener('change', function () { S.flockDef.fmax = Number($('fmax-n').value); $('fmax').value = $('fmax-n').value; });
+  $('sizeMode').addEventListener('change', function () { S.sizeMode = $('sizeMode').value; regenerate(); });
+  $('style').addEventListener('change', function () { S.style = $('style').value; regenerate(); });
+  $('decor').addEventListener('change', function () { S.decor = $('decor').checked; regenerate(); });
+  $('flockShape').addEventListener('change', function () { S.flockDef.shape = $('flockShape').value; });
+  $('flockItem').addEventListener('change', function () { S.flockItem = $('flockItem').value; });
+  $('outlineMode').addEventListener('change', function () {
+    S.outline = $('outlineMode').value;
+    regenerate();
+  });
+  $('seamless').addEventListener('change', function () {
+    S.seamless = $('seamless').checked;
+    if (S.seamless) { S.outline = 'none'; $('outlineMode').value = 'none'; }
+    regenerate();
+  });
+  $('gridView').addEventListener('change', function () { S.grid = $('gridView').checked; paint(); });
+  $('importImg').addEventListener('change', function (e) {
+    const f = e.target.files[0]; if (!f) return;
+    const img = new Image();
+    img.onload = function () {
+      S.mask = buildMask(img);
+      S.outline = 'image';
+      $('outlineMode').value = 'image';
+      regenerate();
+      setStatus('Outline from image');
+    };
+    img.src = URL.createObjectURL(f);
+  });
+  $('penTool').addEventListener('click', function () { setTool(S.tool === 'pen' ? 'select' : 'pen'); });
+  $('penClose').addEventListener('click', function () {
+    if (S.poly.length < 3) { setStatus('Add at least 3 points first'); return; }
+    S.polyClosed = true; S.outline = 'pen'; $('outlineMode').value = 'pen'; setTool('select');
+    regenerate();
+  });
+  $('penClear').addEventListener('click', function () {
+    S.poly = []; S.polyClosed = false; regenerate();
+  });
+  $('flockTool').addEventListener('click', function () { setTool(S.tool === 'flock' ? 'select' : 'flock'); });
+  $('flockClear').addEventListener('click', function () { S.flocks = []; regenerate(); });
+  $('btnRandom').addEventListener('click', randomise);
+  $('btnPng').addEventListener('click', function () {
+    const n = Number($('exRes').value);
+    const cv = document.createElement('canvas'); cv.width = n; cv.height = n;
+    if (S.mode === 'lines') {
+      cv.getContext('2d').drawImage(window.SFDLine.renderCanvas(lineState(n), n), 0, 0);
+      downloadCanvas(cv, 'line-texture.png');
+      return;
+    }
+    renderTo(cv, S.design, S.seamless);
+    downloadCanvas(cv, 'pcb-placement.png');
+  });
+  $('btnSeamDlg').addEventListener('click', function () { $('seamDlg').showModal(); });
+  $('seamClose').addEventListener('click', function () { $('seamDlg').close(); });
+  $('seamGo').addEventListener('click', function () {
+    const n = Number($('seamRes').value);
+    const saved = S.colours;
+    S.colours = {
+      bg: $('s-bg').value, board: $('s-board').value, trace: $('s-trace').value,
+      pad: $('s-pad').value, part: $('s-part').value,
+    };
+    const prevSeam = S.seamless, prevOutline = S.outline;
+    S.seamless = true; S.outline = 'none';
+    const D = generate();
+    const cv = document.createElement('canvas'); cv.width = n; cv.height = n;
+    renderTo(cv, D, true);
+    S.seamless = prevSeam; S.outline = prevOutline; S.colours = saved;
+    downloadCanvas(cv, 'seamless-texture.png');
+    $('seamDlg').close();
+  });
+
+  $('mode').addEventListener('change', function () { S.mode = $('mode').value; paint(); });
+  $('lspacing').addEventListener('change', function () { S.line.spacingMode = $('lspacing').value; paint(); });
+  $('lcontour').addEventListener('change', function () { S.line.contour = $('lcontour').value; paint(); });
+  $('ldensity').addEventListener('input', function () { S.line.density = Number($('ldensity').value); $('ldensity-n').value = $('ldensity').value; paint(); });
+  $('ldensity-n').addEventListener('change', function () { S.line.density = Number($('ldensity-n').value); $('ldensity').value = $('ldensity-n').value; paint(); });
+  $('ldist').addEventListener('input', function () { S.line.distance = Number($('ldist').value); $('ldist-n').value = $('ldist').value; paint(); });
+  $('ldist-n').addEventListener('change', function () { S.line.distance = Number($('ldist-n').value); $('ldist').value = $('ldist-n').value; paint(); });
+  [['lca', 'lha', 'colA'], ['lcb', 'lhb', 'colB']].forEach(function (t) {
+    const c = $(t[0]), h = $(t[1]);
+    c.addEventListener('input', function () { S.line[t[2]] = c.value; h.value = c.value; paint(); });
+    h.addEventListener('change', function () { if (/^#[0-9a-f]{6}$/i.test(h.value)) { c.value = h.value; S.line[t[2]] = h.value; paint(); } });
+  });
+  $('lcolours').addEventListener('click', function () {
+    const hue = Math.random() * 360;
+    const hsl = function (h, sa, l) {
+      h = ((h % 360) + 360) % 360 / 360;
+      const q = l < 0.5 ? l * (1 + sa) : l + sa - l * sa, pp = 2 * l - q;
+      const f = function (t) { t = (t + 1) % 1; if (t < 1/6) return pp + (q-pp)*6*t; if (t < 1/2) return q; if (t < 2/3) return pp + (q-pp)*(2/3-t)*6; return pp; };
+      const hx = function (v) { return Math.round(v * 255).toString(16).padStart(2, '0'); };
+      return '#' + hx(f(h + 1/3)) + hx(f(h)) + hx(f(h - 1/3));
+    };
+    S.line.colA = hsl(hue, 0.75, 0.6); S.line.colB = hsl(hue + 170, 0.35, 0.6);
+    $('lca').value = S.line.colA; $('lha').value = S.line.colA;
+    $('lcb').value = S.line.colB; $('lhb').value = S.line.colB;
+    paint();
+  });
+
+  /* colour rows: swatch and hex text stay in sync */
+  ['bg', 'board', 'trace', 'pad', 'part'].forEach(function (key) {
+    const c = $('c-' + key), h = $('h-' + key);
+    c.addEventListener('input', function () { S.colours[key] = c.value; h.value = c.value; paint(); });
+    h.addEventListener('change', function () {
+      if (/^#[0-9a-f]{6}$/i.test(h.value)) { c.value = h.value; S.colours[key] = h.value; paint(); }
+      else h.value = S.colours[key];
+    });
+  });
+}
+function downloadCanvas(cv, name) {
+  cv.toBlob(function (blob) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob); a.download = name; a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }, 'image/png');
+}
+
+/* ---------- library list: fetch when served over http, else use the built-in copy ---------- */
+function loadLibrary() {
+  if (location.protocol === 'file:') return Promise.resolve();
+  return fetch('../../library/library.json').then(function (r) { return r.json(); }).then(function (json) {
+    LIB = json.components.map(function (c) { return { id: c.id, name: c.name, icon: c.icon, w: c.w, h: c.h, pads: c.pads }; });
+  }).catch(function () { LIB = LIB_FALLBACK; });
+}
+
+/* ---------- boot ---------- */
+loadLibrary().then(function () {
+  fitBoard();
+  buildLibrary();
+  bindUI();
+  S.colours.bg = $('c-bg').value;
+  regenerate();
+});
+
+})();
+</script>
+</body>
+</html>

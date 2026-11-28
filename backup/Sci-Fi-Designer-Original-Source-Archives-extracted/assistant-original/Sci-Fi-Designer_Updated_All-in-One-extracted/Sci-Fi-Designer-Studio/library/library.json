@@ -1,0 +1,15 @@
+{
+  "version": 1,
+  "components": [
+    {"id": "bulb", "name": "Bulb", "icon": "bulb.png", "mesh": "bulb", "mesh_hint": "radial-led", "w": 28, "h": 28, "collision": 16, "pads": [[-6, 10], [6, 10]]},
+    {"id": "resistor", "name": "Resistor", "icon": "resistor.png", "mesh": "resistor", "mesh_hint": "axial", "w": 36, "h": 16, "collision": 18, "pads": [[-16, 0], [16, 0]]},
+    {"id": "capacitor", "name": "Capacitor", "icon": "capacitor.png", "mesh": "capacitor", "mesh_hint": "radial", "w": 28, "h": 24, "collision": 16, "pads": [[-8, 8], [8, 8]]},
+    {"id": "ic", "name": "IC", "icon": "ic.png", "mesh": "ic", "mesh_hint": "soic", "w": 40, "h": 28, "collision": 22, "pads": [[-18, -8], [-18, 0], [-18, 8], [18, -8], [18, 0], [18, 8]]},
+    {"id": "connector", "name": "Connector", "icon": "connector.png", "mesh": "connector", "mesh_hint": "header", "w": 36, "h": 18, "collision": 18, "pads": [[-12, 0], [-4, 0], [4, 0], [12, 0]]},
+    {"id": "crystal", "name": "Crystal", "icon": "crystal.png", "mesh": "crystal", "mesh_hint": "hc49", "w": 26, "h": 26, "collision": 16, "pads": [[-8, 10], [8, 10]]},
+    {"id": "transistor", "name": "Transistor", "icon": "transistor.png", "mesh": "transistor", "mesh_hint": "to92", "w": 26, "h": 28, "collision": 16, "pads": [[-8, 10], [0, 10], [8, 10]]},
+    {"id": "via", "name": "Via", "icon": "via.png", "mesh": "via", "mesh_hint": "round", "w": 16, "h": 16, "collision": 10, "pads": [[0, 0]]},
+    {"id": "diode", "name": "Diode", "icon": "diode.png", "mesh": "diode", "mesh_hint": "axial", "w": 32, "h": 16, "collision": 16, "pads": [[-14, 0], [14, 0]]},
+    {"id": "inductor", "name": "Inductor", "icon": "inductor.png", "mesh": "inductor", "mesh_hint": "coil", "w": 36, "h": 16, "collision": 18, "pads": [[-16, 0], [16, 0]]}
+  ]
+}
