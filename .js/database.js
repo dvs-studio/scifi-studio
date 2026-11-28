@@ -1,53 +1,53 @@
 (function(global){
 'use strict';
-var DB_NAME='scifi-designer-studio',DB_VERSION=1, memory={components:[],assets:[],tags:[],settings:[]},dbPromise=null;
-var seed=global.STUDIO_DATABASE_SEED||{components:[],assets:[],tags:[]};
-function clone(v){return JSON.parse(JSON.stringify(v));}
-function openDb(){
- if(!('indexedDB' in global)) return Promise.reject(new Error('IndexedDB unavailable'));
- if(dbPromise) return dbPromise;
+var NAME='sfd-studio-library',VERSION=1;
+var stores=['assets','projects','tags','contactPads','footprints','settings'];
+var fallback={assets:[],projects:[],tags:[],contactPads:[],footprints:[],settings:[]};
+var dbPromise=null;
+function copy(value){return JSON.parse(JSON.stringify(value));}
+function localRead(){try{var raw=localStorage.getItem(NAME);return raw?JSON.parse(raw):copy(fallback);}catch(e){return copy(fallback);}}
+function localWrite(data){try{localStorage.setItem(NAME,JSON.stringify(data));return true;}catch(e){return false;}}
+function open(){
+ if(!global.indexedDB)return Promise.reject(new Error('IndexedDB unavailable'));
+ if(dbPromise)return dbPromise;
  dbPromise=new Promise(function(resolve,reject){
-  try{var req=indexedDB.open(DB_NAME,DB_VERSION);
-   req.onupgradeneeded=function(){var d=req.result;['components','assets','tags','settings'].forEach(function(s){if(!d.objectStoreNames.contains(s))d.createObjectStore(s,{keyPath:'id'});});};
-   req.onsuccess=function(){resolve(req.result);};req.onerror=function(){reject(req.error||new Error('IndexedDB open failed'));};
-  }catch(e){reject(e);}
+  try{
+   var req=indexedDB.open(NAME,VERSION);
+   req.onupgradeneeded=function(){var d=req.result;stores.forEach(function(name){if(!d.objectStoreNames.contains(name))d.createObjectStore(name,{keyPath:'id'});});};
+   req.onsuccess=function(){resolve(req.result);};
+   req.onerror=function(){reject(req.error||new Error('Database open failed'));};
+  }catch(error){reject(error);}
  });
  return dbPromise;
 }
-function storageGet(){try{var raw=localStorage.getItem(DB_NAME);return raw?JSON.parse(raw):null;}catch(e){return null;}}
-function storageSet(data){try{localStorage.setItem(DB_NAME,JSON.stringify(data));return true;}catch(e){return false;}}
-function all(store){
- return openDb().then(function(d){return new Promise(function(resolve,reject){var tx=d.transaction(store,'readonly'),r=tx.objectStore(store).getAll();r.onsuccess=function(){resolve(r.result||[]);};r.onerror=function(){reject(r.error);};});}).catch(function(){
-  var s=storageGet();return s&&Array.isArray(s[store])?s[store]:memory[store]||[];
- });
+function list(store){
+ return open().then(function(d){return new Promise(function(resolve,reject){var tx=d.transaction(store,'readonly'),req=tx.objectStore(store).getAll();req.onsuccess=function(){resolve(req.result||[]);};req.onerror=function(){reject(req.error);};});})
+ .catch(function(){var data=localRead();return Array.isArray(data[store])?data[store]:[];});
 }
-function put(store,item){
- if(!item||!item.id) return Promise.reject(new Error('A stable record id is required'));
- var value=clone(item);
- return openDb().then(function(d){return new Promise(function(resolve,reject){var tx=d.transaction(store,'readwrite');tx.objectStore(store).put(value);tx.oncomplete=function(){resolve(value);};tx.onerror=function(){reject(tx.error);};});}).catch(function(){
-  var s=storageGet()||clone(memory);var a=s[store]||(s[store]=[]);var i=a.findIndex(function(x){return x.id===value.id;});if(i<0)a.push(value);else a[i]=value;memory=s;storageSet(s);return value;
- });
+function put(store,record){
+ if(!record||typeof record.id!=='string'||!record.id.trim())return Promise.reject(new Error('Every record needs a stable string id.'));
+ var item=copy(record);
+ return open().then(function(d){return new Promise(function(resolve,reject){var tx=d.transaction(store,'readwrite');tx.objectStore(store).put(item);tx.oncomplete=function(){resolve(item);};tx.onerror=function(){reject(tx.error);};});})
+ .catch(function(){var data=localRead(),items=data[store]||(data[store]=[]),index=items.findIndex(function(x){return x.id===item.id;});if(index<0)items.push(item);else items[index]=item;localWrite(data);return item;});
 }
-function ensureSeed(){
- return all('components').then(function(items){if(items.length||!seed.components.length)return items;return Promise.all(seed.components.map(function(x){return put('components',x);})).then(function(){return all('components');});});
+function remove(store,id){
+ return open().then(function(d){return new Promise(function(resolve,reject){var tx=d.transaction(store,'readwrite');tx.objectStore(store).delete(id);tx.oncomplete=function(){resolve(true);};tx.onerror=function(){reject(tx.error);};});})
+ .catch(function(){var data=localRead();data[store]=(data[store]||[]).filter(function(x){return x.id!==id;});localWrite(data);return true;});
 }
-function getComponents(){return ensureSeed();}
-function listAssets(includeDeleted){return all('assets').then(function(a){return includeDeleted?a:a.filter(function(x){return !x.deleted;});});}
-function softDeleteAsset(id){return listAssets(true).then(function(a){var x=a.find(function(v){return v.id===id;});if(!x)throw new Error('Asset not found');x.deleted=true;x.updatedAt=new Date().toISOString();return put('assets',x);});}
-function restoreAsset(id){return listAssets(true).then(function(a){var x=a.find(function(v){return v.id===id;});if(!x)throw new Error('Asset not found');x.deleted=false;x.updatedAt=new Date().toISOString();return put('assets',x);});}
-function exportJSON(){return Promise.all([all('components'),all('assets'),all('tags'),all('settings')]).then(function(v){return {schemaVersion:1,exportedAt:new Date().toISOString(),components:v[0],assets:v[1],tags:v[2],settings:v[3]};});}
-function importJSON(data){
- if(!data||data.schemaVersion!==1) return Promise.reject(new Error('Unsupported database schema'));
- var groups=['components','assets','tags','settings'];
- return Promise.all(groups.map(function(k){return Promise.all((Array.isArray(data[k])?data[k]:[]).map(function(x){return put(k,x);}));}));
+function stamp(record){var now=new Date().toISOString();return Object.assign({},record,{createdAt:record.createdAt||now,updatedAt:now});}
+function listAssets(includeDeleted){return list('assets').then(function(items){return items.filter(function(x){return includeDeleted||!x.deleted;}).sort(function(a,b){return (b.updatedAt||'').localeCompare(a.updatedAt||'');});});}
+function saveAsset(asset){return put('assets',stamp(Object.assign({deleted:false,tags:[]},asset)));}
+function deleteAsset(id){return list('assets').then(function(items){var item=items.find(function(x){return x.id===id;});if(!item)throw new Error('Image asset not found.');item.deleted=true;return put('assets',stamp(item));});}
+function restoreAsset(id){return list('assets').then(function(items){var item=items.find(function(x){return x.id===id;});if(!item)throw new Error('Image asset not found.');item.deleted=false;return put('assets',stamp(item));});}
+function saveProject(project){return put('projects',stamp(Object.assign({kind:'board-project',version:1},project)));}
+function listProjects(){return list('projects').then(function(items){return items.sort(function(a,b){return (b.updatedAt||'').localeCompare(a.updatedAt||'');});});}
+function loadProject(id){return list('projects').then(function(items){return items.find(function(x){return x.id===id;})||null;});}
+function exportAll(){
+ return Promise.all(stores.map(list)).then(function(groups){var result={schemaVersion:1,product:'Sci-Fi Designer Studio',exportedAt:new Date().toISOString()};stores.forEach(function(name,index){result[name]=groups[index];});return result;});
 }
-var api={getComponents:getComponents,listAssets:listAssets,putAsset:function(x){return put('assets',x);},softDeleteAsset:softDeleteAsset,restoreAsset:restoreAsset,exportJSON:exportJSON,importJSON:importJSON};
-global.StudioDB=api;
-global.addEventListener('message',function(event){
- var m=event.data;if(!m||m.type!=='studio-db:request'||!event.source)return;
- var frame=global.__studioAppFrame;
- if(!frame||event.source!==frame.contentWindow)return;
- var method=api[m.method];if(typeof method!=='function')return;
- Promise.resolve().then(function(){return method.apply(api,m.args||[]);}).then(function(result){event.source.postMessage({type:'studio-db:response',id:m.id,result:result},'*');}).catch(function(err){event.source.postMessage({type:'studio-db:response',id:m.id,error:String(err&&err.message||err)},'*');});
-});
+function importAll(data){
+ if(!data||data.schemaVersion!==1)return Promise.reject(new Error('Unsupported library export. Expected schema version 1.'));
+ return Promise.all(stores.map(function(name){var items=Array.isArray(data[name])?data[name]:[];return Promise.all(items.map(function(item){return put(name,item);}));}));
+}
+global.StudioDB={listAssets:listAssets,saveAsset:saveAsset,deleteAsset:deleteAsset,restoreAsset:restoreAsset,saveProject:saveProject,listProjects:listProjects,loadProject:loadProject,exportAll:exportAll,importAll:importAll};
 })(window);
