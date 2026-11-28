@@ -120,3 +120,14 @@
 - **Static verification:** Parser checks passed for the editor controller, database, bridge, and loader. Confirmed all 14 shelf tool names, matching handlers, node-mode choices, cutter destination-out masking, object edit field bindings, and layer visibility keys.
 - **Not tested:** Real browser pointer/touch interactions, cutter appearance, file-mode/HTTP app switching, responsive viewport behaviour, and project save/load round-trip have not been run.
 - **Remaining:** Full boolean geometry, collision-aware routing, seam-wrapped cutters, PNG-backed component placement and contact-pad snapping, richer transforms, and undo/redo.
+
+
+## 2026-11-28T15:12:46.352Z — Detailed requirements restatement for independent AI review
+
+- **User request:** Expand the Markdown documentation with a detailed explanation of the intended product and all requirements so the user can cross-check it with another AI engine. The user expressed loss of confidence in the implementation and intends to try another agent to fix the programme.
+- **Response approach:** Documentation-only correction in this pass. No application source or UI code was changed.
+- **Documentation correction:** Replaced the handover's contradictory historic phase statements with one authoritative current specification. Expanded the implementation plan into a detailed product specification, workspace/interaction description, board modes, shared geometry, hand-drawn handles, layer order, cutters/stamps, appearance controls, components/contact pads/terminals/footprints, scatter, shared database, export formats, roadmap, acceptance criteria, and explicit current status.
+- **Important accuracy rule:** Distinguished the requested final behaviour from the starter implementation. Specifically documented that the current cutter is a raster preview mask rather than final vector Boolean geometry; current components are markers rather than PNG-backed assets; current procedural generation is not yet the final toroidal/collision-aware engine; and browser/runtime checks remain outstanding.
+- **README:** Updated the project overview and made the implementation gaps visible to external reviewers.
+- **Verification:** Fetched the existing documents from main before editing and updated each with its current blob SHA. The GitHub update operations returned commit identifiers. No application tests were run because no application code was changed.
+- **Next:** User may compare the specification with another AI agent. Any implementation agent should read the three living documents first, inspect the active source, and preserve the distinction between required final behaviour and current starter features.
