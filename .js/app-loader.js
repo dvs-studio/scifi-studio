@@ -1,46 +1,94 @@
-(function(){
+(function(global){
 'use strict';
-var appMount=document.getElementById('app-mount'),headerMount=document.getElementById('header-mount'),footerMount=document.getElementById('footer-mount');
-var active='';var localMode=location.protocol==='file:';
-function appUrl(name){return name==='gallery'?'app/gallery.html':'app/pcb-editor.html';}
-function queryApp(){var q=new URLSearchParams(location.search).get('app');return q==='gallery'?'gallery':'pcb-editor';}
-function frame(src,title){var f=document.createElement('iframe');f.src=src;f.title=title;f.setAttribute('loading','eager');f.setAttribute('allow','clipboard-read; clipboard-write');return f;}
-function localStart(name){
- document.body.setAttribute('data-runtime','file');
- headerMount.replaceChildren(frame('header.html','Shared studio header'));
- footerMount.replaceChildren(frame('footer.html','Shared studio footer'));
- appMount.replaceChildren();var f=frame(appUrl(name),name==='gallery'?'Component gallery':'PCB editor');f.id='studio-app-frame';globalFrame(f);appMount.appendChild(f);
- active=name;window.dispatchEvent(new CustomEvent('studio:appchange',{detail:{app:name,runtime:'file-iframe'}}));
+var mount=document.getElementById('app-mount');
+var header=document.getElementById('header-mount');
+var footer=document.getElementById('footer-mount');
+var isFile=location.protocol==='file:';
+var currentApp='';
+var appFrame=null;
+var sequence=0;
+function requestedApp(){return new URLSearchParams(location.search).get('app')==='gallery'?'gallery':'pcb-editor';}
+function pageFor(name){return name==='gallery'?'app/gallery.html':'app/pcb-editor.html';}
+function markActive(name){
+ document.querySelectorAll('.nav-link[data-app]').forEach(function(a){a.classList.toggle('active',a.getAttribute('data-app')===name);});
+ var tool=document.getElementById('footer-tool');if(tool)tool.textContent=name==='gallery'?'Asset Gallery':'Board Studio';
 }
-function globalFrame(f){window.__studioAppFrame=f;}
-function injectStyles(doc,base){
- Array.prototype.forEach.call(doc.querySelectorAll('style,link[rel="stylesheet"]'),function(node){
-  if(node.tagName==='STYLE'){var s=document.createElement('style');s.textContent=node.textContent;s.setAttribute('data-studio-app-style','');document.head.appendChild(s);}
-  else{var l=document.createElement('link');l.rel='stylesheet';l.href=new URL(node.getAttribute('href'),base).href;l.setAttribute('data-studio-app-style','');document.head.appendChild(l);}
+function frame(url,title){
+ var el=document.createElement('iframe');el.src=url;el.title=title;el.setAttribute('loading','eager');el.setAttribute('allow','clipboard-read; clipboard-write');el.style.cssText='width:100%;height:100%;border:0;display:block;background:#0b1215';return el;
+}
+function cleanInjected(){
+ global.dispatchEvent(new CustomEvent('studio:appwillchange',{detail:{app:currentApp}}));
+ document.querySelectorAll('[data-app-style],[data-app-script]').forEach(function(n){n.remove();});
+}
+function loadFileMode(name){
+ header.replaceChildren(frame('header.html','Studio header'));
+ footer.replaceChildren(frame('footer.html','Studio footer'));
+ mount.replaceChildren();
+ appFrame=frame(pageFor(name),name==='gallery'?'Asset Gallery':'Board Studio');
+ global.__studioAppFrame=appFrame;
+ mount.appendChild(appFrame);
+ currentApp=name;
+ markActive(name);
+}
+function installStyles(doc,base){
+ Array.prototype.forEach.call(doc.querySelectorAll('style,link[rel="stylesheet"]'),function(old){
+  var node;
+  if(old.tagName==='STYLE'){node=document.createElement('style');node.textContent=old.textContent;}
+  else{node=document.createElement('link');node.rel='stylesheet';node.href=new URL(old.getAttribute('href'),base).href;}
+  node.setAttribute('data-app-style','');document.head.appendChild(node);
  });
 }
-function runScripts(doc,base){
- var scripts=Array.prototype.slice.call(doc.querySelectorAll('script'));
- return scripts.reduce(function(chain,old){return chain.then(function(){
-  var s=document.createElement('script');s.setAttribute('data-studio-app-script','');if(old.src){s.src=new URL(old.getAttribute('src'),base).href;s.async=false;return new Promise(function(resolve,reject){s.onload=resolve;s.onerror=function(){reject(new Error('Could not load '+s.src));};document.body.appendChild(s);});}
-  s.textContent=old.textContent;document.body.appendChild(s);return Promise.resolve();
- });},Promise.resolve());
+function installScripts(doc,base){
+ return Array.prototype.slice.call(doc.querySelectorAll('script')).reduce(function(chain,old){
+  return chain.then(function(){
+   var node=document.createElement('script');node.setAttribute('data-app-script','');
+   if(old.src){node.src=new URL(old.getAttribute('src'),base).href;node.async=false;return new Promise(function(resolve,reject){node.onload=resolve;node.onerror=function(){reject(new Error('Could not load '+node.src));};document.body.appendChild(node);});}
+   node.textContent=old.textContent;document.body.appendChild(node);return undefined;
+  });
+ },Promise.resolve());
 }
-function loadApp(name,updateUrl){
- var url=appUrl(name);if(active){window.dispatchEvent(new CustomEvent('studio:appwillchange',{detail:{app:active,next:name}}));}document.querySelectorAll('[data-studio-app-style]').forEach(function(n){n.remove();});document.querySelectorAll('[data-studio-app-script]').forEach(function(n){n.remove();});if(localMode){localStart(name);return Promise.resolve();}
- appMount.textContent='Loading '+name+'…';
- return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('HTTP '+r.status+' loading '+url);return r.text();}).then(function(markup){
-  var doc=new DOMParser().parseFromString(markup,'text/html');injectStyles(doc,new URL(url,location.href));
-  appMount.innerHTML=doc.body.innerHTML;
-  return runScripts(doc,new URL(url,location.href));
- }).then(function(){active=name;if(updateUrl)history.pushState({app:name},'', '?app='+encodeURIComponent(name));var badge=document.getElementById('current-app-badge');if(badge)badge.textContent=name==='gallery'?'Asset Gallery':'PCB Workbench';var foot=document.getElementById('footer-active-tool');if(foot)foot.textContent=name==='gallery'?'Component Gallery':'PCB Workbench';window.dispatchEvent(new CustomEvent('studio:appchange',{detail:{app:name,runtime:'http-injection'}}));}).catch(function(err){appMount.innerHTML='<section style="padding:20px;color:#fda4af"><h2>Unable to load '+name+'</h2><p>'+String(err.message)+'</p><p>Use a local HTTP server, or open the project through index.html with file:// fallback enabled.</p></section>';console.error(err);});
+function injectFragment(url,target){
+ return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Unable to load '+url+' ('+r.status+')');return r.text();}).then(function(html){
+  var doc=new DOMParser().parseFromString(html,'text/html');
+  Array.prototype.forEach.call(doc.querySelectorAll('style'),function(old){var node=document.createElement('style');node.textContent=old.textContent;node.setAttribute('data-shell-style','');document.head.appendChild(node);});
+  target.innerHTML=doc.body.innerHTML;
+ });
 }
-function loadShell(){
- if(localMode){localStart(queryApp());return;}
- return Promise.all(['header.html','footer.html'].map(function(url){return fetch(url).then(function(r){if(!r.ok)throw new Error('Could not load '+url);return r.text();}).then(function(html){var d=new DOMParser().parseFromString(html,'text/html');Array.prototype.forEach.call(d.querySelectorAll('style'),function(n){var s=document.createElement('style');s.textContent=n.textContent;document.head.appendChild(s);});return {url:url,body:d.body.innerHTML};});})).then(function(parts){headerMount.innerHTML=parts[0].body;footerMount.innerHTML=parts[1].body;return loadApp(queryApp(),false);}).catch(function(err){appMount.textContent='Shell loading failed: '+err.message;console.error(err);});
+function loadApp(name,push){
+ if(isFile){loadFileMode(name);return Promise.resolve();}
+ cleanInjected();mount.innerHTML='<div class="loading-state">Opening '+(name==='gallery'?'asset gallery':'board studio')+'…</div>';
+ var url=pageFor(name),base=new URL(url,location.href);
+ return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Unable to load '+url+' ('+r.status+')');return r.text();}).then(function(html){
+  var doc=new DOMParser().parseFromString(html,'text/html');
+  installStyles(doc,base);
+  mount.innerHTML=doc.body.innerHTML;
+  return installScripts(doc,base);
+ }).then(function(){
+  currentApp=name;markActive(name);
+  if(push)history.pushState({app:name},'', '?app='+encodeURIComponent(name));
+  global.dispatchEvent(new CustomEvent('studio:appchange',{detail:{app:name,mode:'http'}}));
+ }).catch(function(err){
+  mount.innerHTML='<section class="load-error"><h2>Workspace could not open</h2><p>'+String(err.message)+'</p><p>Try serving the project from its root folder, or open index.html directly to use local-file mode.</p></section>';
+  console.error(err);
+ });
 }
-document.addEventListener('click',function(e){var a=e.target.closest('a[data-app]');if(!a)return;if(localMode)return;e.preventDefault();loadApp(a.getAttribute('data-app'),true);});
-window.addEventListener('popstate',function(){if(!localMode)loadApp(queryApp(),false);else localStart(queryApp());});
-window.addEventListener('studio:navigate',function(e){if(e.detail&&e.detail.app)loadApp(e.detail.app,true);});
-loadShell();
-})();
+function start(){
+ if(isFile){loadFileMode(requestedApp());return;}
+ Promise.all([injectFragment('header.html',header),injectFragment('footer.html',footer)]).then(function(){return loadApp(requestedApp(),false);}).catch(function(err){mount.textContent='Studio shell could not start: '+err.message;console.error(err);});
+}
+document.addEventListener('click',function(e){
+ var link=e.target.closest('a[data-app]');if(!link||isFile)return;
+ e.preventDefault();loadApp(link.getAttribute('data-app'),true);
+});
+global.addEventListener('popstate',function(){if(isFile)loadFileMode(requestedApp());else loadApp(requestedApp(),false);});
+global.addEventListener('message',function(e){
+ var msg=e.data;if(!msg||msg.type!=='sfd:database:request'||!e.source||!global.StudioDB)return;
+ if(!appFrame||e.source!==appFrame.contentWindow)return;
+ var allowed=['listAssets','saveAsset','deleteAsset','restoreAsset','saveProject','listProjects','loadProject','exportAll','importAll'];
+ if(allowed.indexOf(msg.method)<0)return;
+ Promise.resolve().then(function(){return global.StudioDB[msg.method].apply(global.StudioDB,msg.args||[]);}).then(function(value){
+  e.source.postMessage({type:'sfd:database:response',id:msg.id,value:value},'*');
+ }).catch(function(error){e.source.postMessage({type:'sfd:database:response',id:msg.id,error:String(error.message||error)},'*');});
+});
+start();
+})(window);
