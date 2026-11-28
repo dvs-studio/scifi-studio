@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated:** 2026-11-28T13:38:50Z
+**Last updated:** 2026-11-28T14:50:37Z
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -107,3 +107,16 @@
 - **Static verification:** JavaScript syntax checks passed for all five active JS modules. Checked all active page script/style references, embedded header CSS, app navigation links, and parsed the database schema JSON.
 - **Browser verification:** Not completed. HTTP operation, strict local-file behaviour, IndexedDB persistence, UI interactions, touch, PNG export, and project round-trip still need browser tests.
 - **Remaining product work:** Advanced seam-safe geometry/collision prevention, dedicated editable handle modes, cutters, stamps, normalized pad/terminal snapping, full emboss/gradient/texture controls, and MPCB compatibility.
+
+
+## 2026-11-28T14:50:37Z — Add missing Tool Shelf and object editing controls
+
+- **User report:** The editor exposed only a few top-bar buttons and lacked a real shelf of tools to modify and manage objects.
+- **UI change:** Added a dedicated grouped Tool Shelf above the Layer Stack in the left dock, with 14 distinct tools: Select, Move, Edit handles, Board, Procedural bus, Hand bus, Line cutter, Line stamp, Hole, Component, Connector, Scatter, Component text, and Manual label.
+- **Interaction change:** Added object/segment hit testing; drag-to-move for object types; per-vertex path handles; Curve, Inverted, and Bevel node modes; point insertion/removal; procedural-only non-destructive cutter masks; stamps; connectors; scatter points; and label placement.
+- **Inspector change:** Added contextual controls for selected paths, holes, components, connectors, cutters, stamps, scatter points, and labels. Added cutter width/height controls; fixed tool-level settings so they work even when no object is selected.
+- **Layer integration:** All 10 layer visibility keys have corresponding render conditions/collections. Duplicate and Delete act on the selected object collection.
+- **Performance detail:** The offscreen procedural mask canvas is reused between redraws.
+- **Static verification:** Parser checks passed for the editor controller, database, bridge, and loader. Confirmed all 14 shelf tool names, matching handlers, node-mode choices, cutter destination-out masking, object edit field bindings, and layer visibility keys.
+- **Not tested:** Real browser pointer/touch interactions, cutter appearance, file-mode/HTTP app switching, responsive viewport behaviour, and project save/load round-trip have not been run.
+- **Remaining:** Full boolean geometry, collision-aware routing, seam-wrapped cutters, PNG-backed component placement and contact-pad snapping, richer transforms, and undo/redo.
