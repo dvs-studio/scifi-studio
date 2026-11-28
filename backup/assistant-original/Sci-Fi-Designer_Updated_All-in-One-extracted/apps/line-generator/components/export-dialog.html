@@ -1,0 +1,13 @@
+<div class="dialog-back" id="export-dialog" data-slot="overlay">
+  <div class="dialog" role="dialog" aria-label="Export lines">
+    <h2 class="panel-title">Export PNG</h2>
+    <label class="field"><span>Resolution <b data-for="line-export-res">1024</b></span>
+      <input id="line-export-res" type="range" min="256" max="2048" step="128" value="1024">
+    </label>
+    <p>Plain PNG texture. The canvas is the UV layout.</p>
+    <div class="tool-row">
+      <button type="button" class="primary" id="btn-line-png">Download PNG</button>
+      <button type="button" id="btn-export-close">Close</button>
+    </div>
+  </div>
+</div>

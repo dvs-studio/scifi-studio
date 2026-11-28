@@ -1,0 +1,688 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="sfd:id" content="texture-generator">
+<meta name="sfd:name" content="Seamless Texture Generator">
+<meta name="sfd:description" content="Seamless texture canvas with scatter, mixing, infinite tiling preview and WebGL navigator.">
+<meta name="sfd:thumbnail" content="icons/thumb.svg">
+<meta name="sfd:author" content="Victory Ukpong">
+<title>Seamless Texture Generator</title>
+<link rel="stylesheet" href="../../shared/shared.css">
+
+</head>
+<body class="texture-generator-page">
+<div id="shell">
+
+<!-- HEADER FETCH BLOCK - START
+  The lines between the START and END markers below are the shell loader.
+  They are commented out on purpose until shared/header.html and shared/footer.html exist.
+  Remove the comment markers to enable it.
+
+<script>
+async function loadShell(){
+  const h = await (await fetch('../../shared/header.html')).text();
+  const f = await (await fetch('../../shared/footer.html')).text();
+  document.getElementById('shell-header').innerHTML = h;
+  document.getElementById('shell-footer').innerHTML = f;
+}
+loadShell();
+</script>
+HEADER FETCH BLOCK - END -->
+
+<header id="shell-header">
+  <h1>Seamless Texture Generator</h1>
+  <span class="hint">Victory Ukpong · Sci-fi Designer</span>
+  <span class="tg-spacer"></span>
+  <button id="btnHome" onclick="location.href='../../index.html'">Home</button>
+</header>
+
+<main>
+  <aside id="panel">
+    <h3>Canvas</h3>
+    <div class="row"><label>Width</label><input type="number" id="w-n" value="512" min="8" max="4096"><input type="range" id="w" min="8" max="2048" value="512"><span></span></div>
+    <div class="row"><label>Height</label><input type="number" id="h-n" value="512" min="8" max="4096"><input type="range" id="h" min="8" max="2048" value="512"><span></span></div>
+    <div class="row"><label>Seed</label><input type="number" id="seed-n" value="1"><input type="range" id="seed" min="1" max="9999" value="1"><span></span></div>
+
+    <h3>Base textures</h3>
+    <div class="row"><label>Texture A</label><select id="texA" class="tg-span-2"><option value="fbm">Cloud fBm</option><option value="stripes">Stripes</option><option value="speckle">Speckle</option></select></div>
+    <div class="row"><label>Colour A</label><input type="color" id="colA" value="#3b6b4a" class="tg-span-2"></div>
+    <div class="row"><label>Texture B</label><select id="texB" class="tg-span-2"><option value="voronoi">Voronoi</option><option value="fbm">Cloud fBm</option><option value="speckle">Speckle</option></select></div>
+    <div class="row"><label>Colour B</label><input type="color" id="colB" value="#8a6a3a" class="tg-span-2"></div>
+
+    <h3>Mixing</h3>
+    <div class="row"><label>Blend</label><select id="blend" class="tg-span-2"><option>normal</option><option>multiply</option><option>screen</option><option>overlay</option><option>difference</option></select></div>
+    <div class="row"><label>Mask</label><select id="mask" class="tg-span-2"><option value="pattern">Pattern (checker)</option><option value="mask">Mask (noise threshold)</option><option value="cloud">Cloud</option><option value="voronoi">Voronoi</option></select></div>
+    <div class="row"><label>Period</label><input type="number" id="period-n" value="4" min="1" max="32"><input type="range" id="period" min="1" max="32" value="4"><span></span></div>
+    <div class="row"><label>Mix</label><input type="number" id="mix-n" value="0.5" step="0.01" min="0" max="1"><input type="range" id="mix" min="0" max="1" step="0.01" value="0.5"><span></span></div>
+
+    <h3>Scatter</h3>
+    <div class="row"><label>Items</label><select id="items" class="tg-span-2"><option value="fruit">Fruit</option><option value="flower">Flowers</option><option value="mixed">Mixed</option><option value="imported">Imported sprite</option><option value="none">None</option></select></div>
+    <div class="row"><label>Sprite file</label><input type="file" id="spriteFile" accept="image/png,image/webp,image/jpeg" class="tg-span-2"></div>
+    <div class="row"><label>Density</label><input type="number" id="density-n" value="30" min="0" max="200"><input type="range" id="density" min="0" max="200" value="30"><span></span></div>
+    <div class="row"><label>Scale</label><input type="number" id="scale-n" value="1" step="0.01" min="0.05" max="4"><input type="range" id="scale" min="0.05" max="4" step="0.01" value="1"><span></span></div>
+    <div class="row"><label>Rotation</label><input type="number" id="rot-n" value="100" min="0" max="100"><input type="range" id="rot" min="0" max="100" value="100"><span></span></div>
+    <div class="row"><label>Colour jitter</label><input type="number" id="jit-n" value="20" min="0" max="180"><input type="range" id="jit" min="0" max="180" value="20"><span></span></div>
+
+    <h3>Navigator</h3>
+    <div class="row"><label>Bump</label><input type="number" id="bump-n" value="4" step="0.1" min="0" max="20"><input type="range" id="bump" min="0" max="20" step="0.1" value="4"><span></span></div>
+
+    <h3>Preview</h3>
+    <div class="row"><label>Tile grid</label><select id="tileGrid" class="tg-span-2"><option value="0">Infinite (pan/zoom)</option><option value="2">2 x 2</option><option value="3">3 x 3</option><option value="4">4 x 4</option></select></div>
+    <label class="tg-checkbox"><input type="checkbox" id="seamGuide"> Show tile seams</label>
+
+    <h3>Actions</h3>
+    <div class="btns">
+      <button id="btnGen">Generate</button>
+      <button id="btnSeam">Seam check</button>
+      <button id="btnNav">Navigator</button>
+    </div>
+    <div class="row"><label>Geometry</label><select id="geo" class="tg-span-2"><option value="plane">Plane</option><option value="sphere">Sphere</option></select></div>
+    <div class="row"><label>Export px</label><input type="number" id="exW" value="1024" min="8" max="8192"><input type="number" id="exH" value="1024" min="8" max="8192"><span></span></div>
+    <div class="btns"><button id="btnExport">Export PNG</button></div>
+    <p class="hint">Seamless tiling preview: pinch or scroll out to observe seams from afar. Drag to pan.</p>
+  </aside>
+
+  <section class="stage" id="stage">
+    <canvas id="preview"></canvas>
+    <div id="status">Ready</div>
+    <div id="navigator">
+      <div id="navBar"><button id="navClose">Close</button><span class="hint">Drag to orbit</span></div>
+      <canvas id="navCanvas"></canvas>
+    </div>
+  </section>
+</main>
+
+<footer id="shell-footer">
+  <span>Victory Ukpong · Sci-fi Designer · Seamless Texture Generator</span>
+  <span class="tg-spacer"></span>
+  <span class="hint">Generator core: no external libraries</span>
+</footer>
+</div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- utilities ---------- */
+const $ = id => document.getElementById(id);
+const clamp = (v,a,b) => Math.min(b, Math.max(a, v));
+function hash(x,y,s){
+  let h = Math.imul(x,374761393) ^ Math.imul(y,668265263) ^ Math.imul(s,1442695041);
+  h = Math.imul(h ^ (h>>>13), 1274126177);
+  h ^= h>>>16;
+  return (h>>>0)/4294967296;
+}
+function mulberry(seed){
+  let a = seed>>>0;
+  return function(){
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a>>>15, 1 | a);
+    t = t + Math.imul(t ^ t>>>7, 61 | t) ^ t;
+    return ((t ^ t>>>14)>>>0)/4294967296;
+  };
+}
+function hexToRgb(h){ const n=parseInt(h.slice(1),16); return [(n>>16)&255,(n>>8)&255,n&255]; }
+const mod = (a,n) => ((a%n)+n)%n;
+
+/* periodic value noise, period P in lattice cells: tiles seamlessly */
+function noise2(x,y,P,seed){
+  const xi=Math.floor(x), yi=Math.floor(y);
+  const fx=x-xi, fy=y-yi;
+  const x0=mod(xi,P), y0=mod(yi,P), x1=(x0+1)%P, y1=(y0+1)%P;
+  const u=fx*fx*(3-2*fx), v=fy*fy*(3-2*fy);
+  const a=hash(x0,y0,seed), b=hash(x1,y0,seed), c=hash(x0,y1,seed), d=hash(x1,y1,seed);
+  return a + (b-a)*u + (c-a)*v + (a-b-c+d)*u*v;
+}
+function fbm(u,v,P,seed,oct){
+  let sum=0, amp=0.5, norm=0;
+  for(let o=0;o<oct;o++){
+    const f = 1<<o;
+    sum += amp * noise2(u*f, v*f, P*f, seed+o*17);
+    norm += amp; amp *= 0.5;
+  }
+  return sum/norm;
+}
+
+/* ---------- procedural texture kinds ---------- */
+function makeField(kind, W, H, P, seed){
+  const f = new Float32Array(W*H);
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const u = x/W*P, v = y/H*P;
+      let val;
+      if(kind==='fbm') val = fbm(u,v,P,seed,4);
+      else if(kind==='stripes') val = 0.5+0.5*Math.sin((u*Math.PI*2));
+      else if(kind==='speckle') val = hash(x,y,seed);
+      else val = 0;
+      f[y*W+x]=val;
+    }
+  }
+  return f;
+}
+function voronoiField(W,H,P,seed){
+  const f = new Float32Array(W*H);
+  for(let y=0;y<H;y++){
+    for(let x=0;x<W;x++){
+      const u=x/W*P, v=y/H*P;
+      const cu=Math.floor(u), cv=Math.floor(v);
+      let best=1e9;
+      for(let dy=-1;dy<=1;dy++){
+        for(let dx=-1;dx<=1;dx++){
+          const ci=cu+dx, cj=cv+dy;
+          const wi=mod(ci,P), wj=mod(cj,P);
+          const px=ci+hash(wi,wj,seed), py=cj+hash(wi,wj,seed+101);
+          const d=Math.hypot(u-px, v-py);
+          if(d<best) best=d;
+        }
+      }
+      f[y*W+x]=clamp(best*1.2,0,1);
+    }
+  }
+  return f;
+}
+function fieldFor(kind,W,H,P,seed){
+  if(kind==='voronoi') return voronoiField(W,H,P,seed);
+  return makeField(kind,W,H,P,seed);
+}
+function colourise(field,W,H,hex){
+  const [r,g,b]=hexToRgb(hex);
+  const out=new Float32Array(W*H*3);
+  for(let i=0;i<W*H;i++){
+    const k=field[i];
+    out[i*3]=r*k; out[i*3+1]=g*k; out[i*3+2]=b*k;
+  }
+  return out;
+}
+
+/* mask fields in 0..1 */
+function maskField(mode,W,H,P,seed){
+  if(mode==='pattern'){
+    const f=new Float32Array(W*H);
+    for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+      const cu=Math.floor(x/W*P), cv=Math.floor(y/H*P);
+      f[y*W+x]=(cu+cv)&1;
+    }
+    return f;
+  }
+  if(mode==='voronoi') return voronoiField(W,H,P,seed+3);
+  if(mode==='cloud') return makeField('fbm',W,H,P,seed+9);
+  // mask: thresholded noise
+  const f=makeField('fbm',W,H,P,seed+5);
+  for(let i=0;i<f.length;i++) f[i]=f[i]>0.5?1:0;
+  return f;
+}
+
+/* blend modes on 0..1 channels */
+function blendCh(mode,a,b){
+  switch(mode){
+    case 'multiply': return a*b;
+    case 'screen': return 1-(1-a)*(1-b);
+    case 'overlay': return a<0.5 ? 2*a*b : 1-2*(1-a)*(1-b);
+    case 'difference': return Math.abs(a-b);
+    default: return b;
+  }
+}
+
+/* ---------- sprites ---------- */
+function makeSprite(kind,size,hex,rng){
+  const c=document.createElement('canvas'); c.width=c.height=size;
+  const g=c.getContext('2d');
+  const r=size/2;
+  if(kind==='flower'){
+    for(let i=0;i<5;i++){
+      const a=i*Math.PI*2/5;
+      g.save(); g.translate(r,r); g.rotate(a);
+      g.fillStyle=hex; g.beginPath(); g.ellipse(0,-r*0.5,r*0.28,r*0.5,0,0,Math.PI*2); g.fill();
+      g.restore();
+    }
+    g.fillStyle='#ffd34d'; g.beginPath(); g.arc(r,r,r*0.18,0,Math.PI*2); g.fill();
+  } else {
+    const grd=g.createRadialGradient(r*0.7,r*0.7,r*0.1,r,r,r);
+    grd.addColorStop(0,'#ffffff'); grd.addColorStop(0.2,hex); grd.addColorStop(1,'#1a1a1a');
+    g.fillStyle=grd; g.beginPath(); g.arc(r,r,r*0.92,0,Math.PI*2); g.fill();
+    g.fillStyle='#3d7a2e'; g.beginPath(); g.ellipse(r+r*0.2,r*0.1,r*0.25,r*0.12,0.6,0,Math.PI*2); g.fill();
+  }
+  return c;
+}
+
+/* ---------- state ---------- */
+const out = document.createElement('canvas');
+let W=512, H=512;
+let importedSprite = null;
+let mixedSprites = [];
+let seamlessNavTexture = null;
+
+const preview = $('preview');
+const pctx = preview.getContext('2d');
+let view = { x:0, y:0, z:1 };
+let pattern = null;
+
+/* ---------- parameters ---------- */
+function read(){
+  return {
+    w: +$('w-n').value, h: +$('h-n').value,
+    seed: +$('seed-n').value,
+    texA: $('texA').value, colA: $('colA').value,
+    texB: $('texB').value, colB: $('colB').value,
+    blend: $('blend').value, mask: $('mask').value,
+    period: +$('period-n').value, mix: +$('mix-n').value,
+    items: $('items').value, density: +$('density-n').value,
+    scale: +$('scale-n').value, rot: +$('rot-n').value, jit: +$('jit-n').value,
+    bump: +$('bump-n').value
+  };
+}
+
+/* numeric input <-> slider pairs */
+function bindPair(id){
+  const n=$(id+'-n'), s=$(id);
+  if(!n||!s) return;
+  s.addEventListener('input',()=>{ n.value=s.value; schedule(); });
+  n.addEventListener('change',()=>{ s.value=n.value; schedule(); });
+}
+['w','h','seed','period','mix','density','scale','rot','jit','bump'].forEach(bindPair);
+$('w').addEventListener('input',()=>{});
+['texA','colA','texB','colB','blend','mask','items','tileGrid'].forEach(id=>{
+  const el=$(id); if(el) el.addEventListener('change',()=>schedule());
+});
+$('seamGuide').addEventListener('change',drawPreview);
+$('geo').addEventListener('change',()=>{ if(navOpen) initNavGL(); });
+
+let timer=null;
+function schedule(){ clearTimeout(timer); timer=setTimeout(render,120); }
+
+/* ---------- auto-guess slider values (starting point for the user) ---------- */
+function autoGuess(){
+  const w=W, h=H;
+  const density = clamp(Math.round(40 * (w*h)/(512*512)),0,200);
+  $('density-n').value=density; $('density').value=density;
+  const p = clamp(Math.round(Math.sqrt(w*h)/64),1,32);
+  $('period-n').value=p; $('period').value=p;
+}
+
+/* ---------- render pipeline ---------- */
+function render(){
+  const p=read();
+  W=p.w; H=p.h;
+  out.width=W; out.height=H;
+  const ctx=out.getContext('2d');
+  const imgd=ctx.createImageData(W,H);
+  const d=imgd.data;
+
+  const fieldA=fieldFor(p.texA,W,H,p.period*2,p.seed);
+  const fieldB=fieldFor(p.texB,W,H,p.period*2,p.seed+31);
+  const cA=hexToRgb(p.colA), cB=hexToRgb(p.colB);
+  const m=maskField(p.mask,W,H,p.period,p.seed+77);
+
+  for(let i=0;i<W*H;i++){
+    const ka=fieldA[i], kb=fieldB[i];
+    const ar=cA[0]*ka/255, ag=cA[1]*ka/255, ab=cA[2]*ka/255;
+    const br=cB[0]*kb/255, bg=cB[1]*kb/255, bb=cB[2]*kb/255;
+    const mm=m[i]*p.mix;
+    const r=blendCh(p.blend,ar,br), g=blendCh(p.blend,ag,bg), bl=blendCh(p.blend,ab,bb);
+    d[i*4]  = clamp((ar + (r-ar)*mm)*255,0,255);
+    d[i*4+1]= clamp((ag + (g-ag)*mm)*255,0,255);
+    d[i*4+2]= clamp((ab + (bl-ab)*mm)*255,0,255);
+    d[i*4+3]=255;
+  }
+  ctx.putImageData(imgd,0,0);
+
+  scatter(ctx,p);
+  pattern=null;
+  seamlessNavTexture=null;
+  drawPreview();
+  if(navOpen) updateNavTexture();
+  setStatus(`Generated ${W}x${H}`);
+}
+
+/* seamless scatter: items crossing an edge are drawn again on the opposite edge */
+function scatter(ctx,p){
+  if(p.items==='none' && !importedSprite) return;
+  const rng=mulberry(p.seed*7919+13);
+  const count=Math.round(p.density*W*H/10000);
+  const kinds = p.items==='imported' ? ['imported'] : p.items==='mixed' ? ['fruit','flower'] : [p.items];
+  const sprites = [];
+  const base = 64;
+  for(const k of kinds){
+    if(k==='imported' && importedSprite) sprites.push(importedSprite);
+    else if(k==='fruit' || k==='flower') sprites.push(makeSprite(k,base,k==='fruit'?'#c4382b':'#f5a3c2',rng));
+  }
+  if(!sprites.length) return;
+
+  const jitterDeg = p.jit;
+  for(let i=0;i<count;i++){
+    const sp = sprites[Math.floor(rng()*sprites.length)];
+    const x=rng()*W, y=rng()*H;
+    const size = base * p.scale * (0.6 + rng()*0.8);
+    const rot = (rng()-0.5) * 2 * Math.PI * (p.rot/100);
+    const hue = (rng()-0.5)*2*jitterDeg;
+
+    ctx.save();
+    ctx.filter = `hue-rotate(${hue}deg)`;
+    for(const ox of [-W,0,W]){
+      for(const oy of [-H,0,H]){
+        const cx=x+ox, cy=y+oy;
+        if(cx+size<0 || cy+size<0 || cx-size>W || cy-size>H) continue;
+        ctx.save();
+        ctx.translate(cx,cy); ctx.rotate(rot);
+        ctx.drawImage(sp,-size/2,-size/2,size,size);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  }
+}
+
+/* ---------- infinite tiled preview ---------- */
+function drawPreview(){
+  const r=preview.getBoundingClientRect();
+  preview.width=Math.max(1,Math.floor(r.width));
+  preview.height=Math.max(1,Math.floor(r.height));
+  const pw=preview.width, ph=preview.height;
+  const grid=+$('tileGrid').value;
+  pctx.setTransform(1,0,0,1,0,0);
+  pctx.fillStyle='#000'; pctx.fillRect(0,0,pw,ph);
+  if(!out.width) return;
+
+  if(grid>0){
+    // fixed N x N preset tile
+    const tw=pw/grid, th=ph/grid;
+    for(let j=0;j<grid;j++)for(let i=0;i<grid;i++){
+      pctx.drawImage(out,i*tw,j*th,tw,th);
+    }
+  } else {
+    if(!pattern) pattern = pctx.createPattern(out,'repeat');
+    pctx.setTransform(view.z,0,0,view.z,view.x,view.y);
+    pctx.fillStyle=pattern;
+    pctx.fillRect(-view.x/view.z, -view.y/view.z, pw/view.z, ph/view.z);
+    pctx.setTransform(1,0,0,1,0,0);
+  }
+
+  if($('seamGuide').checked){
+    pctx.strokeStyle='rgba(95,179,255,0.7)'; pctx.lineWidth=1;
+    if(grid>0){
+      for(let k=1;k<grid;k++){
+        pctx.beginPath(); pctx.moveTo(k*pw/grid,0); pctx.lineTo(k*pw/grid,ph); pctx.stroke();
+        pctx.beginPath(); pctx.moveTo(0,k*ph/grid); pctx.lineTo(pw,k*ph/grid); pctx.stroke();
+      }
+    } else {
+      const sx=view.x, sy=view.y, zz=view.z;
+      const x0=sx % (W*zz), y0=sy % (H*zz);
+      for(let x=x0;x<pw;x+=W*zz){ pctx.beginPath(); pctx.moveTo(x,0); pctx.lineTo(x,ph); pctx.stroke(); }
+      for(let y=y0;y<ph;y+=H*zz){ pctx.beginPath(); pctx.moveTo(0,y); pctx.lineTo(pw,y); pctx.stroke(); }
+    }
+  }
+}
+
+/* pan and zoom (mouse wheel, drag, pinch) */
+const pointers = new Map();
+let pinchDist = 0;
+preview.addEventListener('wheel',e=>{
+  e.preventDefault();
+  if(+$('tileGrid').value>0) return;
+  const f=Math.exp(-e.deltaY*0.0015);
+  zoomAt(e.offsetX,e.offsetY,f);
+},{passive:false});
+preview.addEventListener('pointerdown',e=>{
+  preview.setPointerCapture(e.pointerId);
+  pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+  pinchDist = 0;
+});
+preview.addEventListener('pointermove',e=>{
+  if(!pointers.has(e.pointerId)) return;
+  const prev=pointers.get(e.pointerId);
+  pointers.set(e.pointerId,{x:e.offsetX,y:e.offsetY});
+  if(pointers.size===1){
+    view.x += e.offsetX-prev.x; view.y += e.offsetY-prev.y;
+  } else if(pointers.size===2){
+    const [a,b]=[...pointers.values()];
+    const d=Math.hypot(a.x-b.x,a.y-b.y);
+    if(pinchDist>0){
+      const cx=(a.x+b.x)/2, cy=(a.y+b.y)/2;
+      zoomAt(cx,cy,d/pinchDist);
+    }
+    pinchDist=d;
+    return;
+  }
+  drawPreview();
+});
+['pointerup','pointercancel','pointerleave'].forEach(t=>preview.addEventListener(t,e=>{
+  pointers.delete(e.pointerId); pinchDist=0;
+}));
+function zoomAt(cx,cy,f){
+  const nz=clamp(view.z*f,0.02,400);
+  const k=nz/view.z;
+  view.x = cx-(cx-view.x)*k;
+  view.y = cy-(cy-view.y)*k;
+  view.z = nz;
+  drawPreview();
+}
+window.addEventListener('resize',drawPreview);
+
+/* ---------- seam check ---------- */
+function seamCheck(){
+  if(!out.width) return;
+  const d=out.getContext('2d').getImageData(0,0,W,H).data;
+  let maxC=0, maxR=0;
+  for(let y=0;y<H;y++){
+    for(let c=0;c<3;c++){
+      const a=d[(y*W)*4+c], b=d[(y*W+W-1)*4+c];
+      maxC=Math.max(maxC,Math.abs(a-b));
+    }
+  }
+  for(let x=0;x<W;x++){
+    for(let c=0;c<3;c++){
+      const a=d[x*4+c], b=d[((H-1)*W+x)*4+c];
+      maxR=Math.max(maxR,Math.abs(a-b));
+    }
+  }
+  setStatus(`Seam check: left/right max diff ${maxC}, top/bottom max diff ${maxR} (0 = seamless)`);
+}
+
+/* ---------- export ---------- */
+function exportPNG(){
+  if(!out.width) return;
+  const ew=+$('exW').value, eh=+$('exH').value;
+  const c=document.createElement('canvas'); c.width=ew; c.height=eh;
+  const g=c.getContext('2d');
+  g.imageSmoothingEnabled=true; g.imageSmoothingQuality='high';
+  g.drawImage(out,0,0,ew,eh);
+  const a=document.createElement('a');
+  a.download=`texture_${ew}x${eh}.png`;
+  a.href=c.toDataURL('image/png');
+  a.click();
+  setStatus(`Exported ${ew}x${eh} PNG`);
+}
+
+/* ---------- sprite import ---------- */
+$('spriteFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const img=new Image();
+  img.onload=()=>{
+    const c=document.createElement('canvas');
+    c.width=c.height=Math.min(256,Math.max(img.width,img.height));
+    const g=c.getContext('2d');
+    g.drawImage(img,0,0,c.width,c.height);
+    importedSprite=c;
+    $('items').value='imported';
+    schedule();
+  };
+  img.src=URL.createObjectURL(f);
+});
+
+/* ---------- navigator (WebGL1) ---------- */
+let navOpen=false, gl=null, prog=null, meshBufs=null, navTex=null, navRot={x:-0.4,y:0.6};
+let navLegacy=false;
+
+function setStatus(t){ $('status').textContent=t; }
+
+function openNav(){
+  navOpen=!navOpen;
+  $('navigator').style.display=navOpen?'block':'none';
+  if(navOpen) initNavGL();
+}
+$('btnNav').addEventListener('click',openNav);
+$('navClose').addEventListener('click',()=>{ navOpen=false; $('navigator').style.display='none'; });
+
+function initNavGL(){
+  const cv=$('navCanvas');
+  cv.width=cv.clientWidth*2 || 680; cv.height=cv.clientHeight*2 || 680;
+  gl = cv.getContext('webgl') || cv.getContext('experimental-webgl');
+  if(!gl){
+    navLegacy=true;
+    setStatus('WebGL unavailable: legacy mode shows the tiled 2D preview only');
+    return;
+  }
+  navLegacy=false;
+  if(!prog) prog=buildProgram();
+  meshBufs=buildMesh($('geo').value);
+  updateNavTexture();
+}
+
+function buildProgram(){
+  const vs=`
+    attribute vec3 aPos; attribute vec2 aUv;
+    uniform mat4 uMVP; uniform vec2 uUvScale;
+    varying vec2 vUv;
+    void main(){ vUv=aUv*uUvScale; gl_Position=uMVP*vec4(aPos,1.0); }`;
+  const fs=`
+    precision mediump float;
+    uniform sampler2D uTex; uniform vec2 uTexel; uniform float uBump;
+    varying vec2 vUv;
+    float lum(vec2 uv){ return dot(texture2D(uTex,uv).rgb, vec3(0.299,0.587,0.114)); }
+    void main(){
+      vec3 base=texture2D(uTex,vUv).rgb;
+      float hl=lum(vUv+vec2(uTexel.x,0.0)), hr=lum(vUv-vec2(uTexel.x,0.0));
+      float hu=lum(vUv+vec2(0.0,uTexel.y)), hd=lum(vUv-vec2(0.0,uTexel.y));
+      vec3 n=normalize(vec3((hl-hr)*uBump,(hu-hd)*uBump,1.0));
+      vec3 L=normalize(vec3(0.4,0.6,0.7));
+      float d=max(dot(n,L),0.0);
+      gl_FragColor=vec4(base*(0.25+0.75*d),1.0);
+    }`;
+  const p=gl.createProgram();
+  [[gl.VERTEX_SHADER,vs],[gl.FRAGMENT_SHADER,fs]].forEach(([t,src])=>{
+    const s=gl.createShader(t); gl.shaderSource(s,src); gl.compileShader(s);
+    if(!gl.getShaderParameter(s,gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p,s);
+  });
+  gl.linkProgram(p);
+  return p;
+}
+
+function buildMesh(kind){
+  let pos=[], uv=[], idx=[];
+  if(kind==='sphere'){
+    const n=48, m=48;
+    for(let j=0;j<=m;j++)for(let i=0;i<=n;i++){
+      const u=i/n, v=j/m;
+      const th=u*Math.PI*2, ph=v*Math.PI;
+      pos.push(Math.sin(ph)*Math.cos(th), Math.cos(ph), Math.sin(ph)*Math.sin(th));
+      uv.push(u,v);
+    }
+    for(let j=0;j<m;j++)for(let i=0;i<n;i++){
+      const a=j*(n+1)+i, b=a+n+1;
+      idx.push(a,b,a+1, a+1,b,b+1);
+    }
+  } else {
+    pos=[-1,-1,0, 1,-1,0, 1,1,0, -1,1,0];
+    uv=[0,0, 1,0, 1,1, 0,1];
+    idx=[0,1,2, 0,2,3];
+  }
+  const vb=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,vb);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(pos),gl.STATIC_DRAW);
+  const ub=gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER,ub);
+  gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(uv),gl.STATIC_DRAW);
+  const ib=gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,ib);
+  gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint16Array(idx),gl.STATIC_DRAW);
+  return {vb,ub,ib,count:idx.length};
+}
+
+/* WebGL1 needs power-of-two sizes to repeat, so we resample */
+function updateNavTexture(){
+  if(!gl || navLegacy || !out.width) return;
+  const pot=p=>{ let s=1; while(s*2<=Math.min(1024,p)) s*=2; return s; };
+  const tw=pot(W), th=pot(H);
+  const c=document.createElement('canvas'); c.width=tw; c.height=th;
+  c.getContext('2d').drawImage(out,0,0,tw,th);
+  if(!navTex) navTex=gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D,navTex);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_S,gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_WRAP_T,gl.REPEAT);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MIN_FILTER,gl.LINEAR_MIPMAP_LINEAR);
+  gl.texParameteri(gl.TEXTURE_2D,gl.TEXTURE_MAG_FILTER,gl.LINEAR);
+  gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  navTexelSize=[1/tw,1/th];
+  drawNav();
+}
+let navTexelSize=[1/512,1/512];
+
+/* tiny matrix helpers, column-major */
+function mat4Persp(fov,asp,n,f){
+  const t=1/Math.tan(fov/2), nf=1/(n-f);
+  return new Float32Array([t/asp,0,0,0, 0,t,0,0, 0,0,(f+n)*nf,-1, 0,0,2*f*n*nf,0]);
+}
+function mat4Mul(a,b){
+  const o=new Float32Array(16);
+  for(let c=0;c<4;c++)for(let r=0;r<4;r++){
+    let s=0; for(let k=0;k<4;k++) s+=a[k*4+r]*b[c*4+k];
+    o[c*4+r]=s;
+  }
+  return o;
+}
+function mat4RotX(a){ const c=Math.cos(a),s=Math.sin(a); return new Float32Array([1,0,0,0, 0,c,s,0, 0,-s,c,0, 0,0,0,1]); }
+function mat4RotY(a){ const c=Math.cos(a),s=Math.sin(a); return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]); }
+function mat4Trans(z){ return new Float32Array([1,0,0,0, 0,1,0,0, 0,0,1,0, 0,0,z,1]); }
+
+function drawNav(){
+  if(!gl || !prog || !meshBufs || navLegacy) return;
+  const cv=gl.canvas;
+  gl.viewport(0,0,cv.width,cv.height);
+  gl.clearColor(0,0,0,1); gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.enable(gl.DEPTH_TEST);
+  gl.useProgram(prog);
+
+  const P=mat4Persp(0.9,cv.width/cv.height,0.1,100);
+  const M=mat4Mul(P, mat4Mul(mat4Trans(-3.2), mat4Mul(mat4RotX(navRot.x), mat4RotY(navRot.y))));
+
+  gl.uniformMatrix4fv(gl.getUniformLocation(prog,'uMVP'),false,M);
+  gl.uniform2f(gl.getUniformLocation(prog,'uUvScale'),1,1);
+  gl.uniform2f(gl.getUniformLocation(prog,'uTexel'),navTexelSize[0],navTexelSize[1]);
+  gl.uniform1f(gl.getUniformLocation(prog,'uBump'),+$('bump-n').value);
+  gl.uniform1i(gl.getUniformLocation(prog,'uTex'),0);
+  gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D,navTex);
+
+  const aPos=gl.getAttribLocation(prog,'aPos'), aUv=gl.getAttribLocation(prog,'aUv');
+  gl.bindBuffer(gl.ARRAY_BUFFER,meshBufs.vb);
+  gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos,3,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ARRAY_BUFFER,meshBufs.ub);
+  gl.enableVertexAttribArray(aUv); gl.vertexAttribPointer(aUv,2,gl.FLOAT,false,0,0);
+  gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,meshBufs.ib);
+  gl.drawElements(gl.TRIANGLES,meshBufs.count,gl.UNSIGNED_SHORT,0);
+}
+
+/* navigator orbit by drag */
+let navDrag=null;
+$('navCanvas').addEventListener('pointerdown',e=>{ navDrag={x:e.clientX,y:e.clientY}; });
+window.addEventListener('pointermove',e=>{
+  if(!navDrag) return;
+  navRot.y += (e.clientX-navDrag.x)*0.01;
+  navRot.x += (e.clientY-navDrag.y)*0.01;
+  navDrag={x:e.clientX,y:e.clientY};
+  drawNav();
+});
+window.addEventListener('pointerup',()=>{ navDrag=null; });
+
+/* ---------- wiring ---------- */
+$('btnGen').addEventListener('click',()=>{ autoGuess(); render(); });
+$('btnSeam').addEventListener('click',seamCheck);
+$('btnExport').addEventListener('click',exportPNG);
+$('tileGrid').addEventListener('change',drawPreview);
+
+/* first render */
+render();
+})();
+</script>
+</body>
+</html>

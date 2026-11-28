@@ -1,0 +1,136 @@
+<div data-slot="tools">
+  <h2 class="panel-title">Texture Mode</h2>
+  <div class="tool-row">
+    <button type="button" data-tool="select" aria-pressed="true">Select</button>
+    <button type="button" data-tool="pen">Pen</button>
+    <button type="button" data-tool="hole">Hole</button>
+    <button type="button" data-tool="circle">Screw</button>
+    <button type="button" data-tool="flock">Flock</button>
+    <button type="button" data-tool="text">Text</button>
+  </div>
+  <div class="tool-row mt-8">
+    <button type="button" id="btn-add">Add</button>
+    <button type="button" id="btn-undo">Undo</button>
+    <button type="button" id="btn-redo">Redo</button>
+    <button type="button" id="btn-clear">Clear</button>
+    <button type="button" class="primary" id="btn-export">Export</button>
+  </div>
+  <div class="group">
+    <h3>Base</h3>
+    <label class="checks"><input id="import-image" type="file" accept="image/png,image/svg+xml,.png,.svg"> Import SVG or PNG</label>
+    <div class="checks">
+      <label><input id="toggle-seamless" type="checkbox" checked disabled> Seamless</label>
+      <label id="base-row"><input id="toggle-base" type="checkbox"> Base shape</label>
+    </div>
+    <label class="field"><span>Working resolution <b data-for="work-res">512</b></span>
+      <input id="work-res" type="range" min="320" max="1024" step="64" value="512">
+    </label>
+  </div>
+  <div class="group">
+    <h3>Grid</h3>
+    <div class="checks">
+      <label><input id="toggle-grid" type="checkbox" checked> Visible</label>
+      <label><input id="toggle-snap" type="checkbox" checked> Snap</label>
+    </div>
+    <label class="field"><span>Major <b data-for="grid-major">32</b></span>
+      <input id="grid-major" type="range" min="16" max="128" step="8" value="32">
+    </label>
+    <label class="field"><span>Minor divisions <b data-for="grid-minor">4</b></span>
+      <input id="grid-minor" type="range" min="1" max="8" step="1" value="4">
+    </label>
+  </div>
+  <div class="group">
+    <h3>Scatter</h3>
+    <label class="field"><span>Component</span>
+      <select id="scatter-part" class="select"></select>
+    </label>
+    <label class="field"><span>Spacing <b data-for="scatter-spacing">48</b></span>
+      <input id="scatter-spacing" type="range" min="16" max="140" step="1" value="48">
+    </label>
+    <label class="field"><span>Rotation <b data-for="scatter-rotation">20</b></span>
+      <input id="scatter-rotation" type="range" min="0" max="180" step="1" value="20">
+    </label>
+    <label class="field"><span>Density <b data-for="scatter-density">12</b></span>
+      <input id="scatter-density" type="range" min="1" max="80" step="1" value="12">
+    </label>
+    <label class="field"><span>Outline <b data-for="scatter-outline">1.5</b></span>
+      <input id="scatter-outline" type="range" min="0.5" max="6" step="0.1" value="1.5">
+    </label>
+    <label class="field"><span>Boundary <b data-for="scatter-boundary">1</b></span>
+      <input id="scatter-boundary" type="range" min="0.5" max="2.5" step="0.1" value="1">
+    </label>
+    <label class="checks"><input id="scatter-overlap" type="checkbox" checked> No overlap</label>
+    <button type="button" class="primary" id="btn-scatter">Scatter components</button>
+  </div>
+  <div class="group">
+    <h3>Flocking point</h3>
+    <label class="checks"><input id="flock-enabled" type="checkbox" checked> Cluster around crosshair</label>
+    <label class="field"><span>Radius <b data-for="flock-radius">140</b></span>
+      <input id="flock-radius" type="range" min="20" max="400" step="1" value="140">
+    </label>
+    <label class="field"><span>Density <b data-for="flock-density">0.85</b></span>
+      <input id="flock-density" type="range" min="0" max="1" step="0.01" value="0.85">
+    </label>
+    <label class="field"><span>Falloff <b data-for="flock-falloff">1.7</b></span>
+      <input id="flock-falloff" type="range" min="0.2" max="4" step="0.1" value="1.7">
+    </label>
+  </div>
+  <div class="group">
+    <h3>Holes</h3>
+    <label class="field"><span>Shape</span>
+      <select id="hole-shape" class="select">
+        <option value="circle">Circle</option>
+        <option value="square">Square</option>
+        <option value="roundrect">Rounded square</option>
+        <option value="hex">Hexagon</option>
+        <option value="triangle">Triangle</option>
+        <option value="svg">Custom SVG</option>
+      </select>
+    </label>
+    <label class="field"><span>Size <b data-for="hole-size">28</b></span>
+      <input id="hole-size" type="range" min="8" max="120" step="1" value="28">
+    </label>
+    <label class="field"><span>Count <b data-for="hole-count">4</b></span>
+      <input id="hole-count" type="range" min="1" max="24" step="1" value="4">
+    </label>
+    <label class="checks"><input id="hole-cut-outside" type="checkbox" checked> Cut outside edge</label>
+    <label class="field"><span>Custom SVG path</span>
+      <textarea id="hole-svg" class="text-input" rows="3">M12 2 L15 9 L22 9 L16.5 14 L18.5 22 L12 17.5 L5.5 22 L7.5 14 L2 9 L9 9 Z</textarea>
+    </label>
+    <button type="button" id="btn-scatter-holes">Notch holes</button>
+  </div>
+  <div class="group">
+    <h3>Pen</h3>
+    <label class="field"><span>Role</span>
+      <select id="pen-role" class="select">
+        <option value="trace">Trace</option>
+        <option value="cut">Line cut</option>
+      </select>
+    </label>
+    <label class="field"><span>Width <b data-for="pen-width">3</b></span>
+      <input id="pen-width" type="range" min="1" max="18" step="0.5" value="3">
+    </label>
+    <div class="tool-row">
+      <button type="button" id="btn-pen-add">Add point</button>
+      <button type="button" id="btn-pen-convert">Convert</button>
+      <button type="button" id="btn-pen-delete">Delete</button>
+      <button type="button" id="btn-pen-finish">Finish</button>
+    </div>
+  </div>
+  <div class="group">
+    <h3>Circuit text</h3>
+    <label class="field"><span>Words</span>
+      <input id="text-string" class="text-input" value="VCC GND CLK RST">
+    </label>
+    <label class="field"><span>Count <b data-for="text-count">8</b></span>
+      <input id="text-count" type="range" min="1" max="40" step="1" value="8">
+    </label>
+    <label class="field"><span>Size <b data-for="text-size">13</b></span>
+      <input id="text-size" type="range" min="8" max="36" step="1" value="13">
+    </label>
+    <button type="button" id="btn-scatter-text">Scatter text</button>
+  </div>
+  <script>
+    window.SFD_FRAG_OK = (window.SFD_FRAG_OK || 0) + 1;
+  </script>
+</div>

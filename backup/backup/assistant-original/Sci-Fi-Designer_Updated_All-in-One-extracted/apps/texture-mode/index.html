@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Texture Mode</title>
+  <meta name="sfd:id" content="texture-mode">
+  <meta name="sfd:name" content="Texture Mode">
+  <meta name="sfd:description" content="PCB Placement with seamless on and the base shape off. Plain PNG textures.">
+  <meta name="sfd:thumbnail" content="icons/thumb.svg">
+  <link rel="stylesheet" href="../../shared/shared.css">
+</head>
+<body>
+  <div id="sfd-header"></div>
+  <main id="sfd-main"></main>
+  <div id="sfd-footer"></div>
+  <!-- SFD:TEMPLATES:START -->
+<template id="frag-texture-mode-export-dialog">
+<div class="dialog-back" id="export-dialog" data-slot="overlay">
+  <div class="dialog" role="dialog" aria-label="Export">
+    <h2 class="panel-title">Export</h2>
+    <label class="field"><span>Resolution <b data-for="export-res">1024</b></span>
+      <input id="export-res" type="range" min="256" max="2048" step="128" value="1024">
+    </label>
+    <label class="field" data-mpcb><span>Author</span>
+      <input id="author-name" class="text-input" value="Victory Ukpong">
+    </label>
+    <label class="field"><span>Displacement strength <b data-for="disp-strength">1</b></span>
+      <input id="disp-strength" type="range" min="0.2" max="2" step="0.05" value="1">
+    </label>
+    <label class="field"><span>Displacement algorithm</span>
+      <select id="disp-algo" class="select">
+        <option value="euclidean">Euclidean</option>
+        <option value="manhattan">Manhattan</option>
+        <option value="chebyshev">Chebyshev</option>
+      </select>
+    </label>
+    <label class="checks" data-mpcb><input id="side-curve" type="checkbox"> Side curve on nets</label>
+    <div class="tool-row">
+      <button type="button" id="btn-png-front">PNG front</button>
+      <button type="button" id="btn-png-back">PNG back</button>
+      <button type="button" id="btn-png-combined">PNG combined</button>
+      <button type="button" id="btn-png-disp">Displacement PNG</button>
+      <button type="button" class="primary" id="btn-mpcb" data-mpcb>.mpcb</button>
+    </div>
+    <label class="field mt-10" data-mpcb><span>Import .mpcb</span>
+      <input id="import-mpcb" type="file" accept=".mpcb,application/zip">
+    </label>
+    <button type="button" id="btn-export-close">Close</button>
+  </div>
+</div>
+
+</template>
+<template id="frag-texture-mode-library-dialog">
+<div class="dialog-back" id="library-dialog" data-slot="overlay">
+  <div class="dialog" role="dialog" aria-label="Add component">
+    <h2 class="panel-title">Add component</h2>
+    <div class="lib-layout">
+      <div>
+        <div class="tool-row mb-8">
+          <button type="button" id="btn-lib-refresh">Refresh library</button>
+          <button type="button" id="btn-lib-close">Close</button>
+        </div>
+        <div class="lib-grid" id="lib-grid"></div>
+      </div>
+      <div>
+        <canvas id="lib-preview" width="180" height="180"></canvas>
+        <label class="field mt-8"><span>Custom name</span>
+          <input id="lib-custom" class="text-input" placeholder="Optional">
+        </label>
+        <button type="button" class="primary" id="btn-lib-add">Place at flock point</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</template>
+<template id="frag-texture-mode-side">
+<div data-slot="side">
+  <h2 class="panel-title">Colour</h2>
+  <div class="group">
+    <h3>Editable hex</h3>
+    <label class="swatch">Board <input id="color-board" type="color" value="#14382f"> <input id="hex-board" class="text-input" value="#14382f"></label>
+    <label class="swatch">Trace <input id="color-trace" type="color" value="#e08a3c"> <input id="hex-trace" class="text-input" value="#e08a3c"></label>
+    <label class="swatch">Pad <input id="color-pad" type="color" value="#e6d3b3"> <input id="hex-pad" class="text-input" value="#e6d3b3"></label>
+    <label class="swatch">Hole <input id="color-hole" type="color" value="#070808"> <input id="hex-hole" class="text-input" value="#070808"></label>
+    <label class="swatch">Text <input id="color-text" type="color" value="#eeeae3"> <input id="hex-text" class="text-input" value="#eeeae3"></label>
+    <label class="swatch">Silk <input id="color-silk" type="color" value="#b7c4bc"> <input id="hex-silk" class="text-input" value="#b7c4bc"></label>
+  </div>
+  <div class="group" id="sel-panel" hidden>
+    <h3>Selected part</h3>
+    <label class="field"><span>Name</span><input id="sel-name" class="text-input"></label>
+    <label class="field"><span>Rotation <b data-for="sel-rot">0</b></span>
+      <input id="sel-rot" type="range" min="-180" max="180" step="1" value="0">
+    </label>
+    <label class="field"><span>Scale <b data-for="sel-scale">1</b></span>
+      <input id="sel-scale" type="range" min="0.4" max="2.5" step="0.05" value="1">
+    </label>
+    <label class="field"><span>Outline <b data-for="sel-outline">1.5</b></span>
+      <input id="sel-outline" type="range" min="0.5" max="6" step="0.1" value="1.5">
+    </label>
+    <label class="field"><span>Boundary <b data-for="sel-boundary">1</b></span>
+      <input id="sel-boundary" type="range" min="0.5" max="2.5" step="0.1" value="1">
+    </label>
+    <button type="button" id="sel-delete">Delete</button>
+  </div>
+  <div class="group">
+    <h3>Layers</h3>
+    <ul class="layer-list" id="layer-list"></ul>
+  </div>
+</div>
+
+</template>
+<template id="frag-texture-mode-stage">
+<div data-slot="stage">
+  <div class="stage-canvas">
+    <canvas id="board" class="board" width="512" height="512"></canvas>
+  </div>
+  <div class="stage-bar">
+    <span id="coord-readout">0, 0</span>
+    <span id="status-readout">Ready</span>
+    <div class="seg">
+      <button type="button" data-view="combined" aria-pressed="true">Combined</button>
+      <button type="button" data-view="front">Front</button>
+      <button type="button" data-view="back">Back</button>
+    </div>
+  </div>
+</div>
+
+</template>
+<template id="frag-texture-mode-tools">
+<div data-slot="tools">
+  <h2 class="panel-title">Texture Mode</h2>
+  <div class="tool-row">
+    <button type="button" data-tool="select" aria-pressed="true">Select</button>
+    <button type="button" data-tool="pen">Pen</button>
+    <button type="button" data-tool="hole">Hole</button>
+    <button type="button" data-tool="circle">Screw</button>
+    <button type="button" data-tool="flock">Flock</button>
+    <button type="button" data-tool="text">Text</button>
+  </div>
+  <div class="tool-row mt-8">
+    <button type="button" id="btn-add">Add</button>
+    <button type="button" id="btn-undo">Undo</button>
+    <button type="button" id="btn-redo">Redo</button>
+    <button type="button" id="btn-clear">Clear</button>
+    <button type="button" class="primary" id="btn-export">Export</button>
+  </div>
+  <div class="group">
+    <h3>Base</h3>
+    <label class="checks"><input id="import-image" type="file" accept="image/png,image/svg+xml,.png,.svg"> Import SVG or PNG</label>
+    <div class="checks">
+      <label><input id="toggle-seamless" type="checkbox" checked disabled> Seamless</label>
+      <label id="base-row"><input id="toggle-base" type="checkbox"> Base shape</label>
+    </div>
+    <label class="field"><span>Working resolution <b data-for="work-res">512</b></span>
+      <input id="work-res" type="range" min="320" max="1024" step="64" value="512">
+    </label>
+  </div>
+  <div class="group">
+    <h3>Grid</h3>
+    <div class="checks">
+      <label><input id="toggle-grid" type="checkbox" checked> Visible</label>
+      <label><input id="toggle-snap" type="checkbox" checked> Snap</label>
+    </div>
+    <label class="field"><span>Major <b data-for="grid-major">32</b></span>
+      <input id="grid-major" type="range" min="16" max="128" step="8" value="32">
+    </label>
+    <label class="field"><span>Minor divisions <b data-for="grid-minor">4</b></span>
+      <input id="grid-minor" type="range" min="1" max="8" step="1" value="4">
+    </label>
+  </div>
+  <div class="group">
+    <h3>Scatter</h3>
+    <label class="field"><span>Component</span>
+      <select id="scatter-part" class="select"></select>
+    </label>
+    <label class="field"><span>Spacing <b data-for="scatter-spacing">48</b></span>
+      <input id="scatter-spacing" type="range" min="16" max="140" step="1" value="48">
+    </label>
+    <label class="field"><span>Rotation <b data-for="scatter-rotation">20</b></span>
+      <input id="scatter-rotation" type="range" min="0" max="180" step="1" value="20">
+    </label>
+    <label class="field"><span>Density <b data-for="scatter-density">12</b></span>
+      <input id="scatter-density" type="range" min="1" max="80" step="1" value="12">
+    </label>
+    <label class="field"><span>Outline <b data-for="scatter-outline">1.5</b></span>
+      <input id="scatter-outline" type="range" min="0.5" max="6" step="0.1" value="1.5">
+    </label>
+    <label class="field"><span>Boundary <b data-for="scatter-boundary">1</b></span>
+      <input id="scatter-boundary" type="range" min="0.5" max="2.5" step="0.1" value="1">
+    </label>
+    <label class="checks"><input id="scatter-overlap" type="checkbox" checked> No overlap</label>
+    <button type="button" class="primary" id="btn-scatter">Scatter components</button>
+  </div>
+  <div class="group">
+    <h3>Flocking point</h3>
+    <label class="checks"><input id="flock-enabled" type="checkbox" checked> Cluster around crosshair</label>
+    <label class="field"><span>Radius <b data-for="flock-radius">140</b></span>
+      <input id="flock-radius" type="range" min="20" max="400" step="1" value="140">
+    </label>
+    <label class="field"><span>Density <b data-for="flock-density">0.85</b></span>
+      <input id="flock-density" type="range" min="0" max="1" step="0.01" value="0.85">
+    </label>
+    <label class="field"><span>Falloff <b data-for="flock-falloff">1.7</b></span>
+      <input id="flock-falloff" type="range" min="0.2" max="4" step="0.1" value="1.7">
+    </label>
+  </div>
+  <div class="group">
+    <h3>Holes</h3>
+    <label class="field"><span>Shape</span>
+      <select id="hole-shape" class="select">
+        <option value="circle">Circle</option>
+        <option value="square">Square</option>
+        <option value="roundrect">Rounded square</option>
+        <option value="hex">Hexagon</option>
+        <option value="triangle">Triangle</option>
+        <option value="svg">Custom SVG</option>
+      </select>
+    </label>
+    <label class="field"><span>Size <b data-for="hole-size">28</b></span>
+      <input id="hole-size" type="range" min="8" max="120" step="1" value="28">
+    </label>
+    <label class="field"><span>Count <b data-for="hole-count">4</b></span>
+      <input id="hole-count" type="range" min="1" max="24" step="1" value="4">
+    </label>
+    <label class="checks"><input id="hole-cut-outside" type="checkbox" checked> Cut outside edge</label>
+    <label class="field"><span>Custom SVG path</span>
+      <textarea id="hole-svg" class="text-input" rows="3">M12 2 L15 9 L22 9 L16.5 14 L18.5 22 L12 17.5 L5.5 22 L7.5 14 L2 9 L9 9 Z</textarea>
+    </label>
+    <button type="button" id="btn-scatter-holes">Notch holes</button>
+  </div>
+  <div class="group">
+    <h3>Pen</h3>
+    <label class="field"><span>Role</span>
+      <select id="pen-role" class="select">
+        <option value="trace">Trace</option>
+        <option value="cut">Line cut</option>
+      </select>
+    </label>
+    <label class="field"><span>Width <b data-for="pen-width">3</b></span>
+      <input id="pen-width" type="range" min="1" max="18" step="0.5" value="3">
+    </label>
+    <div class="tool-row">
+      <button type="button" id="btn-pen-add">Add point</button>
+      <button type="button" id="btn-pen-convert">Convert</button>
+      <button type="button" id="btn-pen-delete">Delete</button>
+      <button type="button" id="btn-pen-finish">Finish</button>
+    </div>
+  </div>
+  <div class="group">
+    <h3>Circuit text</h3>
+    <label class="field"><span>Words</span>
+      <input id="text-string" class="text-input" value="VCC GND CLK RST">
+    </label>
+    <label class="field"><span>Count <b data-for="text-count">8</b></span>
+      <input id="text-count" type="range" min="1" max="40" step="1" value="8">
+    </label>
+    <label class="field"><span>Size <b data-for="text-size">13</b></span>
+      <input id="text-size" type="range" min="8" max="36" step="1" value="13">
+    </label>
+    <button type="button" id="btn-scatter-text">Scatter text</button>
+  </div>
+  <script>
+    window.SFD_FRAG_OK = (window.SFD_FRAG_OK || 0) + 1;
+  </script>
+</div>
+
+</template>
+<!-- SFD:TEMPLATES:END -->
+  <script>window.SFD_ROOT = window.SFD_ROOT || "../../";</script>
+  <script src="../../shared/fallback-bundle.js"></script>
+  <script src="../../shared/geometry.js"></script>
+  <script src="../../shared/mpcb.js"></script>
+  <script src="../../shared/shared.js"></script>
+  <script src="../../shared/pcb-engine.js"></script>
+  <script>
+    SFD.mountApp({ id: "texture-mode", engine: "pcb", seamless: true, baseShape: false, lockSeamless: true, lockBase: true, pngOnly: true });
+  </script>
+</body>
+</html>
