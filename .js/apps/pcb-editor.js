@@ -9,7 +9,7 @@ var aborter=new AbortController();
 var state={
  name:'Untitled circuit study',mode:'physical',width:160,height:100,padding:6,seed:48271,count:12,
  colors:{board:'#17302d',bus:'#d5a05e',accent:'#78d9ba'},
- tool:'select',grid:true,snap:true,wrapGuides:false,zoom:1,
+ tool:'select',grid:true,snap:true,wrapGuides:false,zoom:1,panX:0,panY:0,spaceHeld:false,panning:null,
  paths:[],holes:[],components:[],layers:{board:true,holes:true,procedural:true,cutters:true,handdrawn:true,stamps:true,connectors:true,scatter:true,componentText:true,labels:true},
  selected:null,pendingStart:null,projectId:null
 };
@@ -67,7 +67,7 @@ function geometry(){
   bw=availableW;bh=bw/ratio;if(bh>availableH){bh=availableH;bw=bh*ratio;}
   bw*=state.zoom;bh*=state.zoom;
  }else{bw=availableW*state.zoom;bh=bw/ratio;if(bh>availableH*state.zoom){bh=availableH*state.zoom;bw=bh*ratio;}}
- return {x:(w-bw)/2,y:(h-bh)/2,w:bw,h:bh};
+ return {x:(w-bw)/2+state.panX,y:(h-bh)/2+state.panY,w:bw,h:bh};
 }
 function px(point,box){return {x:box.x+point.x*box.w,y:box.y+point.y*box.h};}
 function drawGrid(box){
@@ -145,6 +145,7 @@ function selectAt(point){
  render();
 }
 canvas.addEventListener('pointerdown',function(e){
+ if(e.button===1||state.spaceHeld){canvas.setPointerCapture(e.pointerId);state.panning={x:e.clientX,y:e.clientY};canvas.style.cursor='grabbing';return;}
  if(e.button!==0)return;canvas.setPointerCapture(e.pointerId);var p=toNormal(e);
  if(state.tool==='bus'){
   if(!state.pendingStart){state.pendingStart=p;announce('Choose an end point for the bus.');}
@@ -156,8 +157,12 @@ canvas.addEventListener('pointerdown',function(e){
  selectAt(p);
 },{signal:aborter.signal});
 canvas.addEventListener('pointermove',function(e){
+ if(state.panning){var dpr=global.devicePixelRatio||1;state.panX+=(e.clientX-state.panning.x)*dpr;state.panY+=(e.clientY-state.panning.y)*dpr;state.panning={x:e.clientX,y:e.clientY};render();}
  var p=toNormal(e);root.querySelector('#canvas-coordinate').textContent='X '+(p.x*state.width).toFixed(1)+' / Y '+(p.y*state.height).toFixed(1)+' mm';
 },{signal:aborter.signal});
+canvas.addEventListener('pointerup',function(){state.panning=null;canvas.style.cursor=state.spaceHeld?'grab':'crosshair';},{signal:aborter.signal});
+canvas.addEventListener('pointercancel',function(){state.panning=null;canvas.style.cursor='crosshair';},{signal:aborter.signal});
+canvas.addEventListener('wheel',function(e){e.preventDefault();state.zoom=clamp(state.zoom+(e.deltaY<0?.06:-.06),.5,1.8);updateStatus();render();},{passive:false,signal:aborter.signal});
 function setTool(tool){
  state.tool=tool;state.pendingStart=null;
  root.querySelectorAll('[data-tool]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tool')===tool);});
@@ -190,7 +195,7 @@ function openProject(idValue){
 function exportPng(){
  render();canvas.toBlob(function(blob){if(!blob){announce('PNG export is not available in this browser.');return;}var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(state.name||'board-design').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);announce('PNG exported.');},'image/png');
 }
-function fresh(){state.name='Untitled circuit study';state.projectId=null;state.mode='physical';state.width=160;state.height=100;state.padding=6;state.seed=Math.floor(Math.random()*90000)+10000;state.count=12;state.paths=[];state.pendingStart=null;state.holes=[];state.components=[];state.layers=Object.assign({},state.layers);buildPattern();reflectControls();root.querySelector('#selection-info').textContent='Nothing selected. Choose Select and click a route or board object to inspect it.';announce('New blank design created.');}
+function fresh(){state.name='Untitled circuit study';state.projectId=null;state.mode='physical';state.width=160;state.height=100;state.padding=6;state.panX=0;state.panY=0;state.zoom=1;state.seed=Math.floor(Math.random()*90000)+10000;state.count=12;state.paths=[];state.pendingStart=null;state.holes=[];state.components=[];state.layers=Object.assign({},state.layers);buildPattern();reflectControls();root.querySelector('#selection-info').textContent='Nothing selected. Choose Select and click a route or board object to inspect it.';announce('New blank design created.');}
 function action(name){
  if(name==='new'){fresh();return;}
  if(name==='save'){save();return;}
@@ -226,6 +231,8 @@ root.addEventListener('input',function(e){
  if(t.id==='project-name'){state.name=t.value;}
 },{signal:aborter.signal});
 root.querySelector('#project-list').addEventListener('change',function(e){openProject(e.target.value);},{signal:aborter.signal});
+document.addEventListener('keydown',function(e){if(e.code==='Space'&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')){state.spaceHeld=true;canvas.style.cursor='grab';e.preventDefault();}},{signal:aborter.signal});
+document.addEventListener('keyup',function(e){if(e.code==='Space'){state.spaceHeld=false;canvas.style.cursor='crosshair';}},{signal:aborter.signal});
 root.addEventListener('keydown',function(e){if(e.key==='Escape'&&state.pendingStart){state.pendingStart=null;render();announce('Bus drawing cancelled.');}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();save();}},{signal:aborter.signal});
 function cleanup(){aborter.abort();if(global.__sfdResizeObserver)global.__sfdResizeObserver.disconnect();global.__sfdCleanup=null;}
 global.__sfdCleanup=cleanup;
