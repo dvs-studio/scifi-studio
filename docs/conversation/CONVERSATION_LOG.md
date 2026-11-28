@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated:** 2026-11-28T08:18:00Z
+**Last updated:** 2026-11-28T13:28:00Z
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -82,3 +82,16 @@
 - **Checks:** JavaScript syntax parsing passed for the loader, database, bridge, shared shell, common utilities, PCB controller, gallery controller, and both vendor scripts. The database JSON parsed and contains 12 component records. Static checks confirmed the PCB body document has its workspace and six migrated script references, no legacy root script references, and the header embeds CSS and has top-level local navigation.
 - **Not tested:** No real browser session, mobile/touch check, local-file browser check, HTTP server run, IndexedDB persistence test, MPCB round-trip, or visual regression has been performed. Static syntax checks are not runtime verification.
 - **Next:** Verify loader behaviour in browsers; migrate referenced PNGs into `contents/`; test the component drawer and gallery against the shared DB; then adapt the PCB controller to the approved new layer/geometry design.
+
+
+## 2026-11-28T13:28:00Z — Corrective rebuild: original application, not legacy port
+
+- **User correction:** The first implementation copied the preserved PCB Editor's existing markup and controller into the new folder layout. This was not the requested new application and wrongly treated the old source as the product design. The user asked for a completely new web app using earlier functionality only as conceptual guidance.
+- **Correction / decision:** Replace the active editor UI and all active app controllers with original code and a new interaction model. Do not reuse the legacy PCB page markup, styling, shell, or controller. Keep every historical source intact under `backup/`.
+- **Keep folder contract:** Minimal root shell (`index.html`, logo, `header.html`, `footer.html`); shared general UI CSS embedded in `header.html`; JavaScript under `.js/`; replaceable app documents under `app/`; gallery-only stylesheet at `gallery/style.css`; PNG content under `contents/`.
+- **New product experience:** Design a fresh, touch-friendly PCB artwork workspace with its own toolbar, layer dock, central canvas, and context inspector. The approved layer concepts and physical/seamless board modes remain requirements, but the interface and implementation are newly authored.
+- **Runtime contract:** HTTP/local/hosted mode fetches an app HTML document and replaces the application mount. Strict `file://` mode uses a local iframe fallback rather than assuming local-file fetch is permitted.
+- **Shared database:** One versioned browser database serves the editor and gallery. It stores asset PNG data, metadata, tags, contact-pad definitions, projects, and settings, with JSON import/export.
+- **Source handling:** Legacy copied active files must be removed or replaced; original reference implementations remain in `backup/github-original/` and the other archive folders.
+- **Verification rule:** Static JavaScript checks do not establish browser/runtime compatibility. Record file-mode, HTTP-mode, app-switching, persistence, touch, and export checks separately.
+- **Next:** Replace the migrated app with the new interface/controller and update the README, handover, plan, and this log as implementation progresses.
