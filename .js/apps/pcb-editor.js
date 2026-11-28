@@ -133,7 +133,8 @@ function toNormal(event){
  var rect=canvas.getBoundingClientRect(),box=geometry(),x=(event.clientX-rect.left)*(global.devicePixelRatio||1),y=(event.clientY-rect.top)*(global.devicePixelRatio||1);
  var nx=(x-box.x)/box.w,ny=(y-box.y)/box.h;
  if(state.snap){var step=.025;nx=Math.round(nx/step)*step;ny=Math.round(ny/step)*step;}
- var ix=state.mode==='physical'?clamp(state.padding/state.width,.015,.22):0,iy=state.mode==='physical'?clamp(state.padding/state.height,.015,.22):0;\n return {x:clamp(nx,ix,1-ix),y:clamp(ny,iy,1-iy)};
+ var ix=state.mode==='physical'?clamp(state.padding/state.width,.015,.22):0,iy=state.mode==='physical'?clamp(state.padding/state.height,.015,.22):0;
+ return {x:clamp(nx,ix,1-ix),y:clamp(ny,iy,1-iy)};
 }
 function selectAt(point){
  var nearest=null,best=.035;
