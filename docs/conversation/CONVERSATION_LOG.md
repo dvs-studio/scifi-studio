@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated:** 2026-11-28T13:28:00Z
+**Last updated:** 2026-11-28T13:38:50Z
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -95,3 +95,15 @@
 - **Source handling:** Legacy copied active files must be removed or replaced; original reference implementations remain in `backup/github-original/` and the other archive folders.
 - **Verification rule:** Static JavaScript checks do not establish browser/runtime compatibility. Record file-mode, HTTP-mode, app-switching, persistence, touch, and export checks separately.
 - **Next:** Replace the migrated app with the new interface/controller and update the README, handover, plan, and this log as implementation progresses.
+
+
+## 2026-11-28T13:38:50Z — Original application rebuild and correction verification
+
+- **Correction carried out:** Replaced the legacy editor transplant with an independently designed canvas-first workspace. Replaced the active gallery and runtime modules too; original code remains intact under backup/.
+- **New editor:** New HTML/CSS layout, layer dock, canvas renderer, seeded trace paths, physical/seamless switching, editable bus drawing, hole/component placement, selection, palette/board controls, grid, pan/zoom, project persistence, and PNG export.
+- **New gallery:** New responsive asset gallery with PNG import, category filters, search, metadata editing, soft deletion, and library JSON import/export.
+- **New architecture:** Shared versioned IndexedDB-first database with guarded localStorage/memory fallback. Stores cover assets, projects, tags, contact pads, footprints, and settings. The loader uses fetch-and-replace in HTTP mode and local document frames plus a restricted message bridge in file mode.
+- **Active legacy files removed:** .js/shared-shell.js, .js/app-common.js, .js/database-seed.js, .js/vendor/jszip.min.js, and .js/vendor/rbush.min.js.
+- **Static verification:** JavaScript syntax checks passed for all five active JS modules. Checked all active page script/style references, embedded header CSS, app navigation links, and parsed the database schema JSON.
+- **Browser verification:** Not completed. HTTP operation, strict local-file behaviour, IndexedDB persistence, UI interactions, touch, PNG export, and project round-trip still need browser tests.
+- **Remaining product work:** Advanced seam-safe geometry/collision prevention, dedicated editable handle modes, cutters, stamps, normalized pad/terminal snapping, full emboss/gradient/texture controls, and MPCB compatibility.
