@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "description": "Portable seed/export format for the shared Studio database. PNG binaries are stored in contents/ and referenced by relative path.",
+  "stores": {
+    "components": "id-keyed component metadata",
+    "assets": "id-keyed PNG asset records",
+    "tags": "shared tag definitions",
+    "settings": "shared preferences"
+  },
+  "components": [],
+  "assets": [],
+  "tags": []
+}
