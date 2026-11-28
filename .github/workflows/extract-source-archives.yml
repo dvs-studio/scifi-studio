@@ -60,15 +60,18 @@ jobs:
                       raise SystemExit(f"Unsafe ZIP entry rejected: {info.filename}")
                   safe_entries.append((info, path))
 
-              # Remove a single wrapper directory when every file is inside it.
+              # The supplied ZIP contains its own "backup/" wrapper. Strip it
+              # so the archive's assistant-original/ and user-source-bundle/
+              # folders land directly in this repository's backup/ directory.
               first_parts = {p.parts[0] for _, p in safe_entries if p.parts}
               has_root_files = any(len(p.parts) == 1 for _, p in safe_entries)
+              strip_backup = first_parts == {"backup"}
               strip_wrapper = len(first_parts) == 1 and not has_root_files
 
               extracted = 0
               collisions = 0
               for info, path in safe_entries:
-                  parts = path.parts[1:] if strip_wrapper else path.parts
+                  parts = path.parts[1:] if (strip_backup or strip_wrapper) else path.parts
                   if not parts:
                       continue
                   relative = Path(*parts)
@@ -113,4 +116,6 @@ jobs:
             exit 0
           fi
           git commit -m "Extract original source archives into backup"
+          git fetch origin main
+          git rebase origin/main
           git push origin HEAD:main
