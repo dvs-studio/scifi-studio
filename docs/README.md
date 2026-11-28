@@ -1,14 +1,16 @@
 # Documentation Index
 
-This is the active documentation area for the rebuild preparation phase.
+This is the active documentation area for the redesign and implementation phase.
 
 ## Read first
 1. [Central Agentic Handover](AGENTIC_HANDOVER.md)
-2. [Source Reconciliation](SOURCE_RECONCILIATION.md)
-3. [Project Architecture](PROJECT_ARCHITECTURE.md)
-4. [Feature Status](FEATURE_STATUS.md)
-5. [Future Roadmap](FUTURE_ROADMAP.md)
-6. [Original Documents Index](ORIGINAL_DOCUMENTS_INDEX.md)
+2. [Implementation Plan](IMPLEMENTATION.md)
+3. [Conversation Log](conversation/CONVERSATION_LOG.md)
+4. [Source Reconciliation](SOURCE_RECONCILIATION.md)
+5. [Project Architecture](PROJECT_ARCHITECTURE.md)
+6. [Feature Status](FEATURE_STATUS.md)
+7. [Future Roadmap](FUTURE_ROADMAP.md)
+8. [Original Documents Index](ORIGINAL_DOCUMENTS_INDEX.md)
 
 ## Separated historical material
 - [Conversation-origin material](conversation/README.md)
@@ -18,4 +20,4 @@ This is the active documentation area for the rebuild preparation phase.
 - [Consolidation Log](CONSOLIDATION_LOG.md)
 - [Changelog](CHANGELOG.md)
 
-The pre-consolidation documentation suite is preserved in `backup/github-original/docs/`. Historical docs must not be treated as current implementation verification without checking source and rerunning tests.
+The root `AGENTS.md` is the cross-platform AI agent entry point. `GEMINI.md` and `.github/copilot-instructions.md` route other assistants to the same authoritative documents. Historical source archives remain preserved in `backup/`.
