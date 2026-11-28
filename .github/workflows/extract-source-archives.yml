@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - main
-    paths:
-      - '.github/workflows/extract-source-archives.yml'
-      - 'backup/Sci-Fi-Designer-Original-Source-Archives.zip'
   workflow_dispatch:
 
 permissions:
