@@ -1,0 +1,182 @@
+# Implementation Plan
+
+**Last updated:** 2026-11-28T07:53:33Z  
+**Status:** Design direction established; implementation sequencing and source reconciliation underway.  
+**Repository:** `dvs-studio/scifi-studio`
+
+## 1. Goal
+
+Create a coherent, touch-friendly browser-based design studio for PCB-inspired artwork, physical PCB layouts, and seamless circuit surfaces. Reconcile the preserved historical projects before replacing fragmented generators with a shared, deterministic geometry foundation.
+
+## 2. Non-negotiable architecture decisions
+
+- Physical board and seamless canvas are two modes of the Board layer.
+- Physical mode respects the board outline and configurable inner padding.
+- Seamless mode wraps geometry across opposite edges (toroidal topology), without physical-board padding or mirror wrapping.
+- Procedural buses and hand-drawn buses share core geometry services but have separate creation/editing workflows.
+- Texture Mode is a separate general-purpose texture tool. Its chromium circuit traces are a reference for procedural bus appearance/technique only.
+- Line cutters are non-destructive shape modifiers and affect procedural buses only.
+- MPCB is the authoritative editable project package. Do not finalize its schema until legacy packages are inspected and reconciled.
+- PNG is the first basic export. Standalone SVG export is out of scope for this stage.
+
+## 3. Editor model
+
+### Layer order
+1. Board
+2. Holes
+3. Procedural buses
+4. Line cutter
+5. Hand-drawn bus
+6. Line stamps
+7. Connector items
+8. Scatter
+9. Component text
+10. Manual labels
+
+Keep visual stack order separate from internal dependency/processing order.
+
+### Geometry and handles
+- Replace visible Bezier anchors/tangents with draggable handles.
+- Each handle supports Curve, Inverted, and Bevel modes.
+- Use a common geometry model for board outlines and hand-drawn bus paths.
+- Keep interaction usable with both mouse and touch.
+
+### Procedural buses
+- Seeded/deterministic generation.
+- Straight, curved, branching, and repeating contour patterns.
+- Seam-safe path splitting and wrap continuity.
+- Correct offset curves and companion contours.
+- Collision/intersection prevention, except at explicitly designed junctions.
+- Avoid tangled noodle paths, accidental overlaps, and non-repeating decorative shapes.
+
+### Physical vs seamless constraints
+| Concern | Physical board | Seamless canvas |
+|---|---|---|
+| Boundary | Board outline | Canvas edge wraps |
+| Inner padding | Configurable | Not applied |
+| Edge crossing | Clipped/respected | Continues at opposite edge |
+| Preview | Board composition | Optional 3×3 tile preview |
+| Holes | Cut through board | Cut through seamless background |
+
+## 4. Appearance and export controls
+
+- Optional bus-only gradient editor: colour stops, stop positions, stop add/remove, angle, and shifting.
+- Gradient applies to bus lines consistently and can be disabled for export.
+- Embossing is its own effect and must not be conflated with glow.
+- Independent seamless texture inputs for board/background and bus lines.
+- These controls must work in the initial PNG-export version, not be decorative placeholders.
+- Imported PNG component artwork retains its own appearance.
+
+## 5. Components and connection model
+
+- Components are PNG assets.
+- Store named contact-pad definitions in the shared gallery database, with normalized positions relative to each component image.
+- Contact points follow component translation, rotation, and scale and are snap targets.
+- Connector Items represent independent terminals only.
+- Terminal is a logical connection point; pad is a physical conductive region. They may coincide but remain distinct concepts.
+- Generate editable footprint boundaries from component contact-pad arrangements. Link footprint identity/name to the component symbol/text and regenerate when contact definitions change.
+
+## 6. Other systems
+
+- **Line cutters:** editable, non-destructive Boolean modifiers on procedural buses only; retain original paths.
+- **Line stamps:** reusable geometric shapes positioned on buses and resolved into bus geometry during export.
+- **Scatter:** independent seeded scatter points; regeneration of one point must not change others; respect board padding in physical mode and wrap in seamless mode.
+- **Gallery:** shared modular database for PNG assets, metadata, tags, contact pads, and footprint definitions; soft-delete/restore; never delete a source asset still referenced elsewhere.
+- **Settings:** contextual tool/object/group/layer settings, organized by Geometry, Appearance, Behaviour, and Advanced where applicable.
+
+## 7. Export and persistence
+
+### PNG first
+Render selected design layers in a deliberate 2D composition. Board/base is underneath; buses sit below components; footprints and component text are visible near their components; soldering/contact details are represented where applicable. Keep controls functional but avoid prematurely building complex material export.
+
+### MPCB
+Preserve editable layers, vector paths, geometry, cutter/stamp modifiers, component/gallery identity, contact definitions, footprints, scatter seeds/settings, and project configuration. Inspect current and historical manifests/geometry before designing migration or compatibility rules.
+
+### Blender and AI package
+Blender receives resolved flat 2D geometry plus JSON component identity and transforms. AI generation export should include:
+- `AI-Generation-Prompt.md`
+- `Material-Map-Instructions.md`
+- `Project-Summary.json`
+- `Component-Reference-Collage.png`
+- `PCB-Reference.png` or seamless texture reference
+
+## 8. Implementation sequence
+
+### Phase 0 — Source audit and baseline
+- [ ] Inventory every extracted source archive and identify the most complete baseline for each app.
+- [ ] Compare generator algorithms, geometry utilities, layer schemas, MPCB manifests, and export implementations.
+- [ ] Inspect actual source for Texture Mode chromium traces and record reusable technical patterns without importing Texture Mode into PCB.
+- [ ] Establish reproducible baseline screenshots/tests and record known defects.
+- [ ] Produce a source/schema compatibility matrix before choosing files to carry forward.
+
+### Phase 1 — Shared data model and geometry core
+- [ ] Define board/canvas coordinate system and physical/seamless boundary modes.
+- [ ] Define path, contour, junction, endpoint, pad, terminal, and modifier data structures.
+- [ ] Implement deterministic seeded geometry generation.
+- [ ] Implement seam-safe toroidal path splitting and rejoining.
+- [ ] Implement robust offset contours, junction handling, and collision/intersection validation.
+- [ ] Add geometry tests for boundaries, offsets, branching, and tile continuity.
+
+### Phase 2 — Board and vector editing
+- [ ] Implement Board layer with physical/seamless toggle, boundary, padding, holes, and 3×3 preview.
+- [ ] Implement draggable Curve/Inverted/Bevel handles.
+- [ ] Add board outline and hand-drawn bus editing on shared geometry core.
+- [ ] Validate mouse and touch interactions.
+
+### Phase 3 — Procedural bus engine and modifiers
+- [ ] Implement straight, curved, branching, and repeating contour generation.
+- [ ] Validate contour spacing, collision avoidance, and designed junctions.
+- [ ] Implement procedural-bus-only non-destructive cutters.
+- [ ] Implement line stamps and endpoint/contact-pad styles.
+- [ ] Compare generated patterns against reference source and chromium-trace visual technique.
+
+### Phase 4 — Components, gallery, connectors, and scatter
+- [ ] Implement shared gallery data and asset lifecycle.
+- [ ] Add normalized component contact-pad definitions.
+- [ ] Add independent terminal objects and snap targets.
+- [ ] Generate editable footprints and component labels.
+- [ ] Implement deterministic independent scatter points and exclusion zones.
+
+### Phase 5 — Appearance, preview, and PNG export
+- [ ] Add independent board/background and bus texture inputs.
+- [ ] Add optional bus-only gradient editor.
+- [ ] Implement embossing as a separate effect.
+- [ ] Implement selected-layer PNG export and 3×3 seamless preview.
+- [ ] Verify all initial-version controls affect rendered output.
+
+### Phase 6 — MPCB and downstream integrations
+- [ ] Finalize MPCB schema only after legacy schema review.
+- [ ] Implement save/load round-trip tests for editable vectors and modifiers.
+- [ ] Resolve 2D/3D geometry during save/export rather than continuously during editing.
+- [ ] Implement Blender flat geometry plus component metadata export.
+- [ ] Implement the AI generation package.
+
+## 9. Acceptance criteria
+
+- Same seed and settings produce the same procedural result.
+- Physical mode never leaks generated geometry outside the configured board boundary/padding.
+- Seamless mode has no visible discontinuity at any canvas edge in a 3×3 tile test.
+- No unintended contour overlaps/intersections; intentional junctions are explicit.
+- Companion/offset contours remain valid around bends and seams.
+- Changing a single scatter point does not perturb other points.
+- Cutters affect procedural buses only and preserve editable source geometry.
+- Contact points remain correctly aligned through component transforms.
+- Gradient, texture, and emboss controls visibly and independently affect the PNG result.
+- MPCB save/load preserves editable project state.
+- Tests and manual checks are recorded with exact commands, environment, and outcome.
+
+## 10. Current status and next action
+
+No new engine implementation is claimed complete by this document. The immediate next task is Phase 0: audit the now-extracted archives, identify the strongest source candidates, compare the actual code and project schemas, and update the source reconciliation before selecting the implementation baseline.
+
+## 11. Session update format
+
+For every meaningful session, record:
+- UTC timestamp;
+- user request / design decision;
+- files created or changed;
+- source/version used;
+- tests or checks actually run and their results;
+- unresolved issues and next action.
+
+Update this file, `docs/AGENTIC_HANDOVER.md`, and `docs/conversation/CONVERSATION_LOG.md` together.
