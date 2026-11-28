@@ -16,11 +16,11 @@
 (function () {
   'use strict';
 
-  // State Model
   var lifecycle = new AbortController();
   var renderFrame = 0;
-  window.addEventListener('studio:appwillchange', function () { lifecycle.abort(, { signal: lifecycle.signal }); if (renderFrame) cancelAnimationFrame(renderFrame); }, { once: true });
+  window.addEventListener('studio:appwillchange', function () { lifecycle.abort(); if (renderFrame) cancelAnimationFrame(renderFrame); }, { once: true });
 
+  // State Model
   var state = {
     board: {
       width: 160.0, // mm
@@ -143,7 +143,7 @@
     ctx = canvas.getContext('2d');
 
     resizeCanvas();
-    window.addEventListener('resize', resizeCanvas, { signal: lifecycle.signal });
+    window.addEventListener('resize', resizeCanvas);
 
     loadComponentLibrary();
     setupPanLockToggle();
@@ -257,7 +257,7 @@
     window.addEventListener('keydown', function (e) {
       if (state.activeRoute.isRouting) {
         if (e.key === 'Enter') {
-          e.preventDefault(, { signal: lifecycle.signal });
+          e.preventDefault();
           commitActiveRoute();
         } else if (e.key === 'Escape') {
           e.preventDefault();
@@ -1645,7 +1645,7 @@
 
     window.addEventListener('keydown', function (e) {
       if ((e.ctrlKey || e.metaKey) && e.key === 'z') {
-        e.preventDefault(, { signal: lifecycle.signal });
+        e.preventDefault();
         if (e.shiftKey) redo();
         else undo();
       } else if ((e.ctrlKey || e.metaKey) && e.key === 'y') {
