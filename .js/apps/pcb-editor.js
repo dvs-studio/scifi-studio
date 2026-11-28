@@ -236,7 +236,7 @@ function renderToolOptions(){
   }else if(t==='hole'){html+=field('Hole radius · board units','object-radius',o.radius||.014,'number','min="0.002" max="0.1" step="0.002"');}
   else if(t==='component'){html+=field('Reference / name','object-label',o.label||'U1');html+=field('Relative size','object-size',o.size||.045,'number','min="0.01" max="0.2" step="0.005');}
   else if(t==='connector'){html+=field('Terminal name','object-label',o.label||'PAD');html+=selectField('Terminal type','object-kind',o.kind||'pad',[['pad','Physical pad'],['terminal','Logical terminal']]);html+=field('Pad size','object-size',o.size||.012,'number','min="0.003" max="0.06" step="0.001"');}
-  else if(t==='cutter'){html+=selectField('Cutter shape','object-shape',o.shape||'rectangle',[['rectangle','Rectangle'],['circle','Ellipse']]);html+='<p class="option-hint">This non-destructive mask affects procedural bus artwork only. Drag it with Move or resize by editing its boundary values in future precision controls.</p>';}
+  else if(t==='cutter'){html+=selectField('Cutter shape','object-shape',o.shape||'rectangle',[['rectangle','Rectangle'],['circle','Ellipse']]);html+='<div class="option-pair">'+field('Width · %','object-cutter-width',Math.abs(o.x2-o.x1)*100,'number','min="0.5" max="100" step="0.5"')+field('Height · %','object-cutter-height',Math.abs(o.y2-o.y1)*100,'number','min="0.5" max="100" step="0.5"')+'</div><p class="option-hint">This non-destructive mask affects procedural bus artwork only. Move it with the Move tool or edit its size here.</p>';}
   else if(t==='stamp'){html+=selectField('Stamp shape','object-shape',o.shape||'ring',[['ring','Ring'],['square','Square']]);html+=field('Stamp size','object-size',o.size||.018,'number','min="0.004" max="0.12" step="0.002"');}
   else if(t==='scatter'){html+=field('Point size','object-size',o.size||.006,'number','min="0.001" max="0.03" step="0.001"');}
   else if(t==='label'){html+=field('Text content','object-text',o.text||'LABEL');html+=field('Text size · px','object-size',o.size||12,'number','min="6" max="48" step="1');html+=field('Text colour','object-color',o.color||'#e2e9e2','color');}
@@ -313,6 +313,8 @@ function applyObjectField(idValue,value){
   if(idValue==='object-text')o.text=value;
   if(idValue==='object-kind')o.kind=value;
   if(idValue==='object-shape')o.shape=value;
+  if(pick.type==='cutter'&&idValue==='object-cutter-width'&&Number.isFinite(n)){var cx=(o.x1+o.x2)/2,half=clamp(n/100,.005,1)/2;o.x1=clamp(cx-half,0,1);o.x2=clamp(cx+half,0,1);}
+  if(pick.type==='cutter'&&idValue==='object-cutter-height'&&Number.isFinite(n)){var cy=(o.y1+o.y2)/2,vhalf=clamp(n/100,.005,1)/2;o.y1=clamp(cy-vhalf,0,1);o.y2=clamp(cy+vhalf,0,1);}
   if(idValue==='object-name'||idValue==='object-label'||idValue==='object-text')root.querySelector('#selection-info').textContent=objectTitle(pick.type,o);
  }
  updateStatus();render();
@@ -350,7 +352,7 @@ function updateObjectPosition(obj,dx,dy,type){
 function finishCutter(){
  if(!state.drawingCutter)return;
  var a=state.drawingCutter.start,b=state.drawingCutter.end;
- if(Math.abs(a.x-b.x)>.012&&Math.abs(a.y-b.y)>.012){var cut={id:uid('cutter'),shape:state.cutterShape,x1:a.x,y1:a.y,x2:b.x,y2:b.y,name:'Cutter '+(state.cutters.length+1)};state.cutters.push(cut);selectObject('cutter',cut);announce('Non-destructive cutter created.');}
+ if(Math.abs(a.x-b.x)>.003&&Math.abs(a.y-b.y)>.003){var cut={id:uid('cutter'),shape:state.cutterShape,x1:a.x,y1:a.y,x2:b.x,y2:b.y,name:'Cutter '+(state.cutters.length+1)};state.cutters.push(cut);selectObject('cutter',cut);announce('Non-destructive cutter created.');}
  state.drawingCutter=null;render();
 }
 canvas.addEventListener('pointerdown',function(e){
