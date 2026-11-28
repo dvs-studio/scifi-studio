@@ -362,7 +362,7 @@
 
       var img = document.createElement('img');
       img.className = 'component-thumb-img';
-      img.src = 'assets/components/' + comp.id + '.png';
+      img.src = (window.parent !== window ? '../contents/' : 'contents/') + comp.id + '.png';
       img.alt = comp.name;
       img.onerror = function () {
         img.style.display = 'none';
