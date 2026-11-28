@@ -278,16 +278,7 @@ function reflectControls(){
  root.querySelector('#project-name').value=state.name;updateStatus();
 }
 function applyObjectField(idValue,value){
- var pick=selected();if(!pick)return;var o=pick.object,n=Number(value);
- if(idValue==='object-name')o.name=value;
- if(idValue==='object-width'&&Number.isFinite(n))o.width=clamp(n,.1,20);
- if(idValue==='object-color')o.color=value;
- if(idValue==='object-radius'&&Number.isFinite(n))o.radius=clamp(n,.002,.1);
- if(idValue==='object-size'&&Number.isFinite(n))o.size=clamp(n,.001,.2);
- if(idValue==='object-label')o.label=value;
- if(idValue==='object-text')o.text=value;
- if(idValue==='object-kind')o.kind=value;
- if(idValue==='object-shape')o.shape=value;
+ var pick=selected(),o=pick?pick.object:null,n=Number(value);
  if(idValue==='tool-count')state.count=clamp(parseInt(value,10)||12,1,80);
  if(idValue==='tool-seed')state.seed=parseInt(value,10)||1;
  if(idValue==='tool-cutter-shape')state.cutterShape=value;
@@ -311,6 +302,18 @@ function applyObjectField(idValue,value){
  if(idValue==='snap-toggle')state.snap=!!value;
  if(idValue==='wrap-toggle')state.wrapGuides=!!value;
  if(idValue==='project-name')state.name=value;
+ if(o){
+  if(idValue==='object-name')o.name=value;
+  if(idValue==='object-width'&&Number.isFinite(n))o.width=clamp(n,.1,20);
+  if(idValue==='object-color')o.color=value;
+  if(idValue==='object-radius'&&Number.isFinite(n))o.radius=clamp(n,.002,.1);
+  if(idValue==='object-size'&&Number.isFinite(n))o.size=clamp(n,.001,.2);
+  if(idValue==='object-label')o.label=value;
+  if(idValue==='object-text')o.text=value;
+  if(idValue==='object-kind')o.kind=value;
+  if(idValue==='object-shape')o.shape=value;
+  if(idValue==='object-name'||idValue==='object-label'||idValue==='object-text')root.querySelector('#selection-info').textContent=objectTitle(pick.type,o);
+ }
  updateStatus();render();
 }
 function switchMode(mode){if(state.mode===mode)return;state.mode=mode;root.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-mode')===mode);});buildPattern();render();}
