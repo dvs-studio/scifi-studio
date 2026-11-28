@@ -89,7 +89,7 @@ Finish preserving both original project versions and their Markdown source mater
 
 ## 10. Approved redesign direction — latest user decisions
 
-**Last updated:** 2026-11-28T08:10:00Z
+**Last updated:** 2026-11-28T08:18:00Z
 This section supersedes older statements above that say the rebuild direction is unapproved. The redesign direction below has been discussed and is the current working specification; do not treat unmentioned details as approved.
 
 ### Product goal
@@ -186,3 +186,24 @@ The latest user direction authorizes implementation of a minimal active applicat
 ### Source preservation and scope
 
 The baseline source is the preserved GitHub original at `backup/github-original/`. Historical archives remain reference-only. The first implementation target is the PCB Editor; do not silently port the other generators or Texture Mode into this shell.
+
+
+## 13. Initial implementation status — 2026-11-28T08:18:00Z
+
+### Created active files
+The minimal shell, logo, shared header/footer, loader, shared database and bridge, migrated PCB Editor document/controller, gallery document/controller/style, local JSZip/RBush dependencies, and database seed/export JSON have been committed on `main`.
+
+### Runtime behaviour implemented
+- HTTP mode fetches shared header/footer fragments and the selected app HTML, transfers app styles, replaces the app mount, then loads its scripts in order.
+- Strict `file://` mode opens the header, app, and footer as local frames; the editor/gallery communicate with the parent database through a restricted `postMessage` bridge.
+- App switching dispatches a lifecycle event; the PCB render loop stops when its canvas is detached.
+- The shared database exposes component reads, asset listing/writes, soft-delete/restore, and JSON import/export.
+
+### Known limitations
+- Binary PNG files have not yet been migrated into `contents/`; the 12-record catalogue currently falls back to its package-type thumbnail when images are absent.
+- The IndexedDB/localStorage fallback has only been statically inspected; storage persistence under individual `file://` browser implementations is not verified.
+- No browser, touch, visual, or project import/export test has been run.
+- The original controller remains a transitional baseline. The approved redesigned layer stack and shared procedural geometry engine are not yet implemented.
+
+### Next action
+Run the shell in a browser through both local HTTP and `file://`, fix observed integration issues, migrate PNGs, then continue with the editor redesign. Do not claim runtime compatibility until those checks pass.
