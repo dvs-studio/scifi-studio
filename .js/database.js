@@ -43,6 +43,14 @@ function restoreAsset(id){return list('assets').then(function(items){var item=it
 function saveProject(project){return put('projects',stamp(Object.assign({kind:'board-project',version:1},project)));}
 function listProjects(){return list('projects').then(function(items){return items.sort(function(a,b){return (b.updatedAt||'').localeCompare(a.updatedAt||'');});});}
 function loadProject(id){return list('projects').then(function(items){return items.find(function(x){return x.id===id;})||null;});}
+function listTags(){return list('tags');}
+function saveTag(record){return put('tags',stamp(record));}
+function listContactPads(assetId){return list('contactPads').then(function(items){return assetId?items.filter(function(x){return x.assetId===assetId;}):items;});}
+function saveContactPad(record){return put('contactPads',stamp(record));}
+function listFootprints(assetId){return list('footprints').then(function(items){return assetId?items.filter(function(x){return x.assetId===assetId;}):items;});}
+function saveFootprint(record){return put('footprints',stamp(record));}
+function listSettings(){return list('settings');}
+function saveSetting(record){return put('settings',stamp(record));}
 function exportAll(){
  return Promise.all(stores.map(list)).then(function(groups){var result={schemaVersion:1,product:'Sci-Fi Designer Studio',exportedAt:new Date().toISOString()};stores.forEach(function(name,index){result[name]=groups[index];});return result;});
 }
@@ -50,5 +58,5 @@ function importAll(data){
  if(!data||data.schemaVersion!==1)return Promise.reject(new Error('Unsupported library export. Expected schema version 1.'));
  return Promise.all(stores.map(function(name){var items=Array.isArray(data[name])?data[name]:[];return Promise.all(items.map(function(item){return put(name,item);}));}));
 }
-global.StudioDB={listAssets:listAssets,saveAsset:saveAsset,deleteAsset:deleteAsset,restoreAsset:restoreAsset,saveProject:saveProject,listProjects:listProjects,loadProject:loadProject,exportAll:exportAll,importAll:importAll};
+global.StudioDB={listAssets:listAssets,saveAsset:saveAsset,deleteAsset:deleteAsset,restoreAsset:restoreAsset,saveProject:saveProject,listProjects:listProjects,loadProject:loadProject,listTags:listTags,saveTag:saveTag,listContactPads:listContactPads,saveContactPad:saveContactPad,listFootprints:listFootprints,saveFootprint:saveFootprint,listSettings:listSettings,saveSetting:saveSetting,exportAll:exportAll,importAll:importAll};
 })(window);
