@@ -1,7 +1,7 @@
 # Implementation Plan
 
-**Last updated:** 2026-11-28T13:28:00Z
-**Status:** Corrective rebuild underway; replace initial legacy port with original application code.
+**Last updated:** 2026-11-28T13:38:50Z
+**Status:** Original canvas-first editor and shared PNG gallery implemented; static checks pass; browser validation outstanding.
 **Repository:** `dvs-studio/scifi-studio`
 
 ## 1. Goal
@@ -298,3 +298,29 @@ The first active app copied legacy PCB Editor markup and controller code into th
 
 ### Scope honesty
 This is a staged original rebuild. The first corrective pass should establish the new application structure and a usable starter editor, not pretend the entire geometry engine or full MPCB compatibility is complete.
+
+
+## 15. Original-app rebuild implementation record
+
+### Completed in this pass
+- [x] Replace legacy editor page with original workspace markup and styles.
+- [x] Replace copied active controllers, shared modules, and vendor dependencies with newly authored runtime modules.
+- [x] Implement original canvas rendering and starter drawing interactions.
+- [x] Implement shared database API for assets, projects, tags, contact pads, footprints, and settings.
+- [x] Implement gallery PNG import, search/filter, previews, metadata editing, soft archive, and library JSON import/export.
+- [x] Preserve the requested shared header/footer, app-body loading, .js/, app/, gallery/, and contents/ locations.
+
+### Static verification completed
+- [x] JavaScript syntax checks passed for all five active JavaScript modules.
+- [x] Verified root/app/gallery script and stylesheet references.
+- [x] Parsed contents/database.json.
+- [x] Verified superseded copied runtime modules and vendor libraries are absent from active .js/.
+
+### Browser verification outstanding
+- [ ] Confirm HTTP fetch-and-body replacement in a browser.
+- [ ] Confirm file-mode frame fallback and parent database bridge in supported browsers.
+- [ ] Confirm IndexedDB persistence and JSON import/export.
+- [ ] Exercise app switching, touch tools, zoom/pan, PNG export, and project save/load.
+
+### Feature boundary
+The starter editor has basic seeded route generation, simple hand-drawn paths, holes, and component markers. It is not yet the final topology/collision engine and does not yet implement the full approved layer-modifier and pad/terminal workflow.
