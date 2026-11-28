@@ -1,27 +1,85 @@
-# Implementation Plan
+# Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-11-28T14:50:37Z
-**Status:** Dedicated 14-tool shelf and object-level editing controls added; static checks pass; browser verification outstanding.
-**Repository:** `dvs-studio/scifi-studio`
+**Last updated:** 2026-11-28T15:12:46.352Z
+**Status:** New shell and starter editor exist. The complete product described below is not yet implemented; see the status matrix.
+**Repository:** dvs-studio/scifi-studio
 
-## 1. Goal
+## 1. Product definition
 
-Create a coherent, touch-friendly browser-based design studio for PCB-inspired artwork, physical PCB layouts, and seamless circuit surfaces. Reconcile the preserved historical projects before replacing fragmented generators with a shared, deterministic geometry foundation.
+Build a new, local-first browser application for PCB-inspired artwork, physical board composition, and seamless circuit-surface design. The product must be authored independently. Historical source versions are reference material for capabilities and compatibility, not code to transplant into the active application.
 
-## 2. Non-negotiable architecture decisions
+This is a visual design tool. Do not claim electrical simulation, electrical rule checking, or manufacturing validation unless separately delivered and verified.
 
-- Physical board and seamless canvas are two modes of the Board layer.
-- Physical mode respects the board outline and configurable inner padding.
-- Seamless mode wraps geometry across opposite edges (toroidal topology), without physical-board padding or mirror wrapping.
-- Procedural buses and hand-drawn buses share core geometry services but have separate creation/editing workflows.
-- Texture Mode is a separate general-purpose texture tool. Its chromium circuit traces are a reference for procedural bus appearance/technique only.
-- Line cutters are non-destructive shape modifiers and affect procedural buses only.
-- MPCB is the authoritative editable project package. Do not finalize its schema until legacy packages are inspected and reconciled.
-- PNG is the first basic export. Standalone SVG export is out of scope for this stage.
+Two workflows share core geometry:
+- Physical board: bounded design with configurable inner padding.
+- Seamless canvas: genuinely tileable design using toroidal wrap-around, without physical-board padding or mirrored edges.
 
-## 3. Editor model
+Texture Mode remains a separate general-purpose texture application. Its chromium/conduit traces are reference material only.
 
-### Layer order
+## 2. User-requested workspace
+
+### Landscape/tablet workspace
+- Persistent shared header and navigation.
+- Context-sensitive top tool shelf.
+- Large central editor/canvas.
+- Left layer dock with visibility, selection, ordering, and layer operations.
+- Right collapsible inspector for selected tool/object/group/layer.
+- Compact bottom-left configurator for frequently used settings.
+- Shared asset gallery and lightbox.
+- Context menus on right-click and equivalent long-press on touch.
+- Grouping and independent pan/zoom locks where appropriate.
+
+### Portrait/mobile workspace
+Reflow the same functional workspace for a narrow screen. Use a compact/accordion-style panel arrangement so the canvas remains usable and panels do not permanently occupy the viewport. Preserve access to tools, layers, and inspector settings; do not simply hide essential controls. Mouse and touch actions should have equivalent outcomes.
+
+### Contextual configuration
+Organize relevant settings under Geometry, Appearance, Behaviour, and Advanced. Show quick options first and the full inspector on demand. Settings must apply to the active tool/object/group/layer and must not fill the layer list with unrelated controls.
+
+## 3. Board modes and boundaries
+
+The Board layer owns the physical/seamless mode.
+
+| Behaviour | Physical board | Seamless canvas |
+|---|---|---|
+| Boundary | Configurable board outline | Canvas edge wraps |
+| Inner padding | Configurable and enforced | Not applied |
+| Edge crossing | Clip/respect board | Continue at opposite edge |
+| Preview | Board composition | Optional 3×3 tile |
+| Holes | Cut through board/background | Cut through seamless background |
+| Topology | Bounded geometry | Toroidal geometry |
+
+Seamless means continuous across both opposing edges and corners. Do not implement it as mirroring or merely placing clipped fragments. Geometry must be split/rejoined or represented with periodic coordinates so the 3×3 preview has no seams.
+
+## 4. Shared procedural geometry engine
+
+Create one deterministic geometry core for procedural buses across both modes.
+
+Required capabilities:
+- Straight, curved, branching, and repeating-contour patterns.
+- Seeded/deterministic generation.
+- Configurable width, spacing, density, margins and pattern controls as appropriate.
+- Offset/companion contours that remain valid around bends.
+- Explicit branch/junction modelling.
+- Seam splitting/rejoining and toroidal neighbour awareness.
+- Collision/intersection checks that reject accidental overlaps while allowing intentional junctions.
+- Board boundary and inner-padding enforcement in physical mode.
+- No physical padding in seamless mode.
+
+Quality target: composed circuit-like routes, not random tangled “noodle” paths. Identical seed and settings must yield identical output. Geometry services must be shared; separate generators must not drift into incompatible rules.
+
+## 5. Hand-drawn buses and handles
+
+Procedural and hand-drawn buses use separate workflows over shared path/geometry primitives.
+
+- Hand-drawn route creation and editing must not trigger procedural regeneration.
+- Replace visible Bezier anchors/tangents with draggable handles designed for mouse and touch.
+- Each handle has Curve, Inverted, and Bevel modes.
+- Support selection, dragging, insertion/removal of points, path width and appearance settings.
+- Ensure mode changes alter actual path geometry, not only labels in the inspector.
+
+## 6. Requested layer model
+
+User-facing visual order:
 1. Board
 2. Holes
 3. Procedural buses
@@ -33,322 +91,221 @@ Create a coherent, touch-friendly browser-based design studio for PCB-inspired a
 9. Component text
 10. Manual labels
 
-Keep visual stack order separate from internal dependency/processing order.
+Keep this visual order separate from internal dependency/processing order. Visibility controls must map to actual render collections. Layer selection, grouping, locking, and contextual settings should not break object-level editing.
 
-### Geometry and handles
-- Replace visible Bezier anchors/tangents with draggable handles.
-- Each handle supports Curve, Inverted, and Bevel modes.
-- Use a common geometry model for board outlines and hand-drawn bus paths.
-- Keep interaction usable with both mouse and touch.
+## 7. Line cutters and line stamps
 
-### Procedural buses
-- Seeded/deterministic generation.
-- Straight, curved, branching, and repeating contour patterns.
-- Seam-safe path splitting and wrap continuity.
-- Correct offset curves and companion contours.
-- Collision/intersection prevention, except at explicitly designed junctions.
-- Avoid tangled noodle paths, accidental overlaps, and non-repeating decorative shapes.
+### Line cutters
+- Editable shape modifiers that cut procedural buses only.
+- Never affect hand-drawn buses or unrelated layers.
+- Preserve original procedural paths and cutter data.
+- Support direct manipulation and resize.
+- Apply identically in preview and final resolved export.
+- Support correct seamless wrap behaviour.
+- A raster mask can be used temporarily for preview, but it is not acceptance of the final Boolean geometry requirement.
 
-### Physical vs seamless constraints
-| Concern | Physical board | Seamless canvas |
-|---|---|---|
-| Boundary | Board outline | Canvas edge wraps |
-| Inner padding | Configurable | Not applied |
-| Edge crossing | Clipped/respected | Continues at opposite edge |
-| Preview | Board composition | Optional 3×3 tile preview |
-| Holes | Cut through board | Cut through seamless background |
+### Line stamps
+- Reusable geometric shapes positioned/associated with buses.
+- Editable shape, size, placement, and orientation.
+- Resolve into the intended bus geometry during save/export, rather than being a disconnected decorative overlay.
 
-## 4. Appearance and export controls
+## 8. Appearance system
 
-- Optional bus-only gradient editor: colour stops, stop positions, stop add/remove, angle, and shifting.
-- Gradient applies to bus lines consistently and can be disabled for export.
-- Embossing is its own effect and must not be conflated with glow.
-- Independent seamless texture inputs for board/background and bus lines.
-- These controls must work in the initial PNG-export version, not be decorative placeholders.
-- Imported PNG component artwork retains its own appearance.
+### Bus-only gradient editor
+An optional CorelDRAW-style editor with:
+- Add/remove stops.
+- Per-stop colour and position.
+- Gradient angle.
+- Gradient shifting/offset.
+- Consistent application to bus lines.
+- Ability to disable gradient for export.
 
-## 5. Components and connection model
+The editor applies to bus lines only.
 
-- Components are PNG assets.
-- Store named contact-pad definitions in the shared gallery database, with normalized positions relative to each component image.
-- Contact points follow component translation, rotation, and scale and are snap targets.
-- Connector Items represent independent terminals only.
-- Terminal is a logical connection point; pad is a physical conductive region. They may coincide but remain distinct concepts.
-- Generate editable footprint boundaries from component contact-pad arrangements. Link footprint identity/name to the component symbol/text and regenerate when contact definitions change.
+### Separate effects and textures
+- Embossing is distinct from glow; neither may be substituted for the other.
+- Independent seamless texture input for board/background.
+- Separate independent seamless texture input for bus lines.
+- Seamless texture inputs must tile correctly.
+- The initial PNG output must render gradient, embossing, glow (if enabled), and texture settings as selected. No inert appearance controls.
 
-## 6. Other systems
+## 9. Components and connectivity model
 
-- **Line cutters:** editable, non-destructive Boolean modifiers on procedural buses only; retain original paths.
-- **Line stamps:** reusable geometric shapes positioned on buses and resolved into bus geometry during export.
-- **Scatter:** independent seeded scatter points; regeneration of one point must not change others; respect board padding in physical mode and wrap in seamless mode.
-- **Gallery:** shared modular database for PNG assets, metadata, tags, contact pads, and footprint definitions; soft-delete/restore; never delete a source asset still referenced elsewhere.
-- **Settings:** contextual tool/object/group/layer settings, organized by Geometry, Appearance, Behaviour, and Advanced where applicable.
+### Shared PNG gallery
+- PNG component assets live under contents/ and are catalogued in the shared database.
+- Gallery supports categories, search, tags, descriptions, preview/lightbox, metadata editing, and asset selection.
+- Soft-delete/archive and restore; protect assets referenced by projects.
 
-## 7. Export and persistence
+### Contact pads
+- Multiple individually named contact-pad definitions per component.
+- Normalized x/y coordinates relative to the PNG dimensions.
+- Optional pad shape, dimensions, and type.
+- Contact points follow component translation, rotation, and scale.
+- Contact points act as snap targets.
+
+### Connector Items
+- Independent terminal objects, not whole component footprints.
+- Physical pad and logical terminal remain distinct data concepts even if spatially coincident.
+- Support relationships/snapping between component pads and logical terminals.
+
+### Footprints
+- Generate an editable footprint boundary from the component's pad arrangement.
+- Link it to the component asset identity and component text/name.
+- Update derived geometry when pad definitions change without silently discarding intentional user edits.
+
+## 10. Scatter
+
+- Scatter points/groups are independent editable entities.
+- Each has its own seed and settings.
+- Regenerating one must not perturb other scatter objects.
+- Respect board padding in physical mode and toroidal wrapping in seamless mode.
+
+## 11. Shared database and runtime
+
+One database serves the shell, editor, and gallery. Versioned records include assets, tags, named pads, footprint metadata, projects, settings, and soft-delete state. Asset records reference stable paths under contents/.
+
+Use IndexedDB where available, guarded fallback where supported, and portable JSON export/import. Strict file:// storage behaviour varies by browser; do not guarantee persistence without testing. HTTP/hosted mode fetches the selected app document and replaces the app body mount. Strict file:// mode uses a local document/frame fallback because fetch restrictions differ. Keep one shared database API and use the existing bridge for isolated app frames.
+
+Active directory contract:
+- Root: index.html, logo.svg, header.html, footer.html.
+- header.html contains shared general UI CSS.
+- .js/ contains runtime, database/bridge, and controllers.
+- app/ contains replaceable app body documents.
+- gallery/style.css contains gallery-specific CSS.
+- contents/ contains PNG assets and portable database data.
+- backup/ contains preserved original sources; do not edit or transplant them.
+
+## 12. Export and project preservation
 
 ### PNG first
-Render selected design layers in a deliberate 2D composition. Board/base is underneath; buses sit below components; footprints and component text are visible near their components; soldering/contact details are represented where applicable. Keep controls functional but avoid prematurely building complex material export.
+Export selected layers in the intended composition: board/background below buses, components above buses, and footprints/text/contact details in their proper relationships. Export must match the visible settings.
 
-### MPCB
-Preserve editable layers, vector paths, geometry, cutter/stamp modifiers, component/gallery identity, contact definitions, footprints, scatter seeds/settings, and project configuration. Inspect current and historical manifests/geometry before designing migration or compatibility rules.
+### MPCB authoritative editable format
+Preserve editable paths, layers, cutters/stamps, board mode/dimensions, appearance settings, component identity/transforms, pads, terminals, footprints, scatter settings/seeds, and asset references. Inspect historical MPCB manifests and schemas before defining migration rules. Do not silently drop unknown fields.
 
-### Blender and AI package
-Blender receives resolved flat 2D geometry plus JSON component identity and transforms. AI generation export should include:
-- `AI-Generation-Prompt.md`
-- `Material-Map-Instructions.md`
-- `Project-Summary.json`
-- `Component-Reference-Collage.png`
-- `PCB-Reference.png` or seamless texture reference
+### SVG
+Standalone SVG export is not requested for this stage. Keep editable vector data in MPCB.
 
-## 8. Implementation sequence
+### Blender
+Export resolved flat 2D geometry plus JSON component identity and transform data. Resolve expensive Boolean geometry at save/export time, not continuously during pointer movement.
 
-### Phase 0 — Source audit and baseline
-- [ ] Inventory every extracted source archive and identify the most complete baseline for each app.
-- [ ] Compare generator algorithms, geometry utilities, layer schemas, MPCB manifests, and export implementations.
-- [ ] Inspect actual source for Texture Mode chromium traces and record reusable technical patterns without importing Texture Mode into PCB.
-- [ ] Establish reproducible baseline screenshots/tests and record known defects.
-- [ ] Produce a source/schema compatibility matrix before choosing files to carry forward.
+### AI generation package
+Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.json, Component-Reference-Collage.png, and a PCB reference or seamless texture image. Component references should be identifiable/numbered and mapped to project metadata.
 
-### Phase 1 — Shared data model and geometry core
-- [ ] Define board/canvas coordinate system and physical/seamless boundary modes.
-- [ ] Define path, contour, junction, endpoint, pad, terminal, and modifier data structures.
-- [ ] Implement deterministic seeded geometry generation.
-- [ ] Implement seam-safe toroidal path splitting and rejoining.
-- [ ] Implement robust offset contours, junction handling, and collision/intersection validation.
-- [ ] Add geometry tests for boundaries, offsets, branching, and tile continuity.
+## 13. Implementation roadmap
 
-### Phase 2 — Board and vector editing
-- [ ] Implement Board layer with physical/seamless toggle, boundary, padding, holes, and 3×3 preview.
-- [ ] Implement draggable Curve/Inverted/Bevel handles.
-- [ ] Add board outline and hand-drawn bus editing on shared geometry core.
-- [ ] Validate mouse and touch interactions.
+### Phase A — Source/schema audit
+- [ ] Inventory preserved versions and identify relevant geometry, MPCB, gallery, and export code.
+- [ ] Compare incompatible algorithms and data schemas.
+- [ ] Record a source/schema compatibility matrix.
+- [ ] Do not copy old UI/controller implementations into the new app.
 
-### Phase 3 — Procedural bus engine and modifiers
-- [ ] Implement straight, curved, branching, and repeating contour generation.
-- [ ] Validate contour spacing, collision avoidance, and designed junctions.
-- [ ] Implement procedural-bus-only non-destructive cutters.
-- [ ] Implement line stamps and endpoint/contact-pad styles.
-- [ ] Compare generated patterns against reference source and chromium-trace visual technique.
+### Phase B — Workspace and runtime foundation
+- [x] Minimal shared shell, header/footer, app loader, app documents.
+- [x] Shared database module and file-mode bridge in source.
+- [x] Original active editor and gallery pages/controllers.
+- [ ] Browser-verify HTTP app loading and strict file:// fallback.
+- [ ] Browser-verify database persistence and cross-app shared data.
 
-### Phase 4 — Components, gallery, connectors, and scatter
-- [ ] Implement shared gallery data and asset lifecycle.
-- [ ] Add normalized component contact-pad definitions.
-- [ ] Add independent terminal objects and snap targets.
-- [ ] Generate editable footprints and component labels.
-- [ ] Implement deterministic independent scatter points and exclusion zones.
+### Phase C — Core interaction model
+- [x] Starter Tool Shelf with 14 tools and basic object handlers.
+- [x] Starter object selection/movement and contextual inspector.
+- [x] Starter Curve/Inverted/Bevel handle modes.
+- [ ] Complete all tool lifecycles and object transforms.
+- [ ] Add grouping, locks, context menus, touch long-press, undo/redo.
+- [ ] Complete responsive portrait/tablet panel behaviour.
 
-### Phase 5 — Appearance, preview, and PNG export
-- [ ] Add independent board/background and bus texture inputs.
-- [ ] Add optional bus-only gradient editor.
-- [ ] Implement embossing as a separate effect.
-- [ ] Implement selected-layer PNG export and 3×3 seamless preview.
-- [ ] Verify all initial-version controls affect rendered output.
+### Phase D — Geometry engine
+- [ ] Define canonical path/contour/junction/modifier types.
+- [ ] Implement deterministic procedural route generation.
+- [ ] Implement robust offsets and companion contours.
+- [ ] Implement true toroidal path topology and 3×3 continuity tests.
+- [ ] Implement board bounds and configurable inner padding.
+- [ ] Implement collision/intersection validation and deliberate junctions.
+- [ ] Complete separate hand-drawn route editing over shared geometry.
 
-### Phase 6 — MPCB and downstream integrations
-- [ ] Finalize MPCB schema only after legacy schema review.
-- [ ] Implement save/load round-trip tests for editable vectors and modifiers.
-- [ ] Resolve 2D/3D geometry during save/export rather than continuously during editing.
-- [ ] Implement Blender flat geometry plus component metadata export.
-- [ ] Implement the AI generation package.
+### Phase E — Modifiers, components, and gallery
+- [x] Starter procedural-bus raster cutter preview.
+- [x] Starter line-stamp objects and marker placeholders for components/connectors.
+- [ ] Final non-destructive vector/geometry Boolean cutters.
+- [ ] Seam-aware cutter wrapping and export parity.
+- [ ] PNG-backed component placement.
+- [ ] Normalized named pad editing and transform-following snap targets.
+- [ ] Distinct physical pad/logical terminal relationship model.
+- [ ] Derived editable footprints.
+- [ ] Independent deterministic scatter objects.
 
-## 9. Acceptance criteria
+### Phase F — Appearance and export
+- [ ] Bus gradient-stop editor and export toggle.
+- [ ] Separate emboss and glow controls.
+- [ ] Independent seamless board and bus texture inputs.
+- [ ] Selected-layer PNG export with parity against canvas preview.
+- [ ] 3×3 seamless preview and texture validation.
+- [ ] Resolved stamp/cutter geometry in export.
 
-- Same seed and settings produce the same procedural result.
-- Physical mode never leaks generated geometry outside the configured board boundary/padding.
-- Seamless mode has no visible discontinuity at any canvas edge in a 3×3 tile test.
-- No unintended contour overlaps/intersections; intentional junctions are explicit.
-- Companion/offset contours remain valid around bends and seams.
-- Changing a single scatter point does not perturb other points.
-- Cutters affect procedural buses only and preserve editable source geometry.
-- Contact points remain correctly aligned through component transforms.
-- Gradient, texture, and emboss controls visibly and independently affect the PNG result.
-- MPCB save/load preserves editable project state.
-- Tests and manual checks are recorded with exact commands, environment, and outcome.
+### Phase G — Persistence and downstream handoff
+- [ ] Inspect/reconcile historical MPCB schemas.
+- [ ] Finalize versioned MPCB only after audit.
+- [ ] Verify project save/load round-trip for all object types.
+- [ ] Blender resolved geometry + component JSON export.
+- [ ] AI generation handoff package.
 
-## 10. Current status and next action
+## 14. Current implementation status (do not overstate)
 
-No new engine implementation is claimed complete by this document. The immediate next task is Phase 0: audit the now-extracted archives, identify the strongest source candidates, compare the actual code and project schemas, and update the source reconciliation before selecting the implementation baseline.
+Last recorded implementation milestone: 2026-11-28, commit 36398f00d000ad2e20a4228fbbf280a14b0bd6bf.
 
-## 11. Session update format
+Present in the starter editor source:
+- 14-tool shelf: Select, Move, Edit handles, Board, Procedural bus, Hand bus, Line cutter, Line stamp, Hole, Component, Connector, Scatter, Component text, Manual label.
+- Basic selection/movement, path point handles, Curve/Inverted/Bevel modes, point insertion/removal.
+- Starter seeded lane-based procedural paths and two-click hand route creation.
+- Cutter uses destination-out raster masking on procedural-bus preview only; it is not the final vector Boolean engine.
+- Starter stamp, hole, component marker, connector marker, scatter, text, and label objects.
+- Context inspector controls, duplicate/delete, layer visibility, board/seamless toggle, zoom/pan, project save/load, and PNG export code.
 
-For every meaningful session, record:
-- UTC timestamp;
-- user request / design decision;
-- files created or changed;
-- source/version used;
-- tests or checks actually run and their results;
-- unresolved issues and next action.
+Not yet complete:
+- Full shared deterministic geometry core, toroidal seam splitting/rejoining, robust offsets/junctions/collision prevention.
+- True geometry Boolean cutters and seamless cutter topology.
+- Asset-backed components, normalized contact-pad definitions/snapping, physical/logical terminal model, editable derived footprints.
+- Fully resolved line stamps, independent scatter semantics, advanced transforms, grouping/locks/context menus, undo/redo.
+- Full gradient editor, emboss/glow separation, independent seamless textures, final export parity.
+- MPCB schema reconciliation, robust round-trip, Blender output, AI package.
+- Real browser validation of mouse/touch interactions, responsive panels, HTTP and file:// runtime, persistence, save/load, and PNG export.
 
-Update this file, `docs/AGENTIC_HANDOVER.md`, and `docs/conversation/CONVERSATION_LOG.md` together.
+## 15. Acceptance criteria
 
+- Identical seed/settings produce identical procedural geometry.
+- Physical mode respects board outline and inner padding.
+- Seamless 3×3 preview has no edge or corner discontinuities; no mirror wrapping.
+- Curves/offsets remain valid around bends and seams.
+- No unintended collisions/intersections; intentional junctions are explicit.
+- Handle modes change actual geometry.
+- Cutter affects procedural buses only, preserves source geometry, and matches export output.
+- Stamps resolve into bus geometry.
+- Components retain correct normalized pad positions under translation/rotation/scale.
+- Physical pads and logical terminals remain distinct and correctly related.
+- Footprints remain editable and linked to component identity.
+- Scatter regeneration is independent.
+- Gradient, emboss, glow, and textures act independently and render in PNG.
+- PNG selected-layer export matches preview composition.
+- MPCB round-trip preserves all editable data and references.
+- Blender and AI handoff outputs match project metadata.
+- Browser tests are recorded by browser, mode, device/input, and result.
 
-## 12. Minimal shell implementation milestone
+## 16. Verification record
 
-### User-approved target structure
+Last recorded static checks:
+- JavaScript syntax parsing passed for .js/apps/pcb-editor.js, .js/database.js, .js/database-bridge.js, and .js/app-loader.js.
+- Static inspection confirmed all 14 shelf tool names/handlers, handle mode choices, cutter masking code, inspector bindings, and 10 layer visibility keys.
 
-```text
-/
-├── index.html
-├── logo.svg
-├── header.html              # shared header + embedded general UI CSS
-├── footer.html              # shared footer fragment
-├── .js/
-│   ├── app-loader.js
-│   ├── navigation.js
-│   ├── database.js
-│   └── apps/
-│       └── pcb-editor.js
-├── app/
-│   └── pcb-editor.html      # replaceable application body content
-├── gallery/
-│   └── style.css            # gallery-only styles
-└── contents/
-    ├── database.json        # portable seed/export format
-    └── ...                  # PNG assets
-```
+Not verified in a real browser in the recorded pass:
+- HTTP app switching.
+- Strict file:// frame fallback.
+- IndexedDB persistence and JSON import/export.
+- Mouse/touch interaction, responsive panel behaviour.
+- Cutter visual result and object editing.
+- Project save/load round-trip.
+- PNG export correctness.
 
-The root should remain minimal; the preserved legacy source stays under `backup/` and is not copied wholesale into the active root.
+## 17. Documentation discipline
 
-### Loader and compatibility design
-
-- HTTP/local server/hosted: fetch `app/pcb-editor.html`, parse its body content, and replace the shell's app mount. Reinitialize the selected controller after replacement and clean up the previous app.
-- `file://`: browsers may block fetch/XHR between local files. Do not rely on flags or browser-specific exceptions. Build a fallback that uses an isolated iframe/document navigation or an embedded build-time template for the initial app, depending on the verified browser behaviour. Keep the visual shell and app-switching contract consistent; document any unavoidable difference between injection and local fallback.
-- Use root-relative-to-shell URL resolution rather than leading-slash paths, so deployments in subdirectories work.
-- Treat app HTML as trusted first-party application content; do not use unsanitized external HTML.
-
-### Shared database model
-
-Versioned database API with stores/collections:
-- `assets`: stable id, relative PNG path, display name, category, tags, dimensions, created/updated timestamps, deleted flag.
-- `contactPads`: asset id, named pad id, normalized x/y, pad type and optional dimensions.
-- `footprints`: asset id, boundary metadata and pad-derived geometry.
-- `tags`: canonical tag id, label and optional grouping.
-- `settings`: schema version and user preferences.
-
-Use IndexedDB as primary storage where available, guarded localStorage fallback where permitted, and JSON import/export for portability. The editor and gallery call the same `.js/database.js` API in the same shell document. PNG binaries remain in `contents/`; database records store relative paths, not duplicate image bytes by default. Soft-delete assets and preserve any asset referenced by saved projects.
-
-### Milestone tasks
-
-- [x] Commit this plan and current conversation summary before implementation.
-- [x] Create root shell, logo, header/footer fragments and navigation.
-- [x] Implement app-body loader and strict local-file fallback (static implementation; browser test pending).
-- [x] Implement shared database API and schema seed/export schema (runtime persistence test pending).
-- [x] Create the PCB Editor body document from preserved source, removing duplicated shell markup.
-- [x] Adapt the original controller to use shared catalogue data and stop its render loop on deactivation.
-- [x] Add gallery styling and shared catalogue access (PNG migration pending).
-- [ ] Run JavaScript syntax checks; validate local HTTP and `file://` in supported browsers when runtime access is available.
-
-### Current progress and verification
-
-- Preserved source located at `backup/github-original/pcb-editor.html`, `pcb-editor.js`, `shared-header.html`, `shared-footer.html`, `shared.css`, and `app-common.js`.
-- No active shell files have been created yet.
-- No browser verification has been performed.
-- Key open technical point: strict `file://` HTML fetch is not portable; the fallback must be validated rather than represented as identical to HTTP injection.
-
-
-## 13. Implementation session — 2026-11-28T08:18:00Z
-
-### Completed
-- Added the minimal root host and SVG logo.
-- Added shared header/footer documents; general UI CSS is embedded in `header.html`.
-- Added HTTP fetch-and-inject application switching and a `file://` iframe fallback.
-- Added a shared version-1 database API with IndexedDB preference, localStorage/memory fallback, JSON import/export, and parent-frame message bridge.
-- Migrated the preserved PCB Editor body markup and its JSZip/RBush/common/controller dependencies into the new layout.
-- Added a gallery document and dedicated `gallery/style.css`; its controller reads the shared asset catalogue.
-- Seeded 12 component metadata records from the preserved component library.
-
-### Static checks performed
-- Parsed all active JavaScript files with the JavaScript engine; all passed after correcting an intermediate controller-edit syntax error.
-- Parsed `contents/database.json` and confirmed 12 component records.
-- Checked the PCB document's six script references and confirmed the old root-relative script references were removed.
-- Checked the shared header for embedded CSS and local top-level navigation links.
-
-### Outstanding
-- Browser runtime checks for `file://`, local HTTP, hosted subdirectory paths, app switching, and storage.
-- Migrate the original component PNG binaries into `contents/`; current image records count is zero.
-- Validate component drawer images and gallery asset previews.
-- Rework legacy controller layers, geometry, and interactions to the approved redesign specification.
-- Test MPCB save/load and PNG export after integration.
-
-### Next milestone
-Browser verification and PNG asset migration, followed by Phase 1 shared data/geometry model work.
-
-
-## 14. Corrective rebuild milestone
-
-### Cause of rework
-The first active app copied legacy PCB Editor markup and controller code into the new directory structure. This violated the user's requirement to make a new web app, not clone the prior one. Treat that first implementation as superseded.
-
-### New implementation constraints
-- Author fresh HTML, CSS, UI structure, render loop, controls, data operations, and app controllers.
-- Do not copy source code or styling from the legacy editor into active files. Legacy projects remain under `backup/`.
-- Keep the minimal shell and requested folder layout unchanged.
-- New UI: compact application toolbar, layer dock, central board canvas, contextual inspector and a responsive touch-friendly arrangement.
-- Preserve the approved physical-board/seamless modes, layer semantics, shared gallery/catalogue concept, and later geometry/emboss/gradient requirements as a roadmap. Do not claim later capabilities before implementation.
-- Preserve app-body replacement for fetched HTTP pages and the `file://` local-frame fallback.
-
-### Corrective tasks
-- [ ] Replace the active PCB Editor HTML with original workspace markup and styles.
-- [ ] Replace all copied legacy controllers/shared modules/vendor files with original JavaScript modules.
-- [ ] Implement the new canvas renderer and starter drawing interactions.
-- [ ] Implement shared database access for assets/projects/tags/pads/settings.
-- [ ] Implement gallery PNG import, search/filter, previews, and metadata.
-- [ ] Verify app switching, local file and HTTP modes, data persistence and PNG export.
-- [ ] Update all living documentation with exact test outcomes.
-
-### Scope honesty
-This is a staged original rebuild. The first corrective pass should establish the new application structure and a usable starter editor, not pretend the entire geometry engine or full MPCB compatibility is complete.
-
-
-## 15. Original-app rebuild implementation record
-
-### Completed in this pass
-- [x] Replace legacy editor page with original workspace markup and styles.
-- [x] Replace copied active controllers, shared modules, and vendor dependencies with newly authored runtime modules.
-- [x] Implement original canvas rendering and starter drawing interactions.
-- [x] Implement shared database API for assets, projects, tags, contact pads, footprints, and settings.
-- [x] Implement gallery PNG import, search/filter, previews, metadata editing, soft archive, and library JSON import/export.
-- [x] Preserve the requested shared header/footer, app-body loading, .js/, app/, gallery/, and contents/ locations.
-
-### Static verification completed
-- [x] JavaScript syntax checks passed for all five active JavaScript modules.
-- [x] Verified root/app/gallery script and stylesheet references.
-- [x] Parsed contents/database.json.
-- [x] Verified superseded copied runtime modules and vendor libraries are absent from active .js/.
-
-### Browser verification outstanding
-- [ ] Confirm HTTP fetch-and-body replacement in a browser.
-- [ ] Confirm file-mode frame fallback and parent database bridge in supported browsers.
-- [ ] Confirm IndexedDB persistence and JSON import/export.
-- [ ] Exercise app switching, touch tools, zoom/pan, PNG export, and project save/load.
-
-### Feature boundary
-The starter editor has basic seeded route generation, simple hand-drawn paths, holes, and component markers. It is not yet the final topology/collision engine and does not yet implement the full approved layer-modifier and pad/terminal workflow.
-
-
-## 16. Tool shelf and object editing milestone
-
-### Completed in this pass
-- [x] Add a visible Tool Shelf above the layer stack, grouped into Select & Edit, Geometry & Routing, and Board Elements.
-- [x] Add Select, Move, Edit handles, Board, Procedural bus, Hand bus, Line cutter, Line stamp, Hole, Component, Connector, Scatter, Component text, and Manual label tools.
-- [x] Add path segment selection and draggable vertex handles.
-- [x] Add Curve, Inverted, and Bevel handle modes with corresponding path rendering behaviour.
-- [x] Add non-destructive rectangle/ellipse masks that cut only procedural-bus rendering, preserving source paths and leaving hand-drawn buses unaffected.
-- [x] Add object-specific inspector controls for path width/colour/name, hole radius, component label/size, connector kind/label/size, cutter shape/dimensions, stamp shape/size, scatter size, and label text/size/colour.
-- [x] Wire duplicate/delete to selected object collections; retain project save/load and PNG export.
-- [x] Reuse the procedural offscreen canvas for cutter masking instead of creating a fresh bitmap on every redraw.
-
-### Static checks performed
-- [x] JavaScript syntax passed for `.js/apps/pcb-editor.js`, `.js/database.js`, `.js/database-bridge.js`, and `.js/app-loader.js`.
-- [x] Confirmed all 14 distinct shelf tool types are represented in markup and handled by the controller.
-- [x] Confirmed node modes, cutter masking, object field bindings, and all 10 layer visibility keys are present.
-
-### Outstanding browser checks
-- [ ] Click through all shelf tools and verify the relevant canvas action.
-- [ ] Drag buses and individual handles on mouse and touch.
-- [ ] Create, resize, move, duplicate, and delete cutters; confirm only procedural paths are masked.
-- [ ] Verify responsive dock opening and inspector controls at phone/tablet widths.
-- [ ] Verify save/load round-trip preserves all new object collections.
-
-### Remaining implementation items
-Full boolean geometry resolution, collision-aware routing, seamless wrap-aware cutter topology, asset-backed component placement/contact-pad snapping, advanced transform handles, and undo/redo remain open.
+After each meaningful user instruction, design decision, implementation session, or repository operation, update this plan, docs/AGENTIC_HANDOVER.md, and docs/conversation/CONVERSATION_LOG.md. Use UTC timestamps. Keep user requirements, implemented features, and verified features clearly separated. Never invent conversation text or testing results.
