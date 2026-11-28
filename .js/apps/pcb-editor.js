@@ -51,7 +51,7 @@ function buildPattern(){
   points.push({x:right,y:y});
   paths.push({id:id('route'),kind:'procedural',points:points,width:1.0+rng()*1.1,weight:1+(i%3)*.18});
  }
- state.paths=paths.concat(paths);
+ state.paths=paths;
  state.selected=null;updateStatus();render();
 }
 function roundRect(c,x,y,w,h,r){
