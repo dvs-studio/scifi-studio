@@ -1,39 +1,36 @@
 # Sci-Fi Designer Studio
 
-A new local-first, browser-based PCB artwork and board-layout studio. The active application is now a newly authored canvas-first workspace. Earlier implementations remain preserved as references and are not used as active interface or controller code.
+A new, local-first browser-based PCB artwork and board-layout studio for two related workflows: bounded physical-board composition and genuinely seamless circuit-surface design.
+
+## Product direction
+
+The application is being authored as a new product, not as a port or reskin of the historical PCB editor. Earlier source versions are preserved under backup/ for technical and conceptual reference only. Do not transplant their page markup, styles, or controllers into the active application.
+
+The intended product includes a touch-friendly canvas workspace, contextual tool shelf and inspector, ordered editable layers, a shared component/gallery database, deterministic procedural and hand-drawn bus workflows, true seamless/toroidal geometry, editable cutters and stamps, PNG component assets with normalized contact pads, independent terminals and derived footprints, material/appearance controls, MPCB project preservation, PNG export, Blender handoff, and an AI-generation package.
+
+The current editor is a starter implementation, not the completed specification. In particular, true toroidal geometry, collision-aware routing, vector Boolean cutters, PNG-backed components/contact-pad snapping, complete material controls, and downstream exports remain unfinished. Browser/runtime verification also remains outstanding.
 
 ## Active project layout
 
-- `index.html`, `logo.svg` — minimal root host and brand mark.
-- `header.html` — shared header with embedded general UI CSS.
+- `index.html`, `logo.svg` — root host and brand mark.
+- `header.html` — shared header and embedded general UI CSS.
 - `footer.html` — shared footer.
-- `.js/` — original app loader, database, and application modules.
-- `app/` — replaceable editor and gallery body documents.
-- `gallery/style.css` — gallery-only styles.
-- `contents/` — PNG assets and portable database export/seed data.
+- `.js/` — app loader, shared database/bridge, and application modules.
+- `app/` — replaceable application body documents.
+- `gallery/style.css` — gallery-specific styles.
+- `contents/` — PNG assets and portable database/catalogue data.
+- `backup/` — preserved historical source versions; reference only.
 
-HTTP/local-server/hosted mode fetches the selected HTML page and replaces the app mount. Strict `file://` mode uses local document frames rather than relying on restricted local-file fetch.
+HTTP/hosted mode loads the selected app into the shared body mount. Strict `file://` mode uses a local document/frame fallback because browser security does not guarantee local-file fetch access.
 
-## New editor direction
+## Read before contributing
 
-The new workspace has a dedicated grouped tool shelf, layer dock, central canvas, and contextual inspector. The tool shelf includes Select, Move, Edit handles, Board, Procedural bus, Hand bus, Line cutter, Line stamp, Hole, Component, Connector, Scatter, Component text, and Manual label. The editor supports physical and seamless modes, deterministic bus generation, hand-drawn bus creation, draggable path handles with Curve/Inverted/Bevel modes, non-destructive procedural-bus cutter masks, stamps, holes, component markers, independent connectors, scatter points, labels, object movement, visibility controls, project save/load, and PNG export. Further approved geometry and material capabilities are staged for later implementation.
+1. [Agent handover](docs/AGENTIC_HANDOVER.md) — authoritative requirements, architecture, constraints, and agent rules.
+2. [Implementation plan](docs/IMPLEMENTATION.md) — full feature specification, roadmap, acceptance criteria, and verified status.
+3. [Conversation log](docs/conversation/CONVERSATION_LOG.md) — dated user decisions and repository actions.
+4. [Source reconciliation](docs/SOURCE_RECONCILIATION.md) — historical source comparisons.
+5. [Documentation index](docs/README.md).
 
-## Preserved source
+## Verification
 
-All old implementations and historical archives remain under [backup/](backup/). They are conceptual and technical references only. **Do not transplant their interface markup, styles, or controllers into the active application.**
-
-## Documentation
-
-1. [Agent handover](docs/AGENTIC_HANDOVER.md)
-2. [Implementation plan](docs/IMPLEMENTATION.md)
-3. [Conversation log](docs/conversation/CONVERSATION_LOG.md)
-4. [Source reconciliation](docs/SOURCE_RECONCILIATION.md)
-5. [Documentation index](docs/README.md)
-
-## Running
-
-Open `index.html` directly for the local-file fallback, or serve the repository root using any static HTTP server for fetch-and-inject app switching. JavaScript syntax and static reference checks have passed. Browser-specific file-mode storage, HTTP app switching, visual layout, and IndexedDB persistence still require real browser validation; use JSON export/import for portable backups.
-
-## Working rule
-
-Build the active app from original source. Update the conversation log, handover, and implementation plan after meaningful changes. Record actual static, browser, and persistence checks separately.
+Static JavaScript syntax and source-wiring checks have been recorded as passing for the latest starter editor milestone. This is not evidence of browser correctness. HTTP loading, strict file-mode operation, IndexedDB persistence, responsive/touch interactions, project round-trip, and PNG output must be tested in a real browser before being described as verified.
