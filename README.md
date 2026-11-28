@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio
 
-A new local-first, browser-based PCB artwork and board-layout studio. The active application is being authored as a new product experience; earlier implementations are preserved as reference material, not copied into the new UI.
+A new local-first, browser-based PCB artwork and board-layout studio. The active application is now a newly authored canvas-first workspace. Earlier implementations remain preserved as references and are not used as active interface or controller code.
 
 ## Active project layout
 
@@ -16,7 +16,7 @@ HTTP/local-server/hosted mode fetches the selected HTML page and replaces the ap
 
 ## New editor direction
 
-The new workspace uses a tool shelf, layer dock, central board canvas, and contextual inspector. It will support physical board and seamless canvas modes, procedural and hand-drawn bus workflows, components, connectors, gallery assets, and editable project data in stages.
+The new workspace has an original tool shelf, layer dock, central canvas, and contextual inspector. The initial editor supports physical and seamless modes, deterministic starter paths, hand-drawn bus creation, holes, component markers, visibility controls, project save/load, and PNG export. Further approved geometry and material capabilities are staged for later implementation.
 
 ## Preserved source
 
@@ -32,7 +32,7 @@ All old implementations and historical archives remain under [backup/](backup/).
 
 ## Running
 
-Open `index.html` directly for the local-file fallback, or serve the repository root using any static HTTP server for fetch-and-inject app switching. Browser-specific `file://` storage behaviour must be tested; use JSON export/import for portable backups.
+Open `index.html` directly for the local-file fallback, or serve the repository root using any static HTTP server for fetch-and-inject app switching. JavaScript syntax and static reference checks have passed. Browser-specific file-mode storage, HTTP app switching, visual layout, and IndexedDB persistence still require real browser validation; use JSON export/import for portable backups.
 
 ## Working rule
 
