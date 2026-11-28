@@ -89,7 +89,7 @@ Finish preserving both original project versions and their Markdown source mater
 
 ## 10. Approved redesign direction — latest user decisions
 
-**Last updated:** 2026-11-28T13:38:50Z
+**Last updated:** 2026-11-28T14:50:37Z
 This section supersedes older statements above that say the rebuild direction is unapproved. The redesign direction below has been discussed and is the current working specification; do not treat unmentioned details as approved.
 
 ### Product goal
@@ -254,3 +254,30 @@ No interactive browser, touch-device, HTTP-server, strict file-mode, IndexedDB p
 
 ### Current limitation
 This is an original first working-stage interface, not the entire approved roadmap. Advanced geometry validation/collision handling, editable Curve/Inverted/Bevel handles, non-destructive cutters, line stamps, pad/terminal snapping, full material appearance controls, and MPCB migration remain future work.
+
+
+## 16. Tool shelf and object editing — 2026-11-28T14:50:37Z
+
+### User correction addressed
+The previous editor did not expose the requested tool shelf or enough object-level controls. A dedicated Tool Shelf now sits above the layer stack in the left dock. The controls are functional canvas tools, not decorative placeholders.
+
+### Available tools
+- **Select:** pick paths and board objects by point/segment hit testing and open object-specific inspector controls.
+- **Move:** drag selected buses, holes, component markers, cutters, stamps, terminals, scatter points, and labels.
+- **Edit handles:** expose draggable path vertices; each selected vertex supports Curve, Inverted, and Bevel modes. Add/remove point actions are available for selected buses.
+- **Board:** edit board dimensions and inner padding; physical and seamless modes remain selectable.
+- **Procedural bus:** generate deterministic paths using seed and count controls; clear only the procedural layer.
+- **Hand bus:** create editable two-point or orthogonal bus paths.
+- **Line cutter:** drag rectangle or ellipse masks. Masks are rendered non-destructively against procedural paths; hand-drawn paths are not masked. Selected cutter shape and dimensions can be modified.
+- **Line stamp:** place ring or square stamps and edit size/shape.
+- **Hole, Component, Connector, Scatter, Component text, Manual label:** create individual objects and edit their available metadata/size/type/text controls.
+- Duplicate and Delete actions apply to the selected object type.
+
+### Responsive access
+Desktop shows the Tool Shelf above the layer stack. Narrow layouts expose the left dock through the Layers/Tools toggle in the top bar; the right inspector remains separately toggleable.
+
+### Verification
+JavaScript parser checks passed for the editor controller, database, database bridge, and app loader. Static checks confirmed all 14 shelf tools have a handler path, the Curve/Inverted/Bevel options are present, cutter masks use a separate destination-out buffer, object editing fields are wired, and the 10 layer visibility keys match the editor model. No real browser interaction or responsive-device test has yet been run.
+
+### Remaining work
+More advanced work remains: full boolean geometry output, collision-aware shared routing, true seam-safe cutter wrapping, asset-backed component placement with contact-pad snapping, richer object transform controls, and undo/redo history. Do not claim these as complete.
