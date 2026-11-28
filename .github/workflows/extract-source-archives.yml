@@ -23,12 +23,13 @@ jobs:
           ref: main
           fetch-depth: 0
 
-      - name: Extract supplied archive and nested ZIP files
+      - name: Recursively extract supplied source archives
         shell: bash
         run: |
           python3 <<'PY'
           from pathlib import Path, PurePosixPath
           from zipfile import ZipFile
+          from collections import deque
           import shutil
 
           backup = Path("backup")
@@ -36,12 +37,21 @@ jobs:
           if not outer.is_file():
               raise SystemExit(f"Required source archive not found: {outer}")
 
+          # Remove only extraction directories created by this workflow, plus the
+          # accidental backup/backup tree from the immediately preceding attempt.
+          for folder in list(backup.rglob("*-extracted")):
+              if folder.is_dir():
+                  shutil.rmtree(folder)
+          accidental = backup / "backup"
+          if accidental.is_dir():
+              shutil.rmtree(accidental)
+
           staging = Path("/tmp/scifi-backup-extract")
           shutil.rmtree(staging, ignore_errors=True)
           staging.mkdir(parents=True)
 
-          def safe_members(zf):
-              result = []
+          def members(zf):
+              safe = []
               for info in zf.infolist():
                   if info.is_dir():
                       continue
@@ -50,24 +60,19 @@ jobs:
                   mode = (info.external_attr >> 16) & 0o170000
                   if p.is_absolute() or ".." in p.parts or mode == 0o120000:
                       raise SystemExit(f"Unsafe ZIP entry rejected: {info.filename}")
-                  result.append((info, p))
-              return result
+                  parts = p.parts[1:] if p.parts and p.parts[0] == "backup" else p.parts
+                  if parts:
+                      safe.append((info, parts))
+              return safe
 
           def unpack(zip_path, destination):
               destination.mkdir(parents=True, exist_ok=True)
               count = 0
               with ZipFile(zip_path) as zf:
-                  members = safe_members(zf)
-                  if not members:
+                  entries = members(zf)
+                  if not entries:
                       raise SystemExit(f"ZIP contains no files: {zip_path}")
-                  # Strip a single enclosing folder only when it wraps every file.
-                  roots = {p.parts[0] for _, p in members if p.parts}
-                  has_root_files = any(len(p.parts) == 1 for _, p in members)
-                  strip = len(roots) == 1 and not has_root_files
-                  for info, p in members:
-                      parts = p.parts[1:] if strip else p.parts
-                      if not parts:
-                          continue
+                  for info, parts in entries:
                       target = destination.joinpath(*parts)
                       target.parent.mkdir(parents=True, exist_ok=True)
                       with zf.open(info) as src, target.open("wb") as dst:
@@ -75,38 +80,45 @@ jobs:
                       count += 1
               return count
 
-          # First unpack the user-supplied outer archive into backup/, preserving
-          # its assistant-original/ and user-source-bundle/ directory structure.
+          # Extract the supplied outer archive directly into the repository backup/.
           outer_stage = staging / "outer"
           outer_count = unpack(outer, outer_stage)
           for source in outer_stage.rglob("*"):
               if source.is_file():
                   target = backup / source.relative_to(outer_stage)
-                  if target.exists():
-                      if target.read_bytes() == source.read_bytes():
-                          continue
+                  if target.exists() and target.read_bytes() != source.read_bytes():
                       target = backup / "archive-import-collisions" / source.relative_to(outer_stage)
                   target.parent.mkdir(parents=True, exist_ok=True)
                   if target.exists() and target.read_bytes() != source.read_bytes():
-                      raise SystemExit(f"Unresolved file collision: {target}")
+                      raise SystemExit(f"Unresolved outer archive collision: {target}")
                   shutil.copy2(source, target)
 
-          # Then extract every nested ZIP into a clearly named sibling folder.
-          # Keep each original ZIP untouched and avoid overwriting existing backup files.
-          nested_zips = sorted(p for p in backup.rglob("*.zip") if p.resolve() != outer.resolve()
-                               and "archive-import-collisions" not in p.parts
-                               and not any(part.endswith("-extracted") for part in p.parts))
-          nested_total = 0
-          for archive in nested_zips:
-              destination = archive.parent / (archive.stem + "-extracted")
+          # Recursively extract every nested ZIP into a sibling *-extracted folder.
+          queue = deque((p, 0) for p in sorted(backup.rglob("*.zip"))
+                        if "archive-import-collisions" not in p.parts)
+          processed = set()
+          total_files = 0
+          while queue:
+              archive, depth = queue.popleft()
+              archive = archive.resolve()
+              if archive in processed:
+                  continue
+              processed.add(archive)
+              if depth >= 8:
+                  raise SystemExit(f"Nested ZIP depth limit reached at {archive}")
+              archive_path = Path(archive)
+              destination = archive_path.parent / (archive_path.stem + "-extracted")
               if destination.exists():
                   shutil.rmtree(destination)
-              count = unpack(archive, destination)
-              nested_total += count
-              print(f"{archive}: extracted {count} files to {destination}")
+              count = unpack(archive_path, destination)
+              total_files += count
+              print(f"Extracted {archive_path.name}: {count} files -> {destination}")
+              for child in sorted(destination.rglob("*.zip")):
+                  queue.append((child, depth + 1))
 
-          print(f"Outer archive entries extracted: {outer_count}")
-          print(f"Nested ZIP files processed: {len(nested_zips)}; nested files extracted: {nested_total}")
+          print(f"Outer archive files extracted: {outer_count}")
+          print(f"ZIP archives processed recursively: {len(processed)}")
+          print(f"Total nested files extracted: {total_files}")
           PY
 
       - name: Commit extracted backup contents
@@ -119,7 +131,7 @@ jobs:
             echo "No new extracted files to commit."
             exit 0
           fi
-          git commit -m "Extract nested source archives into backup"
+          git commit -m "Recursively extract source archives into backup"
           git fetch origin main
           git rebase origin/main
           git push origin HEAD:main
