@@ -1,0 +1,7 @@
+.gallery-view{height:100%;overflow:auto;padding:18px;background:var(--bg-canvas);color:var(--text-primary)}
+.gallery-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px;flex-wrap:wrap}
+.gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px}
+.gallery-card{min-height:150px;padding:12px;border:1px solid var(--border-subtle);border-radius:7px;background:var(--bg-panel);display:flex;flex-direction:column;gap:8px}
+.gallery-card img{width:100%;height:90px;object-fit:contain;background:var(--bg-deep);border-radius:4px}
+.gallery-card small{color:var(--text-secondary)}
+.gallery-empty{padding:28px;text-align:center;color:var(--text-secondary);border:1px dashed var(--border-active);border-radius:8px}
