@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — CENTRAL AGENTIC HANDOVER
 
-**Status:** Consolidation baseline; rebuild direction not yet approved.  
+**Status:** Approved redesign; new minimal shell architecture and implementation underway.
 **Owner:** Victory Ukpong.  
 **Repository:** `dvs-studio/scifi-studio`.  
 **This is the single authoritative handover for future AI agents and human contributors.**
@@ -89,7 +89,7 @@ Finish preserving both original project versions and their Markdown source mater
 
 ## 10. Approved redesign direction — latest user decisions
 
-**Last updated:** 2026-11-28T07:53:33Z  
+**Last updated:** 2026-11-28T08:10:00Z
 This section supersedes older statements above that say the rebuild direction is unapproved. The redesign direction below has been discussed and is the current working specification; do not treat unmentioned details as approved.
 
 ### Product goal
@@ -139,3 +139,50 @@ Use ISO-8601 UTC timestamps. Update each file's **Last updated** field. Never in
 ## 12. AI agent access
 
 Root `AGENTS.md` is the cross-agent entry point. `GEMINI.md` and `.github/copilot-instructions.md` point other assistants to the same source of truth. Any agent must read those instructions and the three living documents before making changes. Do not create a tracked root `.git` file: Git reserves that name for repository metadata and does not permit it as a normal tracked file.
+
+
+## 12. New shell architecture — approved 2026-11-28
+
+The latest user direction authorizes implementation of a minimal active application shell. This section supersedes older consolidation-only statements and older next-action instructions that prohibit implementation.
+
+### Active project layout
+
+- Root: `index.html` and the project logo asset. Keep the root free of duplicate application pages and unnecessary stylesheets.
+- `header.html`: shared header fragment and embedded general UI CSS. This is the canonical shared shell styling location.
+- `footer.html`: shared footer fragment.
+- `.js/`: application loader, navigation, shared database module, and application controllers/modules.
+- `app/`: replaceable application body documents, beginning with `pcb-editor.html`.
+- `gallery/`: gallery-specific `style.css`; gallery UI/content is mounted into the shared application body.
+- `contents/`: PNG assets and the local asset catalogue/database seed data.
+- Preserve all original and extracted source trees under `backup/`; do not edit them in place.
+
+### Runtime contract
+
+- The shell owns the persistent document, header, footer, navigation, and shared runtime.
+- Selecting an app loads its HTML document and replaces only the app-body mount, then initializes the corresponding controller.
+- HTTP/local-server/hosted mode uses same-origin fetch to retrieve the selected HTML and its modules.
+- Strict `file://` mode must not assume HTML fetch works. Provide a local fallback that remains functional in browsers with file-origin restrictions; clearly isolate this fallback and keep the same body-mount contract where technically possible.
+- Avoid inline event-handler attributes. Keep controller startup/teardown explicit so repeated app switches do not duplicate listeners or animation loops.
+- Use relative URLs resolved from the repository root and a single URL/path resolver for local and hosted operation.
+
+### Shared local database
+
+- One shared database API is used by the editor and gallery; neither app owns a separate asset catalogue.
+- Store versioned records for assets, tags, contact-pad definitions, footprint metadata, and soft-delete state. PNG files remain under `contents/`; records reference stable relative asset paths.
+- Prefer IndexedDB when available, use a guarded localStorage fallback where supported, and provide JSON export/import as a portable recovery/transfer path. Do not claim browser storage is guaranteed for every `file://` implementation.
+- The shell loads the database module once; body replacement does not create a second database instance.
+- Keep the database schema migration-aware and validate records before writes.
+
+### Implementation order
+
+1. Add the architecture plan and log entry before code changes.
+2. Create the shell, logo, shared header/footer, and navigation.
+3. Create a loader with HTTP injection and a tested/explicit local-file fallback.
+4. Add the shared database API and sample schema.
+5. Extract/trim the preserved PCB Editor markup into `app/pcb-editor.html` and adapt controller dependencies incrementally.
+6. Add gallery body UI and its isolated stylesheet.
+7. Run syntax checks and verify HTTP/local-file behaviour where a browser runtime is available; record unrun checks honestly.
+
+### Source preservation and scope
+
+The baseline source is the preserved GitHub original at `backup/github-original/`. Historical archives remain reference-only. The first implementation target is the PCB Editor; do not silently port the other generators or Texture Mode into this shell.
