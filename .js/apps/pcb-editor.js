@@ -32,19 +32,22 @@ function updateStatus(){
 }
 function buildPattern(){
  var rng=random(state.seed),paths=[];
- var left=state.mode==='physical'?0.08:0;
- var right=state.mode==='physical'?0.92:1;
+ var insetX=state.mode==='physical'?clamp(state.padding/state.width,.015,.22):0;
+ var insetY=state.mode==='physical'?clamp(state.padding/state.height,.015,.22):0;
+ var left=insetX,right=1-insetX,top=insetY,bottom=1-insetY;
  for(var i=0;i<state.count;i++){
   var lane=(i+1)/(state.count+1);
-  var amplitude=(0.12/(state.count+1))*2;
-  var y=lane;
+  var y=top+lane*(bottom-top);
+  var amplitude=(bottom-top)/(state.count+1)*.34;
   var points=[{x:left,y:y}];
+  if(state.mode==='seamless')points.push({x:.10,y:y});
   var stops=4+Math.floor(rng()*3);
   for(var j=1;j<stops;j++){
    var x=left+(right-left)*(j/stops);
    var offset=(rng()-.5)*amplitude;
-   points.push({x:x,y:clamp(y+offset,left*.15,1-left*.15)});
+   points.push({x:x,y:clamp(y+offset,top+(bottom-top)*.12,bottom-(bottom-top)*.12)});
   }
+  if(state.mode==='seamless')points.push({x:.90,y:y});
   points.push({x:right,y:y});
   paths.push({id:id('route'),kind:'procedural',points:points,width:1.0+rng()*1.1,weight:1+(i%3)*.18});
  }
@@ -80,7 +83,7 @@ function drawBoard(box){
  ctx.fillStyle=state.colors.board;ctx.fill();
  ctx.strokeStyle='#56786c';ctx.lineWidth=2*(global.devicePixelRatio||1);ctx.stroke();
  ctx.strokeStyle='rgba(196,226,208,.20)';ctx.lineWidth=1;ctx.strokeRect(box.x+5,box.y+5,box.w-10,box.h-10);
- drawGrid(box);
+ if(state.grid)drawGrid(box);
  if(state.mode==='physical'){
   var corners=[[box.x+13,box.y+13],[box.x+box.w-13,box.y+13],[box.x+13,box.y+box.h-13],[box.x+box.w-13,box.y+box.h-13]];
   corners.forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],4*(global.devicePixelRatio||1),0,Math.PI*2);ctx.fillStyle='#d8b477';ctx.fill();});
@@ -116,7 +119,7 @@ function render(){
  var width=Math.max(1,Math.floor(rect.width*dpr)),height=Math.max(1,Math.floor(rect.height*dpr));
  if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height;}
  ctx.clearRect(0,0,width,height);ctx.fillStyle='#0b1215';ctx.fillRect(0,0,width,height);
- var box=geometry();if(state.mode==='seamless')drawGrid(null);
+ var box=geometry();if(state.mode==='seamless'&&state.grid)drawGrid(null);
  drawBoard(box);
  if(state.layers.procedural)state.paths.filter(function(p){return p.kind==='procedural';}).forEach(function(p){drawPath(p,box,p.id===state.selected);});
  if(state.layers.handdrawn)state.paths.filter(function(p){return p.kind==='handdrawn';}).forEach(function(p){drawPath(p,box,p.id===state.selected);});
@@ -130,7 +133,7 @@ function toNormal(event){
  var rect=canvas.getBoundingClientRect(),box=geometry(),x=(event.clientX-rect.left)*(global.devicePixelRatio||1),y=(event.clientY-rect.top)*(global.devicePixelRatio||1);
  var nx=(x-box.x)/box.w,ny=(y-box.y)/box.h;
  if(state.snap){var step=.025;nx=Math.round(nx/step)*step;ny=Math.round(ny/step)*step;}
- return {x:clamp(nx,0,1),y:clamp(ny,0,1)};
+ var ix=state.mode==='physical'?clamp(state.padding/state.width,.015,.22):0,iy=state.mode==='physical'?clamp(state.padding/state.height,.015,.22):0;\n return {x:clamp(nx,ix,1-ix),y:clamp(ny,iy,1-iy)};
 }
 function selectAt(point){
  var nearest=null,best=.035;
@@ -203,8 +206,8 @@ root.addEventListener('click',function(e){
  var tool=e.target.closest('[data-tool]');if(tool){setTool(tool.getAttribute('data-tool'));return;}
  var mode=e.target.closest('[data-mode]');if(mode){switchMode(mode.getAttribute('data-mode'));return;}
  var act=e.target.closest('[data-action]');if(act){action(act.getAttribute('data-action'));return;}
- var layer=e.target.closest('.layer-row');if(layer){root.querySelectorAll('.layer-row').forEach(function(x){x.classList.toggle('active',x===layer);});return;}
  var eye=e.target.closest('.layer-eye');if(eye){e.stopPropagation();var row=eye.closest('.layer-row'),key=row.getAttribute('data-layer');state.layers[key]=!state.layers[key];eye.classList.toggle('off',!state.layers[key]);eye.textContent=state.layers[key]?'◉':'○';render();return;}
+ var layer=e.target.closest('.layer-row');if(layer){root.querySelectorAll('.layer-row').forEach(function(x){x.classList.toggle('active',x===layer);});return;}
  var tab=e.target.closest('[data-tab]');if(tab){root.querySelectorAll('[data-tab]').forEach(function(x){x.classList.toggle('active',x===tab);});root.querySelectorAll('[data-pane]').forEach(function(p){p.hidden=p.getAttribute('data-pane')!==tab.getAttribute('data-tab');});}
 },{signal:aborter.signal});
 root.addEventListener('input',function(e){
