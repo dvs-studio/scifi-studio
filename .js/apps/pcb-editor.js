@@ -3,6 +3,7 @@
 var root=document.getElementById('board-studio');if(!root)return;
 var canvas=root.querySelector('#board-canvas'),ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage');
 var aborter=new AbortController(),observer=null,nextId=1;
+var procedureCanvas=document.createElement('canvas'),procedureContext=procedureCanvas.getContext('2d');
 var state={
  name:'Untitled circuit study',mode:'physical',width:160,height:100,padding:6,seed:48271,count:12,
  colors:{board:'#17302d',bus:'#d5a05e',accent:'#78d9ba'},
@@ -150,8 +151,8 @@ function drawPath(target,path,box,isSelected){
  target.restore();
 }
 function drawProceduralLayer(box){
- var off=document.createElement('canvas');off.width=canvas.width;off.height=canvas.height;
- var oc=off.getContext('2d');
+ if(procedureCanvas.width!==canvas.width||procedureCanvas.height!==canvas.height){procedureCanvas.width=canvas.width;procedureCanvas.height=canvas.height;}
+ var off=procedureCanvas,oc=procedureContext;oc.clearRect(0,0,off.width,off.height);
  state.paths.filter(function(p){return p.kind==='procedural'&&state.layers.procedural;}).forEach(function(p){drawPath(oc,p,box,p.id===state.selectedId&&state.selectedType==='path');});
  if(state.layers.cutters&&state.cutters.length){
   oc.save();oc.globalCompositeOperation='destination-out';
