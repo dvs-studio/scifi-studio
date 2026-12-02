@@ -343,7 +343,7 @@ canvas.addEventListener('pointerdown',function(e){
  }
  if(state.tool==='bus'){
   if(!state.pen){
-   var endpoint=-1;if(activePath){var first=activePath.points[0],last=activePath.points[activePath.points.length-1];if(Math.hypot(p.x-first.x,p.y-first.y)<=.02)endpoint=0;else if(Math.hypot(p.x-last.x,p.y-last.y)<=.02)endpoint=activePath.points.length-1;}
+   var endpoint=-1;if(activePath&&!activePath.closed){var first=activePath.points[0],last=activePath.points[activePath.points.length-1];if(Math.hypot(p.x-first.x,p.y-first.y)<=.02)endpoint=0;else if(Math.hypot(p.x-last.x,p.y-last.y)<=.02)endpoint=activePath.points.length-1;}
    if(endpoint>=0){var oldIndex=state.paths.indexOf(activePath);if(oldIndex>=0)state.paths.splice(oldIndex,1);var continuation=activePath.points.map(function(point){return {x:point.x,y:point.y,corner:point.corner||point.mode||'bevel'};});if(endpoint===0)continuation.reverse();state.pen={points:continuation,closed:false,cursor:p,existing:activePath,originalPoints:activePath.points.map(function(point){return Object.assign({},point);}),originalClosed:!!activePath.closed};state.selectedId=null;state.selectedType=null;state.selectedVertex=-1;announce('Continuing the selected path. Click to add corners; finish with double-click or Enter.');}
    else{state.pen={points:[{x:p.x,y:p.y,corner:'bevel'}],closed:false,cursor:p,existing:null};announce('Click to add corners. Double-click, Enter, or click the first point to finish.');}
   }else if(e.detail>=2){commitPen();}
