@@ -51,6 +51,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 .option-actions button{min-height:29px;flex:1;padding:0 7px;border:1px solid var(--edge);border-radius:5px;background:#172427;color:#b6c8c0;font-size:9px}
 .option-actions button.active{border-color:var(--mint);color:var(--mint);background:#1b302d}
 .option-hint{color:#718781;font-size:9px;line-height:1.5}
+#corner-toggle{position:absolute;z-index:12;display:flex;gap:4px;max-width:calc(100% - 12px);padding:4px;border:1px solid var(--edge2);border-radius:7px;background:#101b1f;box-shadow:0 6px 20px #0009;pointer-events:auto}
+#corner-toggle[hidden]{display:none}
+#corner-toggle button{min-height:32px;min-width:54px;padding:0 9px;border:1px solid var(--edge);border-radius:5px;background:#172427;color:#aebfba;font-size:10px;white-space:nowrap}
+#corner-toggle button.active{border-color:var(--mint);background:#1b302d;color:var(--mint)}
 @media(max-width:820px){.tools-shelf-block{padding:10px}.tool-shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shelf-tool{min-height:36px;padding:5px}.shelf-tool span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:520px){.tool-shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
@@ -60,7 +64,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 <div id="board-studio">
  <div class="command-bar" role="toolbar" aria-label="Drawing tools">
   <button class="tool-button active" data-tool="select" title="Select"><span class="tool-glyph">↖</span><span class="tool-label">Select</span></button>
-  <button class="tool-button" data-tool="bus" title="Draw a bus route"><span class="tool-glyph">⌁</span><span class="tool-label">Bus</span></button>
+  <button class="tool-button" data-tool="bus" title="Draw a straight-line pen path"><span class="tool-glyph">⌁</span><span class="tool-label">Pen</span></button>
   <button class="tool-button" data-tool="hole" title="Place a board hole"><span class="tool-glyph">◎</span><span class="tool-label">Hole</span></button>
   <button class="tool-button" data-tool="component" title="Place a component marker"><span class="tool-glyph">▦</span><span class="tool-label">Component</span></button>
   <span class="bar-separator"></span>
@@ -88,7 +92,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
      <button class="shelf-tool" data-tool="board" title="Edit board boundaries and dimensions"><span class="shelf-icon">▱</span><span>Board</span></button>
      <div class="shelf-group-label">Geometry & routing</div>
      <button class="shelf-tool" data-tool="procedural" title="Generate procedural bus paths"><span class="shelf-icon">≋</span><span>Procedural bus</span></button>
-     <button class="shelf-tool" data-tool="bus" title="Draw a hand-drawn bus"><span class="shelf-icon">⌁</span><span>Hand bus</span></button>
+     <button class="shelf-tool" data-tool="bus" title="Draw a straight-line pen path"><span class="shelf-icon">⌁</span><span>Pen</span></button>
      <button class="shelf-tool" data-tool="cutter" title="Draw a non-destructive path cutter"><span class="shelf-icon">◩</span><span>Line cutter</span></button>
      <button class="shelf-tool" data-tool="stamp" title="Place a reusable line stamp"><span class="shelf-icon">◎</span><span>Line stamp</span></button>
      <div class="shelf-group-label">Board elements</div>
@@ -126,7 +130,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
   </aside>
   <section class="canvas-zone">
    <div class="canvas-toolbar"><span class="canvas-title">DESIGN SURFACE</span><span class="canvas-detail" id="canvas-subtitle">160 × 100 mm · physical board</span><span class="bar-spacer"></span><button class="view-button" data-action="zoom-out" title="Zoom out">−</button><span id="zoom-value" class="canvas-detail">100%</span><button class="view-button" data-action="zoom-in" title="Zoom in">+</button><button class="view-button" data-action="grid" title="Toggle grid">▦</button></div>
-   <div class="canvas-stage" id="canvas-stage"><canvas id="board-canvas" aria-label="Editable circuit design surface"></canvas><div class="canvas-overlay"><span id="canvas-mode-label">PHYSICAL BOARD</span><span>·</span><span id="canvas-tool-label">SELECT TOOL</span></div><div class="canvas-coordinate" id="canvas-coordinate">X 0.0 / Y 0.0</div></div>
+   <div class="canvas-stage" id="canvas-stage"><canvas id="board-canvas" aria-label="Editable circuit design surface"></canvas><div id="corner-toggle" hidden aria-label="Selected corner mode"></div><div class="canvas-overlay"><span id="canvas-mode-label">PHYSICAL BOARD</span><span>·</span><span id="canvas-tool-label">SELECT TOOL</span></div><div class="canvas-coordinate" id="canvas-coordinate">X 0.0 / Y 0.0</div></div>
   </section>
   <aside class="side-panel right-panel" id="inspector-panel">
    <div class="panel-heading">Inspector <small id="inspector-context">Board</small></div>
