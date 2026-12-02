@@ -39,7 +39,7 @@ function selectObject(type,object,vertex){
  state.selectedType=object?type:null;state.selectedId=object?object.id:null;
  state.selectedVertex=typeof vertex==='number'?vertex:-1;
  root.querySelector('#selection-info').textContent=object?objectTitle(type,object):'Nothing selected. Choose a tool or select an object on the board.';
- renderObjectOptions();render();
+ renderToolOptions();render();
 }
 function objectTitle(type,obj){
  var names={path:obj.kind==='handdrawn'?'Hand-drawn bus':'Procedural bus',hole:'Board hole',component:'Component marker',cutter:'Line cutter',stamp:'Line stamp',connector:'Connector terminal',scatter:'Scatter point',label:obj.kind==='componentText'?'Component text':'Manual label'};
@@ -194,30 +194,6 @@ function render(){
 }
 function resize(){render();}
 if(global.ResizeObserver){observer=new ResizeObserver(resize);observer.observe(stage);aborter.signal.addEventListener('abort',function(){if(observer)observer.disconnect();},{once:true});}else global.addEventListener('resize',resize,{signal:aborter.signal});
-function setTool(tool){
- state.tool=tool;state.pendingStart=null;state.drawingCutter=null;state.drag=null;
- root.querySelectorAll('[data-tool]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tool')===tool);});
- setText('#canvas-tool-label',tool.toUpperCase()+' TOOL');
- var help={
- select:'Select any path, hole, component, cutter, stamp, connector, scatter point, or label to inspect it.',
- move:'Drag an object to reposition it. Hold Space or middle-drag to pan the board.',
- edit:'Select a bus vertex and drag its handle. Set each handle to Curve, Inverted, or Bevel.',
- board:'Edit board dimensions, boundary padding, and the physical/seamless mode.',
- procedural:'Generate a deterministic procedural bus network. Change seed and path count in Tool Options.',
- bus:'Click a start point and an end point to draw a new hand-drawn bus. Press Escape to cancel.',
- cutter:'Drag a rectangle or ellipse across procedural buses. The cutter remains editable and does not alter source paths.',
- stamp:'Click the board to place a reusable ring or square line stamp.',
- hole:'Click to place a circular board cutout.',
- component:'Click to place a component marker. Replace the marker with a gallery PNG in a later placement workflow.',
- connector:'Click to place an independent terminal/pad. Change its name and type in Tool Options.',
- scatter:'Click to place an individual scatter point.',
- text:'Click to place component text.',
- label:'Click to place a manual label.'
- };
- setText('#shelf-help',help[tool]||'Choose a tool to create or modify a board element.');
- setText('#object-options-title',tool==='edit'?'Handle editor':tool==='procedural'?'Procedural bus controls':tool+' tool options');
- renderToolOptions();updateStatus();
-}
 function renderToolOptions(){
  var host=root.querySelector('#tool-options-content'),title=root.querySelector('#object-options-title'),picked=selected();
  title.textContent=picked?'Selected object · '+picked.type:'Tool options · '+state.tool;
@@ -339,7 +315,7 @@ function openProject(idValue){
  db.loadProject(idValue).then(function(p){if(!p)return;state.projectId=p.id;state.name=p.name||'Untitled design';
  state.mode=p.board&&p.board.mode||'physical';state.width=p.board&&p.board.width||160;state.height=p.board&&p.board.height||100;state.padding=p.board&&p.board.padding||6;state.seed=p.board&&p.board.seed||48271;
  state.colors=p.appearance||state.colors;state.paths=p.paths||[];state.holes=p.holes||[];state.components=p.components||[];state.cutters=p.cutters||[];state.stamps=p.stamps||[];state.connectors=p.connectors||[];state.scatter=p.scatter||[];state.labels=p.labels||[];state.layers=Object.assign(state.layers,p.layers||{});
- clearSelection();reflectControls();renderObjectOptions();updateStatus();render();announce('Project opened.');}).catch(function(error){announce('Open failed: '+error.message);});
+ clearSelection();reflectControls();renderToolOptions();updateStatus();render();announce('Project opened.');}).catch(function(error){announce('Open failed: '+error.message);});
 }
 function exportPng(){
  render();canvas.toBlob(function(blob){if(!blob){announce('PNG export failed.');return;}var url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(state.name||'board-design').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.png';document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);announce('PNG exported.');},'image/png');
@@ -396,8 +372,8 @@ function setTool(tool){
  root.querySelectorAll('[data-tool]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-tool')===tool);});
  var helps={select:'Select any object to inspect it.',move:'Drag an object to reposition it.',edit:'Select a bus vertex, then drag its handle. Choose Curve, Inverted, or Bevel in Tool Options.',board:'Edit board dimensions and boundary settings.',procedural:'Generate a deterministic procedural bus network.',bus:'Click a start point and an end point to draw a hand bus.',cutter:'Drag a rectangle or ellipse across procedural buses. The cutter is editable and non-destructive.',stamp:'Click the board to place a reusable stamp.',hole:'Click to place a circular board hole.',component:'Click to place a component marker.',connector:'Click to place an independent pad or terminal.',scatter:'Click to place an independent scatter point.',text:'Click to place component text.',label:'Click to place a manual label.'};
  setText('#shelf-help',helps[tool]||'Choose a tool to create or modify board elements.');
+ setText('#canvas-tool-label',tool.toUpperCase()+' TOOL');
  renderToolOptions();updateStatus();render();
- if(tool==='procedural')buildPattern();
 }
 function duplicateSelected(){
  var pick=selected();if(!pick){announce('Select an object first.');return;}
