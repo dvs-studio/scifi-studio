@@ -90,7 +90,7 @@ function distPointSegment(p,a,b){
 function findHit(point){
  var best=.032,hit=null;
  function consider(type,obj,d){if(d<best){best=d;hit={type:type,object:obj};}}
- state.paths.forEach(function(path){for(var i=0;i<path.points.length-1;i++)consider('path',path,distPointSegment(point,path.points[i],path.points[i+1]));});
+ state.paths.forEach(function(path){for(var i=0;i<path.points.length-1;i++)consider('path',path,distPointSegment(point,path.points[i],path.points[i+1]));if(path.closed&&path.points.length>2)consider('path',path,distPointSegment(point,path.points[path.points.length-1],path.points[0]));});
  state.holes.forEach(function(o){consider('hole',o,Math.abs(Math.hypot(o.x-point.x,o.y-point.y)-(o.radius||.014)));});
  state.components.forEach(function(o){consider('component',o,Math.hypot(o.x-point.x,o.y-point.y));});
  state.cutters.forEach(function(o){var cx=(o.x1+o.x2)/2,cy=(o.y1+o.y2)/2;consider('cutter',o,Math.hypot(cx-point.x,cy-point.y));});
@@ -352,12 +352,12 @@ canvas.addEventListener('pointerdown',function(e){
   render();return;
  }
  if(state.tool==='select'){
-  if(hit&&hit.type==='path'&&hit.object.kind==='handdrawn'){var vi=nearestVertex(p,hit.object);if(vi>=0){selectObject('path',hit.object,vi);state.drag={kind:'vertex',object:hit.object,index:vi};}else{selectObject('path',hit.object,-1);state.drag={kind:'path',object:hit.object,last:p};}}
+  if(hit&&hit.type==='path'&&hit.object.kind==='handdrawn'){var vi=nearestVertex(p,hit.object);if(vi>=0){selectObject('path',hit.object,vi);state.drag={kind:'vertex',object:hit.object,index:vi};if(!cornerEligible(hit.object,vi))announce('Open ends have no corner. Select a corner that joins two segments.');}else{selectObject('path',hit.object,-1);state.drag={kind:'path',object:hit.object,last:p};}}
   else if(hit){selectObject(hit.type,hit.object);if(hit.type!=='path')state.drag={kind:'object',type:hit.type,object:hit.object,last:p};}else selectObject(null,null);return;
  }
  if(state.tool==='move'){if(hit){selectObject(hit.type,hit.object);state.drag={kind:'object',type:hit.type,object:hit.object,last:p};}else clearSelection();return;}
  if(state.tool==='edit'){
-  if(hit&&hit.type==='path'){if(hit.object.kind!=='handdrawn'){selectObject('path',hit.object,-1);announce('Procedural lines are not point-editable.');return;}var vi=nearestVertex(p,hit.object);selectObject('path',hit.object,vi);if(vi>=0)state.drag={kind:'vertex',object:hit.object,index:vi};else announce('Select a square corner handle to move it.');}
+  if(hit&&hit.type==='path'){if(hit.object.kind!=='handdrawn'){selectObject('path',hit.object,-1);announce('Procedural lines are not point-editable.');return;}var vi=nearestVertex(p,hit.object);selectObject('path',hit.object,vi);if(vi>=0){state.drag={kind:'vertex',object:hit.object,index:vi};if(!cornerEligible(hit.object,vi))announce('Open ends have no corner. Select a corner that joins two segments.');}else announce('Select a square corner handle to move it.');}
   else if(hit)selectObject(hit.type,hit.object);else selectObject(null,null);return;
  }
  if(state.tool==='hole'){var hole={id:uid('hole'),x:p.x,y:p.y,radius:.014,name:'Hole '+(state.holes.length+1)};state.holes.push(hole);selectObject('hole',hole);announce('Board hole placed.');return;}
