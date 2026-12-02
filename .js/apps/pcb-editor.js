@@ -10,7 +10,7 @@ var state={
  tool:'select',nodeMode:'curve',grid:true,snap:true,wrapGuides:false,zoom:1,panX:0,panY:0,spaceHeld:false,panning:null,
  paths:[],holes:[],components:[],cutters:[],stamps:[],connectors:[],scatter:[],labels:[],
  layers:{board:true,holes:true,procedural:true,cutters:true,handdrawn:true,stamps:true,connectors:true,scatter:true,componentText:true,labels:true},
- selectedId:null,selectedType:null,selectedVertex:-1,pen:null,drawingCutter:null,drag:null,subhandlePress:null,lastPointer:{x:.5,y:.5},projectId:null,
+ selectedId:null,selectedType:null,selectedVertex:-1,pen:null,drawingCutter:null,drag:null,subhandlePress:null,lastPointer:{x:.5,y:.5},ignoreNextPenClick:false,projectId:null,
  busWidth:1.8,cutterShape:'rectangle',stampShape:'ring',stampSize:.018,terminalKind:'pad',scatterSize:.006,labelText:'LABEL',labelSize:12
 };
 function uid(prefix){return prefix+'-'+Date.now().toString(36)+'-'+(nextId++).toString(36);}
@@ -335,6 +335,7 @@ function finishCutter(){
 canvas.addEventListener('pointerdown',function(e){
  if(e.button===1||state.spaceHeld){canvas.setPointerCapture(e.pointerId);state.panning={x:e.clientX,y:e.clientY};canvas.style.cursor='grabbing';return;}
  if(e.button!==0)return;canvas.setPointerCapture(e.pointerId);
+ if(state.tool==='bus'&&state.ignoreNextPenClick){state.ignoreNextPenClick=false;if(e.detail>=2)return;}
  var p=toNormal(e),hit=findHit(p),box=geometry(),dpr=Math.min(global.devicePixelRatio||1,2);state.lastPointer=p;
  var active=selected(),activePath=active&&active.type==='path'&&active.object.kind==='handdrawn'?active.object:null;
  if((state.tool==='select'||state.tool==='edit')&&activePath&&cornerEligible(activePath,state.selectedVertex)){
@@ -346,8 +347,8 @@ canvas.addEventListener('pointerdown',function(e){
    var endpoint=-1;if(activePath&&!activePath.closed){var first=activePath.points[0],last=activePath.points[activePath.points.length-1];if(Math.hypot(p.x-first.x,p.y-first.y)<=.02)endpoint=0;else if(Math.hypot(p.x-last.x,p.y-last.y)<=.02)endpoint=activePath.points.length-1;}
    if(endpoint>=0){var oldIndex=state.paths.indexOf(activePath);if(oldIndex>=0)state.paths.splice(oldIndex,1);var continuation=activePath.points.map(function(point){return {x:point.x,y:point.y,corner:point.corner||point.mode||'bevel'};});if(endpoint===0)continuation.reverse();state.pen={points:continuation,closed:false,cursor:p,existing:activePath,originalPoints:activePath.points.map(function(point){return Object.assign({},point);}),originalClosed:!!activePath.closed};state.selectedId=null;state.selectedType=null;state.selectedVertex=-1;announce('Continuing the selected path. Click to add corners; finish with double-click or Enter.');}
    else{state.pen={points:[{x:p.x,y:p.y,corner:'bevel'}],closed:false,cursor:p,existing:null};announce('Click to add corners. Double-click, Enter, or click the first point to finish.');}
-  }else if(e.detail>=2){commitPen();}
-  else if(state.pen.points.length>=3&&Math.hypot(p.x-state.pen.points[0].x,p.y-state.pen.points[0].y)<=.02){state.pen.closed=true;commitPen();}
+  }else if(state.pen.points.length>=3&&Math.hypot(p.x-state.pen.points[0].x,p.y-state.pen.points[0].y)<=.02){state.pen.closed=true;state.ignoreNextPenClick=true;commitPen();}
+  else if(e.detail>=2){commitPen();}
   else{var lastPoint=state.pen.points[state.pen.points.length-1];if(Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y)>.012)state.pen.points.push({x:p.x,y:p.y,corner:'bevel'});state.pen.cursor=p;render();}
   render();return;
  }
