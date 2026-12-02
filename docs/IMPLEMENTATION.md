@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-12-02T07:01:09Z
-**Status:** New shell and starter editor exist. Next code is the pen/path phase only (section 18). Later sections are specified so they are not redesigned, and they are not to be coded in that same session.
+**Last updated:** 2026-12-02T09:15:51.716Z
+**Status:** Section 18 pen source implementation is committed to main (5b5fb3f40adf499d9d0309158c99e0c07faea671). Required Node CLI checks and real-browser verification remain outstanding; no later phase is authorized.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -211,7 +211,7 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 - [x] Starter Tool Shelf with 14 tools and basic object handlers.
 - [x] Starter object selection/movement and contextual inspector.
 - [x] Starter Curve/Inverted/Bevel handle modes. These are labels plus a rough quadratic; they are not the pen specified in section 18.
-- [ ] Pen phase (section 18): straight-line click pen, default chamfer on every two-segment corner, sub-handle, single-select toggle, drag to arrange. Selection currently throws (`renderObjectOptions` is undefined). Fix that inside this phase before adding gestures.
+- [ ] Pen phase (section 18): source implementation is committed, but the phase remains open until the Node CLI and real-browser checks pass. The prior renderObjectOptions selection crash and duplicate setTool/regeneration defects have been fixed in source.
 - [ ] Complete all tool lifecycles and object transforms.
 - [ ] Add grouping, locks, context menus, touch long-press, undo/redo.
 - [ ] Complete responsive portrait/tablet panel behaviour.
@@ -253,24 +253,26 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 
 ## 14. Current implementation status (do not overstate)
 
-Last recorded implementation milestone: 2026-11-28, commit 36398f00d000ad2e20a4228fbbf280a14b0bd6bf.
+Latest section 18 source milestone: 5b5fb3f40adf499d9d0309158c99e0c07faea671 on main (2026-12-02). This does not mean the browser acceptance criteria have passed.
 
-Present in the starter editor source:
-- 14-tool shelf: Select, Move, Edit handles, Board, Procedural bus, Hand bus, Line cutter, Line stamp, Hole, Component, Connector, Scatter, Component text, Manual label.
-- Basic selection/movement, path point handles, Curve/Inverted/Bevel modes, point insertion/removal.
-- Starter seeded lane-based procedural paths and two-click hand route creation.
-- Cutter uses destination-out raster masking on procedural-bus preview only; it is not the final vector Boolean engine.
-- Starter stamp, hole, component marker, connector marker, scatter, text, and label objects.
-- Context inspector controls, duplicate/delete, layer visibility, board/seamless toggle, zoom/pan, project save/load, and PNG export code.
+Present in the active source:
+- 14-tool shelf; the hand-drawn route control is now labelled Pen while retaining data-tool="bus".
+- Successive-click straight-line Pen creation, rubber-band preview, double-click/Enter completion, first-point closure, Escape cancellation, Backspace point removal, and a minimum-length guard.
+- StudioPathCorners.expandCorners is the shared stroke expander for procedural and hand-drawn paths. It applies the specified normalized chamfer distance and emits line/quadratic commands for Bevel, Curve, and Inverted.
+- Hand-drawn vertex squares, selected-corner sub-handle, three-mode cycle, DOM chip, inspector buttons, corner dragging, Select-tool whole-path dragging, selected-segment insertion, cursor-nearest insertion, and point removal.
+- Project load normalizes legacy mode into corner; closed and corner remain in the existing path snapshot.
+- Selection rendering calls renderToolOptions; one setTool remains; selecting the procedural tool no longer regenerates the network.
+- Procedural paths do not show vertex handles or point insertion/removal in the Edit tool.
+- Helper and plain Node assertion file are present at .js/geometry/path-corners.js and .js/geometry/path-corners.test.js.
 
-Not yet complete:
-- Full shared deterministic geometry core, toroidal seam splitting/rejoining, robust offsets/junctions/collision prevention.
-- True geometry Boolean cutters and seamless cutter topology.
-- Asset-backed components, normalized contact-pad definitions/snapping, physical/logical terminal model, editable derived footprints.
-- Fully resolved line stamps, independent scatter semantics, advanced transforms, grouping/locks/context menus, undo/redo.
-- Full gradient editor, emboss/glow separation, independent seamless textures, final export parity.
-- MPCB schema reconciliation, robust round-trip, Blender output, AI package.
-- Real browser validation of mouse/touch interactions, responsive panels, HTTP and file:// runtime, persistence, save/load, and PNG export.
+Still incomplete or unverified:
+- Node CLI syntax checks and execution of the Node test file have not been run.
+- No real browser verification of gestures, selection, chip placement, save/reload, responsive layout, or console errors.
+- The procedural generator remains the starter lane generator; cutter rendering remains a raster preview.
+- Boolean cutter resolution, procedural pads/popovers, appearance, gallery PNG placement, MPCB reconciliation, Blender export, and the AI package are later phases and were not started.
+- Existing shell/runtime browser verification, strict file:// persistence, and cross-app database behaviour remain unverified.
+
+backup/ was not modified during the pen implementation.
 
 ## 15. Acceptance criteria
 
@@ -294,29 +296,33 @@ Not yet complete:
 
 ## 16. Verification record
 
-Last recorded static checks:
-- JavaScript syntax parsing passed for .js/apps/pcb-editor.js, .js/database.js, .js/database-bridge.js, and .js/app-loader.js.
-- Static inspection confirmed all 14 shelf tool names/handlers, handle mode choices, cutter masking code, inspector bindings, and 10 layer visibility keys.
+### Section 18 checks actually run (2026-12-02)
+- The JavaScript parser available in the tool runtime parsed .js/apps/pcb-editor.js and .js/geometry/path-corners.test.js successfully. This was not the requested node --check command.
+- The actual .js/geometry/path-corners.js helper was evaluated and assertions passed for deterministic output, Bevel containing only M/L, Curve and Inverted producing Q, the Inverted reflected control point, and a collinear Bevel remaining straight.
+- Static checks passed for removal of pendingStart, removal of renderObjectOptions, one setTool, removal of tool-bus-routing, no buildPattern call inside setTool, and helper-before-editor script order.
+- Loader source inspection confirmed that HTTP injection recreates app scripts and that file:// mode uses the full app document in an iframe.
 
-Not verified in a real browser in the recorded pass:
-- HTTP app switching.
-- Strict file:// frame fallback.
-- IndexedDB persistence and JSON import/export.
-- Mouse/touch interaction, responsive panel behaviour.
-- Cutter visual result and object editing.
-- Project save/load round-trip.
-- PNG export correctness.
+### Required checks not run
+- node --check .js/geometry/path-corners.js.
+- node --check .js/apps/pcb-editor.js.
+- node .js/geometry/path-corners.test.js.
+- Any real browser test: four-click pen, corner/sub-handle/chip interactions, procedural read-only click, save/reload, console inspection, and 390px viewport.
+
+The parser/assertions above are useful source-level checks only. They do not establish Node CLI or browser/runtime correctness.
 
 ## 17. Documentation discipline
 
 After each meaningful user instruction, design decision, implementation session, or repository operation, update this plan, docs/AGENTIC_HANDOVER.md, and docs/conversation/CONVERSATION_LOG.md. Use UTC timestamps. Keep user requirements, implemented features, and verified features clearly separated. Never invent conversation text or testing results.
 
 
-## 18. Pen phase programme — implement this next, and only this
+## 18. Pen phase programme — implement and verify this phase only
 
 The behavioural contract is section 18 of [docs/AGENTIC_HANDOVER.md](AGENTIC_HANDOVER.md). This section is the build sequence and the definition of done. If the two documents disagree, the handover's section 18 wins for behaviour and this section wins for file order.
 
 ### 18.1 Done means all of the following are true
+
+Current status: The source implementation is committed, but section 18 is not marked complete until the Node CLI checks and real-browser checks below have been run and passed. Do not proceed to section 19 while those checks are outstanding.
+
 
 - A hand path is created by successive clicks. Every planted segment is straight. Finishing is double-click, Enter, or clicking the first point when at least three points exist (that last one closes).
 - Escape discards the unfinished pen stroke. Backspace removes the last planted point.
@@ -365,7 +371,7 @@ P2 = B + V * d
 7. **Insert/delete.** New points are bevels, inserted on the selected segment (or the segment nearest the cursor). Deleting below two points deletes the path.
 8. **Persist.** `projectSnapshot` already stores `paths`. No schema migration beyond reading `mode` as a fallback. Update the three living documents with the commit hash and the checks actually run.
 
-### 18.3 Node checks to add
+### 18.3 Node checks (test file present; execution pending)
 
 A file `.js/geometry/path-corners.test.js` is acceptable if it stays a plain Node script (`node .js/geometry/path-corners.test.js`) and does not add a package or a bundler. Assertions:
 
@@ -442,6 +448,10 @@ Do not start these while 18–20 are open.
 7. **MPCB.** Diff historical manifests under `backup/` before renaming the current snapshot. Preserve unknown keys.
 8. **Blender JSON and the AI handoff package.** Run resolution once at export, using `resolveProcedural` and the pen expander, not on pointer move.
 
-## 22. Verification record for 2026-12-02
+## 22. Verification record for the pen implementation — 2026-12-02
 
-No application code was changed. No syntax check, browser session, save/load, or PNG export was run in this documentation pass. The defects named in section 18 were confirmed by reading `.js/apps/pcb-editor.js` (missing `renderObjectOptions`, duplicate `setTool`, two-click bus, procedural vertices still editable).
+The pen source work is committed on main at 5b5fb3f40adf499d9d0309158c99e0c07faea671. The source-level parser and helper assertions listed in section 16 passed.
+
+The requested Node commands (node --check for the helper and editor, plus execution of .js/geometry/path-corners.test.js) were not run. A real browser session was not run. Therefore the four-click pen, corner gestures, sub-handle/chip, procedural read-only click, save/reload, console cleanliness, and narrow viewport requirements remain unverified.
+
+Do not begin section 19. Complete the missing Node and browser checks first.

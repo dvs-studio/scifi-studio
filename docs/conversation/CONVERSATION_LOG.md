@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated:** 2026-12-02T07:01:09Z
+**Last updated:** 2026-12-02T09:15:51.716Z
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -141,3 +141,16 @@
 - **Commit:** `1aaf9bd671b4d6e74227285e50596250c3a8b928` recorded the handover, implementation plan, and README. This log entry is the follow-up commit.
 - **Next:** Another agent implements section 18 of `docs/AGENTIC_HANDOVER.md` and section 18 of `docs/IMPLEMENTATION.md` only.
 
+
+
+## 2026-12-02T09:15:51.716Z — Section 18 straight-line Pen implementation
+
+- **User request / scope:** Implement section 18 only from the Sci-Fi Designer Studio pen contract. No procedural generator, Boolean cutter resolution, procedural contact-pad popover, appearance, gallery PNG placement, MPCB, Blender export, or AI package work was authorized.
+- **Repository baseline:** The user supplied contract commit d63911a, but main had already advanced to 9afb3cd9de065fa9bc7035d6ca0ed83fda1fe155 when inspected. That commit had already fixed the selection crash and duplicate setTool, and added the pure corner helper and its Node test. This continuation preserved that work and built on the current branch.
+- **Files changed relative to d63911a:** .js/apps/pcb-editor.js, .js/geometry/path-corners.js, .js/geometry/path-corners.test.js, and app/pcb-editor.html. The helper and test were already introduced in the initial 9afb3cd branch advance; this continuation wired them into the editor. No files under backup/ were changed.
+- **Implementation:** Replaced the two-click orthogonal bus workflow with a multi-click straight-line Pen. Added rubber-band preview, double-click/Enter completion, first-point closure, Escape cancellation, Backspace point removal, minimum path-length rejection, and continuation from selected open endpoints. Added per-corner bevel defaults, shared StudioPathCorners.expandCorners rendering, corner sub-handle cycling, Bevel/Curve/Inverted chip and inspector controls, corner dragging, Select-tool whole-path dragging, selected-segment/cursor-nearest point insertion, and safe point removal. Procedural paths are read-only in Edit mode. The helper is loaded before the editor controller in the app document.
+- **Code commits:** 1915dc9cab7b673baa8fb7237f3c2fb8ca865f4f, 9e1994eb0fb6b87040ce14e29627666aeeea9b05, efb9806c306dc5fa6507100a3ca26b91d8b41267, ffa09197b3bad0d2f710884d9ea5f63bf427d452, and final code commit 5b5fb3f40adf499d9d0309158c99e0c07faea671. The earlier branch-advance commit 9afb3cd9de065fa9bc7035d6ca0ed83fda1fe155 is also part of the delivered phase.
+- **Verification actually run:** Parsed the final editor controller and the Node test source with the JavaScript parser available in the tool runtime. Evaluated the actual corner helper and ran assertions for deterministic expansion, line-only Bevel, quadratic Curve/Inverted, reflected Inverted control, and collinear Bevel. Static checks confirmed no pendingStart or renderObjectOptions, one setTool, no tool-bus-routing, no procedural regeneration in tool activation, and helper-before-editor script order. These are source-level checks, not Node CLI or browser tests.
+- **Not run:** node --check .js/geometry/path-corners.js, node --check .js/apps/pcb-editor.js, and node .js/geometry/path-corners.test.js were not run. No real browser session was available, so gestures, procedural selection, save/reload, console output, and 390px layout remain unverified.
+- **Still unfinished:** Section 18 is not verified complete until those Node and browser checks pass. All later phases remain untouched and unauthorized in this session.
+- **Next:** Run the outstanding section 18 Node and browser checks. Do not start section 19.

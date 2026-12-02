@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated:** 2026-12-02T07:01:09Z
+**Last updated:** 2026-12-02T09:15:51.716Z
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
@@ -264,8 +264,8 @@ This section describes the last recorded repository inspection, not a claim of a
 ### Active starter implementation
 - New shell, app loader, database module/bridge, PCB editor page/controller, and gallery page/controller exist.
 - Dedicated Tool Shelf is above the Layer Stack in the left dock.
-- Current shelf includes 14 tools: Select, Move, Edit handles, Board, Procedural bus, Hand bus, Line cutter, Line stamp, Hole, Component, Connector, Scatter, Component text, Manual label.
-- Starter interactions include object selection/movement, path point handles and Curve/Inverted/Bevel modes, point insertion/removal, procedural bus generation, two-click hand bus creation, cutter preview masks, stamps, holes, component marker placeholders, connector markers, scatter points, text/labels, duplicate/delete, layer visibility, board/seamless toggle, zoom/pan, project save/load, and PNG export.
+- Current shelf includes 14 tools: Select, Move, Edit handles, Board, Procedural bus, Pen, Line cutter, Line stamp, Hole, Component, Connector, Scatter, Component text, Manual label.
+- Starter interactions include object selection/movement, procedural bus generation, a straight-line multi-click Pen for hand-drawn paths, chamfered corner geometry through StudioPathCorners.expandCorners, corner dragging, whole-path arrangement with Select, a sub-handle mode cycle, a single-corner Bevel/Curve/Inverted chip and inspector controls, point insertion/removal on the selected or cursor-nearest segment, cutter preview masks, stamps, holes, component marker placeholders, connector markers, scatter points, text/labels, duplicate/delete, layer visibility, board/seamless toggle, zoom/pan, project save/load, and PNG export code. Procedural paths are read-only in the Edit tool.
 - Shared database and file-mode bridge are implemented in source.
 
 ### Important gaps — do not claim complete
@@ -579,6 +579,44 @@ Programme these only after sections 18 through 21 exist and have been checked. T
 - **Project file.** Keep the current JSON snapshot working while the pen fields (`corner`, `closed`) are added. Do not rename it to a final MPCB schema until the historical MPCB samples under `backup/` have been compared field by field. Unknown historical fields are preserved, not dropped.
 - **Blender and the AI package** stay last. They consume resolved geometry produced at export time, not geometry rebuilt on every pointer move.
 
-## 23. Status after this documentation pass
+## 23. Pen phase implementation status — 2026-12-02
 
-No application code changed on 2026-12-02. The starter editor defects in section 18.2 are still present on `main`. Section 16's feature list is still the right description of the starter, with this correction: object selection is not merely incomplete, it throws, because `renderObjectOptions` is missing.
+The section 18 source implementation has been committed to main in code commit 5b5fb3f40adf499d9d0309158c99e0c07faea671. This is a source-implementation milestone, not a verified completion of section 18.
+
+### Code delivered
+- .js/geometry/path-corners.js exposes the pure StudioPathCorners.expandCorners function and is loaded before .js/apps/pcb-editor.js by app/pcb-editor.html.
+- .js/geometry/path-corners.test.js contains plain Node assertions for stable expansion, line-only bevels, curve/inverted quadratics, reflected inverted control, collinear bevels, and degenerate neighbours.
+- The editor uses a multi-click straight-line Pen with double-click/Enter completion, first-point closure, Escape cancellation, Backspace point removal, and the minimum-length guard.
+- Hand-drawn corners default to corner:'bevel'; selected corner and whole-path dragging, the sub-handle cycle, DOM corner chip, inspector mode buttons, and selected-segment insertion/removal are wired to the same per-point corner data.
+- The previous selection crash and duplicate setTool were fixed in the preceding code commit. Tool activation no longer regenerates procedural paths.
+- Procedural paths do not expose point handles or point-edit controls in the Edit tool. The active cutter remains the existing raster preview.
+
+### Files changed relative to the supplied contract commit d63911a
+- .js/apps/pcb-editor.js
+- .js/geometry/path-corners.js
+- .js/geometry/path-corners.test.js
+- app/pcb-editor.html
+
+backup/ was not modified. No legacy editor page, stylesheet, or controller was copied into the active app.
+
+### Code commit chain
+- 9afb3cd9de065fa9bc7035d6ca0ed83fda1fe155 — selection/tool activation fixes and shared corner expander plus Node test file (already present on main when this continuation began).
+- 1915dc9cab7b673baa8fb7237f3c2fb8ca865f4f — pen interactions and editor/page updates.
+- 9e1994eb0fb6b87040ce14e29627666aeeea9b05 — helper load order and closed-path hit testing.
+- efb9806c306dc5fa6507100a3ca26b91d8b41267 — open-path continuation guard.
+- ffa09197b3bad0d2f710884d9ea5f63bf427d452 — first-point double-click closure handling.
+- 5b5fb3f40adf499d9d0309158c99e0c07faea671 — selected-corner chrome and chip remain available across tools.
+
+### Verification actually run
+- Parsed .js/apps/pcb-editor.js and .js/geometry/path-corners.test.js with the JavaScript parser available in the tool runtime.
+- Evaluated the actual .js/geometry/path-corners.js helper and ran assertions for deterministic output, bevel emitting only M/L, curve and inverted emitting Q, inverted control reflection, and a collinear bevel remaining straight.
+- Static checks confirmed the helper script precedes the editor script, pendingStart and renderObjectOptions are absent, exactly one setTool remains, the old routing control is absent, and procedural tool activation does not call buildPattern.
+- The loader source was inspected: HTTP injection recreates and executes app script elements; file:// loads the app as a normal iframe document, so the editor document's script order is used.
+
+### Still unverified / unfinished
+- node --check .js/geometry/path-corners.js and node --check .js/apps/pcb-editor.js were not run. The plain Node test file was not executed with Node. The JavaScript parser and inline assertions above are not substitutes for those commands.
+- No real browser session was available. Four-click pen creation, double-click/Enter/first-point completion, Escape/Backspace, corner dragging, whole-path dragging, sub-handle cycling, chip selection, procedural read-only behaviour, save/reload, console output, and the approximately 390px viewport remain unverified.
+- Project snapshot fields are present in the existing paths data and old mode values are normalized on load, but save/reload persistence has not been browser-tested.
+- The procedural generator remains the starter lane generator; cutter resolution, contact-pad popovers, appearance, gallery PNG placement, MPCB, Blender export, and the AI package remain explicitly out of scope.
+
+Do not start section 19 or any later phase until the section 18 Node and browser checks are run and the pen phase is verified.
