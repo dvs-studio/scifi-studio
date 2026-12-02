@@ -8,7 +8,8 @@ The application is being authored as a new product, not as a port or reskin of t
 
 The intended product includes a touch-friendly canvas workspace, contextual tool shelf and inspector, ordered editable layers, a shared component/gallery database, deterministic procedural and hand-drawn bus workflows, true seamless/toroidal geometry, editable cutters and stamps, PNG component assets with normalized contact pads, independent terminals and derived footprints, material/appearance controls, MPCB project preservation, PNG export, Blender handoff, and an AI-generation package.
 
-The current editor is a starter implementation, not the completed specification. In particular, true toroidal geometry, collision-aware routing, vector Boolean cutters, PNG-backed components/contact-pad snapping, complete material controls, and downstream exports remain unfinished. Browser/runtime verification also remains outstanding.
+The current editor is a starter implementation, not the completed specification. As of 2026-12-02 the next authorized code change is the straight-line pen only: click-to-place corners, default chamfer wherever two segments meet, a sub-handle plus a single-select toggle for Curve / Inverted / Bevel, and drag-to-arrange. Procedural generation, cutter pads, and the rest of the product are specified in the handover and are not part of that pass. Selection in the starter currently throws because `renderObjectOptions` is undefined; that fix belongs to the pen pass.
+ In particular, true toroidal geometry, collision-aware routing, vector Boolean cutters, PNG-backed components/contact-pad snapping, complete material controls, and downstream exports remain unfinished. Browser/runtime verification also remains outstanding.
 
 ## Active project layout
 

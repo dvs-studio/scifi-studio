@@ -1,8 +1,17 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated:** 2026-11-28T15:12:46.352Z
+**Last updated:** 2026-12-02T07:01:09Z
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
+
+
+## 0. Current work order — read this before writing code
+
+The next coding session implements **pen and hand-drawn path technology only**. That contract is section 18. Sections 19 and later describe how the rest of the product will be programmed, so the design does not get reinvented, but they are **not authorization to code them in the same session**.
+
+Stop after the pen phase is in the repository and the checks in section 18.12 have actually been run. Do not open the procedural generator, the boolean cutter resolution, contact-pad popovers, appearance, gallery assets, MPCB, Blender, or the AI package until the pen phase is committed.
+
+Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read only when the procedural phase begins, and only as algorithm reference.
 
 ## 1. Important correction: build the product the user described
 
@@ -291,3 +300,285 @@ After meaningful work:
 - Separate static checks, automated tests, browser tests, and untested claims.
 - Never say “implemented” when only a placeholder, preview mask, or visual mock-up exists.
 - Keep progress updates concise and factual.
+
+
+## 18. Pen and hand-drawn path phase — the only authorized code change
+
+This section is the build specification for the next agent. Implement it in the active application (`.js/apps/pcb-editor.js`, `app/pcb-editor.html`, and a new pure helper `.js/geometry/path-corners.js`). Do not copy legacy editor code into these files.
+
+### 18.1 What the user asked for, in implementation terms
+
+The hand bus tool must become a normal straight-line pen:
+
+- Each click plants a corner. The segment between two clicks is straight. There is no drag-out bezier, no tangent widget, and no automatic orthogonal elbow.
+- After the path exists, the user arranges it by dragging a corner, or by dragging the whole path.
+- A corner that joins exactly two segments is **always chamfered** until the user changes that one corner.
+- Changing a corner is done from a **sub-handle** on that corner, and from a **toggle that appears only when a single corner is selected**. The three states are Curve, Inverted, and Bevel. Each state changes the stroked geometry.
+- Procedural buses are not part of this tool. The pen and the handle editor must not move, insert, or restyle their vertices. Say so in the status line if the user clicks one.
+
+### 18.2 Defects that must be fixed in this same phase
+
+These are confirmed by reading `.js/apps/pcb-editor.js` on `main` at commit `3d9142e` (the file is 462 lines). They block any claim that selection or the pen works.
+
+1. `selectObject` (around the `renderObjectOptions()` call) and `openProject` call `renderObjectOptions`. That function does not exist. The real function is `renderToolOptions`. Selecting an object throws `ReferenceError` and aborts the handler. Replace every `renderObjectOptions` call with `renderToolOptions`. Do not leave both names unless one is a one-line alias of the other.
+2. `function setTool` is declared twice in the same scope. The second declaration replaces the first. The live one regenerates the procedural network whenever the procedural tool button is clicked (`if(tool==='procedural')buildPattern()`). Delete the dead first declaration. The surviving function must update the shelf help, the canvas tool label, and the inspector, and it must **not** regenerate geometry as a side effect of selecting a tool. Regeneration stays on the explicit Generate / Regenerate controls.
+3. `addNode` searches for the shortest segment and inserts there. That is the wrong segment. Insert on the segment after the selected vertex, or, if no vertex is selected, on the segment closest to the last pointer position. Store the new point's corner as `'bevel'`.
+4. The current hand-bus pointer handler commits a whole path on the second click and optionally inserts an orthogonal elbow from `#tool-bus-routing`. Remove that two-click behaviour and the orthogonal/diagonal routing control. The pen described below replaces it.
+5. The edit tool currently calls `nearestVertex` on any path, including `kind:'procedural'`. Guard it. Procedural paths are read-only in this phase.
+
+### 18.3 Data model
+
+Hand-drawn paths stay inside `state.paths` with `kind:'handdrawn'`. Do not invent a second list.
+
+```js
+{
+  id: string,
+  kind: 'handdrawn',
+  name: string,
+  width: number,          // existing millimetre-ish width field; do not invent a new unit system
+  color: string,
+  closed: false,          // true only if the user closed the pen on the first point
+  points: [
+    { x: number, y: number, corner: 'bevel' | 'curve' | 'inverted' }
+  ]
+}
+```
+
+Rules:
+
+- Coordinates stay normalized, 0..1, in the same space `toNormal` already uses. Physical padding continues to clamp placement. Seamless mode continues to use no padding inset.
+- `corner` is meaningful only for a vertex with two neighbours: an interior vertex of an open path, or any vertex of a closed path. Endpoints of an open path have no corner. Ignore their `corner` value when stroking.
+- Default for every new interior vertex is `'bevel'` (the chamfer). Never default a new corner to `'curve'`.
+- Read old saved points that still use `mode` instead of `corner`: `corner = point.corner || point.mode || 'bevel'`. Write `corner` from now on. Keep reading `mode` so existing projects do not snap back to a missing field.
+- A path with fewer than 2 points must not remain in `state.paths`.
+
+Procedural records are unchanged in this phase except that the editor refuses point edits. Do not delete them and do not change `buildPattern` except to stop calling it from `setTool`.
+
+### 18.4 Pen state machine
+
+Keep the tool id `data-tool="bus"` so the shelf button does not need a new id. Change its visible label from "Hand bus" to "Pen". The top command-bar bus button uses the same tool.
+
+State fields to add on the editor state object:
+
+```js
+pen: null
+// null, or { points: [{x,y,corner}], closed:false }
+```
+
+Remove the old `pendingStart` two-click pair. Escape, save, and tool changes must cancel `pen` the same way they cancelled `pendingStart`.
+
+Transitions, all on primary pointer (button 0), mouse and touch:
+
+| Current | Event | Result |
+|---|---|---|
+| `pen === null` | pointerdown on empty board or on a non-path | Start `pen.points = [point]`. Status: "Click to add corners. Double-click, Enter, or click the first point to finish." |
+| drawing, last segment longer than 0.012 | pointerdown not near the first point | Append `{x, y, corner:'bevel'}`. The previous free end is now an interior vertex and therefore chamfered. Rubber-band continues from the new point. |
+| drawing, `points.length >= 3` | pointerdown within 0.02 of the first point | Set `closed:true`, commit the path, clear `pen`, select the new path with no vertex selected. |
+| drawing, `points.length >= 2` | double-click | The double-click's second click must not also append an extra duplicate point. Commit what is already placed (if the first click of the double-click added a point, keep that one point). Clear `pen`. Select the path. |
+| drawing, `points.length >= 2` | Enter | Commit without adding a point. |
+| drawing | Escape | Discard `pen`. Do not touch committed paths. |
+| drawing | Backspace, target not an input | Remove the last point. If none remain, `pen = null`. |
+| `pen === null`, a hand path is selected, pointerdown within 0.02 of one of its open endpoints | | Continue that path: remove it from `state.paths` into `pen` (or edit it in place — pick in-place). New clicks append at that end. If the user grabbed the start point, reverse the array first so new points append. |
+| any | tool change, mode switch | If `pen` has ≥ 2 points, commit it. If it has 1 point, discard it. |
+
+Rubber-band: while `pen` is active, `pointermove` stores `pen.cursor` and `render` draws a straight preview segment from the last planted point to the cursor. Snap uses the existing `state.snap` grid (0.025). The preview is a straight line, never a curve.
+
+Commit builds:
+
+```js
+{
+  id: uid('hand-bus'),
+  kind: 'handdrawn',
+  name: 'Pen ' + (handCount + 1),
+  points: pen.points.map(copy),
+  closed: !!pen.closed,
+  width: state.busWidth,
+  color: state.colors.bus
+}
+```
+
+Reject the commit when the total polyline length is ≤ 0.015, so a double click in one place does not create a dot.
+
+### 18.5 Arranging
+
+- Select tool, pointerdown on a hand path stroke: select the path, `selectedVertex = -1`. pointermove with the button held drags the **whole path** by the delta from `toNormal` (this is "dragging around to arrange"). Do not require the separate Move tool for this. Keep the Move tool working as it does now for every object type.
+- Select tool or Edit tool, pointerdown on a vertex dot of the selected hand path: set `selectedVertex` to that index and drag **that corner only**.
+- Edit tool, pointerdown on a hand stroke but not a vertex: select the path and clear the vertex. Do not drag the whole path from Edit unless the user then uses Select or Move. Edit is for corners.
+- Dragging never changes `corner`. A chamfer stays a chamfer while its vertex moves.
+- Procedural, cutter, hole, stamp, connector, scatter, label, component: selection and move stay as they are, except procedural vertices do not drag.
+
+### 18.6 Sub-handle and the single-select toggle
+
+Show corner chrome only for the selected hand-drawn path.
+
+- Every vertex of that path draws a small square on the vertex (existing idea, about 8px). Endpoints and interior vertices both get the square, because both can be dragged.
+- The **sub-handle** is drawn only when `selectedVertex` points at a vertex that has two neighbours. One vertex at a time. No multi-select in this phase.
+- Place the sub-handle 22 CSS pixels from the vertex along the outward angle bisector. Compute the bisector from the previous point, this point, and the next point in normalized space, convert the vertex to pixels, then step 22px in the bisector's pixel direction. If the two segments are almost colinear (cross product near 0), offset along the left normal of the incoming segment so the sub-handle does not sit on the stroke.
+- Draw it as a 7px circle, smaller than the vertex square. Bevel: amber fill. Curve: mint fill. Inverted: hollow mint ring. It must be visibly not a tangent line. Do not draw a handle line back to the vertex longer than a 1px stem, and do not draw a second tangent.
+- pointerdown on the sub-handle (hit radius 12px, tested **before** the vertex) does not drag. On pointerup, if the pointer moved less than 6px, cycle that vertex: `bevel → curve → inverted → bevel`. If the pointer moved further, leave the mode unchanged and do not move the vertex. The sub-handle is a button, not a geometry handle.
+- **Toggle on single select:** when, and only when, one eligible corner is selected, mount a DOM chip inside `#canvas-stage` (not drawn solely on the canvas, so touch targets stay large):
+
+  `[ Bevel ] [ Curve ] [ Inverted ]`
+
+  Position it just beyond the sub-handle, at least 32px tall, `pointer-events: auto`. The active mode has the existing `.active` treatment. Clicking a button sets `points[i].corner` to that mode. It does not cycle through the others. The chip and the sub-handle and the inspector button group are three views of the same field. Changing any one updates the other two and calls `render`.
+- Hide the chip when no eligible corner is selected, when the tool is Pen and a stroke is in progress, and on touch-scroll of the panel. Reposition it inside `render`.
+- Inspector: keep the existing three-button group, but bind it to `point.corner`, and show it only for an eligible selected vertex. Remove the hint that tells the user to pick a mode before drawing. New corners are always bevel; the mode is a per-corner edit.
+- Endpoints: no chip, no sub-handle. Status text: "Open ends have no corner. Select a corner that joins two segments."
+
+### 18.7 Corner geometry — one shared function
+
+Create `.js/geometry/path-corners.js` as a browser global `StudioPathCorners` with no DOM access. The editor stroke, the rubber-band commit preview, and any later export flatten must call it. Do not reimplement the chamfer inside `drawPath`.
+
+```js
+// points: array of {x,y,corner}, closed: boolean
+// returns a polyline/curve list in the same coordinate space:
+// [{type:'M', x, y} | {type:'L', x, y} | {type:'Q', cx, cy, x, y}]
+function expandCorners(points, closed) { /* ... */ }
+```
+
+For each vertex B with neighbours A and C (wrap indices when `closed`):
+
+```
+AB = distance(A, B);  BC = distance(B, C)
+if AB < 1e-6 or BC < 1e-6: emit a line to B and continue
+d = min(0.35 * min(AB, BC), 0.08)     // 0.08 is in normalized board units
+U = (B - A) / AB                       // unit incoming direction
+V = (C - B) / BC                       // unit outgoing direction
+P1 = B - U * d
+P2 = B + V * d
+```
+
+- `bevel`: line to P1, line to P2. This is the chamfer. It is the default for every vertex that joins two segments, including procedural vertices later. The user called this chamfer; the stored value remains `'bevel'` so existing inspector labels stay valid.
+- `curve`: line to P1, then a quadratic from P1 to P2 with control point B. The bend passes through the corner.
+- `inverted`: line to P1, then a quadratic from P1 to P2 with control point `B' = P1 + P2 - B` (B reflected across the chord P1P2). The bend bows to the opposite side of the corner. There is no user-positioned tangent. The amount of inversion is fully determined by A, B, and C.
+- Then continue. The final open endpoint is a line to the last point. A closed path returns to its first expanded point and closes.
+
+`d` shrinks on short segments so a chamfer cannot invert the segment or cross the next corner. When `min(AB, BC)` is under `1e-4`, skip the corner treatment and line to B.
+
+Stroke the expanded commands with `lineCap = 'butt'` and `lineJoin = 'miter'`. Butt caps keep chamfers readable. Do not use `lineJoin = 'round'` as a substitute for the bevel mode; a round join would hide whether the mode actually changed.
+
+`drawPath` becomes: expand, map every command through `toPixel`, `moveTo` / `lineTo` / `quadraticCurveTo`, stroke. Selection chrome is drawn after the stroke, from the raw vertices, not from P1/P2.
+
+Hit-testing a hand path uses the raw point polyline (distance to segment), not the expanded chamfer, with the existing 0.032 normalized tolerance. That keeps picking stable when the mode changes.
+
+### 18.8 Insert and delete points
+
+- Add point: if a vertex i is selected and i is not the last point, insert at the midpoint of segment i → i+1. If the path is closed and the last vertex is selected, insert between last and first. New point `corner:'bevel'`. Select the new point so its sub-handle appears.
+- If no vertex is selected, insert on the raw segment closest to the last pointer sample.
+- Remove point: allowed when the path would still have at least 2 points. Removing an endpoint is allowed. If fewer than 2 points would remain, delete the whole path instead. After removal, clear `selectedVertex` if it now points past the end.
+- These actions apply only to `kind:'handdrawn'`.
+
+### 18.9 What this phase must not change
+
+- Do not replace `buildPattern`.
+- Do not change cutter rendering. It is still a raster preview. Do not describe it as finished boolean geometry.
+- Do not add the contact-pad popover.
+- Do not add gradient stops, emboss, glow, or texture uploads.
+- Do not import gallery PNGs into the component tool.
+- Do not modify anything under `backup/`.
+- Do not add a second editor page or a new root stylesheet. General UI rules stay in `header.html` only if the shell itself needs them. Pen-chip CSS belongs in the `<style>` of `app/pcb-editor.html`, which is the application document, not a new root CSS file.
+
+### 18.10 Files
+
+| File | Action |
+|---|---|
+| `.js/geometry/path-corners.js` | Create. Pure `expandCorners`. Attach `window.StudioPathCorners`. |
+| `app/pcb-editor.html` | Load the helper before `pcb-editor.js`. Relabel the shelf and command-bar hand-bus control to Pen. Add an empty `#corner-toggle` chip container inside `#canvas-stage`. Style the chip. |
+| `.js/apps/pcb-editor.js` | Pen state machine, sub-handle, chip, drag-to-arrange, call `expandCorners`, fix the three defects in 18.2, block procedural vertex edits. |
+| `docs/AGENTIC_HANDOVER.md`, `docs/IMPLEMENTATION.md`, `docs/conversation/CONVERSATION_LOG.md` | Update after the code lands, with the real commit and the real test results. |
+
+`index.html` does not need a new script if the editor document loads the helper itself. Check the loader: HTTP mode injects the app body. A script tag inside `app/pcb-editor.html` may not re-execute if the loader only copies markup. If that is the case, load `path-corners.js` from the shell next to the editor controller, or have the editor controller define the helper only once. Verify which of those the loader actually does before choosing. Do not assume a script tag in the injected body runs.
+
+### 18.11 Implementation order inside the phase
+
+1. Fix `renderObjectOptions` and the duplicate `setTool` first, so the existing board can select an object without throwing. Verify in a browser before rewriting the pen.
+2. Add `expandCorners` and switch `drawPath` to it, still reading `corner || mode || 'bevel'`. Confirm the three modes look different on an existing path.
+3. Replace the two-click bus handler with the pen state machine. Remove orthogonal routing.
+4. Add vertex drag on the Select tool and the sub-handle plus DOM toggle.
+5. Block procedural vertex hits in the edit tool.
+6. Save and reload a project. Confirm `corner` and `closed` survive.
+
+### 18.12 Checks that must actually be run
+
+Do not mark the phase done from a source reading.
+
+1. `node --check .js/geometry/path-corners.js` and `node --check .js/apps/pcb-editor.js`.
+2. A small Node assertion, by exporting the same function or by evaluating the file, that:
+   - the same points always expand to the same commands;
+   - a three-point colinear path in bevel mode does not bow (P1 and P2 stay on AB and BC);
+   - curve and inverted produce a `Q` command and bevel does not;
+   - inverted's control point is the reflection `P1 + P2 - B`, not B.
+3. Browser, HTTP, desktop: load the PCB editor, draw a four-click pen path, see three straight segments with chamfered interior corners, double-click to finish, drag one corner, click its sub-handle through all three modes and see the stroke change, use the chip to set Bevel again, save, reload, and see the same corner mode. Resize the window and confirm the chip still sits next to that corner.
+4. Browser, narrow viewport around 390px wide: the pen still plants points; the chip does not cover the whole canvas; layers and inspector still open from the existing mobile buttons.
+5. Click a procedural bus with Edit handles. No squares, no sub-handle, no thrown error. Status text explains that procedural lines are not point-editable.
+6. Console has no uncaught exception on load, on select, or on tool change.
+
+Record the browser, the URL scheme (http vs file), and the result in the conversation log. A passing `node --check` is not a browser test.
+
+## 19. Later phase — procedural geometry (do not code in the pen session)
+
+The user allows old technology to be studied **only here**. Read these as algorithms, then write a new module. Do not copy their pages, controls, or drawing code.
+
+- Preferred reference: `routedField` in `backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js`. Grid channels, 8-direction steps that prefer straight, then 90 degrees, then 45 degrees, one owner per node, a diagonal-cell orientation so two diagonals cannot cross in one cell, branches grown from a mid-node, and `trackRuns`, which splits a step that crosses a tile boundary so the piece re-enters on the opposite edge. That split is the seamless behaviour to recreate. The 3×3 preview must draw those split runs on nine translated copies, not stretch one bitmap.
+- Secondary reference: `generate` in `backup/github-original/line-generator.js`. Useful ideas are the seeded walk and the explicit wrap split. Do **not** copy its companion offset (`x + offset, y + offset`); that slides the whole polyline diagonally and breaks on corners. Do not copy its UI.
+- Ignore `backup/**/pcb-editor.js` for this generator.
+
+New file when this phase starts: `.js/geometry/procedural-field.js`, pure, seeded, no DOM. `buildPattern` becomes a call to it.
+
+Programming rules already fixed by the user:
+
+- Identical seed and settings, identical output.
+- Interior vertices of degree 2 are chamfered with the same `expandCorners` bevel. They are not individually editable.
+- A vertex of degree other than 2 is an intentional junction, drawn as a junction, not as an accidental crossing and not as a chamfer.
+- Physical mode insets the channel grid by the board padding. Seamless mode wraps with modulo and does not apply that padding. No mirrored edges.
+- Occupancy rejects a step onto a used node. If a track cannot continue, it stops. It does not jump into a tangle.
+- Companion contours, if enabled, are offset along each segment normal and then chamfered. If a companion would enter another track's clearance, omit that companion.
+- Store results as `kind:'procedural', editable:false`. Regeneration replaces only those records. It must not move hand-drawn pens, cutters, or per-pad style overrides whose keys still match (see section 20).
+- Lines stay out of the pen. The only manual edit of procedural copper in the editor is the cutter, which crops rather than repairing paths one vertex at a time.
+
+## 20. Later phase — cutter crops procedural copper and leaves a pad (do not code yet)
+
+The cutter is not a general vector illustrator. The user described one behaviour: crop procedural lines, and add a contact pad at each cut. Nothing more.
+
+- Hand-drawn pen paths are never cut.
+- Source procedural points stay stored. The crop is a derived view used for preview and for PNG export.
+- Replace the "this is finished boolean" claim. A raster `destination-out` mask may remain as a fast preview only after the derived centerline also stops at the boundary. The pad has to exist as data, which a mask cannot represent.
+- Flatten each procedural run with `expandCorners` first, then clip each segment against the cutter rectangle or ellipse. Keep the fragments outside the cutter.
+- Every fragment end that lies on the cutter boundary is a cut section. Create one procedural contact pad there.
+- Pad identity is a stable key: source path id, segment index, cutter id, and which end. Restyling that pad survives a redraw when the key still exists. If regeneration removes the key, drop the override. Do not try to fuzzy-match a moved pad.
+- Seamless: a cutter that crosses the tile edge also cuts the wrapped continuation. Test the cutter against the periodic copies, or the runs will only be cropped on the primary tile.
+
+## 21. Later phase — procedural contact pads (do not code yet)
+
+These pads belong to the procedural layer only. They are not component pads and not Connector Item terminals.
+
+Each pad has `style`: `'circle' | 'filled' | 'square' | 'off'`. A new cut starts as `'circle'`.
+
+Clicking a pad opens three options and nothing else:
+
+1. **Circle** — outline ring. Sets `'circle'`.
+2. **Filled** — filled circle (`'filled'`). If the pad is already `'filled'`, choosing this same option again sets `'square'` (filled square). The button's label shows which one will be applied next.
+3. **Off** — `'off'`. That pad is not drawn. That cut end is disabled. The trace still ends; there is simply no pad artwork.
+
+A universal control on the procedural tool, `proceduralPadsEnabled`, hides every procedural pad in preview and in export. It does not hide Connector Items, component pads, or hand-drawn geometry. Individual `'off'` pads stay off when the universal switch is turned back on.
+
+Pads stick to the cut point. They are not dragged. Moving the cutter moves the cut, and the pad is recomputed. The user does not edit procedural vertices to fix a pad.
+
+On PNG export, kept procedural runs, enabled procedural pads, and hand-drawn pen strokes are painted as one conductor image: board underneath, then that merged copper, then components and labels in the existing layer order. Merging on export does not mean destructively appending hand points onto the procedural list. The editable records stay separate in the project snapshot.
+
+## 22. Later phases after pads (do not code yet)
+
+Programme these only after sections 18 through 21 exist and have been checked. The product specification in sections 2–15 still stands; this is the build order, not a cancellation.
+
+- **Stamps.** Keep them editable (shape, position, rotation, size). At export, union a stamp that is attached to a bus into that bus's resolved outline. Until the attach exists, a stamp is not "resolved".
+- **Components.** Place a gallery PNG, not a drawn marker. Named pads live in normalized image coordinates and follow translation, rotation, and scale. Those pads are a different object from section 21 procedural pads. They snap Connector Items. Do not reuse the procedural pad popover for them.
+- **Connector Items.** One record can carry a physical pad and a logical terminal at the same point without making them the same field.
+- **Footprints.** Derive a boundary from the component's named pads. Store user edits separately so a pad-definition change can rebuild the derived part without wiping the edits.
+- **Scatter.** One seed per scatter item. Regenerating item A must not call the RNG used by item B.
+- **Appearance.** Bus gradient stops, angle, and shift apply only to bus copper and can be omitted on export. Emboss and glow are separate passes. Board texture and bus texture are two image inputs, each tiling. PNG output has to show the pass that is enabled.
+- **Project file.** Keep the current JSON snapshot working while the pen fields (`corner`, `closed`) are added. Do not rename it to a final MPCB schema until the historical MPCB samples under `backup/` have been compared field by field. Unknown historical fields are preserved, not dropped.
+- **Blender and the AI package** stay last. They consume resolved geometry produced at export time, not geometry rebuilt on every pointer move.
+
+## 23. Status after this documentation pass
+
+No application code changed on 2026-12-02. The starter editor defects in section 18.2 are still present on `main`. Section 16's feature list is still the right description of the starter, with this correction: object selection is not merely incomplete, it throws, because `renderObjectOptions` is missing.

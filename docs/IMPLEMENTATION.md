@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-11-28T15:12:46.352Z
-**Status:** New shell and starter editor exist. The complete product described below is not yet implemented; see the status matrix.
+**Last updated:** 2026-12-02T07:01:09Z
+**Status:** New shell and starter editor exist. Next code is the pen/path phase only (section 18). Later sections are specified so they are not redesigned, and they are not to be coded in that same session.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -210,7 +210,8 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 ### Phase C — Core interaction model
 - [x] Starter Tool Shelf with 14 tools and basic object handlers.
 - [x] Starter object selection/movement and contextual inspector.
-- [x] Starter Curve/Inverted/Bevel handle modes.
+- [x] Starter Curve/Inverted/Bevel handle modes. These are labels plus a rough quadratic; they are not the pen specified in section 18.
+- [ ] Pen phase (section 18): straight-line click pen, default chamfer on every two-segment corner, sub-handle, single-select toggle, drag to arrange. Selection currently throws (`renderObjectOptions` is undefined). Fix that inside this phase before adding gestures.
 - [ ] Complete all tool lifecycles and object transforms.
 - [ ] Add grouping, locks, context menus, touch long-press, undo/redo.
 - [ ] Complete responsive portrait/tablet panel behaviour.
@@ -309,3 +310,138 @@ Not verified in a real browser in the recorded pass:
 ## 17. Documentation discipline
 
 After each meaningful user instruction, design decision, implementation session, or repository operation, update this plan, docs/AGENTIC_HANDOVER.md, and docs/conversation/CONVERSATION_LOG.md. Use UTC timestamps. Keep user requirements, implemented features, and verified features clearly separated. Never invent conversation text or testing results.
+
+
+## 18. Pen phase programme — implement this next, and only this
+
+The behavioural contract is section 18 of [docs/AGENTIC_HANDOVER.md](AGENTIC_HANDOVER.md). This section is the build sequence and the definition of done. If the two documents disagree, the handover's section 18 wins for behaviour and this section wins for file order.
+
+### 18.1 Done means all of the following are true
+
+- A hand path is created by successive clicks. Every planted segment is straight. Finishing is double-click, Enter, or clicking the first point when at least three points exist (that last one closes).
+- Escape discards the unfinished pen stroke. Backspace removes the last planted point.
+- Every vertex that joins two segments is chamfered (`corner:'bevel'`) until that vertex is changed.
+- Dragging a selected corner moves it. Dragging a selected hand path with the Select tool moves the whole path. Neither gesture changes the corner mode.
+- Exactly one selected eligible corner shows a sub-handle and a three-button chip (Bevel, Curve, Inverted). The sub-handle cycles the three modes. The chip sets the named mode. The inspector group shows the same value.
+- Curve, Inverted, and Bevel each change the stroked path via `StudioPathCorners.expandCorners`. Bevel is a straight chamfer (line to P1, line to P2). Curve is a quadratic through the corner. Inverted is a quadratic through the reflection of the corner across P1P2.
+- Open endpoints have no sub-handle.
+- Procedural paths cannot be point-edited. Clicking one does not throw.
+- Selecting any object does not throw. `renderObjectOptions` is gone or is an alias of `renderToolOptions`.
+- Activating the procedural tool does not regenerate paths.
+- `corner` and `closed` round-trip through the existing project snapshot. Old points that stored `mode` still load.
+- `backup/` is untouched. No legacy PCB editor file is copied into `.js/` or `app/`.
+
+### 18.2 Build sequence
+
+1. **Unblock selection.** In `.js/apps/pcb-editor.js`, point both `renderObjectOptions()` call sites at `renderToolOptions`. Collapse the two `setTool` declarations into one. Remove `buildPattern()` from tool activation. Browser-check: click a generated bus, click empty canvas, switch tools. The status line updates and the console stays clean.
+2. **Add the pure expander.** Create `.js/geometry/path-corners.js`:
+
+```js
+(function (global) {
+  'use strict';
+  function expandCorners(points, closed) {
+    // returns [{type:'M'|'L'|'Q', x, y, cx, cy}]
+  }
+  global.StudioPathCorners = { expandCorners: expandCorners };
+})(typeof window !== 'undefined' ? window : globalThis);
+```
+
+Load it before the editor controller. If `app-loader.js` injects body HTML without executing script tags, do not rely on a script tag inside the injected fragment; load the helper from the shell or from the same mechanism that loads `pcb-editor.js`. Confirm this against the loader before shipping.
+
+Chamfer distance inside the expander:
+
+```
+d = min(0.35 * min(|AB|, |BC|), 0.08)
+P1 = B - U * d
+P2 = B + V * d
+```
+
+`U` and `V` are unit vectors into and out of B. Skip the treatment when either neighbour distance is under `1e-4`. Closed paths wrap the neighbour lookup. Inverted control point is `P1 + P2 - B`, not a stored tangent.
+
+3. **Stroke through the expander.** `drawPath` maps expanded commands to pixels. `lineCap='butt'`, `lineJoin='miter'`. Hit tests stay on the raw polyline.
+4. **Replace the bus pointer branch** with the `state.pen` machine in the handover. Delete the `#tool-bus-routing` control and its orthogonal elbow. Relabel the tool "Pen" in `app/pcb-editor.html`. Keep `data-tool="bus"`.
+5. **Chrome.** Vertex squares on the selected hand path. Sub-handle only for the one selected interior (or closed-path) vertex, 22px out along the outward bisector, hit-tested before the vertex. DOM chip `#corner-toggle` inside `#canvas-stage`, shown only for that selection. Wire chip, sub-handle, and inspector to `points[i].corner`.
+6. **Arrange.** Select-tool drag on a hand stroke moves every point. Vertex drag moves one point. Procedural hits in the edit tool announce the read-only rule and do not set `selectedVertex`.
+7. **Insert/delete.** New points are bevels, inserted on the selected segment (or the segment nearest the cursor). Deleting below two points deletes the path.
+8. **Persist.** `projectSnapshot` already stores `paths`. No schema migration beyond reading `mode` as a fallback. Update the three living documents with the commit hash and the checks actually run.
+
+### 18.3 Node checks to add
+
+A file `.js/geometry/path-corners.test.js` is acceptable if it stays a plain Node script (`node .js/geometry/path-corners.test.js`) and does not add a package or a bundler. Assertions:
+
+- expand of a fixed triangle is stable across two calls;
+- bevel emits only `M` and `L`;
+- curve and inverted emit one `Q` per interior corner;
+- inverted control equals `P1.x + P2.x - B.x` (and the same for y);
+- a vertex with a zero-length neighbour does not produce `NaN`.
+
+### 18.4 Explicit non-goals for the session that implements section 18
+
+Leave `buildPattern` as the current lane generator. Leave cutter masking as a raster preview. Do not add pad popovers, universal pad toggles, gradient editors, textures, PNG component placement, or MPCB changes. Those are specified below so the following session does not invent a different behaviour.
+
+## 19. Procedural generator programme — blocked until section 18 is committed
+
+Study, then reimplement. Do not paste the reference files into the active app.
+
+| Reference | Take | Leave |
+|---|---|---|
+| `backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js` function `routedField` | Grid pitch that divides the tile; 8-direction steps ordered straight, then ±90, then ±45; node occupancy; diagonal cell orientation; mid-path branches; `trackRuns` seam split that restarts a run on the opposite edge, including the two-event case when one step crosses both x and y | Its DOM, palette, contour chunking, and the UI shell around it |
+| `backup/github-original/line-generator.js` function `generate` | Seeded walk and the idea of ending a polyline at the tile boundary and continuing at the wrapped coordinate | The companion built by adding the same offset to x and y; the page controls; glow rendering |
+
+Target module `.js/geometry/procedural-field.js`:
+
+```js
+function generateField(settings) {
+  // settings: { seed, count, spacing, width, paddingX, paddingY, seamless }
+  // returns { paths: [{kind:'procedural', editable:false, points:[{x,y,corner:'bevel'}], junctions:[{x,y}]}], pads: [] }
+}
+```
+
+- One LCG or mulberry32 from `settings.seed`. No `Math.random`.
+- Physical: grid origin is `(paddingX, paddingY)` and the far edge is `1 - padding`. Seamless: origin is 0, indices wrap, padding is ignored.
+- Degree-2 vertices go through `expandCorners` as bevel. Degree ≠ 2 is stored in `junctions` and drawn as a junction disc so it cannot be mistaken for a chamfer or for an accidental crossing.
+- If the next step's node is owned, the track stops. No overlap repair pass that shoves lines around.
+- Optional companion: offset each segment by its normal, chamfer with the same expander, drop the companion if it comes within the clearance of another track.
+- `buildPattern` deletes and replaces `kind==='procedural'` only.
+- 3×3 preview translates the split runs. It is not a second generator and not a scaled screenshot.
+
+## 20. Cutter and procedural pad programme — blocked until section 19 exists
+
+User constraint: the cutter crops procedural copper and adds a contact pad at the cut. It is not a general boolean toolkit, and it is not a reason to hand-edit procedural vertices.
+
+Derived view, recomputed in render and again in PNG export from the same function:
+
+```js
+function resolveProcedural(paths, cutters, padOverrides, padsEnabled) {
+  // returns { runs: [polyline], pads: [{key, x, y, style}] }
+}
+```
+
+- Clip expanded procedural polylines to the outside of each cutter (rectangle, or ellipse as a polygon).
+- A run endpoint on the cutter boundary becomes a pad. Default style `'circle'`.
+- `padOverrides` is a map from stable key to style. Key: `pathId + ':' + segmentIndex + ':' + cutterId + ':' + end`.
+- Styles: `'circle'` outline, `'filled'` filled circle, `'square'` filled square, `'off'` drawn as nothing.
+- Clicking the pad opens exactly three choices. Circle sets `'circle'`. Filled sets `'filled'`, and if the style is already `'filled'` that same choice sets `'square'`. Off sets `'off'` and that end stays disabled.
+- `padsEnabled === false` suppresses every procedural pad. It does not affect connectors or component pads. Per-pad `'off'` remains off when the universal switch is enabled again.
+- Pads are not draggable and procedural points are still not editable.
+- Hand paths are passed through `resolveProcedural` untouched.
+- PNG export paints resolved procedural runs, enabled pads, and hand pen strokes in one copper pass. Project JSON continues to store the uncut procedural paths, the cutters, the pen paths, and the pad overrides as separate fields.
+
+The current `destination-out` mask can stay only as a temporary preview behind this resolved result. Remove it once the resolved runs match the mask closely enough that drawing both would double-paint. Do not call the mask a completed boolean.
+
+## 21. Remaining product, in the order to programme it
+
+Do not start these while 18–20 are open.
+
+1. **Line stamps.** Editable shape, position, rotation, size. Export unions a stamp onto the bus it is tied to. Until the tie exists, do not claim the stamp is part of the copper.
+2. **Gallery PNGs as components.** The shared database already has an asset API; the editor and the gallery must use that one instance. Pad definitions are normalized to the image, named, and transformed with the component. They are not section 20 pads.
+3. **Connector items.** Physical pad record and logical terminal record may share coordinates. Two fields, not one enum pretending to be both.
+4. **Footprints.** Rebuild the derived outline when pad definitions change. Keep a separate user-edit overlay.
+5. **Scatter.** Independent seed per item. One item's regenerate must not reseed another.
+6. **Appearance.** Gradient stops, stop positions, angle, and shift for bus copper only, with an export disable. Emboss pass and glow pass are separate. Two tiling images: board, and bus. The PNG must show whichever of those is enabled.
+7. **MPCB.** Diff historical manifests under `backup/` before renaming the current snapshot. Preserve unknown keys.
+8. **Blender JSON and the AI handoff package.** Run resolution once at export, using `resolveProcedural` and the pen expander, not on pointer move.
+
+## 22. Verification record for 2026-12-02
+
+No application code was changed. No syntax check, browser session, save/load, or PNG export was run in this documentation pass. The defects named in section 18 were confirmed by reading `.js/apps/pcb-editor.js` (missing `renderObjectOptions`, duplicate `setTool`, two-click bus, procedural vertices still editable).
