@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated:** 2026-12-06T07:11:38.161Z
+**Last updated:** 2026-12-06T07:12:34.537Z
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -184,3 +184,5 @@
 - **Follow-up refinement:** Added Uniform Matrix as a distinct selector entry, rather than folding the historical uniformField algorithm into another option. Executed the actual procedural-engines.test.js source through a compatible module/assertion shim in the isolated JS runtime; it passed all 9 engines × 3 configurations (27 deterministic, finite, normalized, non-empty results), including the eight Hybrid contributors. This is not a literal Node CLI run.
 
 - **Physical padding refinement:** The engine now derives separate X and Y normalized padding ratios from physical board width and height. The test suite also asserts those margins and confirms that seamless-mode outputs are identical with or without a physical padding value. Re-ran the complete 9 × 3 test matrix with the added assertions; it passed in the isolated JS runtime.
+
+- **Committed development chain:** 06e976ec32d627abdb94308ef7420f79af11a61f (procedural selector and skill packs), b74bbbefa5b8cfbd99150b65d2e2f5f2b5e8ce7e (Uniform Matrix option), and 02647a28a430f8d7c3dc744c2e3dc816434d1955 (axis-aware physical padding and test updates). All changes were made directly on main without creating extra working branches.

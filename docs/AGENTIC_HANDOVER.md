@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated:** 2026-12-06T07:11:38.161Z
+**Last updated:** 2026-12-06T07:12:34.537Z
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
@@ -585,6 +585,8 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 - Confirmed the Nexus Hybrid contributor list contains all eight base engine IDs.
 - Parsed the editor controller with the JavaScript parser available in the tool runtime.
 - Confirmed the new editor integration contains the engine selector change handler and persists the generator schema in project version 3.
+
+- **Commit chain:** 06e976ec32d627abdb94308ef7420f79af11a61f (initial selector, engine family and agent skills); b74bbbefa5b8cfbd99150b65d2e2f5f2b5e8ce7e (separate Uniform Matrix engine); 02647a28a430f8d7c3dc744c2e3dc816434d1955 (independent X/Y physical padding and expanded tests).
 
 ### 19.6 Not yet verified
 

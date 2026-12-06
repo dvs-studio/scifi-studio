@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-12-06T07:11:38.161Z
+**Last updated:** 2026-12-06T07:12:34.537Z
 **Status:** Pen source milestone remains browser-unverified. The newly authorized procedural generator family and selector are implemented in source with nine deterministic engines; isolated runtime checks passed across physical, seamless and compact-board configurations. Node CLI and real-browser QA remain outstanding. The generator is visual artwork, not electrical validation.
 **Repository:** dvs-studio/scifi-studio
 
@@ -439,6 +439,8 @@ See \`docs/THIRD_PARTY_SOURCES.md\`. The external algorithm implementations are 
 - The Nexus Hybrid result advertised contributions from all seven base engines.
 - Parsed the editor source in the isolated JavaScript parser.
 - These checks are not a Node CLI test run or a browser test.
+
+- **Commit chain:** 06e976ec32d627abdb94308ef7420f79af11a61f (initial selector, engine family and agent skills); b74bbbefa5b8cfbd99150b65d2e2f5f2b5e8ce7e (separate Uniform Matrix engine); 02647a28a430f8d7c3dc744c2e3dc816434d1955 (independent X/Y physical padding and expanded tests).
 
 ### Not yet run
 
