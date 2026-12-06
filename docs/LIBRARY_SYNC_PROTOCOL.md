@@ -67,7 +67,7 @@ The client merges the returned public records, then posts a full current public 
 
 **Important server requirement:** treat POST as an atomic replacement of the current public-library snapshot, or implement equivalent authoritative reconciliation. An append-only server will fail to reflect unpublishing, recycle-bin moves and deletion. The server must also enforce write authorization and validate payload size/schema. Do not expose an unauthenticated write endpoint to a public community. Same-origin cookie/session handling is the safest deployment shape for this current client; cross-origin deployments need correct CORS and credential policy.
 
-The client attempts sync on Gallery startup and when the browser emits its `online` event after an endpoint has been saved. Manual Sync remains available. Failed sync leaves local records intact. Public/private and conflict states are visible in the Gallery.
+The database debounces online sync after user-facing library edits and shares one in-flight request to avoid duplicate calls. It also checks for an endpoint on startup and after the browser emits its `online` event, including while Board Studio is open. Manual Sync remains available. Remote online merges accept only public stores and reject private, deleted, orphaned or unlinked records. Failed sync leaves local records intact. Public/private and conflict states are visible in the Gallery.
 
 ## 7. Verification status
 
