@@ -1,30 +1,37 @@
-# Future Roadmap — Rebuild Preparation
+# Roadmap — Sci-Fi Designer Studio
 
-## Phase 0 — Preserve and reconcile originals (current)
-- Preserve the pre-consolidation GitHub tree under `backup/github-original/`.
-- Mirror the assistant-generated ZIP snapshots and user-provided source bundle into their own backup folders.
-- Preserve historical conversation-origin Markdown, agentic handovers, prompts, and technical references without silently rewriting them.
-- Maintain one central agentic handover and an explicit source index.
+## Current milestone: component library and procedural cleanup
 
-## Phase 1 — Understand the existing project
-- Review all four apps, shared utilities, workers, assets, vendor libraries, build scripts, data formats, and historical requirements.
-- Identify actual capabilities, duplicated systems, dead scaffolding, bugs, and unverified claims.
-- Do not begin implementation or choose a new framework during this phase.
+The approved work is being integrated directly on `main`, keeping the current static/local-first architecture and the shared IndexedDB instance.
 
-## Phase 2 — Discuss the new product direction with Victory
-- Establish the new purpose and boundaries of the application.
-- Discuss each app's role, whether tools remain separate or become one workspace, and what should be retained, simplified, replaced, or retired.
-- Confirm user workflows, target devices, project data, file formats, and export needs.
-- Record decisions only after Victory approves them.
+Completed in source for this milestone:
+- Removed the seeded Signal Lanes implementation; retained Uniform Matrix and the other procedural engines. Nexus Hybrid now composes seven remaining base engines.
+- Added IndexedDB schema version 4, persistent-storage request, portable JSON library import/export, connected-file support, revision snapshots, recycle/history recovery and conflict tracking.
+- Added the public/private library boundary and client-side online sync adapter.
+- Added gallery component descriptions/tooltips, image-relative contact-pad authoring, vector rectangle/square footprint metadata and a cross-app placement handoff.
+- Added board placement/drag-drop, image/pad transforms, nearest-contact snapping, manual-path overlap checks and WebWorker missing-reference detection.
+- Added a manual testing-package workflow with default seven-day artifact retention.
 
-## Phase 3 — Produce an approved implementation plan
-- Define the architecture, app boundaries, shared systems, rendering strategy, data model, library choices, testing plan, and migration strategy.
-- Identify dependencies and performance budgets before implementation.
-- Keep the remaining JS Placement editors as a separate deferred workstream unless Victory explicitly changes that scope.
+Important limits:
+- The app does not ship a hosted community-library backend. Online sync requires a secured API endpoint implementing the contract in `docs/LIBRARY_SYNC_PROTOCOL.md`.
+- Direct file editing depends on browser File System Access API support and permission; JSON import/export remains the fallback.
+- The current vector footprint editor supports rectangle/square primitives; arbitrary Bézier authoring is future work.
+- Snap targets are nearest contact pads; electrical compatibility and DRC are not implemented.
+- Browser/device QA has not yet been completed for this milestone.
 
-## Phase 4 — Rebuild in approved increments
-- Implement only the agreed plan, one coherent milestone at a time.
-- Maintain full handover, feature status, changelog, and testing records after each milestone.
+## Next steps
+
+1. Run the new GitHub Actions package workflow and verify artifact contents and retention settings.
+2. Test database schema upgrade, persistence grant, export/import, file create/connect, auto-write and external-file conflict on supported desktop Chromium.
+3. Test the Gallery ↔ Board Studio placement flow, cross-window drag/drop, contact-pad movement, free rotation, snapping toggle and missing/recycled/history warnings.
+4. Test merged-square pad groups and manual path collision rejection with actual pointer/touch gestures.
+5. Test online sync against a secured staging API that implements full public-snapshot replacement; verify unpublish/recycle/purge and conflict choices.
+6. Run project save/reload and PNG export regression checks, then record browser, OS, scheme (`http(s)` or `file://`) and results in `docs/FEATURE_STATUS.md`.
 
 ## Deferred work
-The remaining JS Placement editors and their related source, prompts, assets, schemas, and requirements must be preserved. They are not part of the current consolidation or redesign-discussion phase.
+
+- Finish the broader touch/navigation, editable Bézier handles, chamfered Pen, Breadboard vector layer and full Manual Boolean workflows from the authoritative handover.
+- Extend vector footprints beyond rectangles and squares when their first editor has passed browser QA.
+- Keep the standalone Seamless Image Editor separate; integration is deferred.
+- Keep Blender-created animated path curves deferred.
+- Never describe the artistic PCB generator as DRC-clean, electrically validated or manufacturing-ready.
