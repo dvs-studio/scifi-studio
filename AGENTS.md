@@ -1,6 +1,6 @@
 # Repository AI Agent Instructions
 
-**Last updated:** 2026-11-28T07:53:33Z
+**Last updated:** 2026-12-06T07:07:22.981Z
 
 ## Required reading
 Before making changes, read these files in order:
@@ -9,6 +9,8 @@ Before making changes, read these files in order:
 3. `docs/IMPLEMENTATION.md`
 4. `docs/conversation/CONVERSATION_LOG.md`
 5. `docs/SOURCE_RECONCILIATION.md`
+6. `docs/THIRD_PARTY_SOURCES.md`
+7. `.agents/skills/pcb-vector-editing/SKILL.md`
 
 ## Rules
 - Treat `main` as the active repository branch unless the user specifies otherwise.
@@ -19,6 +21,10 @@ Before making changes, read these files in order:
 - Physical-board mode respects board boundaries and configurable inner padding. Seamless mode wraps toroidally and does not use physical-board padding.
 - Do not claim a feature, test, extraction, or commit succeeded until the repository/tool result verifies it.
 - Do not implement a broad redesign without checking the implementation sequence and user approval for any unresolved architectural choices.
+- For touch/canvas UI work, load .agents/skills/mobile-design/SKILL.md and the relevant references under .agents/skills/mobile-design/references/.
+- For SVG assets or vector geometry, load .agents/skills/svg-skill/SKILL.md and its UPSTREAM_SKILL.md, scenarios.md, reference.md, and examples.md as relevant.
+- For Pen, chamfer, bus editing, contacts, Boolean layers or procedural generators, load .agents/skills/pcb-vector-editing/SKILL.md.
+- User approval recorded in the current conversation supersedes an older phase gate when the handover and implementation documents are updated together. Do not keep following an obsolete “do not start” note after an explicit scope expansion.
 - Keep responses concise and perform requested repository work directly where tools permit.
 
 ## Living documentation — mandatory

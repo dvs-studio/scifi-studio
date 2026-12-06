@@ -1,0 +1,25 @@
+# Third-party sources and attribution
+
+This file records research references and vendored agent-skill packs. The application adds no runtime dependency for these algorithms.
+
+## Procedural algorithm references
+
+The three additional procedural choices are clean-room JavaScript implementations of algorithmic ideas described by these sources. No source code or UI from these repositories was copied into the runtime module.
+
+- **Blue-Noise Mesh — Poisson-disk sampling.** Reference: https://github.com/wren-hearn/poisson-disk-sample, MIT License. The engine uses minimum-distance sampling to distribute route seed points, then connects them with deterministic nearest-neighbour links. It does not import the upstream JavaScript library.
+- **Prim Maze Circuit — randomized Prim.** Reference: https://github.com/evoluteur/maze-maker, MIT License. The engine uses randomized frontier growth to form a spanning-tree corridor network, then traces its edges as path geometry. It does not import the upstream maze app or code.
+- **Entropy Quilt — Wave Function Collapse.** Reference: https://github.com/ianhandy/wave-function-collapse, MIT License. The engine collapses weighted directional-port tile domains and propagates adjacency constraints. It does not import the upstream visualizer or tile art.
+
+The engine's existing/recovered sources are internal reference material, preserved unchanged under backup/:
+- backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js — routedField and uniformField concepts.
+- backup/github-original/line-generator.js — seeded random walks and wrap splitting.
+- backup/github-original/texture-mode.js — chromium trace walk and 45°/90° trace logic only. Texture editor UI, image/PBR logic and glow/chrome rendering remain excluded.
+
+## Vendored agent skills
+
+Two upstream MIT-licensed Agent Skills packs are included under .agents/skills with their original license files and source skill/reference documents:
+
+- https://github.com/RubenGlez/mobile-design — touch, responsive adaptation and accessibility guidance. The source skill is preserved as UPSTREAM_SKILL.md; the repository-specific SKILL.md applies the guidance to this canvas editor.
+- https://github.com/linyaosky/svg-skill — accessible SVG authoring and vector-asset guidance. The source skill is preserved as UPSTREAM_SKILL.md; the repository-specific SKILL.md constrains its use to the current Canvas/normalized-vector architecture.
+
+The local project-specific pcb-vector-editing skill lives at .agents/skills/pcb-vector-editing/SKILL.md and contains the application-specific geometry, layer and interaction contracts. Skill files are documentation for coding agents; they are not shipped to end users and add no runtime code.

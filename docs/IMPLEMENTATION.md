@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-12-06T05:56:00Z
-**Status:** Pen source implementation is committed to main (5b5fb3f40adf499d9d0309158c99e0c07faea671). Existing corner-helper assertions and JavaScript syntax parsing passed in an isolated runtime on 2026-12-06; literal Node CLI checks and real-browser verification remain outstanding. Section 19 is still blocked.
+**Last updated:** 2026-12-06T07:06:51.048Z
+**Status:** Pen source milestone remains browser-unverified. The newly authorized procedural generator family and selector are implemented in source with eight deterministic engines; isolated runtime checks passed across physical, seamless and compact-board configurations. Node CLI and real-browser QA remain outstanding. The generator is visual artwork, not electrical validation.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -253,26 +253,39 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 
 ## 14. Current implementation status (do not overstate)
 
-Latest section 18 source milestone: 5b5fb3f40adf499d9d0309158c99e0c07faea671 on main (2026-12-02). This does not mean the browser acceptance criteria have passed.
+### Present in active source after the 2026-12-06 procedural engine implementation
 
-Present in the active source:
-- 14-tool shelf; the hand-drawn route control is now labelled Pen while retaining data-tool="bus".
-- Successive-click straight-line Pen creation, rubber-band preview, double-click/Enter completion, first-point closure, Escape cancellation, Backspace point removal, and a minimum-length guard.
-- StudioPathCorners.expandCorners is the shared stroke expander for procedural and hand-drawn paths. It applies the specified normalized chamfer distance and emits line/quadratic commands for Bevel, Curve, and Inverted.
-- Hand-drawn vertex squares, selected-corner sub-handle, three-mode cycle, DOM chip, inspector buttons, corner dragging, Select-tool whole-path dragging, selected-segment insertion, cursor-nearest insertion, and point removal.
-- Project load normalizes legacy mode into corner; closed and corner remain in the existing path snapshot.
-- Selection rendering calls renderToolOptions; one setTool remains; selecting the procedural tool no longer regenerates the network.
-- Procedural paths do not show vertex handles or point insertion/removal in the Edit tool.
-- Helper and plain Node assertion file are present at .js/geometry/path-corners.js and .js/geometry/path-corners.test.js.
+- Existing straight-line Pen and the Bevel / Curve / Inverted corner presets remain in the editor. Its browser QA is still incomplete.
+- New pure module \`.js/geometry/procedural-engines.js\` exposes eight named engines through \`StudioProceduralEngines\`.
+- Engine choices: Signal Lanes, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid.
+- The first generator is retained as a baseline. The recovered grid, walk and texture-mode angled-trace concepts are represented as separate engines; no legacy page/UI/controller has been copied.
+- Three clean-room algorithm families are included: Poisson-disk minimum-distance sampling, randomized Prim spanning-tree corridors and Wave Function Collapse directional-port constraints.
+- The Procedural Bus inspector renders an exclusive engine selector and engine summary, route count, deterministic seed, spacing, branch influence, companion traces, irregularity, regenerate and clear controls.
+- Switching engines immediately replaces only \`kind:'procedural'\` paths. Hand-drawn Pen paths and the separate object collections (cutters, stamps, components, connectors, labels, etc.) are not deleted by the engine switch.
+- New project snapshots use version 3 and store the selected engine ID and the procedural settings. Older snapshots default to Signal Lanes.
+- The output is stored as normalized path points in the existing procedural collection and remains read-only in the current vertex editor.
 
-Still incomplete or unverified:
-- Node CLI syntax checks and execution of the Node test file have not been run.
-- No real browser verification of gestures, selection, chip placement, save/reload, responsive layout, or console errors.
-- The procedural generator remains the starter lane generator; cutter rendering remains a raster preview.
-- Boolean cutter resolution, procedural pads/popovers, appearance, gallery PNG placement, MPCB reconciliation, Blender export, and the AI package are later phases and were not started.
-- Existing shell/runtime browser verification, strict file:// persistence, and cross-app database behaviour remain unverified.
+### Present in the repo as agent guidance
 
-backup/ was not modified during the pen implementation.
+- \`.agents/skills/mobile-design/\`: upstream MIT mobile-design skill with touch/accessibility and responsive references, plus a project-specific canvas interaction SKILL.md.
+- \`.agents/skills/svg-skill/\`: upstream MIT SVG skill, scenario/reference/examples and validator, plus project-specific normalized vector geometry instructions.
+- \`.agents/skills/pcb-vector-editing/SKILL.md\`: project-specific path, chamfer, layers, contacts, Boolean and generator contract.
+- \`docs/THIRD_PARTY_SOURCES.md\`: attribution and algorithm-source scope.
+
+### Still incomplete or unverified
+
+- Literal Node CLI syntax/test commands and real-browser verification have not yet been run for this new delivery.
+- No browser screenshot/visual inspection or touch test has been performed. Selector switching, mobile layout, project save/reload, export, 3×3 seam appearance and console errors need browser QA.
+- Coordinate-bound and deterministic checks do not prove visually pleasing routing, clearance, non-crossing geometry, manufacturing suitability, electrical connectivity or professional engineering quality.
+- The routed, wave/maze and blue-noise engines need artist testing for density and style. The compact settings are initial controls, not final tuning.
+- The current Bus-layer cutter is still a raster preview mask, not a fully resolved vector Boolean. The separate Manual Boolean layer is not present in the active app.
+- Touch Pan/Zoom toggles, bottom-right Undo/Redo, full adjustable vector handles, Chamfered Pen, node/edge/range editing, manual contact-pad interaction, gallery PNG contact snapping and the Breadboard PCB vector workflow are approved requirements but are not yet implemented.
+- The Board surface remains the substrate/artwork surface, not a bus-contour target. Infinite/seamless surface is also intended for mechanical design and texturing.
+- Appearance, gallery PNG components, MPCB reconciliation, Blender handoff and AI package remain unfinished.
+- Blender-created animated path curves are deferred by the user.
+
+The backup source archives were not modified. The standalone Seamless Image Editor remains a separate app whose integration is deferred.
+
 
 ## 15. Acceptance criteria
 
@@ -385,33 +398,58 @@ A file `.js/geometry/path-corners.test.js` is acceptable if it stays a plain Nod
 
 Leave `buildPattern` as the current lane generator. Leave cutter masking as a raster preview. Do not add pad popovers, universal pad toggles, gradient editors, textures, PNG component placement, or MPCB changes. Those are specified below so the following session does not invent a different behaviour.
 
-## 19. Procedural generator programme — blocked until section 18 is verified
+## 19. Procedural generator selector — implemented source milestone; QA pending
 
-Study, then reimplement. Do not paste the reference files into the active app.
+The user expressly authorized this work on 2026-12-06, superseding the earlier instruction that Section 19 wait for Section 18 browser QA. Section 18 itself is still not marked verified.
 
-| Reference | Take | Leave |
+### Engine catalogue
+
+| Selector name | Source / algorithm family | Purpose |
 |---|---|---|
-| `backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js` function `routedField` | Grid pitch that divides the tile; 8-direction steps ordered straight, then ±90, then ±45; node occupancy; diagonal cell orientation; mid-path branches; `trackRuns` seam split that restarts a run on the opposite edge, including the two-event case when one step crosses both x and y | Its DOM, palette, contour chunking, and the UI shell around it |
-| `backup/github-original/line-generator.js` function `generate` | Seeded walk and the idea of ending a polyline at the tile boundary and continuing at the wrapped coordinate | The companion built by adding the same offset to x and y; the page controls; glow rendering |
+| Signal Lanes | Current active baseline | Predictable horizontal lane composition with controlled seeded variation |
+| Routed Field | Recovered \`routedField\` concepts from the archived shared line engine | Occupancy-aware 8-direction channels, diagonal orientation and branching |
+| Toroidal Drift | Recovered seeded random walk and wrap split | Looser continuous route composition and seamless edge continuation |
+| Chrome Conduit | Geometry-only adaptation of the former Texture Mode 45°/90° trace walk | More angular trace motifs without importing the texture editor |
+| Blue-Noise Mesh | Clean-room Poisson-disk sampling | Evenly distributed route seed points and restrained nearest-neighbour links |
+| Prim Maze Circuit | Clean-room randomized Prim spanning tree | Corridor-like, branching circuit networks |
+| Entropy Quilt | Clean-room Wave Function Collapse | Directional tile-port patterns with adjacency propagation |
+| Nexus Hybrid | New composition of all seven base engines | Independent seeded contributions, proximity filtering and a separate artistic result |
 
-Target module `.js/geometry/procedural-field.js`:
+### Implementation
 
-```js
-function generateField(settings) {
-  // settings: { seed, count, spacing, width, paddingX, paddingY, seamless }
-  // returns { paths: [{kind:'procedural', editable:false, points:[{x,y,corner:'bevel'}], junctions:[{x,y}]}], pads: [] }
-}
-```
+- \`.js/geometry/procedural-engines.js\` is a pure geometry module with a seeded PRNG and no DOM or external runtime dependency.
+- \`.js/apps/pcb-editor.js\` calls the engine registry and maps outputs to \`kind:'procedural', editable:false\` records.
+- \`app/pcb-editor.html\` loads the module before the editor.
+- The inspector's engine dropdown is exclusive. Switching regenerates and replaces the current generated path records, preserving handdrawn paths and the non-path object collections.
+- Controls: number of paths/routes, seed, spacing, branch influence, companion traces and irregularity.
+- Snapshot version 3 stores the selected engine and settings; legacy projects without those fields use Signal Lanes defaults.
+- All results remain normalized path points. Physical mode applies board padding; seamless mode uses wrap-aware path splitting rather than mirror wrapping.
+- No original legacy UI/controller files have been copied. Texture Mode contributes only the geometry idea of its angled trace walk; the separate texture editor is not rebuilt or merged.
 
-- One LCG or mulberry32 from `settings.seed`. No `Math.random`.
-- Physical: grid origin is `(paddingX, paddingY)` and the far edge is `1 - padding`. Seamless: origin is 0, indices wrap, padding is ignored.
-- Degree-2 vertices go through `expandCorners` as bevel. Degree ≠ 2 is stored in `junctions` and drawn as a junction disc so it cannot be mistaken for a chamfer or for an accidental crossing.
-- If the next step's node is owned, the track stops. No overlap repair pass that shoves lines around.
-- Optional companion: offset each segment by its normal, chamfer with the same expander, drop the companion if it comes within the clearance of another track.
-- `buildPattern` deletes and replaces `kind==='procedural'` only.
-- 3×3 preview translates the split runs. It is not a second generator and not a scaled screenshot.
+### Algorithm and skill sources
 
-## 20. Cutter and procedural pad programme — blocked until section 19 exists
+See \`docs/THIRD_PARTY_SOURCES.md\`. The external algorithm implementations are clean-room adaptations; no external application or JavaScript runtime dependency is bundled. The repository includes MIT-licensed mobile UI and SVG Agent Skills plus the project-specific \`pcb-vector-editing\` skill.
+
+### Tests actually run
+
+- Evaluated the engine module in an isolated JavaScript runtime.
+- Ran 24 engine/configuration combinations (8 engines × 3 configurations): standard physical, standard seamless and compact physical board with minimum count / high padding.
+- Every combination returned a non-empty result; repeated calls with the same configuration matched; all coordinates were finite and within 0..1.
+- The Nexus Hybrid result advertised contributions from all seven base engines.
+- Parsed the editor source in the isolated JavaScript parser.
+- These checks are not a Node CLI test run or a browser test.
+
+### Not yet run
+
+- \`node --check .js/geometry/procedural-engines.js\`
+- \`node --check .js/apps/pcb-editor.js\`
+- \`node .js/geometry/procedural-engines.test.js\`
+- Real-browser selector interaction, visual quality, project save/reload, PNG export, 3×3 seam review, responsive viewport and touch/console QA.
+
+Artist-led review remains essential. Visual paths are not electrically verified, not DRC-clean, not netlist-validated and not manufacturing-ready.
+
+
+## 20. Bus-layer Boolean cutter and procedural-pad implementation — next stage
 
 User constraint: the cutter crops procedural copper and adds a contact pad at the cut. It is not a general boolean toolkit, and it is not a reason to hand-edit procedural vertices.
 
@@ -463,3 +501,17 @@ Do not begin section 19. Complete the missing Node and browser checks first.
 - This is not a claim that `node --check` ran. The actual Node CLI commands remain outstanding. No real browser was available: pen gestures, sub-handle cycle, chip controls, procedural-path read-only interaction, console, 390px layout, and database save/reload remain unverified.
 - Standalone Seamless Image Editor: already exists separately; remove its standalone engine from active scope. Its integration into this app is deferred and must not be started in this phase.
 - Next: complete section 18.12 browser acceptance tests, fix observed failures, and record exact browser and URL scheme. Do not start section 19 until they pass.
+
+## 24. Approved vector, touch and layer extension — 2026-12-06
+
+The detailed requirements are recorded in Section 25 of the authoritative handover and the project-specific skills under \`.agents/skills/\`. Implementation status is **approved backlog**, not completed runtime work.
+
+1. Touch interaction must separate Pan and Zoom toggles from drawing, node and handle editing. Pointer capture/cancellation and a gesture-state machine prevent accidental point creation. Undo and Redo form one floating pair at the bottom-right of the PCB canvas window.
+2. Normal vector Pen gains a draggable curve handle for direction/intensity, the existing Bevel/Curve/Inverted selector, and an incremental bevel amount control.
+3. Dedicated Chamfered Pen preserves incoming/outgoing straight headings, applies a 45° diagonal bevel to a 90° turn, exposes minimum/maximum influence, live preview and Absolute Straight, supports continuous tap-to-add-node, and converts its temporary construction to a normal editable path on confirmation.
+4. Bus routes gain tap-to-select, tap-segment-to-insert, node removal, double-node/range selection and Fill, single-edge selection/deletion and independent manual per-node contact-pad triggers.
+5. Gallery component contacts use normalized image-relative metadata, optional snapping and a visible snap cue.
+6. Breadboard PCB layer also uses the shared vector interaction engine with independent layer state.
+7. Board surface is the substrate that houses components and artwork; it receives no procedural bus contours. Infinite/seamless mode also serves mechanical layout and texturing.
+8. Keep bus-layer cutters separate from the dedicated Manual Boolean layer. Current cutters are a raster preview only; true geometry Boolean remains to be implemented.
+9. Defer the custom animated line curve constructed in Blender. Finish the current core editor, procedural engine and vector/Boolean workflows first.

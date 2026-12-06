@@ -6,6 +6,7 @@ var aborter=new AbortController(),observer=null,nextId=1;
 var procedureCanvas=document.createElement('canvas'),procedureContext=procedureCanvas.getContext('2d');
 var state={
  name:'Untitled circuit study',mode:'physical',width:160,height:100,padding:6,seed:48271,count:12,
+  proceduralEngine:'signal-lanes',proceduralSettings:{spacing:.085,branching:35,companions:1,irregularity:48},
  colors:{board:'#17302d',bus:'#d5a05e',accent:'#78d9ba'},
  tool:'select',nodeMode:'curve',grid:true,snap:true,wrapGuides:false,zoom:1,panX:0,panY:0,spaceHeld:false,panning:null,
  paths:[],holes:[],components:[],cutters:[],stamps:[],connectors:[],scatter:[],labels:[],
@@ -31,7 +32,7 @@ function updateStatus(){
  setText('#canvas-tool-label',state.tool.toUpperCase()+' TOOL');
  setText('#canvas-subtitle',state.mode==='physical'?state.width+' × '+state.height+' mm · physical board':'Seamless canvas · toroidal edge mode');
  var pad=root.querySelector('#padding-field');if(pad)pad.hidden=state.mode==='seamless';
- setText('#padding-value',state.padding);setText('#trace-count-value',state.count);
+ setText('#padding-value',state.padding);setText('#trace-count-value',state.count);setText('#status-engine',state.proceduralEngine||'signal-lanes');
  setText('#zoom-value',Math.round(state.zoom*100)+'%');
 }
 function clearSelection(){state.selectedId=null;state.selectedType=null;state.selectedVertex=-1;state.drag=null;}
@@ -46,22 +47,26 @@ function objectTitle(type,obj){
  return names[type]+' · '+(obj.name||obj.label||obj.text||obj.id);
 }
 function buildPattern(){
- var random=rng(state.seed),paths=state.paths.filter(function(p){return p.kind!=='procedural';});
- var ix=state.mode==='physical'?clamp(state.padding/state.width,.015,.22):0;
- var iy=state.mode==='physical'?clamp(state.padding/state.height,.015,.22):0;
- var top=iy,bottom=1-iy,left=ix,right=1-ix;
- for(var i=0;i<state.count;i++){
-  var lane=(i+1)/(state.count+1),y=top+lane*(bottom-top),amp=(bottom-top)/(state.count+1)*.30;
-  var points=[{x:left,y:y,corner:'bevel'}];
-  var segments=5+Math.floor(random()*3);
-  for(var j=1;j<segments;j++){
-   var x=left+(right-left)*(j/segments);
-   points.push({x:x,y:clamp(y+(random()-.5)*amp,top+(bottom-top)*.10,bottom-(bottom-top)*.10),corner:'bevel'});
-  }
-  points.push({x:right,y:y,corner:'bevel'});
-  paths.push({id:uid('bus'),kind:'procedural',name:'Trace '+String(i+1).padStart(2,'0'),points:points,width:.8+random()*1.15,color:state.colors.bus});
- }
- state.paths=paths;clearSelection();updateStatus();render();announce('Generated '+state.count+' procedural bus paths.');
+ var engineApi=global.StudioProceduralEngines;
+ if(!engineApi){announce('Procedural engine module is unavailable.');return;}
+ var result=engineApi.generate(state.proceduralEngine,{
+  mode:state.mode,width:state.width,height:state.height,padding:state.padding,
+  seed:state.seed,count:state.count,spacing:state.proceduralSettings.spacing,
+  branching:state.proceduralSettings.branching,companions:state.proceduralSettings.companions,
+  irregularity:state.proceduralSettings.irregularity
+ });
+ var generated=(result&&result.paths)||[];
+ var preserved=state.paths.filter(function(p){return p.kind!=='procedural';});
+ var records=generated.map(function(item,index){
+  return {id:uid('procedural'),kind:'procedural',editable:false,
+   name:item.name||result.engineName+' '+String(index+1).padStart(2,'0'),
+   engineId:item.engineId||result.engineId,seed:state.seed,
+   points:item.points.map(function(point){return {x:point.x,y:point.y,corner:'bevel'};}),
+   width:1.0+(index%4)*0.12,color:state.colors.bus};
+ });
+ state.paths=preserved.concat(records);state.generatedEngine=result.engineId;
+ clearSelection();updateStatus();render();
+ announce('Generated '+records.length+' paths with '+result.engineName+'. Visual artwork only; not electrically validated.');
 }
 function roundRect(c,x,y,w,h,r){
  c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath();
@@ -221,7 +226,19 @@ function renderToolOptions(){
   html+='<p class="option-hint">Board settings are available in the Geometry and Appearance tabs. Select physical board or seamless canvas above.</p>';
   html+=field('Width · mm','board-width-tool',state.width,'number','min="30" max="500"');html+=field('Height · mm','board-height-tool',state.height,'number','min="30" max="500"');html+=field('Inner padding · mm','board-padding-tool',state.padding,'number','min="0" max="40" step="0.5"');
  }else if(state.tool==='procedural'){
-  html+=field('Number of paths','tool-count',state.count,'number','min="1" max="80"');html+=field('Random seed','tool-seed',state.seed,'number');html+='<div class="option-actions"><button type="button" data-tool-action="generate">Generate network</button><button type="button" data-tool-action="clear-procedural">Clear procedural</button></div>';
+  var engineApi=global.StudioProceduralEngines,engineList=engineApi?engineApi.list():[];
+  var engineOptions=engineList.map(function(engine){return [engine.id,engine.name];});
+  var currentEngine=engineApi?engineApi.describe(state.proceduralEngine):null;
+  html+=selectField('Procedural engine · switches replace current output','tool-engine',state.proceduralEngine,engineOptions);
+  if(currentEngine)html+='<div class="engine-summary"><span class="engine-group">'+currentEngine.group+'</span><strong>'+currentEngine.name+'</strong><p>'+currentEngine.description+'</p></div>';
+  html+=field('Number of paths / routes','tool-count',state.count,'number','min="1" max="80"');
+  html+=field('Deterministic seed','tool-seed',state.seed,'number');
+  html+=field('Route spacing','tool-spacing',state.proceduralSettings.spacing,'range','min="0.025" max="0.22" step="0.005"');
+  html+=field('Branch influence · %','tool-branching',state.proceduralSettings.branching,'range','min="0" max="100" step="1"');
+  html+=field('Companion traces','tool-companions',state.proceduralSettings.companions,'number','min="0" max="3" step="1"');
+  html+=field('Path irregularity · %','tool-irregularity',state.proceduralSettings.irregularity,'range','min="0" max="100" step="1"');
+  html+='<div class="option-actions"><button type="button" data-tool-action="generate">Regenerate selected engine</button><button type="button" data-tool-action="clear-procedural">Clear generated artwork</button></div>';
+  html+='<p class="option-hint">Only one generator is active. Changing the engine replaces generated paths but preserves hand-drawn paths, cutters and other objects. Output is decorative artwork, not electrical-rule-checked routing.</p>';
  }else if(state.tool==='edit'){
   html+='<p class="option-hint">Select a hand-drawn path corner to move it or set Bevel, Curve, or Inverted. Procedural paths cannot be point-edited.</p>';
  }else if(state.tool==='cutter'){
@@ -247,6 +264,7 @@ function reflectControls(){
  ['board-padding','board-padding-tool'].forEach(function(id){var el=root.querySelector('#'+id);if(el)el.value=state.padding;});
  var count=root.querySelector('#trace-count');if(count)count.value=state.count;
  var seed=root.querySelector('#generator-seed');if(seed)seed.value=state.seed;
+ var engine=root.querySelector('#tool-engine');if(engine)engine.value=state.proceduralEngine;
  var bc=root.querySelector('#board-color');if(bc)bc.value=state.colors.board;
  var bus=root.querySelector('#bus-color');if(bus)bus.value=state.colors.bus;
  var ac=root.querySelector('#accent-color');if(ac)ac.value=state.colors.accent;
@@ -258,6 +276,10 @@ function applyObjectField(idValue,value){
  var pick=selected(),o=pick?pick.object:null,n=Number(value);
  if(idValue==='tool-count')state.count=clamp(parseInt(value,10)||12,1,80);
  if(idValue==='tool-seed')state.seed=parseInt(value,10)||1;
+ if(idValue==='tool-spacing')state.proceduralSettings.spacing=clamp(Number(value)||.085,.025,.22);
+ if(idValue==='tool-branching')state.proceduralSettings.branching=clamp(parseInt(value,10)||0,0,100);
+ if(idValue==='tool-companions')state.proceduralSettings.companions=clamp(parseInt(value,10)||0,0,3);
+ if(idValue==='tool-irregularity')state.proceduralSettings.irregularity=clamp(parseInt(value,10)||0,0,100);
  if(idValue==='tool-cutter-shape')state.cutterShape=value;
  if(idValue==='tool-stamp-shape')state.stampShape=value;
  if(idValue==='tool-stamp-size'&&Number.isFinite(n))state.stampSize=clamp(n,.004,.12);
@@ -297,8 +319,8 @@ function applyObjectField(idValue,value){
 }
 function switchMode(mode){if(state.mode===mode)return;if(state.pen){if(state.pen.points.length>=2)commitPen();else cancelPen('Mode changed; unfinished pen stroke discarded.');}state.mode=mode;root.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-mode')===mode);});buildPattern();render();}
 function projectSnapshot(){
- return {id:state.projectId||uid('project'),name:root.querySelector('#project-name').value.trim()||'Untitled design',kind:'board-project',version:2,
- board:{mode:state.mode,width:state.width,height:state.height,padding:state.padding,seed:state.seed},appearance:state.colors,
+ return {id:state.projectId||uid('project'),name:root.querySelector('#project-name').value.trim()||'Untitled design',kind:'board-project',version:3,
+ board:{mode:state.mode,width:state.width,height:state.height,padding:state.padding,seed:state.seed},procedural:{engineId:state.proceduralEngine,settings:state.proceduralSettings},appearance:state.colors,
  paths:state.paths,holes:state.holes,components:state.components,cutters:state.cutters,stamps:state.stamps,connectors:state.connectors,scatter:state.scatter,labels:state.labels,layers:state.layers};
 }
 function database(){return global.StudioDB||(global.parent&&global.parent.StudioDB)||null;}
@@ -315,7 +337,10 @@ function openProject(idValue){
  var db=database();if(!db||!idValue)return;
  db.loadProject(idValue).then(function(p){if(!p)return;state.projectId=p.id;state.name=p.name||'Untitled design';
  state.mode=p.board&&p.board.mode||'physical';state.width=p.board&&p.board.width||160;state.height=p.board&&p.board.height||100;state.padding=p.board&&p.board.padding||6;state.seed=p.board&&p.board.seed||48271;
- state.colors=p.appearance||state.colors;state.paths=p.paths||[];state.holes=p.holes||[];state.components=p.components||[];state.cutters=p.cutters||[];state.stamps=p.stamps||[];state.connectors=p.connectors||[];state.scatter=p.scatter||[];state.labels=p.labels||[];state.layers=Object.assign(state.layers,p.layers||{});
+ state.colors=p.appearance||state.colors;state.paths=p.paths||[];
+ var savedProcedural=p.procedural||{};var availableEngines=global.StudioProceduralEngines?global.StudioProceduralEngines.list().map(function(e){return e.id;}):['signal-lanes'];
+ state.proceduralEngine=availableEngines.indexOf(savedProcedural.engineId)>=0?savedProcedural.engineId:'signal-lanes';
+ state.proceduralSettings=Object.assign({spacing:.085,branching:35,companions:1,irregularity:48},savedProcedural.settings||{});state.holes=p.holes||[];state.components=p.components||[];state.cutters=p.cutters||[];state.stamps=p.stamps||[];state.connectors=p.connectors||[];state.scatter=p.scatter||[];state.labels=p.labels||[];state.layers=Object.assign(state.layers,p.layers||{});
  clearSelection();state.paths.forEach(function(path){if(path.kind==='handdrawn'){path.closed=!!path.closed;path.points=(path.points||[]).map(function(point){return {x:point.x,y:point.y,corner:point.corner||point.mode||'bevel'};});}});reflectControls();renderToolOptions();updateStatus();render();announce('Project opened.');}).catch(function(error){announce('Open failed: '+error.message);});
 }
 function exportPng(){
@@ -424,7 +449,7 @@ function removeNode(){
  path.points.splice(state.selectedVertex,1);selectObject('path',path,-1);announce('Path point removed.');
 }
 function action(name){
- if(name==='new'){if(state.pen)cancelPen('Unfinished pen stroke discarded.');state.name='Untitled circuit study';state.projectId=null;state.paths=[];state.holes=[];state.components=[];state.cutters=[];state.stamps=[];state.connectors=[];state.scatter=[];state.labels=[];state.mode='physical';state.width=160;state.height=100;state.padding=6;state.seed=48271;state.count=12;state.zoom=1;state.panX=0;state.panY=0;clearSelection();buildPattern();reflectControls();loadProjectList();return;}
+ if(name==='new'){if(state.pen)cancelPen('Unfinished pen stroke discarded.');state.name='Untitled circuit study';state.projectId=null;state.paths=[];state.holes=[];state.components=[];state.cutters=[];state.stamps=[];state.connectors=[];state.scatter=[];state.labels=[];state.mode='physical';state.width=160;state.height=100;state.padding=6;state.seed=48271;state.count=12;state.proceduralEngine='signal-lanes';state.proceduralSettings={spacing:.085,branching:35,companions:1,irregularity:48};state.zoom=1;state.panX=0;state.panY=0;clearSelection();buildPattern();reflectControls();loadProjectList();return;}
  if(name==='save'){saveProject();return;}if(name==='export'){exportPng();return;}
  if(name==='regenerate'){state.seed=parseInt(root.querySelector('#generator-seed').value,10)||1;state.count=parseInt(root.querySelector('#trace-count').value,10)||12;buildPattern();return;}
  if(name==='grid'){state.grid=!state.grid;root.querySelector('[data-action="grid"]').classList.toggle('active',state.grid);render();return;}
@@ -447,9 +472,10 @@ root.addEventListener('click',function(e){
 root.addEventListener('input',function(e){
  var el=e.target;if(el.id==='project-name'){state.name=el.value;return;}
  if(el.id==='board-width'||el.id==='board-height'||el.id==='board-padding'||el.id==='trace-count'||el.id==='generator-seed'||el.id==='board-color'||el.id==='bus-color'||el.id==='accent-color'||el.id==='snap-toggle'||el.id==='wrap-toggle'){applyObjectField(el.id,el.type==='checkbox'?el.checked:el.value);return;}
- if(el.id==='object-name'||el.id==='object-width'||el.id==='object-color'||el.id==='object-radius'||el.id==='object-size'||el.id==='object-label'||el.id==='object-text'||el.id==='object-kind'||el.id==='object-shape'||el.id==='tool-count'||el.id==='tool-seed'||el.id==='tool-cutter-shape'||el.id==='tool-stamp-shape'||el.id==='tool-stamp-size'||el.id==='tool-terminal-kind'||el.id==='tool-bus-width'||el.id==='tool-scatter-size'||el.id==='tool-label-text'||el.id==='board-width-tool'||el.id==='board-height-tool'||el.id==='board-padding-tool'){applyObjectField(el.id,el.value);return;}
+ if(el.id==='object-name'||el.id==='object-width'||el.id==='object-color'||el.id==='object-radius'||el.id==='object-size'||el.id==='object-label'||el.id==='object-text'||el.id==='object-kind'||el.id==='object-shape'||el.id==='tool-count'||el.id==='tool-seed'||el.id==='tool-spacing'||el.id==='tool-branching'||el.id==='tool-companions'||el.id==='tool-irregularity'||el.id==='tool-cutter-shape'||el.id==='tool-stamp-shape'||el.id==='tool-stamp-size'||el.id==='tool-terminal-kind'||el.id==='tool-bus-width'||el.id==='tool-scatter-size'||el.id==='tool-label-text'||el.id==='board-width-tool'||el.id==='board-height-tool'||el.id==='board-padding-tool'){applyObjectField(el.id,el.value);return;}
 },{signal:aborter.signal});
-root.querySelector('#project-list').addEventListener('change',function(e){if(e.target.value)openProject(e.target.value);},{signal:aborter.signal});
+root.addEventListener('change',function(e){if(e.target&&e.target.id==='tool-engine'){var value=e.target.value;var api=global.StudioProceduralEngines;var valid=api&&api.list().some(function(item){return item.id===value;});if(valid){state.proceduralEngine=value;renderToolOptions();buildPattern();}}},{signal:aborter.signal});
+ root.querySelector('#project-list').addEventListener('change',function(e){if(e.target.value)openProject(e.target.value);},{signal:aborter.signal});
 document.addEventListener('keydown',function(e){var tag=(e.target&&e.target.tagName)||'',editing=/INPUT|TEXTAREA|SELECT/.test(tag);if(e.code==='Space'&&!editing){state.spaceHeld=true;canvas.style.cursor='grab';e.preventDefault();}if(state.pen&&!editing){if(e.key==='Escape'){e.preventDefault();cancelPen('Pen stroke discarded.');}else if(e.key==='Enter'){e.preventDefault();commitPen();}else if(e.key==='Backspace'){e.preventDefault();state.pen.points.pop();if(!state.pen.points.length)cancelPen('Pen stroke discarded.');else render();}}},{signal:aborter.signal});
 document.addEventListener('keyup',function(e){if(e.code==='Space'){state.spaceHeld=false;canvas.style.cursor='crosshair';}},{signal:aborter.signal});
 root.addEventListener('keydown',function(e){if(e.key==='Escape'&&state.drawingCutter){state.drawingCutter=null;render();announce('Cutter drawing cancelled.');}if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='s'){e.preventDefault();saveProject();}if((e.key==='Delete'||e.key==='Backspace')&&!state.pen&&!/INPUT|TEXTAREA|SELECT/.test((e.target&&e.target.tagName)||'')){e.preventDefault();deleteSelected();}},{signal:aborter.signal});

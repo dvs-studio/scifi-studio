@@ -1,17 +1,17 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated:** 2026-12-06T05:56:00Z
+**Last updated:** 2026-12-06T07:06:27.323Z
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
 
 ## 0. Current work order — read this before writing code
 
-The next coding session implements **pen and hand-drawn path technology only**. That contract is section 18. Sections 19 and later describe how the rest of the product will be programmed, so the design does not get reinvented, but they are **not authorization to code them in the same session**.
+Current active work is the **procedural bus engine selector and generator family** authorised by the user on 2026-12-06. Section 19 records that implementation. The earlier Section 18 restriction applied to the Pen-only session and is superseded for the newly authorized procedural work; however, Section 18 browser QA remains outstanding and must not be reported as passed.
 
-Stop after the pen phase is in the repository and the checks in section 18.12 have actually been run. The code is committed, but the phase remains open until the required Node CLI and real-browser checks pass. Do not open the procedural generator, the boolean cutter resolution, contact-pad popovers, appearance, gallery assets, MPCB, Blender, or the AI package until the pen phase is committed.
+The active application now has a selector for eight procedural engines and a pure seeded geometry module. The generator work remains a source-implementation milestone until Node CLI tests and real-browser visual/touch testing are run. Continue with the separately approved touch/vector, chamfer, Boolean, and layer requirements in Section 25 without claiming they are already implemented.
 
-Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read only when the procedural phase begins, and only as algorithm reference.
+Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read as algorithm references only. Preserve all backup material and do not copy old application UI/controllers.
 
 ## 1. Important correction: build the product the user described
 
@@ -302,7 +302,7 @@ After meaningful work:
 - Keep progress updates concise and factual.
 
 
-## 18. Pen and hand-drawn path phase — the only authorized code change
+## 18. Existing Pen and hand-drawn path contract — browser QA remains outstanding
 
 This section is the build specification for the next agent. Implement it in the active application (`.js/apps/pcb-editor.js`, `app/pcb-editor.html`, and a new pure helper `.js/geometry/path-corners.js`). Do not copy legacy editor code into these files.
 
@@ -515,28 +515,85 @@ Do not mark the phase done from a source reading.
 
 Record the browser, the URL scheme (http vs file), and the result in the conversation log. A passing `node --check` is not a browser test.
 
-## 19. Later phase — procedural geometry (do not code in the pen session)
+## 19. Procedural engine selector and generator family — implementation delivered; browser QA pending
 
-The user allows old technology to be studied **only here**. Read these as algorithms, then write a new module. Do not copy their pages, controls, or drawing code.
+The user explicitly authorized proceeding beyond the Pen-only session on 2026-12-06. This section supersedes the older instruction that Section 19 must remain blocked until Section 18 browser tests pass. It does **not** make Section 18's missing browser verification pass retroactively.
 
-- Preferred reference: `routedField` in `backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js`. Grid channels, 8-direction steps that prefer straight, then 90 degrees, then 45 degrees, one owner per node, a diagonal-cell orientation so two diagonals cannot cross in one cell, branches grown from a mid-node, and `trackRuns`, which splits a step that crosses a tile boundary so the piece re-enters on the opposite edge. That split is the seamless behaviour to recreate. The 3×3 preview must draw those split runs on nine translated copies, not stretch one bitmap.
-- Secondary reference: `generate` in `backup/github-original/line-generator.js`. Useful ideas are the seeded walk and the explicit wrap split. Do **not** copy its companion offset (`x + offset, y + offset`); that slides the whole polyline diagonally and breaks on corners. Do not copy its UI.
-- Ignore `backup/**/pcb-editor.js` for this generator.
+### 19.1 Engine selector
 
-New file when this phase starts: `.js/geometry/procedural-field.js`, pure, seeded, no DOM. `buildPattern` becomes a call to it.
+The Procedural Bus inspector exposes a mutually exclusive engine selector. Changing the engine immediately generates its output and replaces only the existing records with \`kind:'procedural'\`. It must not stack engines on top of each other and must preserve hand-drawn paths, cutters, stamps, connectors, components, manual labels and other non-procedural objects.
 
-Programming rules already fixed by the user:
+The selector entries are:
 
-- Identical seed and settings, identical output.
-- Interior vertices of degree 2 are chamfered with the same `expandCorners` bevel. They are not individually editable.
-- A vertex of degree other than 2 is an intentional junction, drawn as a junction, not as an accidental crossing and not as a chamfer.
-- Physical mode insets the channel grid by the board padding. Seamless mode wraps with modulo and does not apply that padding. No mirrored edges.
-- Occupancy rejects a step onto a used node. If a track cannot continue, it stops. It does not jump into a tangle.
-- Companion contours, if enabled, are offset along each segment normal and then chamfered. If a companion would enter another track's clearance, omit that companion.
-- Store results as `kind:'procedural', editable:false`. Regeneration replaces only those records. It must not move hand-drawn pens, cutters, or per-pad style overrides whose keys still match (see section 20).
-- Lines stay out of the pen. The only manual edit of procedural copper in the editor is the cutter, which crops rather than repairing paths one vertex at a time.
+1. **Signal Lanes** — the current seeded lane-and-jitter generator, retained as the baseline.
+2. **Routed Field** — recovered grid-routed approach: 8-direction channels, node occupancy, diagonal-cell orientation and controlled branching.
+3. **Toroidal Drift** — recovered seeded random-walk and wrap-aware path approach.
+4. **Chrome Conduit** — recovered 45°/90° trace-walk idea from the former Texture Mode source. Only trace geometry is reused conceptually; no texture editor UI, image/PBR logic, 3D viewport, glow or chrome renderer is brought into the PCB app.
+5. **Blue-Noise Mesh** — clean-room Poisson-disk minimum-distance samples connected into a route mesh.
+6. **Prim Maze Circuit** — clean-room randomized Prim spanning-tree corridors traced as paths.
+7. **Entropy Quilt** — clean-room Wave Function Collapse using weighted directional ports and neighbour constraint propagation.
+8. **Nexus Hybrid** — a separate combination engine. It generates contributions from all seven base engines with derived seeds, then filters and selects paths to reduce visual crowding.
 
-## 20. Later phase — cutter crops procedural copper and leaves a pad (do not code yet)
+### 19.2 Active source and controls
+
+- Pure engine module: \`.js/geometry/procedural-engines.js\`.
+- Editor integration: \`.js/apps/pcb-editor.js\`.
+- UI and script ordering: \`app/pcb-editor.html\`; the engine module must load before the editor controller.
+- Automated assertions: \`.js/geometry/procedural-engines.test.js\`.
+- The selector displays each engine's unique name, category and description.
+- Controls include path count, deterministic seed, route spacing, branch influence, companion traces and path irregularity.
+- Generate explicitly regenerates the selected engine. Clear removes only generated procedural artwork.
+- Project snapshot version 3 stores the selected engine ID and its settings; older project snapshots default to Signal Lanes.
+- Every generated record remains \`kind:'procedural', editable:false\` and uses normalized 0..1 point coordinates. Regeneration does not rewrite the hand-drawn Pen path records.
+- There is no new runtime dependency. The procedural module is pure geometry code and does not import the archived applications.
+
+### 19.3 Recovered and researched algorithm sources
+
+Internal references, preserved unchanged under \`backup/\`:
+
+- \`backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js\`: Routed Field and Uniform Field concepts.
+- \`backup/github-original/line-generator.js\`: deterministic seeded random walks and wrap splitting.
+- \`backup/github-original/texture-mode.js\`: chromium trace-walk / angled trace geometry only.
+
+Three external algorithm families were researched and reimplemented independently:
+
+- Poisson-disk sampling: [wren-hearn/poisson-disk-sample](https://github.com/wren-hearn/poisson-disk-sample), MIT.
+- Randomized Prim maze generation: [evoluteur/maze-maker](https://github.com/evoluteur/maze-maker), MIT.
+- Wave Function Collapse: [ianhandy/wave-function-collapse](https://github.com/ianhandy/wave-function-collapse), MIT.
+
+The runtime implementation is a clean-room adaptation of algorithmic ideas, not a copied UI/application or bundled third-party library. See \`docs/THIRD_PARTY_SOURCES.md\` for attribution and scope.
+
+### 19.4 Geometry and product boundary
+
+- Identical engine ID, seed, settings and board mode must produce identical output.
+- Physical-board mode respects the board's inner padding and bounded canvas.
+- Seamless mode uses wrap-aware path splitting and no physical-board padding; it must not mirror the artwork.
+- The eight generators are alternative visual-art engines. They are not eight electrical-routing solvers.
+- Nexus Hybrid is its own generator, not a ninth layer stacked on top of seven live generators.
+- Output is for artistic PCB-inspired composition. It does not provide netlist connectivity, electrical rule checking, circuit simulation, clearance validation, manufacturing checks or certification.
+- The Board surface is the substrate that houses components and artwork; it is not a bus-contour generator target. Infinite/seamless surface mode is also intended for mechanical design and texturing.
+- The standalone Seamless Image Editor remains a separate web app. Its integration is deferred; its implementation is not copied into this repository.
+- The existing Bus-layer cutter/Boolean preview remains separate from the generator selector. It still uses a raster preview mask and is not yet resolved vector Boolean geometry.
+- The dedicated Manual Boolean layer is a separate requested workflow; it is not present in the current active source and must not be confused with procedural cutters.
+
+### 19.5 Verification actually performed for this delivery
+
+- Evaluated the actual procedural module in an isolated JavaScript runtime.
+- Exercised all eight engines across three configurations: physical mode, seamless mode, and a compact physical board with minimum count / high padding.
+- All 24 engine/configuration combinations produced non-empty, deterministic output with finite normalized coordinates in the 0..1 range.
+- Confirmed the Nexus Hybrid contributor list contains all seven base engine IDs.
+- Parsed the editor controller with the JavaScript parser available in the tool runtime.
+- Confirmed the new editor integration contains the engine selector change handler and persists the generator schema in project version 3.
+
+### 19.6 Not yet verified
+
+- The literal Node CLI checks and the repository's \`.js/geometry/procedural-engines.test.js\` test command have not yet been run in this session.
+- No real browser session or screenshot-based visual review was available. Engine switching, actual canvas output, project save/reload, responsiveness, mobile touch interactions, runtime script loading, console errors and export output remain unverified.
+- The generator quality still needs artist-led visual review, especially route density, collision appearance, branch aesthetics and seam continuity in a 3×3 preview. The coordinate-bound test is not a visual seam test.
+- Do not claim electrical or professional engineering validation.
+
+
+## 20. Bus-layer Boolean cutters and procedural cut pads — next geometry phase
 
 The cutter is not a general vector illustrator. The user described one behaviour: crop procedural lines, and add a contact pad at each cut. Nothing more.
 
@@ -548,7 +605,7 @@ The cutter is not a general vector illustrator. The user described one behaviour
 - Pad identity is a stable key: source path id, segment index, cutter id, and which end. Restyling that pad survives a redraw when the key still exists. If regeneration removes the key, drop the override. Do not try to fuzzy-match a moved pad.
 - Seamless: a cutter that crosses the tile edge also cuts the wrapped continuation. Test the cutter against the periodic copies, or the runs will only be cropped on the primary tile.
 
-## 21. Later phase — procedural contact pads (do not code yet)
+## 21. Procedural contact-pad controls — next geometry phase
 
 These pads belong to the procedural layer only. They are not component pads and not Connector Item terminals.
 
@@ -630,3 +687,59 @@ Do not start section 19 or any later phase until the section 18 Node and browser
 - Source review: the saved project snapshot includes `paths`, and load normalizes hand-drawn `corner` and `closed` values. Pointer gestures, sub-handle/chip positioning, narrow viewport behaviour, console cleanliness, and IndexedDB save/reload still require a real browser run.
 - Scope correction: the standalone Seamless Image Editor already exists as a separate web app. Its standalone implementation is removed from this repository's active task list; later integration is deferred. Do not recreate it here.
 - Next action: run section 18.12 in a real browser using both HTTP and the supported local-file route where applicable; fix any observed defects, record the browser/version and results, then update all three living documents. Do not start section 19 until those checks pass.
+
+## 25. Newly approved touch, vector and PCB-layer requirements — design contract
+
+These requirements were confirmed by the user in the 2026-12-06 conversation. They are approved direction, not a claim that the features are already present in the active app.
+
+### 25.1 Touch navigation and history
+
+- Provide separate, explicit Pan and Zoom toggle buttons. Navigation gestures must not accidentally create or move vector points.
+- In normal edit mode, one-finger input acts on the active tool. Pan mode routes one-finger drag to canvas navigation; Zoom mode uses explicit zoom controls/gestures. Pinch/two-finger navigation must not steal an active one-finger node drag.
+- Make the active navigation/edit mode visible and prevent gesture ambiguity with a pointer-state machine, pointer capture, and cancellation handling.
+- Place Undo and Redo together as a floating paired control group at the bottom-right of the PCB canvas window, not the page. Use touch targets of at least 48px where practical, distinct disabled states and accessible labels.
+- Core operations must also have visible button/keyboard alternatives; do not make a hidden gesture the only way to use a feature.
+
+### 25.2 Normal Vector Pen and corner editing
+
+- Retain the current Bevel / Curve / Inverted corner presets.
+- Tapping a two-segment corner exposes a floating three-mode selector and a visible adjustable corner/curve handle.
+- Dragging the handle adjusts curvature direction and intensity. Store editable handle properties in path data; do not silently flatten the result.
+- Bevel amount has a small incremental + / − control (and an accessible numeric/stepper alternative). This is an editable bevel parameter.
+- Preserve the distinction between the current click-to-cycle sub-handle and the future fully adjustable Illustrator/CorelDRAW-style vector handles.
+
+### 25.3 Dedicated Chamfered Pen
+
+- Separate Chamfered Pen mode from Normal Pen.
+- Preserve incoming and outgoing segment headings. At a 90° turn, build a 45° diagonal chamfer while the adjoining path segments remain straight. Do not bend the whole route to create the chamfer.
+- Provide minimum and maximum influence limits, an influence adjustment control, live preview, and an Absolute Straight option.
+- Tapping places a node and connects it to the previous node as a continuous route. Double-tap, Enter or a visible completion control confirms the route.
+- Treat chamfer construction as temporary/editable until confirmation. On confirmation, convert it into a normal editable vector path with the node and corner data preserved.
+
+### 25.4 Bus path editing and contacts
+
+- Tap a bus route to select it; tap an existing segment to insert a node.
+- Provide explicit node removal.
+- Support a two-node/range selection and a Fill command for a bounded selected region.
+- Allow selecting an individual edge and deleting that edge without inadvertently deleting adjacent nodes or unrelated geometry.
+- Each node can manually trigger its contact-pad controls. This manual action remains available even when automatic component snapping is enabled.
+- Automatic snapping uses normalized contact points configured for gallery components and displays a visible snap cue.
+
+### 25.5 Layer responsibilities and Boolean separation
+
+- **Board surface:** the substrate/silicon surface that houses components, pads, artwork and material. Do not apply procedural bus contour generation to this layer.
+- **Infinite/seamless surface:** supports mechanical design, artwork and texturing as well as tileable circuit-surface composition.
+- **Procedural bus layer:** beautification only, using the interchangeable engines in Section 19.
+- **Hand-drawn bus layer:** owns user-created routes and editable Pen/Chamfered Pen geometry.
+- **Breadboard PCB layer:** must reuse the shared vector editing engine while keeping its own layer data and semantics. Do not restrict the vector tools to the regular PCB board layer.
+- **Bus-layer Boolean/cutters:** modifiers for procedural bus artwork; preserve source paths and keep modifier records independently editable. The current cutter is only a raster preview mask, not a completed vector Boolean.
+- **Manual Boolean layer:** separate user-authored Boolean geometry and controls. It must remain distinct from the bus-layer cutter system; it is not yet implemented in the active source.
+
+### 25.6 Professional-minded artistic scope
+
+The product is for artists and visual designers. Keep engineering-inspired layouts legible, repeatable and predictable, and make parameters understandable. Do not imply that a generated image is a valid electrical design: no electrical-rule checking, netlist verification, simulation, manufacturability check or professional certification is included.
+
+### 25.7 Deferred Blender animation
+
+The custom animated line curve constructed in Blender (not inside this app) is deferred. Do not add animation/timeline work while the core editor, procedural generation, Boolean geometry, vector interaction and touch handling are still being completed.
+

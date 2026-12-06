@@ -4,12 +4,17 @@ A new, local-first browser-based PCB artwork and board-layout studio for two rel
 
 ## Product direction
 
-The application is being authored as a new product, not as a port or reskin of the historical PCB editor. Earlier source versions are preserved under backup/ for technical and conceptual reference only. Do not transplant their page markup, styles, or controllers into the active application.
+Sci-Fi Designer Studio is a local-first browser-based visual design studio for PCB-inspired artwork, physical substrate composition and seamless mechanical/circuit-surface texturing. It is designed primarily for artists and visual designers, with predictable geometry and clear controls that are useful to technically minded users as well.
 
-The intended product includes a touch-friendly canvas workspace, contextual tool shelf and inspector, ordered editable layers, a shared component/gallery database, deterministic procedural and hand-drawn bus workflows, true seamless/toroidal geometry, editable cutters and stamps, PNG component assets with normalized contact pads, independent terminals and derived footprints, material/appearance controls, MPCB project preservation, PNG export, Blender handoff, and an AI-generation package.
+The current Procedural Bus inspector has eight interchangeable deterministic engines: Signal Lanes, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid. The selector replaces generated bus artwork without replacing hand-drawn paths or the other design objects. A project stores its chosen engine and generator settings.
 
-The current editor is a starter implementation, not the completed specification. As of 2026-12-02 the next authorized code change is the straight-line pen only: click-to-place corners, default chamfer wherever two segments meet, a sub-handle plus a single-select toggle for Curve / Inverted / Bevel, and drag-to-arrange. Procedural generation, cutter pads, and the rest of the product are specified in the handover and are not part of that pass. Selection in the starter currently throws because `renderObjectOptions` is undefined; that fix belongs to the pen pass.
- In particular, true toroidal geometry, collision-aware routing, vector Boolean cutters, PNG-backed components/contact-pad snapping, complete material controls, and downstream exports remain unfinished. Browser/runtime verification also remains outstanding.
+The new engine family is source-implemented and has passed isolated deterministic/coordinate-bound checks in physical and seamless configurations. Real browser, mobile-touch, visual-quality, project round-trip and export QA remain outstanding. Its generated paths are decorative artwork, not validated electrical routing: the app does not currently provide DRC, netlist validation, circuit simulation or manufacturing checks.
+
+The PCB Board surface is the substrate that houses components and artwork; it is not a bus-contour target. Infinite/seamless surface mode also supports mechanical design and texturing. The Breadboard PCB layer is intended to share the vector editing engine while keeping independent layer semantics.
+
+The separate Seamless Image Editor is already built as a standalone web app. Its integration into Sci-Fi Designer Studio is deferred; do not rebuild or merge its editor engine here. Blender-created animated path curves are also deferred until the current editor, vector interaction, procedural geometry and Boolean workflows are stable.
+
+Earlier source versions are preserved under backup/ for algorithm and compatibility reference only. Do not transplant their page markup, styles, or controllers into the active application.
 
 ## Active project layout
 
