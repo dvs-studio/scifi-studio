@@ -21,3 +21,5 @@
 - Isolated engine and collision tests, syntax checks and worker-state simulation passed; real browser, file-permission and hosted-server testing remain outstanding.
 
 - Component snapping refined to align contact pad to contact pad (not component centre); recycled gallery entries are no longer draggable into a board.
+
+- Hardened online merge so only explicitly public assets/components and their linked vector records are imported; private project/settings/history stores and orphaned records are ignored. Fixed public sync acknowledgement scope and retained unique conflict snapshots.
