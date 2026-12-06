@@ -1,20 +1,59 @@
-# Feature Status — Consolidation Baseline
+# Feature Status — Sci-Fi Designer Studio
 
-This is a cautious inventory of code observed in the pre-consolidation GitHub snapshot. It deliberately separates source presence from verified behaviour.
+Status labels distinguish source implementation from verified runtime behaviour. This is the current post-library-milestone inventory for `main`.
 
-| Area | Source evidence | Current assessment |
+## Procedural engines
+
+| Capability | Current state | Verification |
 |---|---|---|
-| Studio Hub | `index.html`, `app-common.js`, scanner worker | Present; component catalogue uses runtime fetch; browser behaviour not retested in this pass |
-| PCB Editor | `pcb-editor.html`, `pcb-editor.js`, JSZip, RBush | Extensive editor code present; component-library data-shape mismatch identified; continuous full-canvas redraw needs performance review |
-| Line Generator | `line-generator.html`, `line-generator.js` | Independent seeded generator, path styles, wrap/tiling, PNG export code present; preserve algorithm pending redesign discussion |
-| Texture Generator | `texture-generator.html`, `texture-generator.js` | Asset-driven procedural texture code and sample fallback list present |
-| Texture Mode | `texture-mode.html`, `texture-mode.js`, Three.js | Image/PBR/3D/OBJ/UV-related code present; UV baking requires deeper validation |
-| Shared utilities | `app-common.js`, `shared-shell.js`, `shared.css` | Shared geometry, routing helpers, PBR filters, shell and styles present |
-| Local libraries | `vendor/` | JSZip, RBush, Three.js files present |
-| Future JS Placement editors | historical prompts and roadmap references | Deferred; preserve and do not begin during consolidation |
+| Engine selector | Eight choices: seven base engines plus Nexus Hybrid | Source and isolated engine tests pass |
+| Former Signal Lanes generator | Removed from registry, implementation, hybrid contributors and editor defaults | Static reference scan to be completed after commit |
+| Uniform Matrix | Retained as an independent engine | Engine test passes |
+| Project fallback | New and legacy projects use Routed Field | Source updated; browser round-trip pending |
 
-## Verification status
+## Component library
 
-No full browser/device regression suite was run as part of this consolidation review. Historical PASS claims in archived documentation remain historical. Do not convert them into current verification status.
+| Capability | Current state | Verification |
+|---|---|---|
+| IndexedDB persistence | Version 4 stores assets, projects, components, pads, footprints, settings, revisions, history, sync queue and conflicts; requests persistent storage | Syntax checked; real browser migration/persistence pending |
+| No automatic expiration | No TTL/expiry policy is applied | Source inspected |
+| Portable library file | Create/connect a user-selected `.sfdlib.json` using File System Access API; auto-write after edits and merge again on focus | API source added; browser permission testing pending |
+| Import/export | Versioned JSON full-library backup and merge import | Source added; browser download/upload pending |
+| Automatic merge | Timestamp/revision-aware merge; dirty-record conflicts are retained for review | Source added; conflict scenarios pending browser/API tests |
+| Online sync | Automatically attempts sync on startup and on the browser `online` event when an endpoint has been saved; publishes public records only | Requires a compatible GET/POST JSON server; no hosted server is included |
+| Conflict resolution | Gallery UI allows keeping the local or remote snapshot | Source added; interaction pending |
+| Recycle bin | Soft-delete preserves previous visibility and revisions | Source added; browser test pending |
+| History bin | Permanent removal retains a recoverable component snapshot, artwork icon, pads and footprints | Source added; recovery test pending |
+| Community privacy | Local/private data and projects are excluded from public export; explicitly public assets/components are sent | Source added; server replacement semantics required |
 
-Before any feature is labelled verified, test the actual current branch and record the exact environment, steps, and result.
+## Gallery and board component workflow
+
+| Capability | Current state | Verification |
+|---|---|---|
+| PNG import and descriptions | Implemented; name, category, tags, description, intended use and publication flag | Source added |
+| Component tooltips | Gallery cards and board-canvas hover expose description/usage text | Source added |
+| Contact-pad authoring | SVG overlay: tap/click to add and drag to reposition normalized image-relative pads | Source added |
+| Contact-pad non-overlap | Same-asset/same-path overlap is rejected; merged-square pads are exempt only with a shared merge-group ID | Collision test passes |
+| Pad following transforms | Board rendering transforms pads with the PNG component during translation, scale and rotation | Source added; visual test pending |
+| Pad snapping | Component placement/movement aligns the nearest source pad to a target pad; bus and point placement snap directly to the nearest pad when the snap toggle is enabled | Source added; visual/touch test pending |
+| Component placement | Gallery queue handoff, board component selector and HTML drag/drop receiver | Source added; cross-window browser test pending |
+| Missing-reference worker | Classifies available, recycled, history-recoverable, missing and legacy marker-only components | Simulated worker test passes |
+| Missing component UX | Warns with the component name below the board instance and removes missing instances from hit-testing | Source added; visual test pending |
+| Vector footprint editor | Editable rectangle/square width, height, origin and label coordinates stored as vector data | Source added; richer arbitrary-curve drawing remains future work |
+| Manual bus overlap | Rejects self-crossings and overlaps during Pen commit and while moving paths/nodes; merged-square shared contacts are allowed | Collision helper test passes; browser gesture tests pending |
+
+## Testing package
+
+| Capability | Current state | Verification |
+|---|---|---|
+| Manual GitHub Action | Separate `workflow_dispatch` package workflow; includes runtime files only | Workflow source added; GitHub Action run pending |
+| Artifact retention | Default 7 days; manual input configurable 1–90 days (subject to repository policy) | Workflow source added; artifact upload pending |
+
+## Explicit limitations and next QA
+
+- IndexedDB is persistent by browser request, not guaranteed permanent storage. Users must keep a portable backup.
+- Direct connected-file editing depends on browser File System Access API support and user-granted permission. Import/export is the fallback.
+- Online synchronisation requires a real server endpoint. Its POST handler must atomically replace the public-library snapshot so unpublishing, hiding and deletion are reflected online. A write endpoint must enforce access control; no login/backend is supplied here.
+- The footprint editor currently covers rectangle and square primitives, not arbitrary Bézier footprints.
+- The snap system uses nearest available contact pads; typed electrical compatibility is not implemented and the project is an artwork/layout tool, not electrical CAD.
+- No real browser/device run has been performed for this milestone. Test HTTP mode, `file://` fallback, IndexedDB upgrade, storage persistence, file permissions, external file merge, online conflict/visibility behaviour, drag-and-drop, touch controls, project save/reload and PNG export before marking runtime behaviour verified.
