@@ -302,7 +302,7 @@
       var localDirty = local.syncStatus === 'pending';
       if (localTime === remoteTime && JSON.stringify(local) === JSON.stringify(remote)) return undefined;
       if (localDirty && JSON.stringify(local) !== JSON.stringify(remote)) {
-        var conflict = { id:'conflict-' + store + '-' + remote.id, store:store, targetId:remote.id,
+        var conflict = { id:'conflict-' + store + '-' + remote.id + '-' + Date.now().toString(36) + '-' + Math.random().toString(36).slice(2,7), store:store,
           localSnapshot:clone(local), remoteSnapshot:clone(remote), createdAt:timestamp(), status:'needs-review' };
         conflicts.push(conflict); return rawPut('conflicts', conflict);
       }
@@ -310,6 +310,7 @@
       return undefined;
     }
     EXPORT_STORES.forEach(function (store) {
+      if (publicOnly && ['assets','components','contactPads','footprints','tags'].indexOf(store) < 0) return;
       (Array.isArray(source[store]) ? source[store] : []).forEach(function (remote) {
         chain = chain.then(function () {
           return Promise.all([readOne(store, remote.id), store === 'assets' ? readAll('history') : Promise.resolve([])]).then(function (groups) {
@@ -319,9 +320,11 @@
                 return entry.asset && entry.asset.id === remote.id && entry.purgedAt;
               });
               if (tombstone && (!local || (tombstone.purgedAt || '') >= (remote.updatedAt || ''))) return undefined;
-              if (publicOnly && local && (local.deleted || local.visibility !== 'public')) return undefined;
+              if (publicOnly && (remote.deleted || remote.visibility !== 'public' || (local && (local.deleted || local.visibility !== 'public')))) return undefined;
             }
+            if (publicOnly && store === 'tags' && remote.visibility !== 'public') return undefined;
             if (publicOnly && store === 'components') {
+              if (!(remote.published || remote.visibility === 'public')) return undefined;
               if (local && !(local.published || local.visibility === 'public')) return undefined;
               return readOne('assets', remote.assetId).then(function(owner){
                 if (!owner || owner.deleted || owner.visibility !== 'public') return undefined;
@@ -330,7 +333,7 @@
             }
             if (publicOnly && (store === 'contactPads' || store === 'footprints')) {
               return readOne('assets', remote.assetId).then(function (owner) {
-                if (owner && (owner.deleted || owner.visibility !== 'public')) return undefined;
+                if (!owner || owner.deleted || owner.visibility !== 'public') return undefined;
                 return mergeRecord(store, remote, local);
               });
             }
