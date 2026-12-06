@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-12-02T09:15:51.716Z
-**Status:** Section 18 pen source implementation is committed to main (5b5fb3f40adf499d9d0309158c99e0c07faea671). Required Node CLI checks and real-browser verification remain outstanding; no later phase is authorized.
+**Last updated:** 2026-12-06T05:56:00Z
+**Status:** Pen source implementation is committed to main (5b5fb3f40adf499d9d0309158c99e0c07faea671). Existing corner-helper assertions and JavaScript syntax parsing passed in an isolated runtime on 2026-12-06; literal Node CLI checks and real-browser verification remain outstanding. Section 19 is still blocked.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -14,7 +14,7 @@ Two workflows share core geometry:
 - Physical board: bounded design with configurable inner padding.
 - Seamless canvas: genuinely tileable design using toroidal wrap-around, without physical-board padding or mirrored edges.
 
-Texture Mode remains a separate general-purpose texture application. Its chromium/conduit traces are reference material only.
+The standalone Seamless Image Editor is already built as a separate web app. Its standalone engine is crossed off this repository's active implementation list; integration is deferred to a later phase. Do not rebuild it or merge its editor engine into the PCB geometry engine.
 
 ## 2. User-requested workspace
 
@@ -385,7 +385,7 @@ A file `.js/geometry/path-corners.test.js` is acceptable if it stays a plain Nod
 
 Leave `buildPattern` as the current lane generator. Leave cutter masking as a raster preview. Do not add pad popovers, universal pad toggles, gradient editors, textures, PNG component placement, or MPCB changes. Those are specified below so the following session does not invent a different behaviour.
 
-## 19. Procedural generator programme — blocked until section 18 is committed
+## 19. Procedural generator programme — blocked until section 18 is verified
 
 Study, then reimplement. Do not paste the reference files into the active app.
 
@@ -455,3 +455,11 @@ The pen source work is committed on main at 5b5fb3f40adf499d9d0309158c99e0c07fae
 The requested Node commands (node --check for the helper and editor, plus execution of .js/geometry/path-corners.test.js) were not run. A real browser session was not run. Therefore the four-click pen, corner gestures, sub-handle/chip, procedural read-only click, save/reload, console cleanliness, and narrow viewport requirements remain unverified.
 
 Do not begin section 19. Complete the missing Node and browser checks first.
+
+## 23. Verification and scope follow-up — 2026-12-06T05:56:00Z
+
+- Audited GitHub: `main` is still at `4922267085b78d2fbfeef7fd948bff9b6859cfdb`. No newer application-code commit or open PR was found. The other branch contains an archive upload only.
+- Re-parsed `.js/geometry/path-corners.js`, `.js/apps/pcb-editor.js`, and `.js/geometry/path-corners.test.js` in an isolated JavaScript runtime; all parsed. Executed the existing test assertions against the current helper using a compatible shim; they passed. Confirmed helper script precedes editor script in `app/pcb-editor.html`.
+- This is not a claim that `node --check` ran. The actual Node CLI commands remain outstanding. No real browser was available: pen gestures, sub-handle cycle, chip controls, procedural-path read-only interaction, console, 390px layout, and database save/reload remain unverified.
+- Standalone Seamless Image Editor: already exists separately; remove its standalone engine from active scope. Its integration into this app is deferred and must not be started in this phase.
+- Next: complete section 18.12 browser acceptance tests, fix observed failures, and record exact browser and URL scheme. Do not start section 19 until they pass.
