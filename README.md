@@ -6,7 +6,7 @@ A new, local-first browser-based PCB artwork and board-layout studio for two rel
 
 Sci-Fi Designer Studio is a local-first browser-based visual design studio for PCB-inspired artwork, physical substrate composition and seamless mechanical/circuit-surface texturing. It is designed primarily for artists and visual designers, with predictable geometry and clear controls that are useful to technically minded users as well.
 
-The current Procedural Bus inspector has nine interchangeable deterministic engines: Signal Lanes, Uniform Matrix, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid. The selector replaces generated bus artwork without replacing hand-drawn paths or the other design objects. A project stores its chosen engine and generator settings.
+The Procedural Bus inspector now has eight interchangeable deterministic choices: Uniform Matrix, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid. The former seeded Signal Lanes generator has been removed; Uniform Matrix remains a separate engine. Nexus Hybrid composes the seven remaining base engines. The selector replaces generated bus artwork without replacing hand-drawn paths or other design objects. New and legacy projects default to Routed Field.
 
 The new engine family is source-implemented and has passed isolated deterministic/coordinate-bound checks in physical and seamless configurations. Real browser, mobile-touch, visual-quality, project round-trip and export QA remain outstanding. Its generated paths are decorative artwork, not validated electrical routing: the app does not currently provide DRC, netlist validation, circuit simulation or manufacturing checks.
 
@@ -37,6 +37,17 @@ HTTP/hosted mode loads the selected app into the shared body mount. Strict `file
 4. [Source reconciliation](docs/SOURCE_RECONCILIATION.md) — historical source comparisons.
 5. [Documentation index](docs/README.md).
 
+
+## Component library and persistence
+
+The shared component gallery stores PNG assets, normalized contact pads, vector footprints, descriptions, tags and component definitions in IndexedDB (schema version 4). It requests persistent browser storage where supported and does not apply an automatic expiration period. Browser storage can still be cleared by a user or browser policy, so the Gallery also supports full library export/import.
+
+On supported browsers, users can create or connect a `.sfdlib.json` file in a chosen folder. Gallery edits are written back to that file and the file is checked for external edits when the app regains focus. If the File System Access API is unavailable, the portable export/import flow remains available.
+
+Personal and public libraries are separate: only explicitly published components are included in the online sync payload. Online sync is client-side and requires a compatible GET/POST JSON API endpoint; this repository does not include or provision a hosted community-library backend. See [Library sync protocol](docs/LIBRARY_SYNC_PROTOCOL.md) before configuring an endpoint.
+
+The gallery includes recoverable recycle/history views, component descriptions and tooltips, image-relative contact-pad editing, and a first vector footprint editor for rectangles/squares with dimensions and label coordinates. The PCB editor can place gallery PNGs, accept component drag-and-drop, render and transform contact pads with their artwork, align the closest source/target contact-pad pair during component placement and movement, snap bus/point placements directly to pads, and report unavailable component references using a WebWorker with a fallback. Manual bus paths are checked for self-crossing and overlap with other manual paths; intentional merged-square shared contacts are the explicit exception.
+
 ## Verification
 
-Static JavaScript syntax and source-wiring checks have been recorded as passing for the latest starter editor milestone. This is not evidence of browser correctness. HTTP loading, strict file-mode operation, IndexedDB persistence, responsive/touch interactions, project round-trip, and PNG output must be tested in a real browser before being described as verified.
+Isolated JavaScript syntax checks, the procedural-engine tests (8 choices × 3 configurations), the contact-pad/path-collision tests, and a simulated component-worker status test passed for this milestone. These are not real browser or Node CLI runs. HTTP loading, strict file-mode operation, IndexedDB migrations/persistence, connected-file permissions and auto-write, online API synchronisation, responsive touch interactions, project round-trip, drag-and-drop and PNG output still require browser/device testing.
