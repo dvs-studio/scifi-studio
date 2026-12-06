@@ -202,3 +202,8 @@ Verification in an isolated JavaScript runtime: modified JavaScript modules pars
 ## 2026-12-06T10:39:47.842Z — Pad-to-pad alignment and gallery recycle drag control
 
 Component placement and movement now use a source-pad-to-target-pad alignment helper instead of aligning the component centre to the target pin. The general snap toggle still applies grid fallback; bus/point placement snaps directly to target pins. Added collision tests for genuine merged-square joins versus same-ray overlapping segments. Recycled Gallery cards are no longer draggable onto the board.
+
+
+## 2026-12-06 — Final online synchronisation hardening
+
+A branch-level smoke test exposed and fixed a `publicBundle` scoping issue in the post-POST acknowledgement stage. A further simulated remote payload verified that public assets/components and linked pads are imported, while private assets, private projects, private components and orphaned public-component records are rejected. Local post-edit GET/POST sync passed with a browser-like `window.setTimeout` harness; the earlier no-fetch result came from a Node timer binding mismatch in the isolated mock, not from the browser implementation.
