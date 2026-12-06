@@ -324,7 +324,7 @@
             if (publicOnly && store === 'components') {
               if (local && !(local.published || local.visibility === 'public')) return undefined;
               return readOne('assets', remote.assetId).then(function(owner){
-                if (owner && (owner.deleted || owner.visibility !== 'public')) return undefined;
+                if (!owner || owner.deleted || owner.visibility !== 'public') return undefined;
                 return mergeRecord(store, remote, local);
               });
             }
@@ -377,36 +377,50 @@
     }).then(function (remote) {
       return mergeRemoteData(remote, { publicOnly:true }).then(function (mergeResult) {
         return exportPublic().then(function (publicBundle) {
-          return global.fetch(url, { method:'POST', headers:{ 'Content-Type':'application/json', 'Accept':'application/json' }, body:JSON.stringify(publicBundle) });
-        }).then(function (response) {
-          if (!response.ok) throw new Error('Online library write failed (' + response.status + ').');
-          return response.json().catch(function () { return {}; });
-        }).then(function (result) {
-          var publicIds = Object.create(null), componentIds = Object.create(null), tagIds = Object.create(null);
-          publicBundle.stores.assets.forEach(function (item) { publicIds[item.id] = true; });
-          publicBundle.stores.components.forEach(function (item) { componentIds[item.id] = true; });
-          publicBundle.stores.tags.forEach(function (item) { tagIds[item.id] = true; });
-          return Promise.all(['assets','components','contactPads','footprints','tags'].map(function (store) {
-            return readAll(store).then(function (items) {
-              return Promise.all(items.filter(function (item) { return item.syncStatus !== (store === 'assets' ? (publicIds[item.id] ? 'synced' : 'local-only') : store === 'components' ? (componentIds[item.id] ? 'synced' : 'local-only') : store === 'contactPads' || store === 'footprints' ? (publicIds[item.assetId] ? 'synced' : 'local-only') : tagIds[item.id] ? 'synced' : 'local-only'); }).map(function (item) {
-                var published = store === 'assets' ? !!publicIds[item.id] :
-                  store === 'components' ? !!componentIds[item.id] :
-                  store === 'contactPads' || store === 'footprints' ? !!publicIds[item.assetId] : !!tagIds[item.id];
-                item.syncStatus = published ? 'synced' : 'local-only';
-                item.syncedAt = timestamp();
-                return rawPut(store, item);
-              }));
+          return global.fetch(url, {
+            method:'POST',
+            headers:{ 'Content-Type':'application/json', 'Accept':'application/json' },
+            body:JSON.stringify(publicBundle)
+          }).then(function (response) {
+            if (!response.ok) throw new Error('Online library write failed (' + response.status + ').');
+            return response.json().catch(function () { return {}; });
+          }).then(function (result) {
+            var publicIds = Object.create(null), componentIds = Object.create(null), tagIds = Object.create(null);
+            publicBundle.stores.assets.forEach(function (item) { publicIds[item.id] = true; });
+            publicBundle.stores.components.forEach(function (item) { componentIds[item.id] = true; });
+            publicBundle.stores.tags.forEach(function (item) { tagIds[item.id] = true; });
+            return Promise.all(['assets','components','contactPads','footprints','tags'].map(function (store) {
+              return readAll(store).then(function (items) {
+                return Promise.all(items.filter(function (item) {
+                  var published = store === 'assets' ? !!publicIds[item.id] :
+                    store === 'components' ? !!componentIds[item.id] :
+                    store === 'contactPads' || store === 'footprints' ? !!publicIds[item.assetId] :
+                    !!tagIds[item.id];
+                  return item.syncStatus !== (published ? 'synced' : 'local-only');
+                }).map(function (item) {
+                  var published = store === 'assets' ? !!publicIds[item.id] :
+                    store === 'components' ? !!componentIds[item.id] :
+                    store === 'contactPads' || store === 'footprints' ? !!publicIds[item.assetId] :
+                    !!tagIds[item.id];
+                  item.syncStatus = published ? 'synced' : 'local-only';
+                  item.syncedAt = timestamp();
+                  return rawPut(store, item);
+                }));
+              });
+            })).then(function () {
+              return readAll('syncQueue').then(function (items) {
+                return Promise.all(items.map(function (item) {
+                  if (['assets','components','contactPads','footprints','tags'].indexOf(item.entityType) >= 0) {
+                    item.status = 'synced'; item.syncedAt = timestamp();
+                  }
+                  return rawPut('syncQueue', item);
+                }));
+              });
+            }).then(function () {
+              scheduleFileWrite();
+              return { merge:mergeResult, response:result, publishedAssets:publicBundle.stores.assets.length };
             });
-          })).then(function () {
-            return readAll('syncQueue').then(function (items) {
-              return Promise.all(items.map(function (item) {
-                if (['assets','components','contactPads','footprints','tags'].indexOf(item.entityType) >= 0) {
-                  item.status = 'synced'; item.syncedAt = timestamp();
-                }
-                return rawPut('syncQueue', item);
-              }));
-            });
-          }).then(function () { scheduleFileWrite(); return { merge:mergeResult, response:result, publishedAssets:publicBundle.stores.assets.length }; });
+          });
         });
       });
     });
