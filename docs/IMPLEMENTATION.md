@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-12-06T07:12:34.537Z
+**Last updated: 2026-12-06T10:39:47.842Z
 **Status:** Pen source milestone remains browser-unverified. The newly authorized procedural generator family and selector are implemented in source with nine deterministic engines; isolated runtime checks passed across physical, seamless and compact-board configurations. Node CLI and real-browser QA remain outstanding. The generator is visual artwork, not electrical validation.
 **Repository:** dvs-studio/scifi-studio
 
@@ -256,13 +256,13 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 ### Present in active source after the 2026-12-06 procedural engine implementation
 
 - Existing straight-line Pen and the Bevel / Curve / Inverted corner presets remain in the editor. Its browser QA is still incomplete.
-- New pure module \`.js/geometry/procedural-engines.js\` exposes nine named engines through \`StudioProceduralEngines\`.
-- Engine choices: Signal Lanes, Uniform Matrix, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid.
-- The first generator is retained as a baseline. The recovered grid, walk and texture-mode angled-trace concepts are represented as separate engines; no legacy page/UI/controller has been copied.
+- New pure module \`.js/geometry/procedural-engines.js\` exposes eight selector choices (seven base engines plus Nexus Hybrid) through \`StudioProceduralEngines\`.
+- Engine choices: Uniform Matrix, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid. Signal Lanes was removed on 2026-12-06.
+- Uniform Matrix is retained as its own regular horizontal/vertical field engine. The recovered grid, walk and texture-mode angled-trace concepts are represented as separate engines; no legacy page/UI/controller has been copied.
 - Three clean-room algorithm families are included: Poisson-disk minimum-distance sampling, randomized Prim spanning-tree corridors and Wave Function Collapse directional-port constraints.
 - The Procedural Bus inspector renders an exclusive engine selector and engine summary, route count, deterministic seed, spacing, branch influence, companion traces, irregularity, regenerate and clear controls.
 - Switching engines immediately replaces only \`kind:'procedural'\` paths. Hand-drawn Pen paths and the separate object collections (cutters, stamps, components, connectors, labels, etc.) are not deleted by the engine switch.
-- New project snapshots use version 3 and store the selected engine ID and the procedural settings. Older snapshots default to Signal Lanes.
+- New project snapshots use version 4 and store the selected engine ID and the procedural settings. Legacy snapshots with unknown or removed engine IDs fall back to Routed Field.
 - The output is stored as normalized path points in the existing procedural collection and remains read-only in the current vertex editor.
 
 ### Present in the repo as agent guidance
@@ -406,7 +406,6 @@ The user expressly authorized this work on 2026-12-06, superseding the earlier i
 
 | Selector name | Source / algorithm family | Purpose |
 |---|---|---|
-| Signal Lanes | Current active baseline | Predictable horizontal lane composition with controlled seeded variation |
 | Uniform Matrix | Recovered uniformField concept | Even horizontal and vertical field lanes with deterministic lane selection |
 | Routed Field | Recovered \`routedField\` concepts from the archived shared line engine | Occupancy-aware 8-direction channels, diagonal orientation and branching |
 | Toroidal Drift | Recovered seeded random walk and wrap split | Looser continuous route composition and seamless edge continuation |
@@ -414,7 +413,7 @@ The user expressly authorized this work on 2026-12-06, superseding the earlier i
 | Blue-Noise Mesh | Clean-room Poisson-disk sampling | Evenly distributed route seed points and restrained nearest-neighbour links |
 | Prim Maze Circuit | Clean-room randomized Prim spanning tree | Corridor-like, branching circuit networks |
 | Entropy Quilt | Clean-room Wave Function Collapse | Directional tile-port patterns with adjacency propagation |
-| Nexus Hybrid | New composition of all eight base engines | Independent seeded contributions, proximity filtering and a separate artistic result |
+| Nexus Hybrid | New composition of all seven remaining base engines | Independent seeded contributions, proximity filtering and a separate artistic result |
 
 ### Implementation
 
@@ -423,7 +422,7 @@ The user expressly authorized this work on 2026-12-06, superseding the earlier i
 - \`app/pcb-editor.html\` loads the module before the editor.
 - The inspector's engine dropdown is exclusive. Switching regenerates and replaces the current generated path records, preserving handdrawn paths and the non-path object collections.
 - Controls: number of paths/routes, seed, spacing, branch influence, companion traces and irregularity.
-- Snapshot version 3 stores the selected engine and settings; legacy projects without those fields use Signal Lanes defaults.
+- Snapshot version 4 stores the selected engine and settings; legacy projects without a known engine use Routed Field.
 - All results remain normalized path points. Physical mode applies separate X and Y padding ratios derived from board dimensions; seamless mode ignores physical padding and uses wrap-aware path splitting rather than mirror wrapping.
 - No original legacy UI/controller files have been copied. Texture Mode contributes only the geometry idea of its angled trace walk; the separate texture editor is not rebuilt or merged.
 
@@ -434,9 +433,9 @@ See \`docs/THIRD_PARTY_SOURCES.md\`. The external algorithm implementations are 
 ### Tests actually run
 
 - Evaluated the engine module in an isolated JavaScript runtime.
-- Ran 27 engine/configuration combinations (9 engines × 3 configurations): standard physical, standard seamless and compact physical board with minimum count / high padding.
+- Ran 24 engine/configuration combinations (8 selector choices × 3 configurations): standard physical, standard seamless and compact physical board with minimum count / high padding.
 - Every combination returned a non-empty result; repeated calls with the same configuration matched; all coordinates were finite and within 0..1.
-- The Nexus Hybrid result advertised contributions from all seven base engines.
+- The Nexus Hybrid result advertised contributions from all seven remaining base engines.
 - Parsed the editor source in the isolated JavaScript parser.
 - These checks are not a Node CLI test run or a browser test.
 
@@ -476,18 +475,20 @@ function resolveProcedural(paths, cutters, padOverrides, padsEnabled) {
 
 The current `destination-out` mask can stay only as a temporary preview behind this resolved result. Remove it once the resolved runs match the mask closely enough that drawing both would double-paint. Do not call the mask a completed boolean.
 
-## 21. Remaining product, in the order to programme it
+## 21. Remaining product work after the component-library source milestone
 
-Do not start these while 18–20 are open.
+The gallery/component foundation below is now present in source. Verify it in browsers before expanding it.
 
-1. **Line stamps.** Editable shape, position, rotation, size. Export unions a stamp onto the bus it is tied to. Until the tie exists, do not claim the stamp is part of the copper.
-2. **Gallery PNGs as components.** The shared database already has an asset API; the editor and the gallery must use that one instance. Pad definitions are normalized to the image, named, and transformed with the component. They are not section 20 pads.
-3. **Connector items.** Physical pad record and logical terminal record may share coordinates. Two fields, not one enum pretending to be both.
-4. **Footprints.** Rebuild the derived outline when pad definitions change. Keep a separate user-edit overlay.
-5. **Scatter.** Independent seed per item. One item's regenerate must not reseed another.
-6. **Appearance.** Gradient stops, stop positions, angle, and shift for bus copper only, with an export disable. Emboss pass and glow pass are separate. Two tiling images: board, and bus. The PNG must show whichever of those is enabled.
-7. **MPCB.** Diff historical manifests under `backup/` before renaming the current snapshot. Preserve unknown keys.
-8. **Blender JSON and the AI handoff package.** Run resolution once at export, using `resolveProcedural` and the pen expander, not on pointer move.
+1. **Connector semantics.** Separate physical contact-pad properties from logical terminal/net labels; add any compatibility filters only after the user-facing data model is defined.
+2. **Footprint editor expansion.** The initial vector editor stores rectangle/square primitives, dimensions, origin and labels. Extend to arbitrary vector primitives/curves and derived outlines only after the first editor passes QA.
+3. **Touch/vector completion.** Complete the previously approved pan/zoom state separation, adjustable Bézier handles, Chamfered Pen, node/edge/range selection and accessible Undo/Redo.
+4. **Breadboard PCB layer.** Reuse the shared vector interaction engine while preserving independent layer semantics.
+5. **Line stamps and scatter.** Finish editable shape placement, path ties, deterministic per-item seeds and export behaviour.
+6. **Appearance.** Gradient stops, angle, shift and export disable for bus copper only; keep emboss and glow separate, and board/bus textures independent.
+7. **Manual Boolean layer.** Keep it distinct from procedural bus cutters and implement actual editable vector geometry.
+8. **MPCB, Blender JSON and AI handoff.** Diff historical manifests before renaming snapshots; preserve unknown keys; resolve path geometry only at export.
+
+The separate Seamless Image Editor and Blender-created animated path curves remain deferred. The visual PCB generator is not electrical CAD and must not be described as netlist-validated, DRC-clean or manufacturing-ready.
 
 ## 22. Verification record for the pen implementation — 2026-12-02
 
@@ -518,3 +519,15 @@ The detailed requirements are recorded in Section 25 of the authoritative handov
 7. Board surface is the substrate that houses components and artwork; it receives no procedural bus contours. Infinite/seamless mode also serves mechanical layout and texturing.
 8. Keep bus-layer cutters separate from the dedicated Manual Boolean layer. Current cutters are a raster preview only; true geometry Boolean remains to be implemented.
 9. Defer the custom animated line curve constructed in Blender. Finish the current core editor, procedural engine and vector/Boolean workflows first.
+
+
+## 25. Component library and testing-package implementation source — 2026-12-06
+
+The implementation details, storage contract and explicit server limitations are recorded in [Library Sync Protocol](LIBRARY_SYNC_PROTOCOL.md). Source-level additions are in place for IndexedDB v4, a connected user-selected `.sfdlib.json` file, public-only online snapshots, revision/conflict handling, recycle/history recovery, normalized contact pads, initial rectangle/square vector footprints, tooltips, board placement/drag-drop, pad snapping, collision checks and missing-component WebWorker reporting. `Package Testing Build` is a separate manual workflow with a seven-day default artifact retention input.
+
+The source was syntax-checked in an isolated JavaScript runtime. The eight-choice procedural suite, component collision suite and simulated worker state check passed in that runtime. Browser/device QA, Node CLI commands, GitHub Actions artifact execution and a real secured online API are not verified. See `docs/FEATURE_STATUS.md` for the detailed state matrix.
+
+
+### 25.2 Contact-to-contact alignment follow-up — 2026-12-06T10:39:47.842Z
+
+Component placement and component dragging now align the nearest source contact pad to a target component contact pad, with a grid-snapped centre as the fallback when no pad pair is near enough. Bus and other point placements continue to snap directly to the target contact. The shared collision helper now only permits a merged-square path join when both segments meet at the same pad and do not continue collinearly along the same ray.
