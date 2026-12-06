@@ -6,7 +6,6 @@
   'use strict';
 
   var ENGINE_LIST = [
-    { id: 'signal-lanes', name: 'Signal Lanes', group: 'Original', description: 'The current seeded lane-and-jitter generator, retained as a baseline.' },
     { id: 'uniform-matrix', name: 'Uniform Matrix', group: 'Recovered', description: 'Recovered regular horizontal and vertical field generator with deterministic lane selection.' },
     { id: 'routed-field', name: 'Routed Field', group: 'Recovered', description: 'Grid-routed 8-direction channels with occupancy, explicit branches and wrap splitting.' },
     { id: 'toroidal-drift', name: 'Toroidal Drift', group: 'Recovered', description: 'Seeded random-walk traces with explicit edge continuation and branch opportunities.' },
@@ -14,7 +13,7 @@
     { id: 'blue-noise', name: 'Blue-Noise Mesh', group: 'Research', description: 'Poisson-disk point spacing followed by a restrained nearest-neighbour route network.' },
     { id: 'prim-maze', name: 'Prim Maze Circuit', group: 'Research', description: 'Randomized Prim spanning-tree corridors traced as a connected circuit-like network.' },
     { id: 'entropy-quilt', name: 'Entropy Quilt', group: 'Research', description: 'Wave Function Collapse with matching directional ports between neighbouring cells.' },
-    { id: 'nexus-hybrid', name: 'Nexus Hybrid', group: 'Hybrid', description: 'A controlled composition of all seven base generators, filtered to reduce visual crowding.' }
+    { id: 'nexus-hybrid', name: 'Nexus Hybrid', group: 'Hybrid', description: 'A controlled composition of all seven remaining base generators, filtered to reduce visual crowding.' }
   ];
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -132,23 +131,6 @@
       var dx = after.x - before.x, dy = after.y - before.y, len = Math.hypot(dx, dy) || 1;
       return { x: p.x - dy / len * amount, y: p.y + dx / len * amount };
     });
-  }
-
-  function signalLanes(cfg) {
-    var random = rng(cfg.seed), out = [], padX = cfg.paddingRatioX, padY = cfg.paddingRatioY;
-    var top = padY, bottom = 1 - padY, left = padX, right = 1 - padX;
-    for (var i = 0; i < cfg.count; i++) {
-      var y = top + (i + 1) / (cfg.count + 1) * (bottom - top);
-      var amp = (bottom - top) / (cfg.count + 1) * (0.12 + cfg.irregularity / 250);
-      var pts = [{ x: left, y: y }];
-      var steps = 4 + Math.floor(random() * 4);
-      for (var j = 1; j < steps; j++) {
-        pts.push({ x: left + (right - left) * j / steps, y: clamp(y + (random() - 0.5) * amp, top, bottom) });
-      }
-      pts.push({ x: right, y: y });
-      out = out.concat(makePath(pts, cfg, 'Signal Lane ' + (i + 1), 'signal-lanes'));
-    }
-    return out;
   }
 
   function uniformMatrix(cfg) {
@@ -421,7 +403,7 @@
       domains[pick] = [value]; collapsed++;
       if (!propagate(pick)) { failed = true; break; }
     }
-    if (failed || domains.some(function (d) { return !d.length; })) return signalLanes(cfg);
+    if (failed || domains.some(function (d) { return !d.length; })) return routedField(cfg);
     var out = [], seen = Object.create(null);
     for (var y2 = 0; y2 < rows; y2++) for (var x2 = 0; x2 < cols; x2++) {
       var at = cell(x2, y2), mask = domains[at][0], a = { x: cfg.paddingRatioX + ((x2 + 0.5) / cols) * (1 - 2 * cfg.paddingRatioX), y: cfg.paddingRatioY + ((y2 + 0.5) / rows) * (1 - 2 * cfg.paddingRatioY) };
@@ -450,7 +432,7 @@
     return best;
   }
   function nexusHybrid(cfg) {
-    var ids = ['signal-lanes','uniform-matrix','routed-field','toroidal-drift','chrome-conduit','blue-noise','prim-maze','entropy-quilt'];
+    var ids = ['uniform-matrix','routed-field','toroidal-drift','chrome-conduit','blue-noise','prim-maze','entropy-quilt'];
     var all = [], contributors = [];
     ids.forEach(function (id, index) {
       var sub = Object.assign({}, cfg, { count: Math.max(2, Math.ceil(cfg.count / 3)), seed: (cfg.seed + (index + 1) * 7919) >>> 0, companions: Math.min(1, cfg.companions) });
@@ -479,7 +461,6 @@
   }
 
   function generateBase(id, cfg) {
-    if (id === 'signal-lanes') return signalLanes(cfg);
     if (id === 'uniform-matrix') return uniformMatrix(cfg);
     if (id === 'routed-field') return routedField(cfg);
     if (id === 'toroidal-drift') return walkEngine(cfg, 'toroidal-drift');
@@ -487,16 +468,16 @@
     if (id === 'blue-noise') return blueNoise(cfg);
     if (id === 'prim-maze') return primMaze(cfg);
     if (id === 'entropy-quilt') return entropyQuilt(cfg);
-    return signalLanes(cfg);
+    return routedField(cfg);
   }
   function generate(engineId, input) {
-    var cfg = normalizeConfig(input), id = ENGINE_LIST.some(function (e) { return e.id === engineId; }) ? engineId : 'signal-lanes';
+    var cfg = normalizeConfig(input), id = ENGINE_LIST.some(function (e) { return e.id === engineId; }) ? engineId : 'routed-field';
     var paths = id === 'nexus-hybrid' ? nexusHybrid(cfg) : generateBase(id, cfg);
     return { engineId: id, engineName: ENGINE_LIST.filter(function (e) { return e.id === id; })[0].name, seed: cfg.seed, paths: paths, contributors: paths.contributors || [id] };
   }
   function describe(id) {
     for (var i = 0; i < ENGINE_LIST.length; i++) if (ENGINE_LIST[i].id === id) return ENGINE_LIST[i];
-    return ENGINE_LIST[0];
+    return ENGINE_LIST.filter(function (e) { return e.id === 'routed-field'; })[0];
   }
   root.StudioProceduralEngines = { list: function () { return ENGINE_LIST.slice(); }, describe: describe, generate: generate };
 })(typeof globalThis !== 'undefined' ? globalThis : this);
