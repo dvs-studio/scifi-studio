@@ -24,10 +24,26 @@ cases.forEach((config) => {
       path.points.forEach((point) => {
         assert(Number.isFinite(point.x) && Number.isFinite(point.y), engine.id + ' coordinates must be finite');
         assert(point.x >= 0 && point.x <= 1 && point.y >= 0 && point.y <= 1, engine.id + ' coordinates must be normalized');
+        if (config.mode === 'physical') {
+          const padX = Math.min(config.padding / config.width, 0.45);
+          const padY = Math.min(config.padding / config.height, 0.45);
+          assert(point.x >= padX - 1e-8 && point.x <= 1 - padX + 1e-8, engine.id + ' must respect horizontal board padding');
+          assert(point.y >= padY - 1e-8 && point.y <= 1 - padY + 1e-8, engine.id + ' must respect vertical board padding');
+        }
         assert.strictEqual(point.corner, 'bevel', 'procedural degree-two vertices use the shared bevel default');
       });
     });
   });
+});
+
+const seamlessWithPadding = cases[1];
+const seamlessWithoutPadding = Object.assign({}, seamlessWithPadding, { padding: 0 });
+engines.forEach((engine) => {
+  assert.deepStrictEqual(
+    api.generate(engine.id, seamlessWithPadding),
+    api.generate(engine.id, seamlessWithoutPadding),
+    engine.id + ' must ignore physical padding in seamless mode'
+  );
 });
 
 const hybrid = api.generate('nexus-hybrid', cases[0]);

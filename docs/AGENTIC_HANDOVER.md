@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated:** 2026-12-06T07:09:31.780Z
+**Last updated:** 2026-12-06T07:11:38.161Z
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
@@ -567,7 +567,7 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 ### 19.4 Geometry and product boundary
 
 - Identical engine ID, seed, settings and board mode must produce identical output.
-- Physical-board mode respects the board's inner padding and bounded canvas.
+- Physical-board mode respects independent horizontal and vertical inner-padding ratios derived from board width and height, and the bounded canvas.
 - Seamless mode uses wrap-aware path splitting and no physical-board padding; it must not mirror the artwork.
 - The nine generators are alternative visual-art engines. They are not electrical-routing solvers.
 - Nexus Hybrid is its own generator choice, not a separate layer stacked on top of eight live base generators.

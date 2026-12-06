@@ -38,10 +38,10 @@
     return out;
   }
   function cleanPoints(points, cfg) {
-    var out = [], min = cfg.mode === 'physical' ? cfg.paddingRatio : 0;
-    var max = 1 - min;
+    var out = [], minX = cfg.mode === 'physical' ? cfg.paddingRatioX : 0, minY = cfg.mode === 'physical' ? cfg.paddingRatioY : 0;
+    var maxX = 1 - minX, maxY = 1 - minY;
     (points || []).forEach(function (p) {
-      var q = { x: clamp(Number(p.x) || 0, min, max), y: clamp(Number(p.y) || 0, min, max), corner: 'bevel' };
+      var q = { x: clamp(Number(p.x) || 0, minX, maxX), y: clamp(Number(p.y) || 0, minY, maxY), corner: 'bevel' };
       var last = out[out.length - 1];
       if (!last || Math.hypot(q.x - last.x, q.y - last.y) > 0.002) out.push(q);
     });
@@ -89,9 +89,9 @@
   }
   function wrapOrBound(points, cfg) {
     if (cfg.mode === 'seamless') return splitWrap(points);
-    var inset = cfg.paddingRatio;
+    var insetX = cfg.paddingRatioX, insetY = cfg.paddingRatioY;
     return [points.map(function (p) {
-      return { x: clamp(p.x, inset, 1 - inset), y: clamp(p.y, inset, 1 - inset) };
+      return { x: clamp(p.x, insetX, 1 - insetX), y: clamp(p.y, insetY, 1 - insetY) };
     })];
   }
   function makePath(points, cfg, name, engineId) {
@@ -108,10 +108,11 @@
     var count = clamp(Math.round(Number(c.count) || 12), 1, 80);
     var width = Math.max(1, Number(c.width) || 160), height = Math.max(1, Number(c.height) || 100);
     var padding = Math.max(0, Number(c.padding) || 0);
-    var paddingRatio = mode === 'physical' ? clamp(Math.max(padding / width, padding / height), 0, 0.22) : 0;
+    var paddingRatioX = mode === 'physical' ? clamp(padding / width, 0, 0.45) : 0;
+    var paddingRatioY = mode === 'physical' ? clamp(padding / height, 0, 0.45) : 0;
     return {
       mode: mode, count: count, seed: (Number(c.seed) >>> 0) || 1, width: width, height: height,
-      padding: padding, paddingRatio: paddingRatio,
+      padding: padding, paddingRatioX: paddingRatioX, paddingRatioY: paddingRatioY,
       spacing: clamp(Number(c.spacing) || 0.085, 0.025, 0.22),
       branching: clamp(Number(c.branching) || 35, 0, 100),
       companions: clamp(Math.round(Number(c.companions) || 0), 0, 3),
@@ -134,8 +135,8 @@
   }
 
   function signalLanes(cfg) {
-    var random = rng(cfg.seed), out = [], pad = cfg.paddingRatio, top = pad, bottom = 1 - pad;
-    var left = pad, right = 1 - pad;
+    var random = rng(cfg.seed), out = [], padX = cfg.paddingRatioX, padY = cfg.paddingRatioY;
+    var top = padY, bottom = 1 - padY, left = padX, right = 1 - padX;
     for (var i = 0; i < cfg.count; i++) {
       var y = top + (i + 1) / (cfg.count + 1) * (bottom - top);
       var amp = (bottom - top) / (cfg.count + 1) * (0.12 + cfg.irregularity / 250);
@@ -151,23 +152,20 @@
   }
 
   function uniformMatrix(cfg) {
-    var random = rng(cfg.seed), out = [], pad = cfg.paddingRatio;
-    var left = cfg.mode === 'physical' ? pad : 0, right = 1 - left;
-    var top = cfg.mode === 'physical' ? pad : 0, bottom = 1 - top;
+    var random = rng(cfg.seed), out = [], padX = cfg.paddingRatioX, padY = cfg.paddingRatioY;
+    var left = cfg.mode === 'physical' ? padX : 0, right = 1 - left;
+    var top = cfg.mode === 'physical' ? padY : 0, bottom = 1 - top;
     var laneCount = clamp(Math.ceil(Math.sqrt(cfg.count * 1.8)), 3, 12);
-    var horizontal = [], vertical = [];
     for (var row = 0; row < laneCount; row++) {
       if (random() < 0.16 && row !== 0 && row !== laneCount - 1) continue;
       var y = top + (row + 1) / (laneCount + 1) * (bottom - top);
       var pts = [{ x: left, y: y }, { x: right, y: y }];
-      horizontal.push(pts);
       out = out.concat(makePath(pts, cfg, 'Uniform Matrix Row ' + (row + 1), 'uniform-matrix'));
     }
     for (var col = 0; col < laneCount; col++) {
       if (random() < 0.16 && col !== 0 && col !== laneCount - 1) continue;
       var x = left + (col + 1) / (laneCount + 1) * (right - left);
       var vpts = [{ x: x, y: top }, { x: x, y: bottom }];
-      vertical.push(vpts);
       out = out.concat(makePath(vpts, cfg, 'Uniform Matrix Column ' + (col + 1), 'uniform-matrix'));
     }
     return out;
@@ -218,7 +216,7 @@
       if (branch.length > 1) tracks.push(branch);
     }
     tracks.forEach(function (track, index) {
-      var pts = track.map(function (p) { return { x: (p.x + 0.5) / n, y: (p.y + 0.5) / n }; });
+      var pts = track.map(function (p) { return { x: cfg.paddingRatioX + ((p.x + 0.5) / n) * (1 - 2 * cfg.paddingRatioX), y: cfg.paddingRatioY + ((p.y + 0.5) / n) * (1 - 2 * cfg.paddingRatioY) }; });
       out = out.concat(makePath(pts, cfg, 'Routed Field ' + (index + 1), 'routed-field'));
     });
     return out;
@@ -226,9 +224,10 @@
 
   function walkEngine(cfg, kind) {
     var random = rng(cfg.seed), out = [], spacing = cfg.spacing * 0.82;
-    var inset = cfg.mode === 'physical' ? cfg.paddingRatio + 0.02 : 0.08, span = Math.max(0.02, 1 - inset * 2);
+    var insetX = cfg.mode === 'physical' ? cfg.paddingRatioX + 0.02 : 0.08, insetY = cfg.mode === 'physical' ? cfg.paddingRatioY + 0.02 : 0.08;
+    var spanX = Math.max(0.02, 1 - insetX * 2), spanY = Math.max(0.02, 1 - insetY * 2);
     for (var i = 0; i < cfg.count; i++) {
-      var x = inset + random() * span, y = inset + random() * span, pts = [{ x: x, y: y }];
+      var x = insetX + random() * spanX, y = insetY + random() * spanY, pts = [{ x: x, y: y }];
       var angle = Math.floor(random() * 8) * Math.PI / 4;
       var steps = 4 + Math.floor(random() * (4 + cfg.irregularity / 6));
       for (var j = 0; j < steps; j++) {
@@ -244,8 +243,8 @@
         var step = spacing * (0.55 + random() * 0.5);
         var nx = x + Math.cos(angle) * step, ny = y + Math.sin(angle) * step;
         if (cfg.mode === 'physical') {
-          var edge = cfg.paddingRatio + 0.012;
-          if (nx < edge || nx > 1 - edge || ny < edge || ny > 1 - edge) {
+          var edgeX = cfg.paddingRatioX + 0.012, edgeY = cfg.paddingRatioY + 0.012;
+          if (nx < edgeX || nx > 1 - edgeX || ny < edgeY || ny > 1 - edgeY) {
             angle += Math.PI * (0.5 + random() * 0.5);
             continue;
           }
@@ -269,8 +268,8 @@
     var radius = clamp(cfg.spacing * 0.76, 0.04, 0.15), points = [], active = [];
     function valid(p) {
       if (cfg.mode === 'physical') {
-        var m = cfg.paddingRatio;
-        if (p.x < m || p.x > 1 - m || p.y < m || p.y > 1 - m) return false;
+        var minX = cfg.paddingRatioX, minY = cfg.paddingRatioY;
+        if (p.x < minX || p.x > 1 - minX || p.y < minY || p.y > 1 - minY) return false;
       }
       for (var i = 0; i < points.length; i++) {
         var q = points[i], dx = Math.abs(q.x - p.x), dy = Math.abs(q.y - p.y);
@@ -279,9 +278,9 @@
       }
       return true;
     }
-    var inset = cfg.mode === 'physical' ? cfg.paddingRatio : 0.05;
-    var span = Math.max(0.01, 1 - inset * 2);
-    var first = { x: inset + span * (0.15 + random() * 0.7), y: inset + span * (0.15 + random() * 0.7) };
+    var insetX = cfg.mode === 'physical' ? cfg.paddingRatioX : 0.05, insetY = cfg.mode === 'physical' ? cfg.paddingRatioY : 0.05;
+    var spanX = Math.max(0.01, 1 - insetX * 2), spanY = Math.max(0.01, 1 - insetY * 2);
+    var first = { x: insetX + spanX * (0.15 + random() * 0.7), y: insetY + spanY * (0.15 + random() * 0.7) };
     points.push(first); active.push(first);
     while (active.length && points.length < target) {
       var ai = Math.floor(random() * active.length), origin = active[ai], found = false;
@@ -323,7 +322,7 @@
     var random = rng(cfg.seed), out = [], cols = clamp(Math.round(6 + cfg.count * 0.65), 8, 24), rows = clamp(Math.round(cols * cfg.height / cfg.width), 5, 16);
     var total = cols * rows, visited = Object.create(null), edges = [], adj = Object.create(null), frontier = [];
     function id(x, y) { return mod(y, rows) * cols + mod(x, cols); }
-    function coord(v) { return { x: ((v % cols) + 0.5) / cols, y: (Math.floor(v / cols) + 0.5) / rows }; }
+    function coord(v) { return { x: cfg.paddingRatioX + (((v % cols) + 0.5) / cols) * (1 - 2 * cfg.paddingRatioX), y: cfg.paddingRatioY + ((Math.floor(v / cols) + 0.5) / rows) * (1 - 2 * cfg.paddingRatioY) }; }
     function addFrontier(v) {
       var x = v % cols, y = Math.floor(v / cols), dirs = [[1,0],[-1,0],[0,1],[0,-1]];
       dirs.forEach(function (d) {
@@ -343,7 +342,7 @@
     for (var i = 0; i < total; i++) adj[i] = [];
     edges.forEach(function (e, k) { adj[e.a].push({ edge: k, sign: 1 }); adj[e.b].push({ edge: k, sign: -1 }); });
     var used = Object.create(null);
-    function edgeDelta(e, sign) { return { x: sign * e.dx / cols, y: sign * e.dy / rows }; }
+    function edgeDelta(e, sign) { return { x: sign * e.dx * (1 - 2 * cfg.paddingRatioX) / cols, y: sign * e.dy * (1 - 2 * cfg.paddingRatioY) / rows }; }
     function trace(startNode, firstIncidence) {
       var pts = [coord(startNode)], node = startNode, inc = firstIncidence, guard = 0;
       while (inc && !used[inc.edge] && guard++ < total * 2) {
@@ -425,7 +424,7 @@
     if (failed || domains.some(function (d) { return !d.length; })) return signalLanes(cfg);
     var out = [], seen = Object.create(null);
     for (var y2 = 0; y2 < rows; y2++) for (var x2 = 0; x2 < cols; x2++) {
-      var at = cell(x2, y2), mask = domains[at][0], a = { x: (x2 + 0.5) / cols, y: (y2 + 0.5) / rows };
+      var at = cell(x2, y2), mask = domains[at][0], a = { x: cfg.paddingRatioX + ((x2 + 0.5) / cols) * (1 - 2 * cfg.paddingRatioX), y: cfg.paddingRatioY + ((y2 + 0.5) / rows) * (1 - 2 * cfg.paddingRatioY) };
       [{ bit:2, dx:1, dy:0 },{ bit:4, dx:0, dy:1 }].forEach(function (d) {
         if (!(mask & d.bit)) return;
         var nx = x2 + d.dx, ny = y2 + d.dy;
@@ -433,7 +432,7 @@
         var key = at + ':' + d.bit;
         if (seen[key]) return;
         seen[key] = true;
-        var b = { x: a.x + d.dx / cols, y: a.y + d.dy / rows };
+        var b = { x: a.x + d.dx * (1 - 2 * cfg.paddingRatioX) / cols, y: a.y + d.dy * (1 - 2 * cfg.paddingRatioY) / rows };
         out = out.concat(makePath([a, b], cfg, 'Entropy Tile Link ' + (out.length + 1), 'entropy-quilt'));
       });
     }

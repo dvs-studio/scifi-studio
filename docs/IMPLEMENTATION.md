@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-12-06T07:09:31.780Z
+**Last updated:** 2026-12-06T07:11:38.161Z
 **Status:** Pen source milestone remains browser-unverified. The newly authorized procedural generator family and selector are implemented in source with nine deterministic engines; isolated runtime checks passed across physical, seamless and compact-board configurations. Node CLI and real-browser QA remain outstanding. The generator is visual artwork, not electrical validation.
 **Repository:** dvs-studio/scifi-studio
 
@@ -424,7 +424,7 @@ The user expressly authorized this work on 2026-12-06, superseding the earlier i
 - The inspector's engine dropdown is exclusive. Switching regenerates and replaces the current generated path records, preserving handdrawn paths and the non-path object collections.
 - Controls: number of paths/routes, seed, spacing, branch influence, companion traces and irregularity.
 - Snapshot version 3 stores the selected engine and settings; legacy projects without those fields use Signal Lanes defaults.
-- All results remain normalized path points. Physical mode applies board padding; seamless mode uses wrap-aware path splitting rather than mirror wrapping.
+- All results remain normalized path points. Physical mode applies separate X and Y padding ratios derived from board dimensions; seamless mode ignores physical padding and uses wrap-aware path splitting rather than mirror wrapping.
 - No original legacy UI/controller files have been copied. Texture Mode contributes only the geometry idea of its angled trace walk; the separate texture editor is not rebuilt or merged.
 
 ### Algorithm and skill sources
