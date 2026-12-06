@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated:** 2026-12-02T09:15:51.716Z
+**Last updated:** 2026-12-06T05:56:00Z
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
@@ -9,7 +9,7 @@
 
 The next coding session implements **pen and hand-drawn path technology only**. That contract is section 18. Sections 19 and later describe how the rest of the product will be programmed, so the design does not get reinvented, but they are **not authorization to code them in the same session**.
 
-Stop after the pen phase is in the repository and the checks in section 18.12 have actually been run. Do not open the procedural generator, the boolean cutter resolution, contact-pad popovers, appearance, gallery assets, MPCB, Blender, or the AI package until the pen phase is committed.
+Stop after the pen phase is in the repository and the checks in section 18.12 have actually been run. The code is committed, but the phase remains open until the required Node CLI and real-browser checks pass. Do not open the procedural generator, the boolean cutter resolution, contact-pad popovers, appearance, gallery assets, MPCB, Blender, or the AI package until the pen phase is committed.
 
 Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read only when the procedural phase begins, and only as algorithm reference.
 
@@ -28,7 +28,7 @@ Sci-Fi Designer Studio is a local-first, browser-based 2D PCB artwork and board-
 
 The project is for visual design and editable artwork. Do not imply electrical rule checking, circuit simulation, manufacturability, or electrical connectivity unless those capabilities are separately implemented and validated.
 
-Texture Mode remains a separate general-purpose texture application. Its chromium/conduit trace appearance and techniques may be studied as visual/technical references, but Texture Mode is not to be merged into the PCB editor or its geometry engine.
+The standalone Seamless Image Editor is already a separately built web app. Cross it off the active Sci-Fi Designer Studio implementation list: do not rebuild or implement a second standalone texture editor here. Integration of that existing app is deferred to a later, explicitly scheduled integration phase. Do not merge its editor engine into the PCB geometry engine.
 
 ## 3. Mandatory design principles
 
@@ -106,7 +106,7 @@ Create one deterministic geometry foundation for procedural buses in both modes.
 - Physical-board geometry must respect boundary and inner-padding rules.
 - Share geometry algorithms, offsets, seam logic, and collision validation instead of allowing separate generators to drift apart.
 
-The procedural chromium circuit-trace technique in the separate Texture Mode may be used as a reference for appearance, not as permission to merge that separate app into this editor.
+The separately built Seamless Image Editor may be consulted as a visual reference only. Its standalone engine is out of this repository's current implementation scope; integration is deferred.
 
 ## 7. Hand-drawn bus and handle editing
 
@@ -620,3 +620,13 @@ backup/ was not modified. No legacy editor page, stylesheet, or controller was c
 - The procedural generator remains the starter lane generator; cutter resolution, contact-pad popovers, appearance, gallery PNG placement, MPCB, Blender export, and the AI package remain explicitly out of scope.
 
 Do not start section 19 or any later phase until the section 18 Node and browser checks are run and the pen phase is verified.
+
+## 24. Verification follow-up — 2026-12-06T05:56:00Z
+
+- Repository audit: `main` remains at `4922267085b78d2fbfeef7fd948bff9b6859cfdb`; no newer application-code commit or open pull request was found. The only other branch, `project-consolidation/backup-and-handover`, points to an archive-upload commit and does not contain a newer editor implementation.
+- Current files checked: `.js/geometry/path-corners.js`, `.js/geometry/path-corners.test.js`, `.js/apps/pcb-editor.js`, and `app/pcb-editor.html`.
+- Verification run in this session: JavaScript syntax parsing passed for the helper, editor controller, and test file in an isolated JavaScript runtime. The existing corner-helper assertion suite was executed against the fetched helper using a compatible test shim and passed. Helper-before-editor script order also passed.
+- Verification not run: the literal `node --check` CLI commands and all real-browser checks in section 18.12. No browser automation/runtime was available in this session. These must not be reported as passed.
+- Source review: the saved project snapshot includes `paths`, and load normalizes hand-drawn `corner` and `closed` values. Pointer gestures, sub-handle/chip positioning, narrow viewport behaviour, console cleanliness, and IndexedDB save/reload still require a real browser run.
+- Scope correction: the standalone Seamless Image Editor already exists as a separate web app. Its standalone implementation is removed from this repository's active task list; later integration is deferred. Do not recreate it here.
+- Next action: run section 18.12 in a real browser using both HTTP and the supported local-file route where applicable; fix any observed defects, record the browser/version and results, then update all three living documents. Do not start section 19 until those checks pass.
