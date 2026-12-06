@@ -1,11 +1,31 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Asset Gallery — Sci-Fi Designer</title><link rel="stylesheet" href="../gallery/style.css"></head><body>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Asset Gallery — Sci-Fi Designer</title><link rel="stylesheet" href="../gallery/style.css">
+<style>
+.gallery-database-toolbar{display:flex;gap:7px;flex-wrap:wrap;margin-top:12px;padding-top:10px;border-top:1px solid #26383a}
+.gallery-database-toolbar button,.gallery-database-toolbar input{min-height:32px;padding:0 9px;border:1px solid #324648;border-radius:5px;background:#142124;color:#cbd9d1;font:10px system-ui}
+.gallery-database-toolbar button.active{border-color:#78d9ba;color:#78d9ba}.gallery-database-toolbar input{min-width:170px;flex:1}
+.asset-card-description{margin:6px 0 0;color:#91aaa0;font-size:9px;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.gallery-editor-section{margin-top:17px;padding-top:14px;border-top:1px solid #26383a}.gallery-editor-section h3{margin:0 0 8px;font-size:10px;letter-spacing:.1em;text-transform:uppercase;color:#9eb4aa}
+.pad-editor{width:100%;aspect-ratio:1.55;border:1px solid #34494a;border-radius:6px;background:#0a1417;touch-action:none;display:block}
+.pad-editor .pad-marker{fill:#f0b86e;stroke:#182426;stroke-width:3;cursor:grab}.pad-editor .pad-marker.merged{fill:#78d9ba}
+.footprint-editor{width:100%;height:130px;border:1px solid #34494a;border-radius:6px;background:#0a1417;display:block}
+.gallery-editor-row{display:flex;gap:7px;margin:8px 0}.gallery-editor-row label{flex:1;display:flex;flex-direction:column;gap:4px;color:#a8bcb3;font-size:10px}.gallery-editor-row input,.gallery-editor-row select{min-width:0;width:100%;height:31px;border:1px solid #34494a;border-radius:5px;background:#101d20;color:#e5efea;padding:0 7px}
+.gallery-editor-action{height:31px;padding:0 10px;border:1px solid #477a69;border-radius:5px;background:#1a3932;color:#b9f1dc;font-size:10px}
+.asset-card[draggable=true]{cursor:grab}.asset-card:active{cursor:grabbing}.gallery-bin-card{display:flex;gap:10px;align-items:center;padding:10px;border:1px solid #304447;border-radius:7px;background:#111e21;margin-bottom:8px}.gallery-bin-card img{width:54px;height:54px;object-fit:contain;background:#0a1012;border-radius:5px}.gallery-bin-card strong{display:block;color:#e2eee7;font-size:11px}.gallery-bin-card small{display:block;margin-top:4px;color:#879e96;font-size:9px}.gallery-bin-card button{margin-left:auto}
+.gallery-missing-note{color:#f0b86e;font-size:10px;line-height:1.5;margin:8px 0}.gallery-tip{color:#829992;font-size:9px;line-height:1.5;margin:6px 0}
+</style></head><body>
 <div id="asset-gallery" class="gallery-app">
-<section class="gallery-head"><div><p class="gallery-eyebrow">SHARED LIBRARY / PNG ASSETS</p><h1>Asset Gallery</h1><p class="gallery-intro">One image catalogue for the board workspace and future material tools.</p></div>
-<div class="gallery-actions"><label class="gallery-button primary">Import PNG<input id="asset-upload" type="file" accept="image/png" multiple hidden></label><button class="gallery-button" id="export-library">Export library</button><label class="gallery-button">Import library<input id="library-import" type="file" accept=".json,application/json" hidden></label></div></section>
+<section class="gallery-head"><div><p class="gallery-eyebrow">SHARED LIBRARY / COMPONENT ASSETS</p><h1>Asset Gallery</h1><p class="gallery-intro">Create reusable components with editable contact points, vector footprints and usage notes.</p>
+<div class="gallery-database-toolbar">
+<button type="button" class="active" data-library-view="active">Library</button><button type="button" data-library-view="recycle">Recycle bin</button><button type="button" data-library-view="history">History bin</button>
+<button type="button" id="create-library-file">Create library file</button><button type="button" id="connect-library-file">Connect library file</button>
+<input id="sync-endpoint" type="url" placeholder="Optional online sync endpoint" aria-label="Online sync endpoint"><button type="button" id="sync-online">Sync online</button>
+</div><div id="sync-conflicts" hidden class="gallery-editor-section" aria-live="polite"></div></div>
+<div class="gallery-actions"><label class="gallery-button primary">Import PNG<input id="asset-upload" type="file" accept="image/png" multiple hidden></label><button class="gallery-button" id="export-library">Export library file</button><label class="gallery-button">Import library<input id="library-import" type="file" accept=".json,.sfdlib,application/json" hidden></label></div></section>
 <section class="gallery-workspace"><aside class="gallery-filter"><label class="gallery-search"><span>⌕</span><input id="asset-search" type="search" placeholder="Find an asset…"></label><div class="gallery-filter-title">COLLECTION</div>
 <button class="filter-option active" data-filter="all"><span>All images</span><strong id="count-all">0</strong></button><button class="filter-option" data-filter="components"><span>Components</span><strong id="count-components">0</strong></button><button class="filter-option" data-filter="surfaces"><span>Surfaces</span><strong id="count-surfaces">0</strong></button><button class="filter-option" data-filter="other"><span>Other</span><strong id="count-other">0</strong></button>
-<div class="gallery-filter-note">Imported PNGs are stored in the shared browser database. Export a library file to carry assets between browsers or machines.</div></aside>
+<div class="gallery-filter-note" id="database-status">IndexedDB library is local-first. Connect a .sfdlib.json file for portable folder-based updates; browser storage is also backed up by export.</div></aside>
 <main class="gallery-main"><div class="gallery-toolbar"><div><strong id="gallery-result-count">0 assets</strong><span id="gallery-active-filter"> / all images</span></div><select id="gallery-sort" aria-label="Sort assets"><option value="recent">Recently added</option><option value="name">Name A–Z</option></select></div><div id="asset-grid" class="asset-grid"><div class="gallery-empty"><span class="empty-mark">＋</span><strong>Your image library starts here</strong><p>Import transparent PNG component artwork, board surfaces, or other reusable images.</p></div></div></main>
-<aside class="asset-inspector" id="asset-inspector"><div class="inspector-empty"><span>◈</span><strong>No asset selected</strong><p>Select an image to review its metadata and file details.</p></div></aside></section>
+<aside class="asset-inspector" id="asset-inspector"><div class="inspector-empty"><span>◈</span><strong>No asset selected</strong><p>Select an image to edit its component definition.</p></div></aside></section>
 <div id="gallery-message" class="gallery-message" hidden></div></div>
 <script src="../.js/database-bridge.js"></script><script src="../.js/apps/gallery.js"></script></body></html>
