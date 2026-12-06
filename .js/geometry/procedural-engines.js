@@ -7,6 +7,7 @@
 
   var ENGINE_LIST = [
     { id: 'signal-lanes', name: 'Signal Lanes', group: 'Original', description: 'The current seeded lane-and-jitter generator, retained as a baseline.' },
+    { id: 'uniform-matrix', name: 'Uniform Matrix', group: 'Recovered', description: 'Recovered regular horizontal and vertical field generator with deterministic lane selection.' },
     { id: 'routed-field', name: 'Routed Field', group: 'Recovered', description: 'Grid-routed 8-direction channels with occupancy, explicit branches and wrap splitting.' },
     { id: 'toroidal-drift', name: 'Toroidal Drift', group: 'Recovered', description: 'Seeded random-walk traces with explicit edge continuation and branch opportunities.' },
     { id: 'chrome-conduit', name: 'Chrome Conduit', group: 'Recovered', description: '45°/90° conduit walks inspired by the former texture-mode trace generator; geometry only.' },
@@ -145,6 +146,29 @@
       }
       pts.push({ x: right, y: y });
       out = out.concat(makePath(pts, cfg, 'Signal Lane ' + (i + 1), 'signal-lanes'));
+    }
+    return out;
+  }
+
+  function uniformMatrix(cfg) {
+    var random = rng(cfg.seed), out = [], pad = cfg.paddingRatio;
+    var left = cfg.mode === 'physical' ? pad : 0, right = 1 - left;
+    var top = cfg.mode === 'physical' ? pad : 0, bottom = 1 - top;
+    var laneCount = clamp(Math.ceil(Math.sqrt(cfg.count * 1.8)), 3, 12);
+    var horizontal = [], vertical = [];
+    for (var row = 0; row < laneCount; row++) {
+      if (random() < 0.16 && row !== 0 && row !== laneCount - 1) continue;
+      var y = top + (row + 1) / (laneCount + 1) * (bottom - top);
+      var pts = [{ x: left, y: y }, { x: right, y: y }];
+      horizontal.push(pts);
+      out = out.concat(makePath(pts, cfg, 'Uniform Matrix Row ' + (row + 1), 'uniform-matrix'));
+    }
+    for (var col = 0; col < laneCount; col++) {
+      if (random() < 0.16 && col !== 0 && col !== laneCount - 1) continue;
+      var x = left + (col + 1) / (laneCount + 1) * (right - left);
+      var vpts = [{ x: x, y: top }, { x: x, y: bottom }];
+      vertical.push(vpts);
+      out = out.concat(makePath(vpts, cfg, 'Uniform Matrix Column ' + (col + 1), 'uniform-matrix'));
     }
     return out;
   }
@@ -427,7 +451,7 @@
     return best;
   }
   function nexusHybrid(cfg) {
-    var ids = ['signal-lanes','routed-field','toroidal-drift','chrome-conduit','blue-noise','prim-maze','entropy-quilt'];
+    var ids = ['signal-lanes','uniform-matrix','routed-field','toroidal-drift','chrome-conduit','blue-noise','prim-maze','entropy-quilt'];
     var all = [], contributors = [];
     ids.forEach(function (id, index) {
       var sub = Object.assign({}, cfg, { count: Math.max(2, Math.ceil(cfg.count / 3)), seed: (cfg.seed + (index + 1) * 7919) >>> 0, companions: Math.min(1, cfg.companions) });
@@ -457,6 +481,7 @@
 
   function generateBase(id, cfg) {
     if (id === 'signal-lanes') return signalLanes(cfg);
+    if (id === 'uniform-matrix') return uniformMatrix(cfg);
     if (id === 'routed-field') return routedField(cfg);
     if (id === 'toroidal-drift') return walkEngine(cfg, 'toroidal-drift');
     if (id === 'chrome-conduit') return walkEngine(cfg, 'chrome-conduit');

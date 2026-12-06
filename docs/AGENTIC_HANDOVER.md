@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated:** 2026-12-06T07:06:27.323Z
+**Last updated:** 2026-12-06T07:09:31.780Z
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
@@ -9,7 +9,7 @@
 
 Current active work is the **procedural bus engine selector and generator family** authorised by the user on 2026-12-06. Section 19 records that implementation. The earlier Section 18 restriction applied to the Pen-only session and is superseded for the newly authorized procedural work; however, Section 18 browser QA remains outstanding and must not be reported as passed.
 
-The active application now has a selector for eight procedural engines and a pure seeded geometry module. The generator work remains a source-implementation milestone until Node CLI tests and real-browser visual/touch testing are run. Continue with the separately approved touch/vector, chamfer, Boolean, and layer requirements in Section 25 without claiming they are already implemented.
+The active application now has a selector for nine procedural engines and a pure seeded geometry module. The generator work remains a source-implementation milestone until Node CLI tests and real-browser visual/touch testing are run. Continue with the separately approved touch/vector, chamfer, Boolean, and layer requirements in Section 25 without claiming they are already implemented.
 
 Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read as algorithm references only. Preserve all backup material and do not copy old application UI/controllers.
 
@@ -526,13 +526,14 @@ The Procedural Bus inspector exposes a mutually exclusive engine selector. Chang
 The selector entries are:
 
 1. **Signal Lanes** — the current seeded lane-and-jitter generator, retained as the baseline.
-2. **Routed Field** — recovered grid-routed approach: 8-direction channels, node occupancy, diagonal-cell orientation and controlled branching.
-3. **Toroidal Drift** — recovered seeded random-walk and wrap-aware path approach.
-4. **Chrome Conduit** — recovered 45°/90° trace-walk idea from the former Texture Mode source. Only trace geometry is reused conceptually; no texture editor UI, image/PBR logic, 3D viewport, glow or chrome renderer is brought into the PCB app.
-5. **Blue-Noise Mesh** — clean-room Poisson-disk minimum-distance samples connected into a route mesh.
-6. **Prim Maze Circuit** — clean-room randomized Prim spanning-tree corridors traced as paths.
-7. **Entropy Quilt** — clean-room Wave Function Collapse using weighted directional ports and neighbour constraint propagation.
-8. **Nexus Hybrid** — a separate combination engine. It generates contributions from all seven base engines with derived seeds, then filters and selects paths to reduce visual crowding.
+2. **Uniform Matrix** — recovered regular horizontal/vertical field generator with deterministic lane selection.
+3. **Routed Field** — recovered grid-routed approach: 8-direction channels, node occupancy, diagonal-cell orientation and controlled branching.
+4. **Toroidal Drift** — recovered seeded random-walk and wrap-aware path approach.
+5. **Chrome Conduit** — recovered 45°/90° trace-walk idea from the former Texture Mode source. Only trace geometry is reused conceptually; no texture editor UI, image/PBR logic, 3D viewport, glow or chrome renderer is brought into the PCB app.
+6. **Blue-Noise Mesh** — clean-room Poisson-disk minimum-distance samples connected into a route mesh.
+7. **Prim Maze Circuit** — clean-room randomized Prim spanning-tree corridors traced as paths.
+8. **Entropy Quilt** — clean-room Wave Function Collapse using weighted directional ports and neighbour constraint propagation.
+9. **Nexus Hybrid** — a separate combination engine. It generates contributions from all eight base engines with derived seeds, then filters and selects paths to reduce visual crowding.
 
 ### 19.2 Active source and controls
 
@@ -568,8 +569,8 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 - Identical engine ID, seed, settings and board mode must produce identical output.
 - Physical-board mode respects the board's inner padding and bounded canvas.
 - Seamless mode uses wrap-aware path splitting and no physical-board padding; it must not mirror the artwork.
-- The eight generators are alternative visual-art engines. They are not eight electrical-routing solvers.
-- Nexus Hybrid is its own generator, not a ninth layer stacked on top of seven live generators.
+- The nine generators are alternative visual-art engines. They are not electrical-routing solvers.
+- Nexus Hybrid is its own generator choice, not a separate layer stacked on top of eight live base generators.
 - Output is for artistic PCB-inspired composition. It does not provide netlist connectivity, electrical rule checking, circuit simulation, clearance validation, manufacturing checks or certification.
 - The Board surface is the substrate that houses components and artwork; it is not a bus-contour generator target. Infinite/seamless surface mode is also intended for mechanical design and texturing.
 - The standalone Seamless Image Editor remains a separate web app. Its integration is deferred; its implementation is not copied into this repository.
@@ -579,9 +580,9 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 ### 19.5 Verification actually performed for this delivery
 
 - Evaluated the actual procedural module in an isolated JavaScript runtime.
-- Exercised all eight engines across three configurations: physical mode, seamless mode, and a compact physical board with minimum count / high padding.
-- All 24 engine/configuration combinations produced non-empty, deterministic output with finite normalized coordinates in the 0..1 range.
-- Confirmed the Nexus Hybrid contributor list contains all seven base engine IDs.
+- Exercised all nine engines across three configurations: physical mode, seamless mode, and a compact physical board with minimum count / high padding.
+- All 27 engine/configuration combinations produced non-empty, deterministic output with finite normalized coordinates in the 0..1 range.
+- Confirmed the Nexus Hybrid contributor list contains all eight base engine IDs.
 - Parsed the editor controller with the JavaScript parser available in the tool runtime.
 - Confirmed the new editor integration contains the engine selector change handler and persists the generator schema in project version 3.
 

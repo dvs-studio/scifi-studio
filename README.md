@@ -6,7 +6,7 @@ A new, local-first browser-based PCB artwork and board-layout studio for two rel
 
 Sci-Fi Designer Studio is a local-first browser-based visual design studio for PCB-inspired artwork, physical substrate composition and seamless mechanical/circuit-surface texturing. It is designed primarily for artists and visual designers, with predictable geometry and clear controls that are useful to technically minded users as well.
 
-The current Procedural Bus inspector has eight interchangeable deterministic engines: Signal Lanes, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid. The selector replaces generated bus artwork without replacing hand-drawn paths or the other design objects. A project stores its chosen engine and generator settings.
+The current Procedural Bus inspector has nine interchangeable deterministic engines: Signal Lanes, Uniform Matrix, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid. The selector replaces generated bus artwork without replacing hand-drawn paths or the other design objects. A project stores its chosen engine and generator settings.
 
 The new engine family is source-implemented and has passed isolated deterministic/coordinate-bound checks in physical and seamless configurations. Real browser, mobile-touch, visual-quality, project round-trip and export QA remain outstanding. Its generated paths are decorative artwork, not validated electrical routing: the app does not currently provide DRC, netlist validation, circuit simulation or manufacturing checks.
 

@@ -5,7 +5,7 @@ require('./procedural-engines.js');
 const api = global.StudioProceduralEngines;
 assert(api, 'procedural engine registry should attach to globalThis');
 const engines = api.list();
-assert.strictEqual(engines.length, 8, 'seven base engines plus Nexus Hybrid');
+assert.strictEqual(engines.length, 9, 'eight base engines plus Nexus Hybrid');
 
 const cases = [
   { mode: 'physical', width: 160, height: 100, padding: 6, count: 12, seed: 48271, spacing: 0.085, branching: 35, companions: 1, irregularity: 48 },

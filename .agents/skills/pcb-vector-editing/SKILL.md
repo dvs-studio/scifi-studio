@@ -30,7 +30,7 @@ Read AGENTS.md, docs/AGENTIC_HANDOVER.md, docs/IMPLEMENTATION.md, and the chrono
 
 - Engine choices are mutually exclusive. Changing the engine replaces generated kind='procedural' records only; it does not stack them.
 - Save the chosen engine ID, seed, count, and settings in the project snapshot.
-- Preserve the existing generator and recovered algorithms as distinct choices. The seven current baseline/research engines feed the separate Nexus Hybrid engine.
+- Preserve the existing generator and recovered algorithms as distinct choices. The eight current baseline/research engines feed the separate Nexus Hybrid engine.
 - External algorithm references are recorded in docs/THIRD_PARTY_SOURCES.md; no external runtime dependency is required.
 - The procedural generator is for visual artwork. Keep professional-minded layout clarity, stable geometry and predictable settings, but clearly state that it does not perform electrical rule checking, circuit simulation, netlist validation, or manufacturing verification.
 

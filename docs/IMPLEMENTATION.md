@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated:** 2026-12-06T07:06:51.048Z
-**Status:** Pen source milestone remains browser-unverified. The newly authorized procedural generator family and selector are implemented in source with eight deterministic engines; isolated runtime checks passed across physical, seamless and compact-board configurations. Node CLI and real-browser QA remain outstanding. The generator is visual artwork, not electrical validation.
+**Last updated:** 2026-12-06T07:09:31.780Z
+**Status:** Pen source milestone remains browser-unverified. The newly authorized procedural generator family and selector are implemented in source with nine deterministic engines; isolated runtime checks passed across physical, seamless and compact-board configurations. Node CLI and real-browser QA remain outstanding. The generator is visual artwork, not electrical validation.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -256,8 +256,8 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 ### Present in active source after the 2026-12-06 procedural engine implementation
 
 - Existing straight-line Pen and the Bevel / Curve / Inverted corner presets remain in the editor. Its browser QA is still incomplete.
-- New pure module \`.js/geometry/procedural-engines.js\` exposes eight named engines through \`StudioProceduralEngines\`.
-- Engine choices: Signal Lanes, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid.
+- New pure module \`.js/geometry/procedural-engines.js\` exposes nine named engines through \`StudioProceduralEngines\`.
+- Engine choices: Signal Lanes, Uniform Matrix, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid.
 - The first generator is retained as a baseline. The recovered grid, walk and texture-mode angled-trace concepts are represented as separate engines; no legacy page/UI/controller has been copied.
 - Three clean-room algorithm families are included: Poisson-disk minimum-distance sampling, randomized Prim spanning-tree corridors and Wave Function Collapse directional-port constraints.
 - The Procedural Bus inspector renders an exclusive engine selector and engine summary, route count, deterministic seed, spacing, branch influence, companion traces, irregularity, regenerate and clear controls.
@@ -407,13 +407,14 @@ The user expressly authorized this work on 2026-12-06, superseding the earlier i
 | Selector name | Source / algorithm family | Purpose |
 |---|---|---|
 | Signal Lanes | Current active baseline | Predictable horizontal lane composition with controlled seeded variation |
+| Uniform Matrix | Recovered uniformField concept | Even horizontal and vertical field lanes with deterministic lane selection |
 | Routed Field | Recovered \`routedField\` concepts from the archived shared line engine | Occupancy-aware 8-direction channels, diagonal orientation and branching |
 | Toroidal Drift | Recovered seeded random walk and wrap split | Looser continuous route composition and seamless edge continuation |
 | Chrome Conduit | Geometry-only adaptation of the former Texture Mode 45°/90° trace walk | More angular trace motifs without importing the texture editor |
 | Blue-Noise Mesh | Clean-room Poisson-disk sampling | Evenly distributed route seed points and restrained nearest-neighbour links |
 | Prim Maze Circuit | Clean-room randomized Prim spanning tree | Corridor-like, branching circuit networks |
 | Entropy Quilt | Clean-room Wave Function Collapse | Directional tile-port patterns with adjacency propagation |
-| Nexus Hybrid | New composition of all seven base engines | Independent seeded contributions, proximity filtering and a separate artistic result |
+| Nexus Hybrid | New composition of all eight base engines | Independent seeded contributions, proximity filtering and a separate artistic result |
 
 ### Implementation
 
@@ -433,7 +434,7 @@ See \`docs/THIRD_PARTY_SOURCES.md\`. The external algorithm implementations are 
 ### Tests actually run
 
 - Evaluated the engine module in an isolated JavaScript runtime.
-- Ran 24 engine/configuration combinations (8 engines × 3 configurations): standard physical, standard seamless and compact physical board with minimum count / high padding.
+- Ran 27 engine/configuration combinations (9 engines × 3 configurations): standard physical, standard seamless and compact physical board with minimum count / high padding.
 - Every combination returned a non-empty result; repeated calls with the same configuration matched; all coordinates were finite and within 0..1.
 - The Nexus Hybrid result advertised contributions from all seven base engines.
 - Parsed the editor source in the isolated JavaScript parser.
