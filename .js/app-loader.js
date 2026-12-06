@@ -57,7 +57,7 @@ function injectFragment(url,target){
 function loadApp(name,push){
  if(isFile){loadFileMode(name);return Promise.resolve();}
  cleanInjected();mount.innerHTML='<div class="loading-state">Opening '+(name==='gallery'?'asset gallery':'board studio')+'…</div>';
- var url=pageFor(name),base=new URL(url,location.href);
+ var url=pageFor(name),base=new URL(url,location.href);global.__studioAppBase=base.href;
  return fetch(url,{cache:'no-cache'}).then(function(r){if(!r.ok)throw new Error('Unable to load '+url+' ('+r.status+')');return r.text();}).then(function(html){
   var doc=new DOMParser().parseFromString(html,'text/html');
   installStyles(doc,base);
@@ -84,7 +84,7 @@ global.addEventListener('popstate',function(){if(isFile)loadFileMode(requestedAp
 global.addEventListener('message',function(e){
  var msg=e.data;if(!msg||msg.type!=='sfd:database:request'||!e.source||!global.StudioDB)return;
  if(!appFrame||e.source!==appFrame.contentWindow)return;
- var allowed=['listAssets','saveAsset','deleteAsset','restoreAsset','saveProject','listProjects','loadProject','listTags','saveTag','listContactPads','saveContactPad','listFootprints','saveFootprint','listSettings','saveSetting','exportAll','importAll'];
+ var allowed=['listAssets','saveAsset','deleteAsset','restoreAsset','purgeAsset','saveProject','listProjects','loadProject','listTags','saveTag','listComponents','saveComponent','listContactPads','saveContactPad','listFootprints','saveFootprint','listSettings','saveSetting','reportMissingComponents','listHistory','restoreFromHistory','listRevisions','restoreRevision','resolveConflict','exportAll','exportPublic','importAll','mergeRemoteData','listSyncState','syncOnline','connectLibraryFile','disconnectLibraryFile','refreshBoundFile','getStorageStatus'];
  if(allowed.indexOf(msg.method)<0)return;
  Promise.resolve().then(function(){return global.StudioDB[msg.method].apply(global.StudioDB,msg.args||[]);}).then(function(value){
   e.source.postMessage({type:'sfd:database:response',id:msg.id,value:value},'*');
