@@ -1,6 +1,6 @@
 # Repository AI Agent Instructions
 
-**Last updated:** 2026-12-06T07:07:22.981Z
+**Last updated: 2026-12-06T10:28:17.805Z
 
 ## Required reading
 Before making changes, read these files in order:
