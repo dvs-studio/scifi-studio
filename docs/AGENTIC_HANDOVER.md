@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated:** 2026-12-06T07:12:34.537Z
+**Last updated: 2026-12-06T10:39:47.842Z
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
@@ -525,16 +525,16 @@ The Procedural Bus inspector exposes a mutually exclusive engine selector. Chang
 
 The selector entries are:
 
-1. **Signal Lanes** — the current seeded lane-and-jitter generator, retained as the baseline.
-2. **Uniform Matrix** — recovered regular horizontal/vertical field generator with deterministic lane selection.
-3. **Routed Field** — recovered grid-routed approach: 8-direction channels, node occupancy, diagonal-cell orientation and controlled branching.
-4. **Toroidal Drift** — recovered seeded random-walk and wrap-aware path approach.
-5. **Chrome Conduit** — recovered 45°/90° trace-walk idea from the former Texture Mode source. Only trace geometry is reused conceptually; no texture editor UI, image/PBR logic, 3D viewport, glow or chrome renderer is brought into the PCB app.
-6. **Blue-Noise Mesh** — clean-room Poisson-disk minimum-distance samples connected into a route mesh.
-7. **Prim Maze Circuit** — clean-room randomized Prim spanning-tree corridors traced as paths.
-8. **Entropy Quilt** — clean-room Wave Function Collapse using weighted directional ports and neighbour constraint propagation.
-9. **Nexus Hybrid** — a separate combination engine. It generates contributions from all eight base engines with derived seeds, then filters and selects paths to reduce visual crowding.
+1. **Uniform Matrix** — recovered regular horizontal/vertical field generator with deterministic lane selection.
+2. **Routed Field** — recovered grid-routed approach: 8-direction channels, node occupancy, diagonal-cell orientation and controlled branching.
+3. **Toroidal Drift** — recovered seeded random-walk and wrap-aware path approach.
+4. **Chrome Conduit** — recovered 45°/90° trace-walk idea from the former Texture Mode source. Only trace geometry is reused conceptually; no texture editor UI, image/PBR logic, 3D viewport, glow or chrome renderer is brought into the PCB app.
+5. **Blue-Noise Mesh** — clean-room Poisson-disk minimum-distance samples connected into a route mesh.
+6. **Prim Maze Circuit** — clean-room randomized Prim spanning-tree corridors traced as paths.
+7. **Entropy Quilt** — clean-room Wave Function Collapse using weighted directional ports and neighbour constraint propagation.
+8. **Nexus Hybrid** — a separate combination engine. It generates contributions from all seven remaining base engines with derived seeds, then filters and selects paths to reduce visual crowding.
 
+The removed Signal Lanes implementation must not be reintroduced.
 ### 19.2 Active source and controls
 
 - Pure engine module: \`.js/geometry/procedural-engines.js\`.
@@ -544,7 +544,7 @@ The selector entries are:
 - The selector displays each engine's unique name, category and description.
 - Controls include path count, deterministic seed, route spacing, branch influence, companion traces and path irregularity.
 - Generate explicitly regenerates the selected engine. Clear removes only generated procedural artwork.
-- Project snapshot version 3 stores the selected engine ID and its settings; older project snapshots default to Signal Lanes.
+- Project snapshot version 4 stores the selected engine ID and its settings; legacy projects without a known engine default to Routed Field.
 - Every generated record remains \`kind:'procedural', editable:false\` and uses normalized 0..1 point coordinates. Regeneration does not rewrite the hand-drawn Pen path records.
 - There is no new runtime dependency. The procedural module is pure geometry code and does not import the archived applications.
 
@@ -569,7 +569,7 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 - Identical engine ID, seed, settings and board mode must produce identical output.
 - Physical-board mode respects independent horizontal and vertical inner-padding ratios derived from board width and height, and the bounded canvas.
 - Seamless mode uses wrap-aware path splitting and no physical-board padding; it must not mirror the artwork.
-- The nine generators are alternative visual-art engines. They are not electrical-routing solvers.
+- The eight selector choices are alternative visual-art engines (seven base engines plus Nexus Hybrid). They are not electrical-routing solvers.
 - Nexus Hybrid is its own generator choice, not a separate layer stacked on top of eight live base generators.
 - Output is for artistic PCB-inspired composition. It does not provide netlist connectivity, electrical rule checking, circuit simulation, clearance validation, manufacturing checks or certification.
 - The Board surface is the substrate that houses components and artwork; it is not a bus-contour generator target. Infinite/seamless surface mode is also intended for mechanical design and texturing.
@@ -580,11 +580,11 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 ### 19.5 Verification actually performed for this delivery
 
 - Evaluated the actual procedural module in an isolated JavaScript runtime.
-- Exercised all nine engines across three configurations: physical mode, seamless mode, and a compact physical board with minimum count / high padding.
-- All 27 engine/configuration combinations produced non-empty, deterministic output with finite normalized coordinates in the 0..1 range.
-- Confirmed the Nexus Hybrid contributor list contains all eight base engine IDs.
+- Exercised all eight selector choices across three configurations: physical mode, seamless mode, and a compact physical board with minimum count / high padding.
+- All 24 engine/configuration combinations produced non-empty, deterministic output with finite normalized coordinates in the 0..1 range.
+- Confirmed the Nexus Hybrid contributor list contains all seven remaining base engine IDs.
 - Parsed the editor controller with the JavaScript parser available in the tool runtime.
-- Confirmed the new editor integration contains the engine selector change handler and persists the generator schema in project version 3.
+- Confirmed the new editor integration contains the engine selector change handler and persists the generator schema in project version 4.
 
 - **Commit chain:** 06e976ec32d627abdb94308ef7420f79af11a61f (initial selector, engine family and agent skills); b74bbbefa5b8cfbd99150b65d2e2f5f2b5e8ce7e (separate Uniform Matrix engine); 02647a28a430f8d7c3dc744c2e3dc816434d1955 (independent X/Y physical padding and expanded tests).
 
@@ -746,3 +746,41 @@ The product is for artists and visual designers. Keep engineering-inspired layou
 
 The custom animated line curve constructed in Blender (not inside this app) is deferred. Do not add animation/timeline work while the core editor, procedural generation, Boolean geometry, vector interaction and touch handling are still being completed.
 
+
+
+## 26. Persistent component library, contact pads and missing-reference recovery — implementation source added 2026-12-06
+
+This section records the latest user-authorized work and supersedes older statements that gallery PNG component placement, contact-pad authoring or footprints remain wholly unimplemented. Source implementation is present; browser/server verification is still outstanding.
+
+### 26.1 Persistent database and portable file
+
+- IndexedDB database name `sfd-studio-library`, schema version 4. Stores: assets, projects, tags, components, contactPads, footprints, settings, revisions, history, syncQueue, conflicts and fileBindings.
+- There is no automatic expiration/TTL. The app requests persistent browser storage where supported; this is not a guarantee against site-data clearing or browser storage pressure.
+- Gallery supports full library JSON export/import and create/connect for a user-selected `.sfdlib.json` file through File System Access API. Database edits schedule automatic file writes; returning focus rereads and merges external file edits. Permission and browser support remain user-controlled.
+- File and JSON import use record-level timestamp/revision-aware merge. Dirty divergent versions are retained as conflict snapshots; Gallery offers Keep local / Keep remote.
+
+### 26.2 Public/private synchronisation boundary
+
+- Personal/local assets remain in IndexedDB and in the connected personal library file. Public online export includes only explicitly public assets/components plus linked contact pads and footprints; projects, local history and private component data are excluded.
+- A saved online endpoint is tried on Gallery startup and when the browser emits `online`; the user can also trigger sync manually.
+- The client expects GET JSON plus POST full-snapshot replacement. An append-only endpoint cannot represent unpublishing or deletion. The repository does not include a hosted community database, authentication UI or production API. A deployed write endpoint must authenticate/authorize every mutation and validate schema/size.
+
+### 26.3 Gallery and board component records
+
+- Gallery imports PNGs, captures width/height, and stores name, category, tags, description, intended use and publication visibility.
+- Contact pads use normalized image-relative x/y coordinates. Same-component/same-path pads cannot overlap, except merged-square pads sharing the same non-empty merge-group ID. Dragging pads updates their coordinates without losing connection metadata.
+- The vector footprint editor stores editable rectangle/square geometry in mm, including dimensions, origin and label coordinates. Arbitrary Bezier/freehand footprints are not yet implemented.
+- Board Studio can select/queue a Gallery component and accept an HTML drag/drop component ID. Component PNG, contact points and dimensions move/scale/rotate together. The existing snap toggle applies grid and nearest-contact snapping. Component placement/movement aligns the closest source contact to a target contact; bus/point placement snaps directly to the pin. Rotation is a separate un-snapped numeric property.
+- Manual Pen paths reject self-crossings and overlaps with other manual paths on commit and while moving paths/nodes. Shared merged-square contacts are the explicit exception.
+
+### 26.4 Missing components and history
+
+- A component-library WebWorker checks project references and classifies available, recycled, history-recoverable, missing and legacy marker-only objects. Main-thread fallback preserves the same classification when Workers are unavailable.
+- Missing/recycled/history items show a named warning beneath their board instance and are excluded from normal hit-testing. Legacy generic markers without an asset ID are not falsely marked missing.
+- Moving an asset to recycle retains its prior visibility. Permanent removal is allowed only from recycle and creates a history entry containing the original asset/icon and linked component, pad and footprint records. Recovering the history entry restores the stable asset ID for existing project references.
+
+### 26.5 Testing and known limits
+
+- Isolated procedural tests pass for eight selector choices across three configurations. Contact-pad/path collision tests pass. Modified database, gallery, editor, worker, loader and bridge sources parse in the isolated JavaScript runtime. A simulated worker test returns all five statuses.
+- No literal Node CLI run or real browser/device session was performed. IndexedDB migration, permission persistence, file auto-write/merge, cross-window drag/drop, touch, project round-trip and PNG export remain to be tested.
+- Online sync is only a client adapter until a secured endpoint is provisioned. Do not claim production community sync is deployed.
