@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated:** 2026-12-06T07:12:34.537Z
+**Last updated: 2026-12-06T10:39:47.842Z
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -186,3 +186,19 @@
 - **Physical padding refinement:** The engine now derives separate X and Y normalized padding ratios from physical board width and height. The test suite also asserts those margins and confirms that seamless-mode outputs are identical with or without a physical padding value. Re-ran the complete 9 × 3 test matrix with the added assertions; it passed in the isolated JS runtime.
 
 - **Committed development chain:** 06e976ec32d627abdb94308ef7420f79af11a61f (procedural selector and skill packs), b74bbbefa5b8cfbd99150b65d2e2f5f2b5e8ce7e (Uniform Matrix option), and 02647a28a430f8d7c3dc744c2e3dc816434d1955 (axis-aware physical padding and test updates). All changes were made directly on main without creating extra working branches.
+
+
+## 2026-12-06T10:28:17.805Z — Component library, recovery, engine removal and testing package
+
+The user authorized implementing the consolidated task set on `main` in one pass. The implementation adds IndexedDB schema version 4 with no TTL, a persistent-storage request, versioned library export/import, user-created/connected `.sfdlib.json` file support, debounced file writes and focus-time merge, timestamp/revision-aware record merge, conflict snapshots and Keep Local / Keep Remote resolution. Online sync attempts on Gallery startup and the browser `online` event after an endpoint is saved. The online payload is restricted to public assets/components and their linked contact pads/footprints; private projects/history are not uploaded. The sync endpoint must be a secured API whose POST operation replaces the public snapshot; no hosted server was created.
+
+Gallery source now supports component metadata (name, category, tags, description, intended use), hover tooltips, image-relative contact-pad creation/dragging, path and merged-square metadata, initial rectangle/square vector footprints with dimensions/origin/label coordinates, recycle/history views, and library file create/connect/export/import controls. Board Studio now supports gallery component selection, queue handoff, HTML drag/drop, PNG and contact-pad rendering under translation/scale/rotation, pad snapping under the snap toggle, canvas hover descriptions, manual bus self/other-path overlap validation, and missing-component status checks. A WebWorker classifies active, recycled, archived, missing and legacy marker-only component references; missing/recycled/history items show a named warning and are excluded from hit-testing. Permanent purge keeps a recoverable snapshot with artwork icon and related vector records.
+
+Removed the Signal Lanes generator and selector entry, retained Uniform Matrix and the other procedural engines, updated Nexus Hybrid to seven base contributors, and changed unknown/legacy engine fallbacks to Routed Field. Added a separate manual `Package Testing Build` workflow with runtime-only packaging and configurable 1–90 day artifact retention (default 7).
+
+Verification in an isolated JavaScript runtime: modified JavaScript modules parsed; procedural engine tests passed (8 choices × 3 configurations); component pad/path collision tests passed; simulated WebWorker checks returned available, recycled, history, missing and legacy statuses. A real browser/device session, Node CLI commands, GitHub Actions run/artifact, IndexedDB migration, file permission persistence, online API and project/export regression remain unverified.
+
+
+## 2026-12-06T10:39:47.842Z — Pad-to-pad alignment and gallery recycle drag control
+
+Component placement and movement now use a source-pad-to-target-pad alignment helper instead of aligning the component centre to the target pin. The general snap toggle still applies grid fallback; bus/point placement snaps directly to target pins. Added collision tests for genuine merged-square joins versus same-ray overlapping segments. Recycled Gallery cards are no longer draggable onto the board.
