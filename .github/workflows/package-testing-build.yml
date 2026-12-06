@@ -1,0 +1,66 @@
+name: Package Testing Build
+
+on:
+  workflow_dispatch:
+    inputs:
+      retention_days:
+        description: "Artifact retention in days (1–90; default 7)"
+        required: false
+        type: number
+        default: 7
+
+permissions:
+  contents: read
+
+jobs:
+  package:
+    name: Assemble local testing package
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Validate artifact retention
+        id: retention
+        shell: bash
+        env:
+          REQUESTED_DAYS: ${{ inputs.retention_days || 7 }}
+        run: |
+          days="$REQUESTED_DAYS"
+          if ! [[ "$days" =~ ^[0-9]+$ ]]; then
+            echo "Retention must be a whole number of days." >&2
+            exit 1
+          fi
+          if (( days < 1 || days > 90 )); then
+            echo "Retention must be between 1 and 90 days." >&2
+            exit 1
+          fi
+          echo "days=$days" >> "$GITHUB_OUTPUT"
+
+      - name: Assemble runtime-only package
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf package sci-fi-designer-testing.zip
+          mkdir -p package
+          cp index.html header.html footer.html logo.svg package/
+          cp -R app .js contents gallery package/
+          {
+            echo "# Sci-Fi Designer Studio — Testing Package"
+            echo
+            echo "Commit: $(git rev-parse --short HEAD)"
+            echo "Built: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo
+            echo "This archive contains the active static application runtime."
+            echo "Open index.html directly where supported, or serve this folder over HTTP."
+            echo "Historical backup trees, agent skills, development notes and source archives are intentionally excluded."
+          } > package/TESTING_PACKAGE.md
+          (cd package && zip -qr ../sci-fi-designer-testing.zip .)
+
+      - name: Upload testing artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: sci-fi-designer-testing
+          path: sci-fi-designer-testing.zip
+          if-no-files-found: error
+          retention-days: ${{ steps.retention.outputs.days }}
