@@ -1,0 +1,26 @@
+'use strict';
+const assert=require('assert');
+require('./component-rules.js');
+const rules=global.StudioComponentRules;
+assert(rules.overlapsPad({x:.5,y:.5,radius:.02},{x:.51,y:.5,radius:.02}));
+assert(!rules.overlapsPad({x:.1,y:.1,radius:.01},{x:.2,y:.2,radius:.01}));
+assert(rules.allowMergedSquare({x:.5,y:.5,connectionStyle:'merged-square',mergeGroupId:'m1'},{x:.5,y:.5,connectionStyle:'merged-square',mergeGroupId:'m1'}));
+assert(!rules.allowMergedSquare({connectionStyle:'merged-square',mergeGroupId:'m1'},{connectionStyle:'merged-square',mergeGroupId:'m2'}));
+const mergePad={x:.5,y:.5,connectionStyle:'merged-square'};
+const pathA=[{x:.2,y:.5},{x:.5,y:.5}],pathB=[{x:.5,y:.5},{x:.8,y:.5}];
+assert(rules.validatePath(pathB,[{id:'a',points:pathA}], [mergePad]).valid,'two manual paths may meet at one merged-square contact point');
+const sameRay=rules.validatePath([{x:.5,y:.5},{x:.9,y:.5}],[{id:'same-ray',points:[{x:.5,y:.5},{x:.8,y:.5}]}],[mergePad]);
+assert(!sameRay.valid,'shared merged-square start point must not allow coincident overlapping bus segments');
+const invalid=rules.validatePath([{x:0,y:0},{x:1,y:1},{x:0,y:1},{x:1,y:0}],[],[]);
+assert(!invalid.valid,'self-crossing manual paths must be rejected');
+const valid=rules.validatePath([{x:0,y:0},{x:1,y:0},{x:1,y:1}],[],[]);
+assert(valid.valid);
+const padsByAsset={source:[{id:'source-pin',x:.1,y:.5}],target:[{id:'target-pin',x:.9,y:.5}]};
+const target={id:'target-instance',assetId:'target',x:.5,y:.5,width:.1,height:.1,rotation:0};
+const aligned=rules.snapComponentToContactPads('source',.1,.1,0,.62,.5,[target],padsByAsset,null,.025,.05);
+assert(Math.abs(aligned.x-.58)<1e-8,'component contact pad should align to target pad rather than centre');
+assert(Math.abs(aligned.y-.5)<1e-8);
+const gridOnly=rules.snapComponentToContactPads('source',.1,.1,0,.62,.5,[],padsByAsset,null,.025,.05);
+assert(Math.abs(gridOnly.x-.625)<1e-8,'component without a nearby target pad should use the grid');
+
+console.log('component-rules: pad overlap, merged-square exception and vector path checks passed');
