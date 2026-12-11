@@ -565,7 +565,8 @@ Component placement and component dragging now align the nearest source contact 
 - Hole Cutter is a distinct secondary Boolean layer between Board / Breadboard and Holes.
 - Supported cutter primitives: rectangle, circle/ellipse and editable-side polygon.
 - It cuts only the PCB base. It must not alter bus routes, components, labels, stamps or other artwork.
-- Seamless mode shows a checker transparency preview in cutouts. Physical mode reveals the separate canvas-background texture beneath the base.
+- Seamless mode shows a checker transparency preview in cutouts (preview only; omitted from PNG export). Physical mode reveals the separate canvas-background texture beneath the base.
+- All design layers are clipped to the active PCB outline and excluded from Hole Cutter regions.
 - Keep the existing Line Cutter as a procedural-bus-only modifier.
 
 ### 14.5 Source modules
@@ -579,7 +580,7 @@ Component placement and component dragging now align the nearest source contact 
 ### 14.6 Verification and limits
 
 - Isolated V8 syntax compilation passed for the editor, path-corners helper, vector geometry module and geometry test file.
-- Seven isolated geometry assertions passed: overlapping union, intersection and subtraction; contained subtraction returning outer + inner rings; disjoint intersection; editable polygon side count; and Bézier flattening.
+- Ten isolated geometry assertions passed: overlapping union, intersection and subtraction; contained subtraction returning outer + inner rings; disjoint intersection; editable polygon side count; and Bézier flattening.
 - These checks do not establish browser runtime, Node CLI, visual correctness, touch support, IndexedDB migration, texture persistence, save/reload or PNG export.
 - Current Boolean operations target simple polygon boundaries. Self-intersecting paths, coincident/collinear edges and complex nested multi-ring Boolean arrangements still need a stronger geometry kernel and dedicated regression coverage.
 
