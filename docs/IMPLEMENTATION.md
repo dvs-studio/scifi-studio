@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-06T10:39:47.842Z
-**Status:** Pen source milestone remains browser-unverified. The newly authorized procedural generator family and selector are implemented in source with nine deterministic engines; isolated runtime checks passed across physical, seamless and compact-board configurations. Node CLI and real-browser QA remain outstanding. The generator is visual artwork, not electrical validation.
+**Last updated: 2026-12-11**
+**Status:** Breadboard base / Hole Cutter source milestone added. Isolated V8 syntax checks passed for the editor and geometry modules; seven vector-geometry assertions passed. Desktop/mobile browser QA, Node CLI checks, pointer/touch interactions, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -531,3 +531,66 @@ The source was syntax-checked in an isolated JavaScript runtime. The eight-choic
 ### 25.2 Contact-to-contact alignment follow-up — 2026-12-06T10:39:47.842Z
 
 Component placement and component dragging now align the nearest source contact pad to a target component contact pad, with a grid-snapped centre as the fallback when no pad pair is near enough. Bus and other point placements continue to snap directly to the target contact. The shared collision helper now only permits a merged-square path join when both segments meet at the same pad and do not continue collinearly along the same ray.
+
+
+## 14. Breadboard PCB base and Hole Cutter — active implementation module (2026-12-11)
+
+### 14.1 Document rules
+
+- Treat Board / Breadboard as an empty vector document. Do not pre-populate a rectangle or any other closed shape.
+- If there are no closed shapes, the entire fixed canvas is the PCB base.
+- If one or more closed shapes exist, those shapes define the PCB base and the remaining canvas becomes an independent decorative background.
+- Keep canvas-background texture and PCB-base texture separate in UI, state, persistence and export.
+- Preserve both states when opening/saving projects: empty base-shape collection means full-canvas board; non-empty collection means shape-defined board.
+
+### 14.2 Central drawing menu
+
+- All drawing/pen tools belong in a centred, horizontally scrollable menu immediately above the canvas.
+- The left dock is for layer stack/document management, not drawing tools.
+- Board tools: Board Pen, Bézier, Bevel Pen, Chamfer, Rectangle, Circle/Ellipse, Polygon.
+- Polygon sides are editable from 3 to 64.
+- Every tool creates the same editable closed-vector data structure. Tool modes determine the initial corner behaviour, not a separate incompatible geometry type.
+- Node Edit is an explicit node-drag mode. The selected joint's corner handle remains available outside Node Edit and cycles Bevel, Curve, Inverted.
+- Boolean results must be baked into editable vector rings. Curves are sampled into polygon points for Boolean computation and can then be edited as nodes/corners.
+
+### 14.3 Board Boolean operations
+
+- Merge, Intersect and Subtract are available for two Board / Breadboard closed shapes.
+- They are separately available for two Hole Cutter shapes. Never combine records across those two layers.
+- Source shapes are replaced only after a non-empty result is produced; on empty/failure, preserve the source shapes.
+- A contained subtraction must retain an inner ring so the result is a genuine hole rather than a filled disk/rectangle.
+
+### 14.4 Hole Cutter
+
+- Hole Cutter is a distinct secondary Boolean layer between Board / Breadboard and Holes.
+- Supported cutter primitives: rectangle, circle/ellipse and editable-side polygon.
+- It cuts only the PCB base. It must not alter bus routes, components, labels, stamps or other artwork.
+- Seamless mode shows a checker transparency preview in cutouts. Physical mode reveals the separate canvas-background texture beneath the base.
+- Keep the existing Line Cutter as a procedural-bus-only modifier.
+
+### 14.5 Source modules
+
+- `.js/geometry/vector-geometry.js` — primitive generation, ring handling, polygon Boolean operations, Bézier flattening and result baking.
+- `.js/geometry/path-corners.js` — shared corner expansion for sharp, bevel, chamfer, curve and inverted joints.
+- `.js/apps/pcb-editor.js` — Breadboard and Hole Cutter state, drawing, editing, rendering, texture channels, Boolean actions and version-5 project persistence.
+- `app/pcb-editor.html` — centred canvas menu, layer rows, separate texture inputs and script order.
+- `.js/geometry/vector-geometry.test.js` — seven assertions covering basic polygon Boolean cases, contained holes, disjoint intersection, polygon sides and Bézier flattening.
+
+### 14.6 Verification and limits
+
+- Isolated V8 syntax compilation passed for the editor, path-corners helper, vector geometry module and geometry test file.
+- Seven isolated geometry assertions passed: overlapping union, intersection and subtraction; contained subtraction returning outer + inner rings; disjoint intersection; editable polygon side count; and Bézier flattening.
+- These checks do not establish browser runtime, Node CLI, visual correctness, touch support, IndexedDB migration, texture persistence, save/reload or PNG export.
+- Current Boolean operations target simple polygon boundaries. Self-intersecting paths, coincident/collinear edges and complex nested multi-ring Boolean arrangements still need a stronger geometry kernel and dedicated regression coverage.
+
+### 14.7 User acceptance test order
+
+1. New project with no closed base shapes: the full canvas must behave as the PCB base.
+2. Add a closed shape: that shape defines the PCB and the rest of the canvas becomes independent background.
+3. Reshape nodes and cycle corner handles.
+4. Test rectangle/circle/polygon Merge, Intersect and Subtract; edit resulting nodes, including inner rings.
+5. Test Hole Cutter independently, including its own Boolean operations, layer visibility and board-only effect.
+6. Test seamless checker preview and physical background-texture reveal.
+7. Repeat the core cases on desktop and touch devices.
+
+Wait for the user's test report before starting another unrelated module. Patch defects in their responsible module and preserve the working Bus Pen.
