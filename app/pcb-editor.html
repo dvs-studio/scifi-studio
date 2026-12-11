@@ -58,16 +58,23 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 @media(max-width:820px){.tools-shelf-block{padding:10px}.tool-shelf-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.shelf-tool{min-height:36px;padding:5px}.shelf-tool span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}
 @media(max-width:520px){.tool-shelf-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 
+
+.canvas-tool-menu{min-height:48px;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 10px;border-bottom:1px solid var(--edge);background:#101a1d;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin}
+.canvas-tool-menu .shelf-group-label{flex:none;margin:0 5px;color:#78918a;font-size:8px;font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+.canvas-tool-menu .shelf-tool{flex:none;min-width:64px;min-height:34px;justify-content:center;padding:5px 8px;font-size:10px}
+.canvas-tool-menu .shelf-tool .shelf-icon{width:auto}
+.canvas-tool-menu .tool-divider{width:1px;height:26px;flex:none;background:var(--edge);margin:0 3px}
+.canvas-tool-menu .boolean-action{flex:none;min-height:34px;padding:0 9px;border:1px solid var(--edge);border-radius:5px;background:#172427;color:#aebfba;font-size:10px}
+.canvas-tool-menu .boolean-action:hover{border-color:var(--mint);color:var(--mint)}
+.canvas-tool-menu .boolean-action:disabled{opacity:.35;cursor:not-allowed}
+@media(max-width:820px){.canvas-tool-menu{justify-content:flex-start;min-height:44px;padding:5px}.canvas-tool-menu .shelf-tool{min-width:58px;min-height:34px}}
+
 </style>
 </head>
 <body>
 <div id="board-studio">
  <div class="command-bar" role="toolbar" aria-label="Drawing tools">
-  <button class="tool-button active" data-tool="select" title="Select"><span class="tool-glyph">↖</span><span class="tool-label">Select</span></button>
-  <button class="tool-button" data-tool="bus" title="Draw a straight-line pen path"><span class="tool-glyph">⌁</span><span class="tool-label">Pen</span></button>
-  <button class="tool-button" data-tool="hole" title="Place a board hole"><span class="tool-glyph">◎</span><span class="tool-label">Hole</span></button>
-  <button class="tool-button" data-tool="component" title="Place a component marker"><span class="tool-glyph">▦</span><span class="tool-label">Component</span></button>
-  <span class="bar-separator"></span>
+  
   <button class="tool-button mobile-panel-toggle" data-action="layers" title="Show layers">▤</button>
   <button class="tool-button mobile-panel-toggle" data-action="inspector" title="Show inspector">☷</button>
   <div class="bar-spacer"></div>
@@ -82,34 +89,12 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
  </div>
  <div class="editor-grid">
   <aside class="side-panel left-panel" id="layer-panel">
-   <div class="panel-heading">Tool shelf <small>14 tools</small></div>
-   <section class="panel-block tools-shelf-block">
-    <div class="tool-shelf-grid">
-     <div class="shelf-group-label">Select & edit</div>
-     <button class="shelf-tool active" data-tool="select" title="Select an object"><span class="shelf-icon">↖</span><span>Select</span></button>
-     <button class="shelf-tool" data-tool="move" title="Move selected objects"><span class="shelf-icon">✥</span><span>Move</span></button>
-     <button class="shelf-tool" data-tool="edit" title="Edit route points and handles"><span class="shelf-icon">⌘</span><span>Edit handles</span></button>
-     <button class="shelf-tool" data-tool="board" title="Edit board boundaries and dimensions"><span class="shelf-icon">▱</span><span>Board</span></button>
-     <div class="shelf-group-label">Geometry & routing</div>
-     <button class="shelf-tool" data-tool="procedural" title="Generate procedural bus paths"><span class="shelf-icon">≋</span><span>Procedural bus</span></button>
-     <button class="shelf-tool" data-tool="bus" title="Draw a straight-line pen path"><span class="shelf-icon">⌁</span><span>Pen</span></button>
-     <button class="shelf-tool" data-tool="cutter" title="Draw a non-destructive path cutter"><span class="shelf-icon">◩</span><span>Line cutter</span></button>
-     <button class="shelf-tool" data-tool="stamp" title="Place a reusable line stamp"><span class="shelf-icon">◎</span><span>Line stamp</span></button>
-     <div class="shelf-group-label">Board elements</div>
-     <button class="shelf-tool" data-tool="hole" title="Place a board hole"><span class="shelf-icon">◉</span><span>Hole</span></button>
-     <button class="shelf-tool" data-tool="component" title="Place component art marker"><span class="shelf-icon">▦</span><span>Component</span></button>
-     <button class="shelf-tool" data-tool="connector" title="Place an independent terminal"><span class="shelf-icon">⊙</span><span>Connector</span></button>
-     <button class="shelf-tool" data-tool="scatter" title="Place a scatter point"><span class="shelf-icon">⁙</span><span>Scatter</span></button>
-     <button class="shelf-tool" data-tool="text" title="Place component text"><span class="shelf-icon">T</span><span>Component text</span></button>
-     <button class="shelf-tool" data-tool="label" title="Place a manual label"><span class="shelf-icon">A</span><span>Manual label</span></button>
-    </div>
-    <p class="shelf-help" id="shelf-help">Select an object to inspect it, or choose a tool to create and modify board elements.</p>
-   </section>
-   <div class="panel-heading">Layer stack <small>10 layers</small></div>
+   <div class="panel-heading">Layer stack <small>12 layers</small></div>
    <section class="panel-block">
     <h3 class="block-title">Composition</h3>
     <div class="layer-list" id="layer-list">
-     <div class="layer-row active" data-layer="board" style="--swatch:#254d44"><span class="layer-swatch"></span><span>Board surface</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
+     <div class="layer-row active" data-layer="board" style="--swatch:#254d44"><span class="layer-swatch"></span><span>Board / Breadboard</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
+     <div class="layer-row" data-layer="holeCutters" style="--swatch:#df8078"><span class="layer-swatch"></span><span>Hole cutters</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
      <div class="layer-row" data-layer="holes" style="--swatch:#e9c27f"><span class="layer-swatch"></span><span>Holes</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
      <div class="layer-row" data-layer="procedural" style="--swatch:#78d9ba"><span class="layer-swatch"></span><span>Procedural buses</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
      <div class="layer-row" data-layer="cutters" style="--swatch:#df8078"><span class="layer-swatch"></span><span>Line cutters</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
@@ -130,6 +115,35 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
   </aside>
   <section class="canvas-zone">
    <div class="canvas-toolbar"><span class="canvas-title">DESIGN SURFACE</span><span class="canvas-detail" id="canvas-subtitle">160 × 100 mm · physical board</span><span class="bar-spacer"></span><button class="view-button" data-action="zoom-out" title="Zoom out">−</button><span id="zoom-value" class="canvas-detail">100%</span><button class="view-button" data-action="zoom-in" title="Zoom in">+</button><button class="view-button" data-action="grid" title="Toggle grid">▦</button></div>
+   <div class="canvas-tool-menu" role="toolbar" aria-label="Canvas drawing tools">
+    <button class="shelf-tool active" data-tool="select" title="Select and move objects"><span class="shelf-icon">↖</span><span>Select</span></button>
+    <button class="shelf-tool" data-tool="edit" title="Edit vector nodes (explicit edit mode)"><span class="shelf-icon">⌘</span><span>Node edit</span></button>
+    <span class="tool-divider"></span>
+    <button class="shelf-tool" data-tool="board-pen" title="Draw a closed PCB base with the vector pen"><span class="shelf-icon">✎</span><span>Board pen</span></button>
+    <button class="shelf-tool" data-tool="board-bezier" title="Draw a closed Bézier-based PCB outline"><span class="shelf-icon">⌁</span><span>Bézier</span></button>
+    <button class="shelf-tool" data-tool="board-bevel" title="Draw a connected path with bevel corners"><span class="shelf-icon">⌟</span><span>Bevel pen</span></button>
+    <button class="shelf-tool" data-tool="board-chamfer" title="Draw a path with automatically chamfered edges"><span class="shelf-icon">◇</span><span>Chamfer</span></button>
+    <button class="shelf-tool" data-tool="board-rect" title="Draw a rectangle"><span class="shelf-icon">□</span><span>Rectangle</span></button>
+    <button class="shelf-tool" data-tool="board-circle" title="Draw a circle or ellipse"><span class="shelf-icon">○</span><span>Circle</span></button>
+    <button class="shelf-tool" data-tool="board-polygon" title="Draw a polygon with an editable side count"><span class="shelf-icon">⬡</span><span>Polygon</span></button>
+    <span class="tool-divider"></span>
+    <button class="boolean-action" data-board-boolean="union" title="Merge selected board shapes">Merge</button>
+    <button class="boolean-action" data-board-boolean="intersect" title="Keep only the shared area">Intersect</button>
+    <button class="boolean-action" data-board-boolean="subtract" title="Subtract the upper shape from the base shape">Subtract</button>
+    <span class="tool-divider"></span>
+    <button class="shelf-tool" data-tool="hole-cutter" title="Draw an editable board hole cutter"><span class="shelf-icon">◉</span><span>Hole cutter</span></button>
+    <span class="tool-divider"></span>
+    <button class="shelf-tool" data-tool="bus" title="Draw a hand-routed bus path"><span class="shelf-icon">╱</span><span>Bus pen</span></button>
+    <button class="shelf-tool" data-tool="procedural" title="Generate procedural bus paths"><span class="shelf-icon">≋</span><span>Procedural</span></button>
+    <button class="shelf-tool" data-tool="cutter" title="Cut procedural bus artwork only"><span class="shelf-icon">◩</span><span>Line cutter</span></button>
+    <button class="shelf-tool" data-tool="stamp" title="Place a line stamp"><span class="shelf-icon">◎</span><span>Stamp</span></button>
+    <button class="shelf-tool" data-tool="hole" title="Place a circular board hole"><span class="shelf-icon">⊙</span><span>Hole</span></button>
+    <button class="shelf-tool" data-tool="component" title="Place a component"><span class="shelf-icon">▦</span><span>Component</span></button>
+    <button class="shelf-tool" data-tool="connector" title="Place a connector terminal"><span class="shelf-icon">⊙</span><span>Connector</span></button>
+    <button class="shelf-tool" data-tool="scatter" title="Place scatter point"><span class="shelf-icon">⁙</span><span>Scatter</span></button>
+    <button class="shelf-tool" data-tool="text" title="Place component text"><span class="shelf-icon">T</span><span>Text</span></button>
+    <button class="shelf-tool" data-tool="label" title="Place a manual label"><span class="shelf-icon">A</span><span>Label</span></button>
+   </div>
    <div class="canvas-stage" id="canvas-stage"><canvas id="board-canvas" aria-label="Editable circuit design surface"></canvas><div id="corner-toggle" hidden aria-label="Selected corner mode"></div><div class="canvas-overlay"><span id="canvas-mode-label">PHYSICAL BOARD</span><span>·</span><span id="canvas-tool-label">SELECT TOOL</span></div><div class="canvas-coordinate" id="canvas-coordinate">X 0.0 / Y 0.0</div></div>
   </section>
   <aside class="side-panel right-panel" id="inspector-panel">
