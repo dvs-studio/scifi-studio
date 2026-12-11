@@ -828,7 +828,7 @@ This is the current active module contract. It supersedes any earlier interpreta
 ### 27.5 Existing bus workflow remains separate
 
 - Preserve the already-functional hand-routed Bus Pen and its path data.
-- The existing Line Cutter remains a procedural-bus-only modifier. Do not repurpose it as the board Hole Cutter.
+- The existing Line Cutter remains a procedural-bus-only modifier. Do not repurpose it as the board Hole Cutter. The existing Bus Pen continuation path must retain source-object identity during selection and continuation.
 - The original visual stack is retained with the new Hole Cutter sublayer inserted after Board / Breadboard: Board / Breadboard, Hole Cutters, Holes, Procedural Buses, Line Cutters, Hand-drawn Buses, Line Stamps, Connector Items, Scatter, Component Text, Manual Labels.
 
 ### 27.6 Source modules and verification
