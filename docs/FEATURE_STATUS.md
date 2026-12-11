@@ -68,7 +68,7 @@ Status labels distinguish source implementation from verified runtime behaviour.
 | Central tool menu | Drawing tools moved out of left dock into a horizontally scrollable menu immediately above canvas | HTML/source inspected; responsive visual test pending |
 | Shared vector primitives | Rectangle, circle/ellipse and polygon; polygon sides configurable 3–64 | Geometry tests pass for polygon count |
 | Pen modes | Board Pen (sharp), Bézier, Bevel Pen and Chamfer use common closed vector data | Source implemented; drawing/handle browser test pending |
-| Node edit and corner controls | Explicit Node Edit mode; selected joint handle cycles Bevel, Curve and Inverted; Boolean inner rings have ring-index support | Source implemented; desktop/touch testing pending |
+| Node edit and corner controls | Explicit Node Edit mode; selected joint handle cycles Sharp, Bevel, Curve and Inverted; Boolean inner rings have ring-index support; move/duplicate preserve all rings | Source implemented; desktop/touch testing pending |
 | Base Boolean | Merge, Intersect, Subtract produce editable vector rings | Isolated geometry checks pass for basic overlap and containment cases |
 | Hole Cutter layer | Separate rectangle/circle/polygon cutters; own Boolean operations; board-only cutout | Source implemented; design layers are clipped to board and cutter boundaries; browser rendering and layer-isolation test pending |
 | Seamless transparency preview | Checker pattern appears inside Hole Cutter cutouts in seamless mode | Source implemented; visual test pending |
