@@ -411,6 +411,7 @@ function exportPng(){
 }
 function updateObjectPosition(obj,dx,dy,type){
  if(type==='path')obj.points.forEach(function(p){p.x=clamp(p.x+dx,0,1);p.y=clamp(p.y+dy,0,1);});
+ else if(type==='boardShape'||type==='holeCutter'){var rings=obj.rings||[obj.points];rings.forEach(function(ring){ring.forEach(function(p){p.x=clamp(p.x+dx,0,1);p.y=clamp(p.y+dy,0,1);});});obj.rings=rings;obj.points=rings[0]||[];}
  else if(type==='cutter'){obj.x1=clamp(obj.x1+dx,0,1);obj.x2=clamp(obj.x2+dx,0,1);obj.y1=clamp(obj.y1+dy,0,1);obj.y2=clamp(obj.y2+dy,0,1);}
  else{obj.x=clamp(obj.x+dx,0,1);obj.y=clamp(obj.y+dy,0,1);}
 }
@@ -509,7 +510,7 @@ function duplicateSelected(){
  var pick=selected();if(!pick){announce('Select an object first.');return;}
  var copy=JSON.parse(JSON.stringify(pick.object));copy.id=uid(pick.type+'-copy');
  if(pick.type==='path')copy.points=copy.points.map(function(p){return {x:clamp(p.x+.025,0,1),y:clamp(p.y+.025,0,1),corner:p.corner||p.mode||'bevel'};});
- else if(pick.type==='boardShape'||pick.type==='holeCutter'){copy.points=copy.points.map(function(p){return {x:clamp(p.x+.025,0,1),y:clamp(p.y+.025,0,1),corner:p.corner||'bevel'};});copy.rings=[copy.points];}
+ else if(pick.type==='boardShape'||pick.type==='holeCutter'){copy.rings=(copy.rings||[copy.points]).map(function(ring){return ring.map(function(p){return {x:clamp(p.x+.025,0,1),y:clamp(p.y+.025,0,1),corner:p.corner||'sharp'};});});copy.points=copy.rings[0]||[];}
  else if(pick.type==='cutter'){copy.x1=clamp(copy.x1+.025,0,1);copy.x2=clamp(copy.x2+.025,0,1);copy.y1=clamp(copy.y1+.025,0,1);copy.y2=clamp(copy.y2+.025,0,1);}
  else{copy.x=clamp(copy.x+.025,0,1);copy.y=clamp(copy.y+.025,0,1);}
  var map={path:state.paths,hole:state.holes,component:state.components,cutter:state.cutters,stamp:state.stamps,connector:state.connectors,scatter:state.scatter,label:state.labels,boardShape:state.boardShapes,holeCutter:state.holeCutters};map[pick.type].push(copy);selectObject(pick.type,copy);announce('Object duplicated.');
