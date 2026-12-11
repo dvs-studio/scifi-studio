@@ -4,12 +4,13 @@
   function frame(prev, B, next) {
     var ab = dist(prev, B), bc = dist(B, next);
     if (ab < 1e-4 || bc < 1e-4) return { skip: true, B: B };
-    var d = Math.min(0.35 * Math.min(ab, bc), 0.08);
+    var mode=B.corner||B.mode||'bevel';
+    var d = mode==='chamfer'?Math.min(0.48*Math.min(ab,bc),0.12):Math.min(0.35*Math.min(ab,bc),0.08);
     var Ux = (B.x - prev.x) / ab, Uy = (B.y - prev.y) / ab;
     var Vx = (next.x - B.x) / bc, Vy = (next.y - B.y) / bc;
     var P1 = { x: B.x - Ux * d, y: B.y - Uy * d };
     var P2 = { x: B.x + Vx * d, y: B.y + Vy * d };
-    return { skip: false, B: B, P1: P1, P2: P2, mode: B.corner || B.mode || 'bevel' };
+    return { skip: false, B: B, P1: P1, P2: P2, mode: mode };
   }
   function cornerAt(points, index, closed) {
     var n = points.length;
@@ -22,7 +23,8 @@
   function emit(cmds, c, B) {
     if (!c || c.skip) { cmds.push({ type: 'L', x: B.x, y: B.y }); return; }
     cmds.push({ type: 'L', x: c.P1.x, y: c.P1.y });
-    if (c.mode === 'curve') cmds.push({ type: 'Q', cx: c.B.x, cy: c.B.y, x: c.P2.x, y: c.P2.y });
+    if (c.mode === 'sharp') cmds.push({ type: 'L', x: c.B.x, y: c.B.y });
+    else if (c.mode === 'curve') cmds.push({ type: 'Q', cx: c.B.x, cy: c.B.y, x: c.P2.x, y: c.P2.y });
     else if (c.mode === 'inverted') cmds.push({ type: 'Q', cx: c.P1.x + c.P2.x - c.B.x, cy: c.P1.y + c.P2.y - c.B.y, x: c.P2.x, y: c.P2.y });
     else cmds.push({ type: 'L', x: c.P2.x, y: c.P2.y });
   }
