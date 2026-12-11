@@ -550,7 +550,8 @@ Component placement and component dragging now align the nearest source contact 
 - Board tools: Board Pen, Bézier, Bevel Pen, Chamfer, Rectangle, Circle/Ellipse, Polygon.
 - Polygon sides are editable from 3 to 64.
 - Every tool creates the same editable closed-vector data structure. Tool modes determine the initial corner behaviour, not a separate incompatible geometry type.
-- Node Edit is an explicit node-drag mode. The selected joint's corner handle remains available outside Node Edit and cycles Bevel, Curve, Inverted.
+- Node Edit is an explicit node-drag mode. The selected joint's corner handle remains available outside Node Edit and cycles Sharp, Bevel, Curve, Inverted.
+- Ring-specific selection/editing supports multi-ring Boolean results; move and duplicate preserve every ring.
 - Boolean results must be baked into editable vector rings. Curves are sampled into polygon points for Boolean computation and can then be edited as nodes/corners.
 
 ### 14.3 Board Boolean operations
