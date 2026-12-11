@@ -57,3 +57,29 @@ Status labels distinguish source implementation from verified runtime behaviour.
 - The footprint editor currently covers rectangle and square primitives, not arbitrary Bézier footprints.
 - The snap system uses nearest available contact pads; typed electrical compatibility is not implemented and the project is an artwork/layout tool, not electrical CAD.
 - No real browser/device run has been performed for this milestone. Test HTTP mode, `file://` fallback, IndexedDB upgrade, storage persistence, file permissions, external file merge, online conflict/visibility behaviour, drag-and-drop, touch controls, project save/reload and PNG export before marking runtime behaviour verified.
+
+
+## Breadboard / PCB base and Hole Cutter — source milestone (2026-12-11)
+
+| Capability | Current state | Verification |
+|---|---|---|
+| Empty Breadboard document | No pre-drawn shape; full canvas is PCB base when no closed base shapes exist | Source inspected; browser test pending |
+| Shape-defined PCB base | Closed vector shapes define the base; remaining canvas is decorative background | Source implemented; browser test pending |
+| Central tool menu | Drawing tools moved out of left dock into a horizontally scrollable menu immediately above canvas | HTML/source inspected; responsive visual test pending |
+| Shared vector primitives | Rectangle, circle/ellipse and polygon; polygon sides configurable 3–64 | Geometry tests pass for polygon count |
+| Pen modes | Board Pen (sharp), Bézier, Bevel Pen and Chamfer use common closed vector data | Source implemented; drawing/handle browser test pending |
+| Node edit and corner controls | Explicit Node Edit mode; selected joint handle cycles Bevel, Curve and Inverted; Boolean inner rings have ring-index support | Source implemented; desktop/touch testing pending |
+| Base Boolean | Merge, Intersect, Subtract produce editable vector rings | Isolated geometry checks pass for basic overlap and containment cases |
+| Hole Cutter layer | Separate rectangle/circle/polygon cutters; own Boolean operations; board-only cutout | Source implemented; browser rendering and layer-isolation test pending |
+| Seamless transparency preview | Checker pattern appears inside Hole Cutter cutouts in seamless mode | Source implemented; visual test pending |
+| Separate textures | Independent canvas-background and PCB-base image inputs; seamless mode repeats the textures | Source implemented; image selection, save/reload and export test pending |
+| Project persistence | Version-5 project snapshot stores board shapes, hole cutters and separate texture data; older root-level arrays accepted | Source inspected; real database round-trip pending |
+| Existing Bus Pen / Line Cutter | Bus Pen remains separate; Line Cutter remains procedural-bus-only | Source inspection only; regression test pending |
+
+### Geometry test results
+
+Seven isolated V8 checks pass: overlapping union, intersection and subtraction; contained subtraction returning an outer and inner ring; disjoint intersection; polygon side count; and Bézier flattening before Boolean operations. JavaScript syntax compilation passed for `.js/apps/pcb-editor.js`, `.js/geometry/path-corners.js`, `.js/geometry/vector-geometry.js` and its test file.
+
+### Explicitly unverified
+
+No real browser/device session has been run. Drawing gestures, shape hit testing, node dragging, corner-handle interaction, Boolean selection order, hole transparency rendering, mobile toolbar scrolling, texture persistence, project save/reload and PNG export all require user/browser QA. Current Boolean geometry is intended for simple polygon boundaries; self-intersections, coincident/collinear edges and complex nested multi-ring combinations remain limitations.
