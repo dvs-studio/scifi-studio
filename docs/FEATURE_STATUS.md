@@ -70,7 +70,7 @@ Status labels distinguish source implementation from verified runtime behaviour.
 | Pen modes | Board Pen (sharp), Bézier, Bevel Pen and Chamfer use common closed vector data | Source implemented; drawing/handle browser test pending |
 | Node edit and corner controls | Explicit Node Edit mode; selected joint handle cycles Bevel, Curve and Inverted; Boolean inner rings have ring-index support | Source implemented; desktop/touch testing pending |
 | Base Boolean | Merge, Intersect, Subtract produce editable vector rings | Isolated geometry checks pass for basic overlap and containment cases |
-| Hole Cutter layer | Separate rectangle/circle/polygon cutters; own Boolean operations; board-only cutout | Source implemented; browser rendering and layer-isolation test pending |
+| Hole Cutter layer | Separate rectangle/circle/polygon cutters; own Boolean operations; board-only cutout | Source implemented; design layers are clipped to board and cutter boundaries; browser rendering and layer-isolation test pending |
 | Seamless transparency preview | Checker pattern appears inside Hole Cutter cutouts in seamless mode | Source implemented; visual test pending |
 | Separate textures | Independent canvas-background and PCB-base image inputs; seamless mode repeats the textures | Source implemented; image selection, save/reload and export test pending |
 | Project persistence | Version-5 project snapshot stores board shapes, hole cutters and separate texture data; older root-level arrays accepted | Source inspected; real database round-trip pending |
@@ -78,7 +78,7 @@ Status labels distinguish source implementation from verified runtime behaviour.
 
 ### Geometry test results
 
-Seven isolated V8 checks pass: overlapping union, intersection and subtraction; contained subtraction returning an outer and inner ring; disjoint intersection; polygon side count; and Bézier flattening before Boolean operations. JavaScript syntax compilation passed for `.js/apps/pcb-editor.js`, `.js/geometry/path-corners.js`, `.js/geometry/vector-geometry.js` and its test file.
+Ten isolated V8 checks pass: overlapping union, intersection and subtraction; contained subtraction returning an outer and inner ring; disjoint intersection; polygon side count; and Bézier flattening before Boolean operations. JavaScript syntax compilation passed for `.js/apps/pcb-editor.js`, `.js/geometry/path-corners.js`, `.js/geometry/vector-geometry.js` and its test file.
 
 ### Explicitly unverified
 
