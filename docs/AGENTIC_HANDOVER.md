@@ -838,8 +838,8 @@ This is the current active module contract. It supersedes any earlier interpreta
 - `.js/apps/pcb-editor.js`: Breadboard state, board-shape creation/editing, base/background texture channels, Hole Cutter creation/rendering, Boolean actions, and version-5 project save/load.
 - `app/pcb-editor.html`: centred canvas tool menu, Breadboard/Hole Cutter layer rows, independent texture inputs, and geometry module load order.
 - `.js/geometry/vector-geometry.test.js`: regression assertions for overlapping union/intersection/subtraction, contained subtraction with inner ring, disjoint intersection, polygon side count and Bézier flattening.
-- Verification performed in an isolated V8 JavaScript runtime: syntax compilation passed for editor, path-corners, vector-geometry and the test file; seven geometry assertions passed. This was not a Node CLI invocation and not a real browser.
-- No desktop or mobile browser interaction test has yet been performed. In particular, do not claim that drawing, node dragging, touch gestures, texture preview, project round-trip or PNG export are verified.
+- Verification performed in an isolated V8 JavaScript runtime: syntax compilation passed for editor, path-corners, vector-geometry and the test file; ten geometry assertions passed. This was not a Node CLI invocation and not a real browser.
+- All design collections are clipped to the declared PCB base and Hole Cutter cutouts. The seamless checker is a preview only and is omitted from PNG export; a canvas background texture is redrawn inside physical cutouts. No desktop or mobile browser interaction test has yet been performed. In particular, do not claim that drawing, node dragging, touch gestures, texture preview, project round-trip or PNG export are verified.
 
 ### 27.7 Required user test pass and next work
 
