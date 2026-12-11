@@ -149,7 +149,7 @@ function drawBoard(box){
  if(!state.layers.board)return;
  ctx.save();ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);
  ctx.fillStyle=state.colors.board;ctx.fill('nonzero');ctx.strokeStyle='#56786c';ctx.lineWidth=2*(global.devicePixelRatio||1);ctx.stroke();
- ctx.save();ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);ctx.clip('nonzero');if(state.baseTextureImage&&state.baseTextureImage.complete&&state.baseTextureImage.naturalWidth)ctx.drawImage(state.baseTextureImage,box.x,box.y,box.w,box.h);if(state.grid)drawGrid(ctx,box);ctx.restore();
+ ctx.save();ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);ctx.clip('nonzero');if(state.baseTextureImage&&state.baseTextureImage.complete&&state.baseTextureImage.naturalWidth){if(state.mode==='seamless'){var basePattern=ctx.createPattern(state.baseTextureImage,'repeat');ctx.fillStyle=basePattern;ctx.fillRect(box.x,box.y,box.w,box.h);}else ctx.drawImage(state.baseTextureImage,box.x,box.y,box.w,box.h);}if(state.grid)drawGrid(ctx,box);ctx.restore();
  if(state.mode==='physical'&&!state.boardShapes.length){[[box.x+13,box.y+13],[box.x+box.w-13,box.y+13],[box.x+13,box.y+box.h-13],[box.x+box.w-13,box.y+box.h-13]].forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],4*(global.devicePixelRatio||1),0,Math.PI*2);ctx.fillStyle='#d8b477';ctx.fill();});}
  ctx.restore();
 }
@@ -237,7 +237,7 @@ function render(){
  if(!canvas||!canvas.isConnected)return;
  var rect=canvas.getBoundingClientRect(),dpr=Math.min(global.devicePixelRatio||1,2),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
- ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1215';ctx.fillRect(0,0,w,h);if(state.backgroundTextureImage&&state.backgroundTextureImage.complete&&state.backgroundTextureImage.naturalWidth)ctx.drawImage(state.backgroundTextureImage,0,0,w,h);
+ ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1215';ctx.fillRect(0,0,w,h);if(state.backgroundTextureImage&&state.backgroundTextureImage.complete&&state.backgroundTextureImage.naturalWidth){if(state.mode==='seamless'){var bgPattern=ctx.createPattern(state.backgroundTextureImage,'repeat');ctx.fillStyle=bgPattern;ctx.fillRect(0,0,w,h);}else ctx.drawImage(state.backgroundTextureImage,0,0,w,h);}
  var box=geometry();if(state.mode==='seamless'&&state.grid)drawGrid(ctx,null);
  drawBoard(box);drawHoleCutters(box);drawBoardVectorHandles(box);drawProceduralLayer(box);
  if(state.layers.handdrawn)state.paths.filter(function(p){return p.kind==='handdrawn';}).forEach(function(p){drawPath(ctx,p,box,p.id===state.selectedId&&state.selectedType==='path');});
@@ -402,7 +402,7 @@ function openProject(idValue){
  state.colors=p.appearance||state.colors;state.paths=p.paths||[];
  var savedProcedural=p.procedural||{};var availableEngines=global.StudioProceduralEngines?global.StudioProceduralEngines.list().map(function(e){return e.id;}):['routed-field'];
  state.proceduralEngine=availableEngines.indexOf(savedProcedural.engineId)>=0?savedProcedural.engineId:'routed-field';
- state.proceduralSettings=Object.assign({spacing:.085,branching:35,companions:1,irregularity:48},savedProcedural.settings||{});state.holes=p.holes||[];state.components=p.components||[];state.cutters=p.cutters||[];state.stamps=p.stamps||[];state.connectors=p.connectors||[];state.scatter=p.scatter||[];state.labels=p.labels||[];state.boardShapes=(p.board&&p.board.baseShapes)||p.boardShapes||[];state.holeCutters=(p.board&&p.board.holeCutters)||p.holeCutters||[];state.layers=Object.assign(state.layers,p.layers||{});
+ state.proceduralSettings=Object.assign({spacing:.085,branching:35,companions:1,irregularity:48},savedProcedural.settings||{});state.holes=p.holes||[];state.components=p.components||[];state.cutters=p.cutters||[];state.stamps=p.stamps||[];state.connectors=p.connectors||[];state.scatter=p.scatter||[];state.labels=p.labels||[];state.boardShapes=(p.board&&p.board.baseShapes)||p.boardShapes||[];state.holeCutters=(p.board&&p.board.holeCutters)||p.holeCutters||[];state.boardShapes.forEach(function(shape){shape.kind='boardShape';shape.closed=true;shape.points=shape.points||((shape.rings&&shape.rings[0])||[]);shape.rings=shape.rings||[shape.points];});state.holeCutters.forEach(function(shape){shape.kind='holeCutter';shape.closed=true;shape.points=shape.points||((shape.rings&&shape.rings[0])||[]);shape.rings=shape.rings||[shape.points];});state.layers=Object.assign(state.layers,p.layers||{});
  clearSelection();validateComponentReferences();state.paths.forEach(function(path){if(path.kind==='handdrawn'){path.closed=!!path.closed;path.points=(path.points||[]).map(function(point){return {x:point.x,y:point.y,corner:point.corner||point.mode||'bevel'};});}});reflectControls();renderToolOptions();updateStatus();render();announce('Project opened.');}).catch(function(error){announce('Open failed: '+error.message);});
 }
 function exportPng(){
