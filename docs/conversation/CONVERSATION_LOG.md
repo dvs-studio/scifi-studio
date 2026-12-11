@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated: 2026-12-06T10:39:47.842Z
+**Last updated: 2026-12-11
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
