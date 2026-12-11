@@ -12,5 +12,7 @@ var disjoint=rect(.8,.8,1,1),none=api.booleanRings(a.points,disjoint.points,'int
 assert(none.length===0,'disjoint intersection must be empty');
 var polygon=api.primitive('polygon',{x1:0,y1:0,x2:1,y2:1},{sides:7});
 assert(polygon.points.length===7&&polygon.closed,'editable polygon side count must be respected');
-root.StudioVectorGeometryTests={passed:true,checks:6};
+var curved={points:[{x:0,y:0,corner:'curve'},{x:1,y:0,corner:'sharp'},{x:1,y:1,corner:'sharp'},{x:0,y:1,corner:'sharp'}],rings:[[{x:0,y:0,corner:'curve'},{x:1,y:0,corner:'sharp'},{x:1,y:1,corner:'sharp'},{x:0,y:1,corner:'sharp'}]]};
+assert(api.flattenPath(curved.points,8).length>4,'Boolean preparation must flatten Bézier corners into vector points');
+root.StudioVectorGeometryTests={passed:true,checks:7};
 })(typeof globalThis!=='undefined'?globalThis:this);
