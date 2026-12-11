@@ -784,3 +784,71 @@ This section records the latest user-authorized work and supersedes older statem
 - Isolated procedural tests pass for eight selector choices across three configurations. Contact-pad/path collision tests pass. Modified database, gallery, editor, worker, loader and bridge sources parse in the isolated JavaScript runtime. A simulated worker test returns all five statuses.
 - No literal Node CLI run or real browser/device session was performed. IndexedDB migration, permission persistence, file auto-write/merge, cross-window drag/drop, touch, project round-trip and PNG export remain to be tested.
 - Online sync is only a client adapter until a secured endpoint is provisioned. Do not claim production community sync is deployed.
+
+
+## 27. Breadboard PCB base and independent Hole Cutter — implementation source added 2026-12-11
+
+This is the current active module contract. It supersedes any earlier interpretation of Breadboard as a conventional breadboard, a pre-drawn board rectangle, or merely another decorative layer.
+
+### 27.1 Breadboard document semantics
+
+- The Board / Breadboard layer starts as an empty vector document. No shape or geometry is pre-created.
+- When the layer contains **no closed shapes**, the entire fixed canvas is the default PCB base.
+- When one or more closed base shapes exist, their geometry defines the PCB base. The remaining canvas is then an independent decorative background.
+- The canvas background texture and PCB base texture are separate data channels and separate image inputs. In seamless mode, loaded textures repeat; in physical mode, the images are fitted to their respective surfaces.
+- Project snapshots store the closed base shapes, hole cutters, and both texture data channels in the board record. Project version was advanced to 5; the loader also accepts the older root-level shape arrays.
+
+### 27.2 Shared vector authoring model
+
+- The primary drawing menu is centred directly above the canvas. Drawing and pen tools must not be placed in the left layer dock.
+- The left dock is for the layer stack and document controls; the right inspector exposes the active tool/object settings.
+- Board-base tools currently exposed in the central menu: Board Pen, Bézier, Bevel Pen, Chamfer, Rectangle, Circle/Ellipse, Polygon, and the Merge / Intersect / Subtract actions.
+- Polygon side count is editable (3–64).
+- All board primitives and pen-created outlines use the same closed vector record shape: node points, corner modes, closed flag, rings, identity and name.
+- Board Pen creates sharp joints by default; Bézier defaults to curve joints; Bevel Pen defaults to bevel joints; Chamfer defaults to chamfer joints. These are drawing modes, not separate geometry formats.
+- Node Edit is an explicit mode for exposing and dragging vector nodes. When a selected joint is not in node-edit mode, its special corner handle remains available to cycle Bevel, Curve and Inverted.
+- Boolean results remain editable vector rings. Bézier corners are flattened to sampled polygon points before Boolean computation so the operation acts on the visible curve rather than its anchor-only control polygon.
+
+### 27.3 Board-base Boolean operations
+
+- Merge, Intersect and Subtract operate on two closed shapes in the Board / Breadboard layer.
+- The operation consumes the selected/base shape and the other shape, then replaces those two source objects with a new editable vector result. A contained subtraction preserves both outer and inner rings.
+- The same Boolean operation controls are available for two shapes in the Hole Cutter layer, but Board Base and Hole Cutter records are never mixed in one operation.
+- Current Boolean geometry is a source implementation for simple polygon boundaries. It is not yet a production-grade arrangement engine for self-intersecting paths, coincident/collinear boundaries, highly complex nested multi-ring combinations, or manufacturing-grade geometry. Keep these limits explicit.
+
+### 27.4 Hole Cutter layer
+
+- Hole Cutter is a separate secondary editable Boolean layer, positioned directly above the Board / Breadboard layer and below the existing Holes layer.
+- It supports rectangle, circle/ellipse and editable-side polygon cutters.
+- It punches only the Board / Breadboard base. It must never affect procedural buses, hand-drawn buses, line stamps, components or labels.
+- In seamless mode, cutouts show a checker transparency preview.
+- In physical mode, a cutout reveals the independent canvas/decorative background texture beneath the PCB base.
+- Hole Cutter has its own layer visibility and its own Boolean merge/intersect/subtract operations.
+
+### 27.5 Existing bus workflow remains separate
+
+- Preserve the already-functional hand-routed Bus Pen and its path data.
+- The existing Line Cutter remains a procedural-bus-only modifier. Do not repurpose it as the board Hole Cutter.
+- The original visual stack is retained with the new Hole Cutter sublayer inserted after Board / Breadboard: Board / Breadboard, Hole Cutters, Holes, Procedural Buses, Line Cutters, Hand-drawn Buses, Line Stamps, Connector Items, Scatter, Component Text, Manual Labels.
+
+### 27.6 Source modules and verification
+
+- `.js/geometry/vector-geometry.js`: rectangle/circle/polygon primitives, ring utilities, point-in-polygon, polygon Boolean boundaries, Bézier flattening, and editable Boolean ring results.
+- `.js/geometry/path-corners.js`: shared sharp/bevel/chamfer/curve/inverted corner expansion.
+- `.js/apps/pcb-editor.js`: Breadboard state, board-shape creation/editing, base/background texture channels, Hole Cutter creation/rendering, Boolean actions, and version-5 project save/load.
+- `app/pcb-editor.html`: centred canvas tool menu, Breadboard/Hole Cutter layer rows, independent texture inputs, and geometry module load order.
+- `.js/geometry/vector-geometry.test.js`: regression assertions for overlapping union/intersection/subtraction, contained subtraction with inner ring, disjoint intersection, polygon side count and Bézier flattening.
+- Verification performed in an isolated V8 JavaScript runtime: syntax compilation passed for editor, path-corners, vector-geometry and the test file; seven geometry assertions passed. This was not a Node CLI invocation and not a real browser.
+- No desktop or mobile browser interaction test has yet been performed. In particular, do not claim that drawing, node dragging, touch gestures, texture preview, project round-trip or PNG export are verified.
+
+### 27.7 Required user test pass and next work
+
+Ask the user to test both document states:
+1. A new project with no closed shapes: confirm the full canvas behaves as the PCB base.
+2. A project with one or more closed shapes: confirm the closed shape(s) define the PCB and the remaining canvas behaves as an independent background.
+3. Reshape the base with Node Edit and the Bevel / Curve / Inverted corner handle.
+4. Add square/circle/polygon shapes and test Merge, Intersect and Subtract, including editing a resulting node.
+5. Create a Hole Cutter, test its independent Boolean operations, verify it cuts only the board, and check the seamless checker preview and physical canvas-texture reveal.
+6. Repeat core interactions on touch and desktop.
+
+Do not start the next unrelated module until the user has tested these base and no-base cases and reported the results. Fix each defect in its own module, preserve the functional Bus Pen, and update this handover, implementation plan, feature status and conversation log for every patch.
