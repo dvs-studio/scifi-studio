@@ -143,8 +143,9 @@ function drawGrid(c,box){
  for(var y=Math.floor(y0/unit)*unit;y<y1;y+=unit){c.beginPath();c.moveTo(x0,y);c.lineTo(x1,y);c.stroke();}
  c.restore();
 }
-function traceVectorRings(target,rings,box){(rings||[]).forEach(function(ring){if(!ring||ring.length<3)return;var api=global.StudioPathCorners,commands=api&&api.expandCorners?api.expandCorners(ring,true):[];if(!commands.length){var first=toPixel(ring[0],box);target.moveTo(first.x,first.y);for(var i=1;i<ring.length;i++){var p=toPixel(ring[i],box);target.lineTo(p.x,p.y);}target.closePath();return;}commands.forEach(function(command){if(command.type==='M'){var m=toPixel(command,box);target.moveTo(m.x,m.y);}else if(command.type==='L'){var l=toPixel(command,box);target.lineTo(l.x,l.y);}else if(command.type==='Q'){var cp=toPixel({x:command.cx,y:command.cy},box),ep=toPixel(command,box);target.quadraticCurveTo(cp.x,cp.y,ep.x,ep.y);}else if(command.type==='Z')target.closePath();});});}
-function traceVectorShape(target,shape,box){traceVectorRings(target,shape.rings||[shape.points],box);}
+function traceVectorRings(target,rings,box,reverse){(rings||[]).forEach(function(sourceRing){var ring=reverse?sourceRing.slice().reverse():sourceRing;if(!ring||ring.length<3)return;var api=global.StudioPathCorners,commands=api&&api.expandCorners?api.expandCorners(ring,true):[];if(!commands.length){var first=toPixel(ring[0],box);target.moveTo(first.x,first.y);for(var i=1;i<ring.length;i++){var p=toPixel(ring[i],box);target.lineTo(p.x,p.y);}target.closePath();return;}commands.forEach(function(command){if(command.type==='M'){var m=toPixel(command,box);target.moveTo(m.x,m.y);}else if(command.type==='L'){var l=toPixel(command,box);target.lineTo(l.x,l.y);}else if(command.type==='Q'){var cp=toPixel({x:command.cx,y:command.cy},box),ep=toPixel(command,box);target.quadraticCurveTo(cp.x,cp.y,ep.x,ep.y);}else if(command.type==='Z')target.closePath();});});}
+function traceVectorShape(target,shape,box,reverse){traceVectorRings(target,shape.rings||[shape.points],box,!!reverse);}
+function applyBoardClip(box){ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);if(state.layers.holeCutters)state.holeCutters.forEach(function(shape){traceVectorShape(ctx,shape,box,true);});ctx.clip('nonzero');}
 function drawBoard(box){
  if(!state.layers.board)return;
  ctx.save();ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);
@@ -239,9 +240,9 @@ function render(){
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  ctx.clearRect(0,0,w,h);ctx.fillStyle='#0b1215';ctx.fillRect(0,0,w,h);if(state.backgroundTextureImage&&state.backgroundTextureImage.complete&&state.backgroundTextureImage.naturalWidth){if(state.mode==='seamless'){var bgPattern=ctx.createPattern(state.backgroundTextureImage,'repeat');ctx.fillStyle=bgPattern;ctx.fillRect(0,0,w,h);}else ctx.drawImage(state.backgroundTextureImage,0,0,w,h);}
  var box=geometry();if(state.mode==='seamless'&&state.grid)drawGrid(ctx,null);
- drawBoard(box);drawHoleCutters(box);drawBoardVectorHandles(box);drawProceduralLayer(box);
+ drawBoard(box);drawHoleCutters(box);ctx.save();applyBoardClip(box);drawProceduralLayer(box);
  if(state.layers.handdrawn)state.paths.filter(function(p){return p.kind==='handdrawn';}).forEach(function(p){drawPath(ctx,p,box,p.id===state.selectedId&&state.selectedType==='path');});
- drawCutters(box);drawSimpleObjects(box);
+ drawCutters(box);drawSimpleObjects(box);ctx.restore();drawBoardVectorHandles(box);
  if(state.wrapGuides&&state.mode==='seamless'){ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(120,217,186,.5)';ctx.strokeRect(box.x,box.y,box.w,box.h);ctx.restore();}
  if(state.drawingBoardShape){var temp=global.StudioVectorGeometry.primitive(state.drawingBoardShape.type,{x1:state.drawingBoardShape.start.x,y1:state.drawingBoardShape.start.y,x2:state.drawingBoardShape.end.x,y2:state.drawingBoardShape.end.y},{sides:state.boardPolygonSides});ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#f0b86e';ctx.lineWidth=2*(global.devicePixelRatio||1);ctx.beginPath();traceVectorShape(ctx,temp,box);ctx.stroke();ctx.restore();}
  if(state.drawingHoleCutter){var holePreview=global.StudioVectorGeometry.primitive(state.drawingHoleCutter.type,{x1:state.drawingHoleCutter.start.x,y1:state.drawingHoleCutter.start.y,x2:state.drawingHoleCutter.end.x,y2:state.drawingHoleCutter.end.y},{sides:state.boardPolygonSides});ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#df8078';ctx.beginPath();traceVectorShape(ctx,holePreview,box);ctx.stroke();ctx.restore();}
