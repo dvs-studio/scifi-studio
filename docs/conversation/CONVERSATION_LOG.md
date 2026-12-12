@@ -232,3 +232,6 @@ A branch-level smoke test exposed and fixed a `publicBundle` scoping issue in th
 - Preserved the existing Bus Pen as a separate Hand-drawn Bus layer tool.
 - Verification: syntax compilation passed for PCB editor and geometry modules; existing 10-assertion vector geometry suite passed; static checks passed for tool-to-layer mapping, pen subtools, Boolean scoping, Square/ratio controls, preview/release constraint, redraw scheduling and responsive touch controls.
 - Limit: no live browser or physical touchscreen test was run. Actual touch ergonomics, mobile performance and rendered square aspect accuracy remain to be tested on the user's devices. If frame latency remains, implement static-layer caching and dirty-region redraw based on profiling.
+
+
+- **Follow-up:** Added a separate Hole Cutter Merge / Intersect / Subtract trio, visible only while the Hole Cutters layer is active. The Board Boolean trio remains Board-only; both sets use the existing layer-specific Boolean target selection.
