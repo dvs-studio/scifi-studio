@@ -1,6 +1,6 @@
 # Feature Status — Sci-Fi Designer Studio
 
-Status labels distinguish source implementation from verified runtime behaviour. This is the current post-library-milestone inventory for `main`.
+Status labels distinguish source implementation from verified runtime behaviour. Current focus: touchscreen-first layer toolbars and vector pen interaction. The latest source checks pass, but no real browser/device QA has been performed.
 
 ## Procedural engines
 
