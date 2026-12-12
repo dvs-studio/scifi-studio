@@ -852,3 +852,69 @@ Ask the user to test both document states:
 6. Repeat core interactions on touch and desktop.
 
 Do not start the next unrelated module until the user has tested these base and no-base cases and reported the results. Fix each defect in its own module, preserve the functional Bus Pen, and update this handover, implementation plan, feature status and conversation log for every patch.
+
+## 28. Touch-first layer toolbars and pen editing — source milestone (2026-12-12)
+
+This is the current UI interaction focus. The editor must remain a canvas-first application on phones and tablets, not a desktop layout with hidden sidebars.
+
+### 28.1 Layer-to-toolbar mapping
+
+The centre toolbar directly above the canvas is contextual. The left layer stack selects the active layer; only that layer's drawing tools and Boolean actions are shown. Select / Node Edit / Move remain common tools.
+
+- Board / Breadboard: Board Pen, Bézier, Bevel Pen, Chamfer, Rectangle, Circle, Polygon, Merge, Intersect, Subtract.
+- Hole Cutters: Hole Cutter tool and its shape controls; its own Boolean actions are shown when the Hole Cutter layer is active only if explicitly added to this group in the UI.
+- Holes: Hole placement.
+- Procedural buses: Procedural generator.
+- Line cutters: Procedural-bus Line Cutter.
+- Hand-drawn buses: Bus Pen.
+- Line stamps: Stamp.
+- Connector items: Connector.
+- Scatter: Scatter.
+- Component text: Component placement and component text.
+- Manual labels: Label.
+
+Layer selection updates the active row, contextual inspector and toolbar. The existing Bus Pen remains separate from Board Pen.
+
+### 28.2 Pen subtools
+
+A secondary horizontal strip appears below the main tool menu for Board Pen/Bézier/Bevel/Chamfer, Bus Pen, and vector edit contexts. It exposes four explicit modes:
+- Select point: select a vector node without moving it.
+- Edit handle: drag the selected node/handle.
+- Add point: tap a segment to insert a node.
+- Delete point: tap a node to remove it.
+
+The same editable vector representation is retained for Board and Hole Cutter shapes. Node Edit remains an explicit editing trigger. Closed shapes cannot be reduced below three nodes; open paths cannot be reduced below two nodes by the Delete Point action.
+
+### 28.3 Hole Cutter shape controls
+
+- The Hole Cutter shape selector now includes Square, Rectangle, Circle/Ellipse and Polygon.
+- Square is a true 1:1 visual shape and automatically locks its aspect ratio.
+- A Lock aspect ratio (1:1) checkbox is available for other cutter shapes.
+- The constraint is applied while previewing and again at pointer release. It accounts for the board's displayed width/height ratio and clamps to the board bounds without distorting the locked shape.
+- The cutter still affects only the Board / Breadboard base.
+
+### 28.4 Touch responsiveness
+
+- Canvas pointer-move redraws are coalesced through requestAnimationFrame; rapid touch events no longer each trigger a full synchronous redraw.
+- While a pointer gesture is active, canvas rendering uses a 1x preview resolution. On coarse-pointer devices idle rendering is capped at 1.25x; desktop remains capped at 2x. Pointer release restores the normal device-appropriate quality.
+- Layer rows, tool buttons, pen subtools, corner-mode buttons and inspector controls have touch-sized hit targets.
+- Mobile layer and inspector panels are full-height drawers with in-panel Close controls.
+- Toolbar groups scroll horizontally rather than shrinking controls into tiny targets.
+
+### 28.5 Verification and limits
+
+- JavaScript syntax compilation passed for the PCB editor, path-corners, vector geometry and vector regression test modules.
+- The existing 10-assertion vector geometry suite passed.
+- Static source checks confirmed each layer's tool mapping, four pen subtools, layer-scoped Board Boolean actions, Hole Cutter Square/ratio controls, preview + release ratio constraint, rAF scheduling, reduced gesture DPR and layer selection wiring.
+- No real browser session or physical touchscreen/device test has been performed. Therefore visual layout, touch gesture feel, node editing, square aspect ratio on the rendered board, and mobile performance remain awaiting user testing.
+- The current preview still redraws the canvas content at a lower resolution during gestures; it does not yet cache every static layer into separate offscreen surfaces. If real-device profiling still shows latency, the next optimisation should be static-layer caching and dirty-region redraws rather than adding more throttling.
+
+### 28.6 Next acceptance tests
+
+1. On a phone, select each layer and confirm only its relevant tools appear.
+2. On Board, draw a closed outline with each pen mode; use Select Point, Edit Handle, Add Point and Delete Point.
+3. Switch to Hole Cutters; confirm Board tools disappear, Square is available, and aspect lock keeps the cutout square during a drag.
+4. Test Rectangle with aspect lock both on and off, then Circle and Polygon.
+5. Check that the touch toolbar scrolls without shrinking buttons and that both side drawers can be opened and closed.
+6. Confirm the working Bus Pen still draws and edits routes.
+7. Report any slow preview feedback or touch target issue before the next module is started.
