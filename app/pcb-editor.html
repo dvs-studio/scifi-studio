@@ -173,6 +173,10 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
     <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="board" title="Subtract the upper shape from the base shape">Subtract</button>
     <span class="tool-divider"></span>
     <button class="shelf-tool" data-tool="hole-cutter" data-tool-layer="holeCutters" title="Draw an editable board hole cutter"><span class="shelf-icon">◉</span><span>Hole cutter</span></button>
+    <span class="tool-divider" data-divider-layer="holeCutters"></span>
+    <button class="boolean-action" data-board-boolean="union" data-boolean-layer="holeCutters" title="Merge selected hole cutters">Merge</button>
+    <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="holeCutters" title="Intersect selected hole cutters">Intersect</button>
+    <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="holeCutters" title="Subtract one hole cutter from another">Subtract</button>
     <span class="tool-divider"></span>
     <button class="shelf-tool" data-tool="bus" data-tool-layer="handdrawn" title="Draw a hand-routed bus path"><span class="shelf-icon">╱</span><span>Bus pen</span></button>
     <button class="shelf-tool" data-tool="procedural" data-tool-layer="procedural" title="Generate procedural bus paths"><span class="shelf-icon">≋</span><span>Procedural</span></button>
