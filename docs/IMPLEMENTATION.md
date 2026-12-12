@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-11**
-**Status:** Breadboard base / Hole Cutter source milestone added. Isolated V8 syntax checks passed for the editor and geometry modules; seven vector-geometry assertions passed. Desktop/mobile browser QA, Node CLI checks, pointer/touch interactions, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
+**Last updated: 2026-12-12**
+**Status:** Breadboard / Hole Cutter source milestone and touchscreen-first toolbar/pen subtools are committed. Editor and geometry syntax checks pass; the 10-assertion vector geometry suite passes; static layer/tool and touch-source checks pass. Real desktop/mobile browser QA, physical touchscreen interactions, performance profiling, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
