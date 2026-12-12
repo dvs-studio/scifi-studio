@@ -89,7 +89,7 @@ No real browser/device session has been run. Drawing gestures, shape hit testing
 | Capability | Current state | Verification |
 |---|---|---|
 | Layer-aware centre toolbar | Tool buttons are assigned to Board, Hole Cutters, Holes, Procedural, Line Cutters, Hand-drawn Buses, Stamps, Connectors, Scatter, Component Text and Labels | Static mapping check passed |
-| Contextual Boolean controls | Board Boolean buttons only appear for Board layer | Static source check passed |
+| Contextual Boolean controls | Board Boolean buttons appear on Board; a separate Merge / Intersect / Subtract set appears on Hole Cutters | Static source check passed |
 | Pen subtool strip | Select Point, Edit Handle, Add Point and Delete Point appear below the main toolbar for Board/Bus pen and vector edit contexts | Static markup/source check passed |
 | Point selection/editing | Modes route taps to node selection, node dragging, segment insertion or node deletion | Source syntax passed; browser QA pending |
 | Topology guard | Closed vectors retain at least 3 nodes; open paths retain at least 2 through Delete Point | Source inspected; browser QA pending |
