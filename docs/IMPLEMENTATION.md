@@ -596,3 +596,43 @@ Component placement and component dragging now align the nearest source contact 
 7. Repeat the core cases on desktop and touch devices.
 
 Wait for the user's test report before starting another unrelated module. Patch defects in their responsible module and preserve the working Bus Pen.
+
+## 15. Touch-first layer toolbars, Pen subtools and Hole Cutter sizing (2026-12-12)
+
+### Layer-specific tool menu
+
+- The centre canvas toolbar is filtered by the selected layer.
+- Common actions remain Select, Node Edit and Move.
+- Board exposes Board Pen, Bézier, Bevel Pen, Chamfer, Rectangle, Circle, Polygon and its Boolean actions.
+- Hole Cutters exposes the Hole Cutter tool and its shape controls.
+- Holes, Procedural buses, Line cutters, Hand-drawn buses, Stamps, Connectors, Scatter, Component text and Manual labels each expose their own placement/editing tools.
+- Selecting a layer updates the active row, toolbar, and inspector context.
+
+### Pen subtool strip
+
+A second strip appears directly below the main toolbar for Board Pen modes, Bus Pen and vector edit contexts:
+- Select point
+- Edit handle
+- Add point
+- Delete point
+
+These modes are implemented as explicit pointer interaction states. Add Point inserts a node on the nearest segment. Delete Point removes the tapped node but protects minimum topology (3 nodes for closed shapes, 2 for open paths). Edit Handle drags the chosen node; corner mode controls remain available for Bevel, Curve, Inverted and Sharp.
+
+### Hole Cutter square and aspect lock
+
+- Shape options: Square, Rectangle, Circle/Ellipse, Polygon.
+- Square forces a 1:1 visual aspect ratio.
+- Other shapes can use the Lock aspect ratio (1:1) checkbox.
+- The constraint is applied during drag preview and final creation; it is calculated in displayed canvas pixels and constrained to the board bounds.
+
+### Touch rendering and layout
+
+- Pointer-move redraws are coalesced into requestAnimationFrame.
+- During an active gesture, the preview is rendered at 1x. On coarse-pointer idle rendering is capped at 1.25x, and desktop at 2x. Pointer release restores idle quality.
+- Layer rows, tools, pen subtools, corner controls and inspector controls use larger touch targets.
+- Mobile side panels open as full-height drawers with Close buttons.
+- Main and secondary toolbars scroll horizontally.
+
+### Verification
+
+JavaScript syntax compilation passed for the editor and geometry modules. The existing 10-assertion vector geometry suite passed. Static source checks confirmed the layer-tool mapping, pen subtools, square and ratio-lock controls, drag/release constraint, requestAnimationFrame scheduling and responsive controls. Real browser, phone/tablet, touch-performance, and visual QA have not been performed. If profiling still identifies lag, cache static layers and use dirty-region redraws in the next performance pass.
