@@ -1,15 +1,15 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-11
+**Last updated: 2026-12-12
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
 
 ## 0. Current work order — read this before writing code
 
-Current active work is the **procedural bus engine selector and generator family** authorised by the user on 2026-12-06. Section 19 records that implementation. The earlier Section 18 restriction applied to the Pen-only session and is superseded for the newly authorized procedural work; however, Section 18 browser QA remains outstanding and must not be reported as passed.
+Current active work is the **touchscreen-first PCB editor interaction pass** authorised on 2026-12-12. Section 28 records the layer-aware centre toolbar, Pen subtools, Hole Cutter Square/aspect-lock controls, and lower-latency pointer rendering. The Breadboard base / Hole Cutter architecture is recorded in Section 27.
 
-The active application now has a selector for nine procedural engines and a pure seeded geometry module. The generator work remains a source-implementation milestone until Node CLI tests and real-browser visual/touch testing are run. Continue with the separately approved touch/vector, chamfer, Boolean, and layer requirements in Section 25 without claiming they are already implemented.
+The current UI changes are committed to main and pass isolated JavaScript syntax checks, the 10-assertion vector geometry suite, and static source checks. They remain source-level until real browser and physical touchscreen tests are performed. Do not report mobile layout, point-editing gestures, or frame-rate performance as device-verified. Preserve the existing working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
 
 Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read as algorithm references only. Preserve all backup material and do not copy old application UI/controllers.
 
