@@ -862,7 +862,7 @@ This is the current UI interaction focus. The editor must remain a canvas-first 
 The centre toolbar directly above the canvas is contextual. The left layer stack selects the active layer; only that layer's drawing tools and Boolean actions are shown. Select / Node Edit / Move remain common tools.
 
 - Board / Breadboard: Board Pen, Bézier, Bevel Pen, Chamfer, Rectangle, Circle, Polygon, Merge, Intersect, Subtract.
-- Hole Cutters: Hole Cutter tool and its shape controls; its own Boolean actions are shown when the Hole Cutter layer is active only if explicitly added to this group in the UI.
+- Hole Cutters: Hole Cutter tool, shape controls, and independent Merge / Intersect / Subtract actions. These Boolean actions are separate from Board Boolean operations and appear only when Hole Cutters is active.
 - Holes: Hole placement.
 - Procedural buses: Procedural generator.
 - Line cutters: Procedural-bus Line Cutter.
