@@ -12,6 +12,8 @@ The new engine family is source-implemented and has passed isolated deterministi
 
 The Board / Breadboard layer is an empty vector document: with no closed base shapes, the full canvas is the PCB; once closed shapes exist, they define the PCB and the remaining canvas becomes a separate decorative background. The centred tool menu above the canvas contains the Board Pen, Bézier, Bevel, Chamfer, Rectangle, Circle, Polygon and Merge / Intersect / Subtract tools. A separate Hole Cutter Boolean layer cuts only the board base; the existing Line Cutter remains procedural-bus-only. Canvas-background and PCB-base textures are independent, and seamless Hole Cutter cutouts show a checker transparency preview.
 
+The current UI pass is touchscreen-first: the centre toolbar filters tools by the selected layer, and a secondary Pen strip exposes Select Point, Edit Handle, Add Point and Delete Point. Hole Cutters have their own Merge / Intersect / Subtract actions, an explicit Square shape and a 1:1 aspect-lock option. Pointer-move redraws are coalesced through animation frames and gesture previews use reduced resolution. These are source-level changes; real phone/tablet browser and touch-performance QA remains outstanding.
+
 The separate Seamless Image Editor is already built as a standalone web app. Its integration into Sci-Fi Designer Studio is deferred; do not rebuild or merge its editor engine here. Blender-created animated path curves are also deferred until the current editor, vector interaction, procedural geometry and Boolean workflows are stable.
 
 Earlier source versions are preserved under backup/ for algorithm and compatibility reference only. Do not transplant their page markup, styles, or controllers into the active application.
