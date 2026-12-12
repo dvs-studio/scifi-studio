@@ -604,7 +604,7 @@ Wait for the user's test report before starting another unrelated module. Patch 
 - The centre canvas toolbar is filtered by the selected layer.
 - Common actions remain Select, Node Edit and Move.
 - Board exposes Board Pen, Bézier, Bevel Pen, Chamfer, Rectangle, Circle, Polygon and its Boolean actions.
-- Hole Cutters exposes the Hole Cutter tool and its shape controls.
+- Hole Cutters exposes the Hole Cutter tool, its shape controls and a separate set of Merge / Intersect / Subtract actions.
 - Holes, Procedural buses, Line cutters, Hand-drawn buses, Stamps, Connectors, Scatter, Component text and Manual labels each expose their own placement/editing tools.
 - Selecting a layer updates the active row, toolbar, and inspector context.
 
