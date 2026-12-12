@@ -83,3 +83,23 @@ Ten isolated V8 checks pass: overlapping union, intersection and subtraction; co
 ### Explicitly unverified
 
 No real browser/device session has been run. Drawing gestures, shape hit testing, node dragging, corner-handle interaction, Boolean selection order, hole transparency rendering, mobile toolbar scrolling, texture persistence, project save/reload and PNG export all require user/browser QA. Current Boolean geometry is intended for simple polygon boundaries; self-intersections, coincident/collinear edges and complex nested multi-ring combinations remain limitations.
+
+## Touch-first UI and pen tools — source milestone (2026-12-12)
+
+| Capability | Current state | Verification |
+|---|---|---|
+| Layer-aware centre toolbar | Tool buttons are assigned to Board, Hole Cutters, Holes, Procedural, Line Cutters, Hand-drawn Buses, Stamps, Connectors, Scatter, Component Text and Labels | Static mapping check passed |
+| Contextual Boolean controls | Board Boolean buttons only appear for Board layer | Static source check passed |
+| Pen subtool strip | Select Point, Edit Handle, Add Point and Delete Point appear below the main toolbar for Board/Bus pen and vector edit contexts | Static markup/source check passed |
+| Point selection/editing | Modes route taps to node selection, node dragging, segment insertion or node deletion | Source syntax passed; browser QA pending |
+| Topology guard | Closed vectors retain at least 3 nodes; open paths retain at least 2 through Delete Point | Source inspected; browser QA pending |
+| Hole Cutter Square | Explicit Square option, default tool shape | Source option check passed |
+| Hole Cutter aspect lock | 1:1 lock checkbox for other shapes; Square forces lock; constrained in preview and on release | Source check passed; visual aspect test pending |
+| Touch redraw scheduling | Pointer-move redraws coalesced through requestAnimationFrame | Static source check passed |
+| Touch preview resolution | 1x during active gesture, 1.25x coarse-pointer idle, 2x desktop cap | Source check passed; device profiling pending |
+| Touch target sizing | Larger layer rows, toolbar buttons, pen subtools, corner controls and inspector fields | CSS source check passed |
+| Mobile panels | Full-height layer/inspector drawers with Close buttons | CSS/markup source check passed |
+
+**Test results:** PCB editor, path-corners, vector geometry and vector test files pass JavaScript syntax compilation. The existing 10-assertion vector geometry suite passes.
+
+**Not yet verified:** Real browser rendering, phone/tablet touch interactions, toolbar scrolling, layer switching by touch, point editing gestures, square aspect accuracy on different board ratios, and actual mobile frame-rate/latency. Gesture rendering is lower-resolution rather than fully cached; static-layer caching/dirty-region redraw remains the next optimisation if real-device profiling requires it.
