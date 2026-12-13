@@ -17,5 +17,14 @@ assert(api.flattenPath(curved.points,8).length>4,'Boolean preparation must flatt
 var merged=api.combine([a,b],'union');assert(merged.length===1&&merged[0].every(function(p){return p.corner==='sharp';}),'Boolean results must bake into editable sharp vector nodes');
 var corners=root.StudioPathCorners;if(!corners)throw new Error('path-corners helper missing');var curvedCommands=corners.expandCorners(curved.points,true);assert(curvedCommands.some(function(c){return c.type==='Q';}),'Bézier tool mode must produce curve commands');
 var bevelFrame=corners.frameCorner({x:0,y:0},{x:1,y:0,corner:'bevel'},{x:1,y:1}),chamferFrame=corners.frameCorner({x:0,y:0},{x:1,y:0,corner:'chamfer'},{x:1,y:1});assert(Math.hypot(chamferFrame.P1.x-1,chamferFrame.P1.y)>Math.hypot(bevelFrame.P1.x-1,bevelFrame.P1.y),'Chamfer mode must have a distinct larger bevel influence');
-root.StudioVectorGeometryTests={passed:true,checks:10};
+var circle=api.primitive('circle',{x1:0,y1:0,x2:1,y2:1});
+var oval=api.primitive('ellipse',{x1:0,y1:0,x2:1,y2:.5});
+assert(circle.points.length===4&&oval.points.length===4,'circle and ellipse use exactly four editable anchors');
+assert(oval.points.every(function(p){return p.bezierMode==='symmetric-distance'&&p.handleIn&&p.handleOut;}),'four ellipse anchors retain Bézier mode and both handles');
+assert(Math.abs(oval.points[0].handleIn.x-oval.points[0].x)>Math.abs(oval.points[1].handleIn.y-oval.points[1].y),'ellipse tangent distances follow the independent horizontal/vertical radii');
+var ovalCommands=root.StudioPathCorners.expandCorners(oval.points,true);
+assert(ovalCommands.filter(function(command){return command.type==='C';}).length===4,'four ellipse anchors render as four cubic Bézier segments');
+var cloned=api.cleanRing(oval.points);
+assert(cloned.length===4&&cloned.every(function(p){return p.bezierMode==='symmetric-distance'&&p.handleIn&&p.handleOut;}),'vector cleanup preserves Bézier metadata and controls');
+root.StudioVectorGeometryTests={passed:true,checks:15};
 })(typeof globalThis!=='undefined'?globalThis:this);

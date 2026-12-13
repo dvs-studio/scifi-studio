@@ -39,4 +39,20 @@ col.filter(function (c) { return c.type !== 'M'; }).forEach(function (c) { asser
 var degenerate = expand([{ x: 0, y: 0 }, { x: 0, y: 0, corner: 'curve' }, { x: 1, y: 0 }], false);
 assert(degenerate.every(function (c) { return Number.isFinite(c.x) && Number.isFinite(c.y); }), 'no NaN on zero-length neighbour');
 
+var api=sandbox.StudioPathCorners;
+var testPath=[{x:0,y:0},{x:1,y:0,cornerPinDistance:.06,bciWeight:.06/api.DEFAULT_BCI_DISTANCE},{x:1,y:1}];
+var standardCount=testPath.length,pin=api.cornerControlPoint(testPath,1,false);
+assert(testPath.length===standardCount,'standard BCI remains one logical anchor before conversion');
+assert(pin&&Number.isFinite(pin.x)&&Number.isFinite(pin.y)&&Math.abs(pin.distance-.06)<1e-8,'BCI pin uses stored extended distance');
+assert(pin.maxDistance>.06,'BCI pin has geometry-aware movement range');
+var conversion=api.convertCornerToBezier(testPath,1,'angled',false);
+assert(conversion.split===true&&testPath.length===4,'extended BCI conversion creates exactly two split nodes');
+var splitNodes=testPath.filter(function(p){return p.bciSplitId===conversion.splitId;});
+assert(splitNodes.length===2&&splitNodes.every(function(p){return p.bciNode&&p.nodeType==='bci'&&p.handleIn&&p.handleOut;}),'both split points are independent BCI nodes with curve controls');
+assert(splitNodes[0].bciSide==='incoming'&&splitNodes[1].bciSide==='outgoing','split points retain their respective path-side identities');
+assert(Math.hypot(splitNodes[0].x-splitNodes[1].x,splitNodes[0].y-splitNodes[1].y)>0,'split points occupy distinct positions');
+var normal=[{x:0,y:0},{x:.5,y:0},{x:.5,y:.5}],normalResult=api.convertCornerToBezier(normal,1,'symmetric-distance',false);
+assert(normalResult.split===false&&normal.length===3&&normal[1].handleIn&&normal[1].handleOut,'default-distance conversion remains one Bézier anchor');
+var acute=[{x:0,y:0},{x:1,y:0},{x:.8,y:.3}],obtuse=[{x:0,y:0},{x:1,y:0},{x:.2,y:.8}],straight=[{x:0,y:0},{x:1,y:0},{x:2,y:0}];
+[acute,obtuse,straight].forEach(function(points){var control=api.cornerControlPoint(points,1,false);assert(control&&Number.isFinite(control.x)&&Number.isFinite(control.y),'BCI control remains finite for acute, obtuse and straight nodes');});
 console.log('path-corners tests passed');
