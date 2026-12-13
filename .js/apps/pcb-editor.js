@@ -509,11 +509,10 @@ canvas.addEventListener('pointerdown',function(e){
  if((state.tool==='bus'||state.tool.indexOf('board-')===0)&&state.ignoreNextPenClick){state.ignoreNextPenClick=false;if(e.detail>=2)return;}
  var p=toNormal(e,['select','move','edit','component'].indexOf(state.tool)>=0?false:undefined),hit=findHit(p),box=geometry(),dpr=Math.min(global.devicePixelRatio||1,2);state.lastPointer=p;
  if(state.tool==='edit'&&state.nodeSelection.length>1){var activePick=selected(),bounds=getNodeSelectionBounds(activePick),corner=bounds&&toPixel({x:bounds.maxX,y:bounds.maxY},box),cx=(e.clientX-canvas.getBoundingClientRect().left)*dpr,cy=(e.clientY-canvas.getBoundingClientRect().top)*dpr;if(corner&&Math.hypot(cx-corner.x,cy-corner.y)<=16*dpr){var activeRing=(activePick.object.rings&&activePick.object.rings[state.selectedRingIndex])||activePick.object.points,original={};state.nodeSelection.forEach(function(index){original[index]={x:activeRing[index].x,y:activeRing[index].y};});state.drag={kind:'multi-vertex-scale',object:activePick.object,ringIndex:state.selectedRingIndex,anchor:{x:bounds.minX,y:bounds.minY},origin:{x:bounds.maxX,y:bounds.maxY},original:original};return;}}
- if((state.tool==='select'||state.tool==='edit')&&state.selectionArmed){state.selectionArmed=false;state.selectionGesture={shape:state.selectionShape,start:p,end:p,points:[p]};render();return;}
+ if((state.tool==='select'||state.tool==='edit')&&state.selectionShape!=='tap'){state.selectionGesture={shape:state.selectionShape,start:p,end:p,points:[p]};render();return;}
  if(['board-rect','board-circle','board-polygon'].indexOf(state.tool)>=0){state.drawingBoardShape={type:state.tool==='board-rect'?'rectangle':state.tool==='board-circle'?'circle':'polygon',start:p,end:p};render();return;}
  if(state.tool==='hole-cutter'){state.drawingHoleCutter={type:state.holeCutterShape==='square'?'rectangle':state.holeCutterShape,lockAspect:state.holeCutterShape==='square'||state.holeCutterAspectLock,start:p,end:p};render();return;}
  if(['board-pen','board-bezier','board-bevel','board-chamfer'].indexOf(state.tool)>=0){var corner=state.tool==='board-bezier'?'curve':state.tool==='board-bevel'?'bevel':state.tool==='board-chamfer'?'chamfer':'sharp';if(!state.pen){state.pen={target:'board',points:[{x:p.x,y:p.y,corner:corner}],closed:false,cursor:p};announce('Breadboard outline: click to add joints; close on the first joint, double-click or press Enter.');}else if(state.pen.points.length>=3&&Math.hypot(p.x-state.pen.points[0].x,p.y-state.pen.points[0].y)<=.025){state.pen.closed=true;commitPen();}else if(e.detail>=2){state.pen.closed=true;commitPen();}else{state.pen.points.push({x:p.x,y:p.y,corner:corner});state.pen.cursor=p;render();}return;}
- if(state.tool==='edit'&&hit&&(hit.type==='boardShape'||hit.type==='holeCutter')){var requiredType=state.activeLayer==='holeCutters'?'holeCutter':state.activeLayer==='board'?'boardShape':null;if(requiredType&&hit.type===requiredType){if(!state.nodeEditMode){announce('Node edit mode is off. Activate a Pen subtool to edit this layer.');selectObject(hit.type,hit.object,-1,hit.ringIndex);return;}var activeRing=(hit.object.rings&&hit.object.rings[hit.ringIndex])||hit.object.points,vi=nearestVertex(p,{points:activeRing});if(state.nodeSelection.length>1){var pickNow={type:hit.type,object:hit.object},bounds=getNodeSelectionBounds(pickNow),clientX=(e.clientX-canvas.getBoundingClientRect().left)*dpr,clientY=(e.clientY-canvas.getBoundingClientRect().top)*dpr,corner=bounds&&toPixel({x:bounds.maxX,y:bounds.maxY},box);if(corner&&Math.hypot(clientX-corner.x,clientY-corner.y)<=14*dpr){state.drag={kind:'multi-vertex-scale',object:hit.object,ringIndex:hit.ringIndex,anchor:{x:bounds.minX,y:bounds.minY},origin:{x:bounds.maxX,y:bounds.maxY},original:(function(){var copy={};state.nodeSelection.forEach(function(index){copy[index]={x:activeRing[index].x,y:activeRing[index].y};});return copy;})()};return;}}selectObject(hit.type,hit.object,state.penSubtool==='add-point'?-1:vi,hit.ringIndex);if(state.nodeSelection.length>1&&state.nodeSelection.indexOf(vi)>=0){state.drag={kind:'multi-vertex',object:hit.object,ringIndex:hit.ringIndex,last:p};return;}state.lastPointer=p;if(state.penSubtool==='add-point'){addNode();return;}if(state.penSubtool==='delete-point'){if(vi>=0)removeNode();else announce('Tap closer to a point to delete it.');return;}if(state.penSubtool==='edit-handle'&&vi>=0)state.drag={kind:'shape-vertex',object:hit.object,index:vi,ringIndex:hit.ringIndex};return;}}
  var active=selected(),activeRing=active&&active.object.rings&&active.object.rings[state.selectedRingIndex],activePath=active&&['path','boardShape','holeCutter'].indexOf(active.type)>=0?(active.object.rings?Object.assign({},active.object,{points:activeRing||active.object.points}):active.object):null;if(activePath&&!cornerEligible(activePath,state.selectedVertex))activePath=null;
  if(!state.pen&&activePath&&cornerEligible(activePath,state.selectedVertex)){
   var hp=cornerHandlePosition(activePath,state.selectedVertex,box);
@@ -529,16 +528,32 @@ canvas.addEventListener('pointerdown',function(e){
   else{var lastPoint=state.pen.points[state.pen.points.length-1];if(Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y)>.012)state.pen.points.push({x:p.x,y:p.y,corner:'bevel'});state.pen.cursor=p;render();}
   render();return;
  }
- if(state.tool==='select'){
-  if(hit&&selectedMulti(hit.type,hit.object.id)&&state.multiSelection.length>1){state.drag={kind:'multi-object',last:p};return;}
-  if(hit&&(hit.type==='boardShape'||hit.type==='holeCutter')){var boardRing=(hit.object.rings&&hit.object.rings[hit.ringIndex])||hit.object.points,boardNode=nearestVertex(p,{points:boardRing});selectObject(hit.type,hit.object,boardNode,hit.ringIndex);}
-  else if(hit&&hit.type==='path'&&hit.object.kind==='handdrawn'){var vi=nearestVertex(p,hit.object);if(vi>=0){selectObject('path',hit.object,vi);state.drag={kind:'vertex',object:hit.object,index:vi};if(!cornerEligible(hit.object,vi))announce('Open ends have no corner. Select a corner that joins two segments.');}else{selectObject('path',hit.object,-1);state.drag={kind:'path',object:hit.object,last:p};}}
-  else if(hit){selectObject(hit.type,hit.object);if(hit.type!=='path')state.drag={kind:'object',type:hit.type,object:hit.object,last:p};}else selectObject(null,null);return;
+ if(state.tool==='select'){applyObjectTapSelection(hit);return;}
+ if(state.tool==='move'){
+  if(!hit||!objectSelectable(hit.type,hit.object)){clearSelection();renderToolFlyout();renderToolOptions();render();return;}
+  if(selectedMulti(hit.type,hit.object.id)){
+   if(state.multiSelection.length>1)state.drag={kind:'multi-object',last:p};
+   else state.drag={kind:'object',type:hit.type,object:hit.object,last:p};
+  }else{
+   state.selectionMode='replace';applyObjectTapSelection(hit);
+   state.drag={kind:'object',type:hit.type,object:hit.object,last:p};
+  }
+  return;
  }
- if(state.tool==='move'){if(hit){selectObject(hit.type,hit.object);state.drag={kind:'object',type:hit.type,object:hit.object,last:p};}else clearSelection();return;}
  if(state.tool==='edit'){
-  if(hit&&hit.type==='path'){if(hit.object.kind!=='handdrawn'){selectObject('path',hit.object,-1);announce('Procedural lines are not point-editable.');return;}var vi=nearestVertex(p,hit.object);selectObject('path',hit.object,state.penSubtool==='add-point'?-1:vi);state.lastPointer=p;if(state.penSubtool==='add-point'){addNode();return;}if(state.penSubtool==='delete-point'){if(vi>=0)removeNode();else announce('Tap closer to a point to delete it.');return;}if(state.penSubtool==='edit-handle'&&vi>=0)state.drag={kind:'vertex',object:hit.object,index:vi};else if(state.penSubtool==='select-point'&&vi<0)announce('Tap closer to a point to select it.');}
-  else if(hit)selectObject(hit.type,hit.object);else selectObject(null,null);return;
+  if(!state.nodeEditMode){announce('Node Edit is off. Activate it before selecting vertices.');return;}
+  if(!hit||!objectSelectable(hit.type,hit.object)||['boardShape','holeCutter','path'].indexOf(hit.type)<0||hit.object.kind==='procedural'){announce('Select an editable Board, Hole Cutter or hand-drawn bus vertex.');return;}
+  var nodePoints=(hit.object.rings&&hit.object.rings[hit.ringIndex])||hit.object.points||[],nodeIndex=nearestVertex(p,{points:nodePoints});
+  if(nodeIndex<0){announce('Tap closer to a vertex.');return;}
+  var isSelected=applyNodeTapSelection(hit,nodeIndex,hit.ringIndex);
+  state.lastPointer=p;
+  if(state.penSubtool==='add-point'){addNode();return;}
+  if(state.penSubtool==='delete-point'){if(isSelected)removeNode();return;}
+  if(state.penSubtool==='edit-handle'&&isSelected){
+   if(state.nodeSelection.length>1)state.drag={kind:'multi-vertex',object:hit.object,ringIndex:hit.ringIndex,last:p};
+   else state.drag={kind:hit.type==='boardShape'||hit.type==='holeCutter'?'shape-vertex':'vertex',object:hit.object,index:nodeIndex,ringIndex:hit.ringIndex};
+  }
+  return;
  }
  if(state.tool==='hole'){var hole={id:uid('hole'),x:p.x,y:p.y,radius:.014,name:'Hole '+(state.holes.length+1)};state.holes.push(hole);selectObject('hole',hole);announce('Board hole placed.');return;}
  if(state.tool==='component'){if(!componentAssetMap[componentSelectionId]){announce('Choose a gallery component in the inspector first.');return;}placeGalleryComponent(componentSelectionId,p);return;}
