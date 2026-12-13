@@ -910,19 +910,7 @@ function commitPenInternal(){
  selectObject('path',path,-1);announce(path.closed?'Closed pen path created.':'Pen path created.');
 }
 function commitPen(){withHistory(commitPenInternal);}
-function updateCornerToggle(box){
- var chip=root.querySelector('#corner-toggle');if(chip)chip.hidden=true;return;
- /* Contextual node modifiers are rendered in the active tool flyout. */
- /* Legacy implementation retained below only for archived markup compatibility. */
- /*var modifierMenu=root.querySelector('#node-modifier-menu');if(modifierMenu){var editButton=root.querySelector('[data-tool="edit"]');if(editButton)modifierMenu.style.marginLeft=Math.max(0,editButton.offsetLeft)+'px';var show=!!selected()&&state.selectedVertex>=0&&state.nodeSelection.length<=1&&['path','boardShape','holeCutter'].indexOf(state.selectedType)>=0;modifierMenu.hidden=!show;modifierMenu.querySelectorAll('[data-node-mode]').forEach(function(button){var pick=selected(),ring=pick&&((pick.object.rings&&pick.object.rings[state.selectedRingIndex])||pick.object.points)||[],mode=ring[state.selectedVertex]&&(ring[state.selectedVertex].corner||'bevel');button.classList.toggle('active',button.getAttribute('data-node-mode')===mode);});}chip.hidden=true;return;/* legacy floating modifier is intentionally disabled */var pick=selected(),path=pick&&['path','boardShape','holeCutter'].indexOf(pick.type)>=0?Object.assign({},pick.object,{points:(pick.object.rings&&pick.object.rings[state.selectedRingIndex])||pick.object.points}):null,index=state.selectedVertex;
- if(!path||['handdrawn','boardShape','holeCutter'].indexOf(path.kind)<0||!cornerEligible(path,index)||state.pen){chip.hidden=true;return;}
- var handle=cornerHandlePosition(path,index,box);if(!handle){chip.hidden=true;return;}
- var dpr=Math.min(global.devicePixelRatio||1,2),stageRect=stage.getBoundingClientRect(),left=handle.x/dpr+8,top=handle.y/dpr+8,width=chip.offsetWidth||204,height=chip.offsetHeight||40;
- if(left+width>stageRect.width-6)left=Math.max(6,stageRect.width-width-6);if(top+height>stageRect.height-6)top=Math.max(6,handle.y/dpr-height-8);
- chip.style.left=left+'px';chip.style.top=top+'px';var mode=path.points[index].corner||path.points[index].mode||'bevel';
- chip.innerHTML=[['sharp','Sharp'],['bevel','Bevel'],['curve','Curve'],['inverted','Inverted']].map(function(item){return '<button type="button" data-corner-mode="'+item[0]+'" class="'+(mode===item[0]?'active':'')+'">'+item[1]+'</button>';}).join('');chip.hidden=false;
-}
-root.querySelectorAll('#layer-panel,#inspector-panel').forEach(function(panel){panel.addEventListener('scroll',function(){var chip=root.querySelector('#corner-toggle');if(chip)chip.hidden=true;},{passive:true,signal:aborter.signal});});
+function updateCornerToggle(box){var chip=root.querySelector('#corner-toggle');if(chip)chip.hidden=true;}
 function cleanup(){aborter.abort();if(observer)observer.disconnect();if(componentWorker){componentWorker.terminate();componentWorker=null;}global.__sfdCleanup=null;}
 global.__sfdCleanup=cleanup;global.addEventListener('studio:appwillchange',cleanup,{once:true});
 activateLayer('board');
