@@ -714,3 +714,16 @@ The Node Reduction modifier uses a tolerance-based simplifier for closed rings a
 Resize and Rotate tools provide on-canvas grips for selected vector geometry and selected node sets, and transform the associated Bézier handles with their anchors. These tools do not yet replace the Inspector-based width/height/rotation controls for non-vector component objects.
 
 Verification performed in the isolated V8 harness: editor/geometry/test sources parsed; vector geometry suite passed 10 assertions; node reduction/Bezier suite passed 8 assertions; selection helper suite passed 14 assertions. Static source checks confirmed surface separation, checker settings, panel collapse, ruler wiring, tool grouping, transform paths, cubic rendering and corner-handle separation. No browser/device, persistence round-trip, or export QA was performed.
+
+
+## 2026-12-13 — Current implementation delta: node tools and UI settings
+
+The active PCB editor now has Standard and Bézier node-edit sets. A node tap that ends without a drag toggles the active set; a movement beyond the tap threshold cancels that toggle. Bézier Sharp is the untouched default and does not create tangent handles. Explicitly choosing Angled, Symmetry + Distance, or Symmetry Line initializes handles for the selected node only. The node stores `bezierMode`, `cornerPinDistance`, `bciWeight`, and `bciMode` metadata on explicit conversion. Existing corner influence remains a separate standard-node control.
+
+Node Reduction has been moved into the Node Edit flyout. Board Constructor preview shows point markers. Bevel Pen now uses straight/sharp segments, leaving Chamfer as a separate corner treatment.
+
+The Interface Settings dialog currently exposes four independent multipliers: `uiScale` (0.7–1.5), `buttonScale` (0.7–1.5), `textScale` (0.7–1.6), and `borderWeight` (0–3). Preferences persist under `sfd-pcb-ui-settings` in localStorage. Border weight is multiplicative relative to the existing one-pixel baseline. Theme settings remain deferred.
+
+Ruler visibility defaults to on. When the Inspector is expanded, the toggle is available in Interface Settings; when the Inspector is collapsed, a compact ruler button is shown in its collapsed rail. The ruler itself remains rendered in either state when enabled.
+
+Known limitations: reverse Bézier-to-Standard conversion with curve-preserving node insertion is not complete; full corner influence / BCI geometric conversion is not complete; symmetry constraints and device-level tap timing still require hands-on validation. Do not mark these as finished based only on the present UI controls.
