@@ -57,6 +57,24 @@ function pathIntersectsRegion(rings,closed,region){
  }
  return false;
 }
+function pointInRings(point,rings){
+ var inside=false;
+ (rings||[]).forEach(function(ring){if(ring&&ring.length>=3&&pointInPolygon(point,ring))inside=!inside;});
+ return inside;
+}
+function polygonIntersectsRegion(rings,region){
+ if(!region||region.length<3)return false;
+ var list=(rings||[]).filter(function(ring){return ring&&ring.length>=3;});
+ for(var r=0;r<list.length;r++){
+  var ring=list[r];
+  if(ring.some(function(point){return pointInPolygon(point,region);}))return true;
+  for(var i=0;i<ring.length;i++){
+   var a=ring[i],b=ring[(i+1)%ring.length];
+   for(var j=0;j<region.length;j++)if(segmentsIntersect(a,b,region[j],region[(j+1)%region.length]))return true;
+  }
+ }
+ return region.some(function(point){return pointInRings(point,list);});
+}
 function regionFromGesture(gesture){
  if(!gesture)return [];
  if(gesture.shape==='lasso')return (gesture.points||[]).slice();
@@ -64,5 +82,5 @@ function regionFromGesture(gesture){
  var y1=Math.min(gesture.start.y,gesture.end.y),y2=Math.max(gesture.start.y,gesture.end.y);
  return [{x:x1,y:y1},{x:x2,y:y1},{x:x2,y:y2},{x:x1,y:y2}];
 }
-root.StudioSelectionSets={applySelection:applySelection,applyNodeSelection:applyNodeSelection,pointInPolygon:pointInPolygon,pathIntersectsRegion:pathIntersectsRegion,regionFromGesture:regionFromGesture};
+root.StudioSelectionSets={applySelection:applySelection,applyNodeSelection:applyNodeSelection,pointInPolygon:pointInPolygon,pathIntersectsRegion:pathIntersectsRegion,polygonIntersectsRegion:polygonIntersectsRegion,regionFromGesture:regionFromGesture};
 })(typeof globalThis!=='undefined'?globalThis:this);
