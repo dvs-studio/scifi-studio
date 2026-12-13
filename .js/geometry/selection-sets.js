@@ -62,6 +62,7 @@ function pointInRings(point,rings){
  (rings||[]).forEach(function(ring){if(ring&&ring.length>=3&&pointInPolygon(point,ring))inside=!inside;});
  return inside;
 }
+function pointInPolygonRings(point,rings){return pointInRings(point,rings||[]);}
 function polygonIntersectsRegion(rings,region){
  if(!region||region.length<3)return false;
  var list=(rings||[]).filter(function(ring){return ring&&ring.length>=3;});
@@ -82,5 +83,5 @@ function regionFromGesture(gesture){
  var y1=Math.min(gesture.start.y,gesture.end.y),y2=Math.max(gesture.start.y,gesture.end.y);
  return [{x:x1,y:y1},{x:x2,y:y1},{x:x2,y:y2},{x:x1,y:y2}];
 }
-root.StudioSelectionSets={applySelection:applySelection,applyNodeSelection:applyNodeSelection,pointInPolygon:pointInPolygon,pathIntersectsRegion:pathIntersectsRegion,polygonIntersectsRegion:polygonIntersectsRegion,regionFromGesture:regionFromGesture};
+root.StudioSelectionSets={applySelection:applySelection,applyNodeSelection:applyNodeSelection,pointInPolygon:pointInPolygon,pointInPolygonRings:pointInPolygonRings,pathIntersectsRegion:pathIntersectsRegion,polygonIntersectsRegion:polygonIntersectsRegion,regionFromGesture:regionFromGesture};
 })(typeof globalThis!=='undefined'?globalThis:this);
