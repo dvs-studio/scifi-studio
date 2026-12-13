@@ -12,7 +12,7 @@ var state={
  tool:'select',activeLayer:'board',navigationMode:'edit',penSubtool:'select-point',nodeMode:'curve',grid:true,snap:true,wrapGuides:false,zoom:1,panX:0,panY:0,spaceHeld:false,panning:null,
  paths:[],holes:[],components:[],cutters:[],stamps:[],connectors:[],scatter:[],labels:[],boardShapes:[],holeCutters:[],drawingBoardShape:null,drawingHoleCutter:null,boardPolygonSides:6,holeCutterShape:'square',holeCutterAspectLock:false,nodeEditMode:false,interacting:false,exporting:false,backgroundTextureData:null,baseTextureData:null,backgroundTextureImage:null,baseTextureImage:null,
  layers:{board:true,holeCutters:true,holes:true,procedural:true,cutters:true,handdrawn:true,stamps:true,connectors:true,scatter:true,componentText:true,labels:true},
- selectedId:null,selectedType:null,selectedVertex:-1,selectedRingIndex:0,activePointerId:null,activePointerType:null,zooming:null,multiSelection:[],nodeSelection:[],selectionGesture:null,selectionShape:'tap',selectionMode:'replace',boardShapeAspectLock:false,selectionArmed:false,nodeSelectionConfirmed:false,history:[],historyBefore:null,historyIndex:-1,pen:null,drawingCutter:null,drag:null,subhandlePress:null,lastPointer:{x:.5,y:.5},ignoreNextPenClick:false,projectId:null,
+ selectedId:null,selectedType:null,selectedVertex:-1,selectedRingIndex:0,activePointerId:null,activePointerType:null,zooming:null,multiSelection:[],nodeSelection:[],selectionGesture:null,selectionShape:'tap',selectionMode:'replace',boardShapeAspectLock:false,selectionArmed:false,nodeSelectionConfirmed:false,toolFlyoutOpen:true,history:[],historyBefore:null,historyIndex:-1,pen:null,drawingCutter:null,drag:null,subhandlePress:null,lastPointer:{x:.5,y:.5},ignoreNextPenClick:false,projectId:null,
  busWidth:1.8,cutterShape:'rectangle',stampShape:'ring',stampSize:.018,terminalKind:'pad',scatterSize:.006,holeRadius:.014,labelText:'LABEL',labelSize:12
 };
 function uid(prefix){return prefix+'-'+Date.now().toString(36)+'-'+(nextId++).toString(36);}
@@ -611,6 +611,7 @@ function flyoutButton(action,value,label,active,extra){return '<button type="but
 function renderToolFlyout(){
  var flyout=root.querySelector('#active-tool-flyout'),content=root.querySelector('#tool-flyout-content'),title=root.querySelector('#flyout-title');
  if(!flyout||!content)return;
+ if(!state.toolFlyoutOpen){flyout.hidden=true;refreshSelectionActions();return;}
  var html='',tool=state.tool,hasFlyout=false,subtitle='';
  function row(label,buttons){html+='<div class="flyout-row"><span class="flyout-label">'+label+'</span><div class="flyout-options">'+buttons+'</div></div>';}
  if(tool==='select'){
@@ -707,6 +708,7 @@ function setPenSubtool(mode){state.penSubtool=mode;setTool('edit');state.nodeEdi
 function setTool(tool){
  if(tool!=='edit'){state.nodeEditMode=false;state.nodeSelection=[];}
  if(['hole-cutter','board-pen','board-bezier','board-bevel','board-chamfer','board-rect','board-circle','board-polygon'].indexOf(tool)>=0&&state.selectedId)clearSelection();
+ if(state.tool!==tool)state.toolFlyoutOpen=true;
  if(state.tool===tool){renderToolOptions();refreshLayerTools();render();return;}
  if(state.pen){if(state.pen.points.length>=2){if(state.pen.target==='board')state.pen.closed=true;commitPen();}else cancelPen('Tool changed; unfinished pen stroke discarded.');}
  state.tool=tool;state.drawingCutter=null;state.drawingBoardShape=null;state.drawingHoleCutter=null;state.drag=null;state.subhandlePress=null;refreshLayerTools();
@@ -796,7 +798,7 @@ root.addEventListener('click',function(e){
   return;
  }
  var penSubtool=e.target.closest('[data-pen-subtool]');if(penSubtool){setPenSubtool(penSubtool.getAttribute('data-pen-subtool'));return;}
- var tool=e.target.closest('[data-tool]');if(tool){var chosenTool=tool.getAttribute('data-tool');if(state.navigationMode!=='edit')setNavigationMode('edit',true);var flyout=root.querySelector('#active-tool-flyout');if(chosenTool===state.tool&&flyout&&!flyout.hidden){flyout.hidden=true;return;}if(chosenTool==='edit'){state.nodeEditMode=true;announce('Node Edit enabled. Select vertices, not whole shapes.');}else if(chosenTool!=='edit')state.nodeEditMode=false;setTool(chosenTool);return;}
+ var tool=e.target.closest('[data-tool]');if(tool){var chosenTool=tool.getAttribute('data-tool');if(state.navigationMode!=='edit')setNavigationMode('edit',true);var flyout=root.querySelector('#active-tool-flyout');if(chosenTool===state.tool&&flyout){state.toolFlyoutOpen=flyout.hidden;renderToolFlyout();return;}state.toolFlyoutOpen=true;if(chosenTool==='edit'){state.nodeEditMode=true;announce('Node Edit enabled. Select vertices, not whole shapes.');}else if(chosenTool!=='edit')state.nodeEditMode=false;setTool(chosenTool);return;}
  var mode=e.target.closest('[data-mode]');if(mode){switchMode(mode.getAttribute('data-mode'));return;}
  var booleanAction=e.target.closest('[data-board-boolean]');if(booleanAction){withHistory(function(){applyBoardBoolean(booleanAction.getAttribute('data-board-boolean'));});return;}
  var act=e.target.closest('[data-action]');if(act){action(act.getAttribute('data-action'));return;}
