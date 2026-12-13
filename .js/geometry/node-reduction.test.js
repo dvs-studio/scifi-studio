@@ -5,5 +5,7 @@ var bezier=vg.primitive('circle',{x1:.1,y1:.1,x2:.9,y2:.9});assert(bezier.points
 var commands=corners.expandCorners(bezier.points,true);assert(commands.filter(function(c){return c.type==='C';}).length===4,'four-node circle should trace four cubic Bezier segments');
 var flattened=vg.flattenPath(bezier.points,10);assert(flattened.length>4,'Boolean preparation should flatten cubic segments without changing the editable source');
 var protectedRing=[{x:0,y:0},{x:.5,y:.01,corner:'bevel'},{x:1,y:0},{x:1,y:1},{x:0,y:1}];var protectedReduced=api.simplifyRing(protectedRing,.2);assert(protectedReduced.some(function(p){return p.corner==='bevel';}),'non-default corner modifiers must survive reduction');
+var protectedBezier=api.simplifyRing(bezier.points,.5);assert(protectedBezier.length===4&&protectedBezier.every(function(p){return p.handleIn&&p.handleOut;}),'Bezier anchors and tangent handles must remain intact during reduction');
+var baseCorner=corners.frameCorner({x:0,y:0},{x:1,y:0,corner:'bevel'},{x:1,y:1}),influencedCorner=corners.frameCorner({x:0,y:0},{x:1,y:0,corner:'bevel',cornerInfluence:2},{x:1,y:1});assert(Math.hypot(influencedCorner.P1.x-1,influencedCorner.P1.y)>Math.hypot(baseCorner.P1.x-1,baseCorner.P1.y),'sharp-corner influence must adjust the resulting bevel amount');
 root.StudioNodeReductionTests={passed:true,checks:checks};
 })(typeof globalThis!=='undefined'?globalThis:this);
