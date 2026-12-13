@@ -177,7 +177,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
      <button class="shelf-tool shelf-action" data-action="duplicate" aria-label="Duplicate selection" title="Duplicate selected shapes or objects" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-duplicate"/></svg><span>Duplicate</span></button>
      <button class="shelf-tool shelf-action danger-action" data-action="delete" aria-label="Delete selection" title="Delete selected shapes or objects" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-delete"/></svg><span>Delete</span></button>
     </div>
-    <span class="tool-divider"></span>
+    <span class="tool-divider" data-tool-divider="board-draw"></span>
     <div class="tool-group" data-tool-group="board-draw">
      <span class="tool-group-label">BOARD</span>
      <button class="shelf-tool" data-tool="board-pen" data-tool-layer="board" aria-label="Board pen" aria-pressed="false" title="Draw a closed PCB base"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg><span>Pen</span></button>
@@ -188,14 +188,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
      <button class="shelf-tool" data-tool="board-circle" data-tool-layer="board" aria-label="Draw circle" aria-pressed="false" title="Draw a circle or ellipse"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg><span>Circle</span></button>
      <button class="shelf-tool" data-tool="board-polygon" data-tool-layer="board" aria-label="Draw polygon" aria-pressed="false" title="Draw a polygon"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-polygon"/></svg><span>Polygon</span></button>
     </div>
-    <span class="tool-divider"></span>
+    <span class="tool-divider" data-tool-divider="board-boolean"></span>
     <div class="tool-group" data-tool-group="board-boolean">
      <span class="tool-group-label">BOARD BOOLEAN</span>
      <button class="boolean-action" data-board-boolean="union" data-boolean-layer="board" aria-label="Merge board shapes" title="Merge exactly two selected Board shapes" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-merge"/></svg><span>Merge</span></button>
      <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="board" aria-label="Intersect board shapes" title="Keep the shared area of two selected Board shapes" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-intersect"/></svg><span>Intersect</span></button>
      <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="board" aria-label="Subtract board shapes" title="Subtract one selected Board shape from the other" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-subtract"/></svg><span>Subtract</span></button>
     </div>
-    <span class="tool-divider" data-divider-layer="holeCutters"></span>
+    <span class="tool-divider" data-tool-divider="hole-cutters"></span>
     <div class="tool-group" data-tool-group="hole-cutters">
      <span class="tool-group-label">HOLE CUTTERS</span>
      <button class="shelf-tool" data-tool="hole-cutter" data-tool-layer="holeCutters" aria-label="Hole cutter" aria-pressed="false" title="Draw an editable Board hole cutter"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hole"/></svg><span>Cutter</span></button>
@@ -203,14 +203,14 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
      <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="holeCutters" aria-label="Intersect hole cutters" title="Intersect two selected Hole Cutters" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-intersect"/></svg><span>Intersect</span></button>
      <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="holeCutters" aria-label="Subtract hole cutters" title="Subtract one selected Hole Cutter from the other" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-subtract"/></svg><span>Subtract</span></button>
     </div>
-    <span class="tool-divider"></span>
+    <span class="tool-divider" data-tool-divider="buses"></span>
     <div class="tool-group" data-tool-group="buses">
      <span class="tool-group-label">BUSES</span>
      <button class="shelf-tool" data-tool="bus" data-tool-layer="handdrawn" aria-label="Hand-drawn bus pen" aria-pressed="false" title="Draw a hand-routed bus path"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bus"/></svg><span>Bus pen</span></button>
      <button class="shelf-tool" data-tool="procedural" data-tool-layer="procedural" aria-label="Procedural buses" aria-pressed="false" title="Generate procedural bus artwork"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-procedural"/></svg><span>Procedural</span></button>
      <button class="shelf-tool" data-tool="cutter" data-tool-layer="cutters" aria-label="Bus line cutter" aria-pressed="false" title="Cut procedural bus artwork only"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cutter"/></svg><span>Line cutter</span></button>
     </div>
-    <span class="tool-divider"></span>
+    <span class="tool-divider" data-tool-divider="objects"></span>
     <div class="tool-group" data-tool-group="objects">
      <span class="tool-group-label">OBJECTS</span>
      <button class="shelf-tool" data-tool="stamp" data-tool-layer="stamps" aria-label="Line stamp" aria-pressed="false" title="Place a line stamp"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-stamp"/></svg><span>Stamp</span></button>
