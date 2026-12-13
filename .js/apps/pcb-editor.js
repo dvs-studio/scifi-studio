@@ -325,6 +325,7 @@ function render(){
 }
 function scheduleRender(){if(renderFrame)return;var raf=global.requestAnimationFrame||function(fn){return global.setTimeout(fn,16);};renderFrame=raf(function(){renderFrame=0;render();});}
 function resize(){render();}
+root.querySelector('#canvas-tool-menu').addEventListener('scroll',function(){renderToolFlyout();},{passive:true,signal:aborter.signal});
 if(global.ResizeObserver){observer=new ResizeObserver(resize);observer.observe(stage);aborter.signal.addEventListener('abort',function(){if(observer)observer.disconnect();},{once:true});}else global.addEventListener('resize',resize,{signal:aborter.signal});
 function renderToolOptions(){
  var host=root.querySelector('#tool-options-content'),title=root.querySelector('#object-options-title'),picked=selected();
@@ -390,7 +391,7 @@ function renderToolOptions(){
  else html+='<p class="option-hint">Choose an object on the canvas or select a tool from the shelf.</p>';
  host.innerHTML=html||'<p class="option-hint">No additional controls for this selection.</p>';
 }
-function setNavigationMode(mode){state.navigationMode=mode;root.querySelectorAll('[data-nav-mode]').forEach(function(button){var active=button.getAttribute('data-nav-mode')===mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',active?'true':'false');});canvas.style.cursor=mode==='pan'?'grab':mode==='zoom'?'ns-resize':'crosshair';setText('#canvas-tool-label',mode==='edit'?state.tool.toUpperCase()+' TOOL':mode.toUpperCase()+' NAVIGATION');announce(mode==='pan'?'Pan mode: drag the canvas to move the view.':mode==='zoom'?'Zoom mode: drag vertically to zoom in or out.':'Editing mode restored.');}
+function setNavigationMode(mode,silent){state.navigationMode=mode;root.querySelectorAll('[data-nav-mode]').forEach(function(button){var active=button.getAttribute('data-nav-mode')===mode;button.classList.toggle('active',active);button.setAttribute('aria-pressed',active?'true':'false');});canvas.style.cursor=mode==='pan'?'grab':mode==='zoom'?'ns-resize':'crosshair';setText('#canvas-tool-label',mode==='edit'?state.tool.toUpperCase()+' TOOL':mode.toUpperCase()+' NAVIGATION');if(!silent)announce(mode==='pan'?'Pan mode: drag the canvas to move the view.':mode==='zoom'?'Zoom mode: drag vertically to zoom in or out.':'Editing mode restored.');}
 function reflectControls(){
  ['board-width','board-width-tool'].forEach(function(id){var el=root.querySelector('#'+id);if(el)el.value=state.width;});
  ['board-height','board-height-tool'].forEach(function(id){var el=root.querySelector('#'+id);if(el)el.value=state.height;});
@@ -402,7 +403,7 @@ function reflectControls(){
  var bus=root.querySelector('#bus-color');if(bus)bus.value=state.colors.bus;
  var ac=root.querySelector('#accent-color');if(ac)ac.value=state.colors.accent;
  root.querySelector('#snap-toggle').checked=state.snap;root.querySelector('#wrap-toggle').checked=state.wrapGuides;
- root.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-mode')===state.mode);});setNavigationMode(state.navigationMode||'edit');
+ root.querySelectorAll('[data-mode]').forEach(function(b){b.classList.toggle('active',b.getAttribute('data-mode')===state.mode);});setNavigationMode(state.navigationMode||'edit',true);
  root.querySelector('#project-name').value=state.name;updateStatus();
 }
 function applyObjectField(idValue,value){
@@ -476,7 +477,7 @@ function saveProject(){
 }
 function openProject(idValue){
  var db=database();if(!db||!idValue)return;
- db.loadProject(idValue).then(function(p){if(!p)return;state.history=[];state.historyIndex=-1;state.projectId=p.id;state.name=p.name||'Untitled design';
+ db.loadProject(idValue).then(function(p){if(!p)return;state.navigationMode='edit';state.history=[];state.historyIndex=-1;state.projectId=p.id;state.name=p.name||'Untitled design';
  state.mode=p.board&&p.board.mode||'physical';state.backgroundTextureData=p.board&&p.board.backgroundTexture||null;state.baseTextureData=p.board&&p.board.baseTexture||null;state.backgroundTextureImage=loadImageData(state.backgroundTextureData);state.baseTextureImage=loadImageData(state.baseTextureData);state.width=p.board&&p.board.width||160;state.height=p.board&&p.board.height||100;state.padding=p.board&&p.board.padding||6;state.seed=p.board&&p.board.seed||48271;
  state.colors=p.appearance||state.colors;state.paths=p.paths||[];
  var savedProcedural=p.procedural||{};var availableEngines=global.StudioProceduralEngines?global.StudioProceduralEngines.list().map(function(e){return e.id;}):['routed-field'];
@@ -765,7 +766,7 @@ function applyBoardBoolean(operation){
  }catch(error){announce('Boolean operation failed: '+error.message);}
 }
 function action(name){
- if(name==='new'){state.history=[];state.historyIndex=-1;if(state.pen)cancelPen('Unfinished pen stroke discarded.');state.backgroundTextureData=null;state.baseTextureData=null;state.backgroundTextureImage=null;state.baseTextureImage=null;state.name='Untitled circuit study';state.projectId=null;state.paths=[];state.holes=[];state.components=[];state.cutters=[];state.stamps=[];state.connectors=[];state.scatter=[];state.labels=[];state.boardShapes=[];state.holeCutters=[];state.drawingBoardShape=null;state.drawingHoleCutter=null;state.boardShapes=[];state.holeCutters=[];state.drawingBoardShape=null;state.drawingHoleCutter=null;state.mode='physical';state.width=160;state.height=100;state.padding=6;state.seed=48271;state.count=12;state.proceduralEngine='routed-field';state.proceduralSettings={spacing:.085,branching:35,companions:1,irregularity:48};state.zoom=1;state.panX=0;state.panY=0;clearSelection();buildPattern();reflectControls();loadProjectList();pushHistory();return;}
+ if(name==='new'){state.navigationMode='edit';state.history=[];state.historyIndex=-1;if(state.pen)cancelPen('Unfinished pen stroke discarded.');state.backgroundTextureData=null;state.baseTextureData=null;state.backgroundTextureImage=null;state.baseTextureImage=null;state.name='Untitled circuit study';state.projectId=null;state.paths=[];state.holes=[];state.components=[];state.cutters=[];state.stamps=[];state.connectors=[];state.scatter=[];state.labels=[];state.boardShapes=[];state.holeCutters=[];state.drawingBoardShape=null;state.drawingHoleCutter=null;state.boardShapes=[];state.holeCutters=[];state.drawingBoardShape=null;state.drawingHoleCutter=null;state.mode='physical';state.width=160;state.height=100;state.padding=6;state.seed=48271;state.count=12;state.proceduralEngine='routed-field';state.proceduralSettings={spacing:.085,branching:35,companions:1,irregularity:48};state.zoom=1;state.panX=0;state.panY=0;clearSelection();buildPattern();reflectControls();loadProjectList();pushHistory();return;}
  if(name==='save'){saveProject();return;}if(name==='export'){exportPng();return;}
  if(name==='regenerate'){withHistory(function(){state.seed=parseInt(root.querySelector('#generator-seed').value,10)||1;state.count=parseInt(root.querySelector('#trace-count').value,10)||12;buildPattern();});return;}
  if(name==='grid'){state.grid=!state.grid;root.querySelector('[data-action="grid"]').classList.toggle('active',state.grid);render();return;}
@@ -796,7 +797,7 @@ root.addEventListener('click',function(e){
  var booleanAction=e.target.closest('[data-board-boolean]');if(booleanAction){withHistory(function(){applyBoardBoolean(booleanAction.getAttribute('data-board-boolean'));});return;}
  var act=e.target.closest('[data-action]');if(act){action(act.getAttribute('data-action'));return;}
  var eye=e.target.closest('.layer-eye');if(eye){e.stopPropagation();var row=eye.closest('.layer-row'),key=row.getAttribute('data-layer');state.layers[key]=!state.layers[key];eye.classList.toggle('off',!state.layers[key]);eye.textContent=state.layers[key]?'◉':'○';render();return;}
- var layer=e.target.closest('.layer-row');if(layer){activateLayer(layer.getAttribute('data-layer'));return;}
+ var layer=e.target.closest('.layer-row');if(layer){setNavigationMode('edit',true);activateLayer(layer.getAttribute('data-layer'));return;}
  var nodeMode=e.target.closest('[data-node-mode]');if(nodeMode){withHistory(function(){var pick=selected();if(pick&&['path','boardShape','holeCutter'].indexOf(pick.type)>=0&&state.nodeSelection.length===1){var activeRing=(pick.object.rings&&pick.object.rings[state.selectedRingIndex])||pick.object.points,editable=Object.assign({},pick.object,{points:activeRing});if(cornerEligible(editable,state.selectedVertex)){activeRing[state.selectedVertex].corner=nodeMode.getAttribute('data-node-mode');if(pick.object.rings)pick.object.rings[state.selectedRingIndex]=activeRing;if(state.selectedRingIndex===0)pick.object.points=activeRing;state.nodeMode=activeRing[state.selectedVertex].corner;renderToolOptions();renderToolFlyout();render();announce('Corner mode: '+state.nodeMode);}}});return;}
  var cornerMode=e.target.closest('[data-corner-mode]');if(cornerMode){var selectedPath=selected();if(selectedPath&&['path','boardShape','holeCutter'].indexOf(selectedPath.type)>=0&&cornerEligible(Object.assign({},selectedPath.object,{points:(selectedPath.object.rings&&selectedPath.object.rings[state.selectedRingIndex])||selectedPath.object.points}),state.selectedVertex)){var ring=(selectedPath.object.rings&&selectedPath.object.rings[state.selectedRingIndex])||selectedPath.object.points;ring[state.selectedVertex].corner=cornerMode.getAttribute('data-corner-mode');if(selectedPath.object.rings)selectedPath.object.rings[state.selectedRingIndex]=ring;if(state.selectedRingIndex===0)selectedPath.object.points=ring;state.nodeMode=ring[state.selectedVertex].corner;renderToolOptions();render();announce('Corner mode: '+state.nodeMode);}return;}
  var objAction=e.target.closest('[data-object-action]');if(objAction){if(objAction.getAttribute('data-object-action')==='add-node')withHistory(addNode);if(objAction.getAttribute('data-object-action')==='remove-node')withHistory(removeNode);return;}
