@@ -52,4 +52,9 @@ The gallery includes recoverable recycle/history views, component descriptions a
 
 ## Verification
 
-Isolated JavaScript syntax checks passed for the editor and new vector modules. Ten isolated geometry assertions passed for basic Boolean overlap/containment, disjoint intersection, polygon side count and Bézier flattening. The earlier procedural-engine, contact-pad/path-collision and simulated component-worker checks also passed. These are not real browser or Node CLI runs. Breadboard construction with and without a declared base, Boolean node editing, Hole Cutter rendering, desktop/mobile touch, texture persistence, project round-trip and PNG output still require browser/device testing.
+V8 syntax parsing passed for the PCB editor and touched selection/vector helper modules. The new selection-set helper passed 14 assertions (tap Add/Subtract, unique shape/node sets, region intersection and compound-hole containment). The existing vector geometry suite passed 10 assertions for Boolean overlap/containment, disjoint intersection, polygon side count and Bézier flattening. The earlier procedural-engine, contact-pad/path-collision and simulated component-worker checks also passed. Path-corner and procedural test files were syntax-checked but not executed in this JavaScript harness because they require Node's require. These are source-level checks, not browser/device tests. Responsive shelf rendering, real tap/gesture behaviour, node group scaling, complete undo/redo, texture persistence, project round-trip, PNG/3D output and actual export still require browser/device testing.
+
+
+## Touch-first PCB editing
+
+The PCB editor now has grouped, layer-aware SVG tools, active-tool flyouts, separate shape and vertex selection, tap-by-tap Replace/Add/Subtract, visible Lasso/Square previews, direct Duplicate/Delete actions, floating Undo/Redo, and explicit Pan/Zoom navigation. The current icons are authored inline SVG; no remote icon font or CDN is loaded. See the latest sections in the handover and feature-status documents for limits and acceptance tests.
