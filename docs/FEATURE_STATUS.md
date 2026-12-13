@@ -103,3 +103,20 @@ No real browser/device session has been run. Drawing gestures, shape hit testing
 **Test results:** PCB editor, path-corners, vector geometry and vector test files pass JavaScript syntax compilation. The existing 10-assertion vector geometry suite passes.
 
 **Not yet verified:** Real browser rendering, phone/tablet touch interactions, toolbar scrolling, layer switching by touch, point editing gestures, square aspect accuracy on different board ratios, and actual mobile frame-rate/latency. Gesture rendering is lower-resolution rather than fully cached; static-layer caching/dirty-region redraw remains the next optimisation if real-device profiling requires it.
+
+
+## 2026-12-13 — Touch-first selection and navigation (source milestone)
+
+| Capability | Current source state | Verification |
+|---|---|---|
+| Region selection | Square and Lasso modes; visible drag preview | Source wiring; touch QA pending |
+| Selection modes | Replace, Add, Subtract | Source wiring; additive/subtractive touch QA pending |
+| Node multi-select | Region selection in Node Edit; multi-node move and resize grip | Source wiring; geometry QA pending |
+| Shape multi-select | Highlight, group move, duplicate, delete; two-shape same-layer Boolean selection | Source wiring; Boolean QA pending |
+| Node modifiers | Sharp / Bevel / Curve / Inverted contextual strip below tool shelf for a single node | DOM/source wiring; visual QA pending |
+| Clear selection | Double-tap outside document bounds | Pointer event wiring; device QA pending |
+| Undo / Redo | Independent buttons and keyboard shortcuts; bounded object snapshots | Source wiring; complete edit-history coverage pending |
+| Side navigation | Independent left/right collapse and centre-edge reveal handles | CSS/markup/source wiring; layout QA pending |
+| Icon assets | No remote icon font introduced; future third-party assets must be vendored | Source/documentation check |
+
+**On hold:** nine-direction canvas resizing; crop-time component rearrangement; component restoration on expansion. Do not mix these with the touch-first fixes. Circuit/bus lines are intended for 3D-model export.
