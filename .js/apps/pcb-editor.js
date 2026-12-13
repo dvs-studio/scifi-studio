@@ -1,27 +1,28 @@
 (function(global){
 'use strict';
 var root=document.getElementById('board-studio');if(!root)return;
-var canvas=root.querySelector('#board-canvas'),ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage');
+var canvas=root.querySelector('#board-canvas'),ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage'),rulerCanvas=root.querySelector('#workspace-ruler'),rulerCtx=rulerCanvas&&rulerCanvas.getContext('2d');
 var aborter=new AbortController(),observer=null,nextId=1;
 var procedureCanvas=document.createElement('canvas'),procedureContext=procedureCanvas.getContext('2d'),renderFrame=0;
 var componentAssets=[],componentAssetMap=Object.create(null),componentImages=Object.create(null),contactPadsByAsset=Object.create(null),componentSelectionId='',componentWorker=null;
 var state={
  name:'Untitled circuit study',mode:'physical',width:160,height:100,padding:6,seed:48271,count:12,
   proceduralEngine:'routed-field',proceduralSettings:{spacing:.085,branching:35,companions:1,irregularity:48},
- colors:{board:'#17302d',boardBorder:'#56786c',canvas:'#202d30',canvasBorder:'#78918b',checkerA:'#1b292c',checkerB:'#26383a',bus:'#d5a05e',accent:'#78d9ba'},ruler:true,uiSettings:{uiScale:1,buttonScale:1,textScale:1,borderWeight:1},
- tool:'select',activeLayer:'board',navigationMode:'edit',penSubtool:'select-point',nodeMode:'curve',nodeControlSet:'standard',nodeTapCandidate:null,pointerStart:null,pointerMoved:false,grid:true,snap:true,wrapGuides:false,zoom:1,panX:0,panY:0,spaceHeld:false,panning:null,
+ colors:{board:'#17302d',boardBorder:'#56786c',canvas:'#202d30',canvasBorder:'#78918b',checkerA:'#1b292c',checkerB:'#26383a',bus:'#d5a05e',accent:'#78d9ba'},ruler:true,uiSettings:{uiScale:1,buttonScale:1,textScale:1,borderWeight:1,doubleTapNodeMode:false},
+ tool:'select',activeLayer:'board',navigationMode:'edit',penSubtool:'select-point',nodeMode:'curve',nodeControlSet:'standard',nodeDoubleTapCandidate:null,pointerStart:null,pointerMoved:false,grid:true,snap:true,wrapGuides:false,zoom:1,panX:0,panY:0,spaceHeld:false,panning:null,
  paths:[],holes:[],components:[],cutters:[],stamps:[],connectors:[],scatter:[],labels:[],boardShapes:[],holeCutters:[],drawingBoardShape:null,drawingHoleCutter:null,boardPolygonSides:6,holeCutterShape:'square',holeCutterAspectLock:false,nodeEditMode:false,interacting:false,exporting:false,backgroundTextureData:null,baseTextureData:null,backgroundTextureImage:null,baseTextureImage:null,
  layers:{board:true,holeCutters:true,holes:true,procedural:true,cutters:true,handdrawn:true,stamps:true,connectors:true,scatter:true,componentText:true,labels:true},
  selectedId:null,selectedType:null,selectedVertex:-1,selectedRingIndex:0,activePointerId:null,activePointerType:null,zooming:null,multiSelection:[],nodeSelection:[],selectionGesture:null,selectionShape:'tap',selectionMode:'replace',boardShapeAspectLock:false,selectionArmed:false,nodeSelectionConfirmed:false,toolFlyoutOpen:true,history:[],historyBefore:null,historyIndex:-1,pen:null,drawingCutter:null,drag:null,lastPointer:{x:.5,y:.5},ignoreNextPenClick:false,projectId:null,
  busWidth:1.8,cutterShape:'rectangle',stampShape:'ring',stampSize:.018,terminalKind:'pad',scatterSize:.006,holeRadius:.014,labelText:'LABEL',labelSize:12
 };
 function uid(prefix){return prefix+'-'+Date.now().toString(36)+'-'+(nextId++).toString(36);}
+function cloneVectorNode(point){var copy=Object.assign({},point);if(point.handleIn)copy.handleIn={x:point.handleIn.x,y:point.handleIn.y};if(point.handleOut)copy.handleOut={x:point.handleOut.x,y:point.handleOut.y};if(point.bciOrigin)copy.bciOrigin=Object.assign({},point.bciOrigin);return copy;}
 function rng(seed){var n=seed>>>0;return function(){n=(n*1664525+1013904223)>>>0;return n/4294967296;};}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function persistUISettings(){try{if(global.localStorage)global.localStorage.setItem('sfd-pcb-ui-settings',JSON.stringify(state.uiSettings));}catch(error){}}
 function applyUISettings(){var s=state.uiSettings||{uiScale:1,buttonScale:1,textScale:1,borderWeight:1};root.style.setProperty('--ui-scale',clamp(Number(s.uiScale)||1,.7,1.5));root.style.setProperty('--button-scale',clamp(Number(s.buttonScale)||1,.7,1.5));root.style.setProperty('--text-scale',clamp(Number(s.textScale)||1,.7,1.6));root.style.setProperty('--border-weight',clamp(Number(s.borderWeight),0,3));}
-function syncUISettingsFields(){root.querySelectorAll('[data-ui-setting]').forEach(function(el){var key=el.getAttribute('data-ui-setting');el.value=state.uiSettings[key];var out=root.querySelector('[data-ui-output="'+key+'"]');if(out)out.textContent=Number(state.uiSettings[key]).toFixed(2)+'×';});var ruler=root.querySelector('#settings-ruler-toggle');if(ruler)ruler.checked=state.ruler;var compact=root.querySelector('.collapsed-ruler-button');if(compact){compact.classList.toggle('active',state.ruler);compact.setAttribute('aria-pressed',String(state.ruler));}}
-function loadUISettings(){try{var raw=global.localStorage&&global.localStorage.getItem('sfd-pcb-ui-settings');if(raw)state.uiSettings=Object.assign({},state.uiSettings,JSON.parse(raw));}catch(error){}applyUISettings();}
+function syncUISettingsFields(){root.querySelectorAll('[data-ui-setting]').forEach(function(el){var key=el.getAttribute('data-ui-setting');el.value=state.uiSettings[key];var out=root.querySelector('[data-ui-output="'+key+'"]');if(out)out.textContent=Number(state.uiSettings[key]).toFixed(2)+'×';});var ruler=root.querySelector('#settings-ruler-toggle');if(ruler)ruler.checked=state.ruler;var gesture=root.querySelector('#gesture-double-tap-node-mode');if(gesture)gesture.checked=state.uiSettings.doubleTapNodeMode===true;}
+function loadUISettings(){try{var raw=global.localStorage&&global.localStorage.getItem('sfd-pcb-ui-settings');if(raw)state.uiSettings=Object.assign({},state.uiSettings,JSON.parse(raw));}catch(error){}if(typeof state.uiSettings.doubleTapNodeMode!=='boolean')state.uiSettings.doubleTapNodeMode=false;applyUISettings();}
 function announce(message){var el=root.querySelector('#status-message');if(el)el.textContent=message;}
 function setText(selector,value){var el=root.querySelector(selector);if(el)el.textContent=value;}
 function selected(){
