@@ -289,3 +289,18 @@ Verification in isolated V8: JavaScript syntax parsing passed; vector geometry t
 - **Implementation:** Added Standard/Bézier node tool-set toggling on a short node tap without drag; Bézier Sharp default; selected-node-only tangent rendering; four Bézier mode controls; per-node corner/BCI metadata initialization on explicit mode activation; Node Reduction moved to Node Edit flyout; Board Constructor point markers; straight-segment Bevel Pen; inward corner influence handle; Interface Settings dialog with persistent multipliers; ruler-on default and collapsed Inspector ruler control.
 - **Verification:** JavaScript syntax parsing passed in V8 and HTML div balance passed. Static checks confirm key UI wiring. No browser/device testing was performed.
 - **Remaining:** Complete curve-preserving Bézier deactivation/reconversion, exact BCI corner geometry conversion, enforce and test tangent symmetry during dragging, validate tap delay and panel switching on touchscreen, and test UI scaling/border appearance at range extremes.
+
+
+## 2026-12-13 — Vector-node, BCI and workspace interface correction
+
+The user approved development after clarifying the collapsed panel appearance and the dual Standard/Bézier BCI node system. The Layer and Inspector headers now use matching checker-visible expansion buttons with a theme-coloured static box shadow and an approximately 80%-opaque gradient fading into the checkerboard. Only the text label has a blinking glow. Both panels retain animated hide/reveal transitions.
+
+The ruler now lives in a separate horizontal canvas strip below the workspace. Its only toggle is in Interface Settings. The collapsed Inspector ruler button and old canvas-edge rulers have been removed.
+
+The old tap-delay switch was removed. Manual Standard/Bézier selection remains in the Node Edit flyout; optional same-vertex double-tap switching is exposed as an Interface Settings checkbox and defaults off.
+
+The Standard corner remains a single anchor while its BCI distance is increased. The shared pin geometry uses a robust interior angle-bisector and powers both the drawing and hit-test. Explicit conversion above the default distance creates two BCI Bézier nodes, one for each side of the arc, with split identity and cubic controls; conversion at default distance keeps one Bézier anchor. The pair is independently selectable/editable. BCI metadata is preserved across Board creation, project loading, geometry copies and node reduction.
+
+Circle/Ellipse continues to use exactly four cubic anchors; tangent directions follow the axes and their distances follow independent width and height radii, allowing an oval when aspect ratio is unlocked.
+
+Verification in the current source harness: vector geometry 15 assertions passed; five additional BCI/circle/reduction checks passed; JavaScript syntax and static integration checks passed. No real browser/physical touchscreen test, save/reload round-trip, or PNG export test was run.

@@ -1,15 +1,15 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-12**
+**Last updated: 2026-12-13**
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
 
 ## 0. Current work order — read this before writing code
 
-Current active work is the **touchscreen-first PCB editor interaction pass** authorised on 2026-12-12. Section 28 records the layer-aware centre toolbar, Pen subtools, Hole Cutter Square/aspect-lock controls, and lower-latency pointer rendering. The Breadboard base / Hole Cutter architecture is recorded in Section 27.
+Current active work is the **vector-node, BCI conversion and workspace-interface correction pass** authorised on 2026-12-13. This latest work is recorded in the final section of this file and in docs/IMPLEMENTATION.md and docs/FEATURE_STATUS.md.
 
-The current UI changes are committed to main and pass isolated JavaScript syntax checks, the 10-assertion vector geometry suite, and static source checks. They remain source-level until real browser and physical touchscreen tests are performed. Do not report mobile layout, point-editing gestures, or frame-rate performance as device-verified. Preserve the existing working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
+The current source changes are committed to main. Geometry regression tests and static wiring checks have been executed; live-browser rendering and physical touchscreen behaviour remain unverified. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
 
 Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read as algorithm references only. Preserve all backup material and do not copy old application UI/controllers.
 
@@ -1002,10 +1002,20 @@ Checks: isolated V8 syntax parsing passed for the editor and geometry/test files
 Next QA: open the editor in a browser at desktop and phone widths; collapse/expand each panel; change each of the four surface colours; load independent Canvas and Board textures; switch to seamless mode; test ruler; create a circle and inspect four anchors/handles; edit Bézier handles and sharp-corner influence separately; run Node Reduction and undo; resize/rotate selected vector shapes and multi-selected nodes; verify PNG export and project persistence. Do not claim those runtime checks until they have been run.
 
 
-## 2026-12-13 — Latest work order and remaining vector tasks
+## 2026-12-13 — Latest work order and remaining vector tasks (superseded by the approved implementation below)
 
-Read `docs/FEATURE_STATUS.md` and `docs/IMPLEMENTATION.md` for the latest node-edit and interface-settings implementation. Do not assume the Bézier conversion system is complete: current code initializes per-node modes and tangent metadata, but robust Standard↔Bézier conversion that inserts shape-preserving nodes and exact BCI/corner geometry is still pending. Test and finish symmetry drag constraints, tap-vs-drag behaviour, and selected-node-only handle hit targets before claiming parity with a mature vector editor.
+The approved Standard/Bézier and BCI conversion model is now implemented in source. Read the next section for its active details. Do not reintroduce the old short-tap behaviour or the collapsed-Inspector ruler control.
 
-Bézier Sharp is the non-converting default. Do not auto-convert nodes merely because they are selected. A short tap without movement switches the Node Edit flyout between Standard and Bézier tool sets. Bevel Pen is a straight polyline tool; Chamfer remains separate. Node Reduction belongs in the Node Edit flyout.
 
-Interface Settings currently contains overall UI scale, button scale, text scale, and border-weight multiplier. Ruler defaults on; its setting lives in Interface Settings while the Inspector is expanded, and its compact toggle is exposed when the Inspector is collapsed. Theme controls are future work and must not be added until requested.
+
+## 2026-12-13 — Approved vector-node, BCI and workspace interface correction
+The user-approved correction is now implemented in source. The key current rules are:
+
+- Collapsed Layer and Inspector headers use the same expansion-button treatment. The panel rail retains the checkerboard; the button has an approximately 80%-opaque theme-coloured gradient fading to transparent, and a static theme-coloured box shadow. Only the button text has a blinking glow animation. Panel grid width, header orientation and content visibility animate during both collapse and reveal.
+- The horizontal measurement ruler is a separate canvas directly below the workspace/canvas. Interface Settings is its only control point. No ruler button remains in the collapsed Inspector.
+- The old tap-delay is removed. Manual Standard/Bézier switching remains permanently available in the Node Edit flyout. An optional double-tap on the same vertex switches tool sets only when enabled in Interface Settings; it defaults off.
+- Standard mode keeps an extended sharp corner as one logical node and stores BCI distance/weight. Its orange pin and pointer hit-test share the same robust interior angle-bisector calculation. Explicit active Bézier conversion at extended distance creates two independently editable Bézier BCI nodes with a shared split ID, incoming/outgoing roles, source-corner metadata and cubic handles. Conversion at the default distance keeps one Bézier anchor. Bézier Sharp stays inactive and does not convert.
+- Board creation, project loading, vector copying and Node Reduction retain BCI/Bézier metadata; BCI split anchors are protected from reduction.
+- Circle/Ellipse remains exactly four Bézier anchors with tangent directions aligned to the axes and different handle lengths for the X/Y radii, so an unlocked shape can become an oval.
+
+Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/circle/reduction checks passed; JavaScript syntax parsing and static integration checks passed. Browser rendering, visual animation timing, real pointer/touch double-tap, save/reload round-trip and export QA remain outstanding.

@@ -191,3 +191,17 @@ These are source-level refinements only. Real browser and physical touchscreen t
 - Theme selection is deliberately deferred; the dialog reserves a note for future theme controls.
 - Verification so far: JavaScript parses in V8; HTML div tags are balanced; source checks confirm the settings dialog, ruler placements, node mode controls, and Node Reduction placement. No live browser or touchscreen testing has been performed.
 - Follow-up work still required: verify the tap-vs-drag interaction on device, confirm Bézier handle hit-testing and symmetry while dragging, finish exact corner/BCI conversion and reverse conversion with shape preservation, and validate scaling/layout across desktop and mobile.
+
+
+## 2026-12-13 — Approved vector-node, BCI and workspace interface correction
+| Capability | Current source state | Verification |
+|---|---|---|
+| Collapsed Layer/Inspector buttons | Matching checker-visible expansion buttons; ~80%-opaque theme gradient fading to checkerboard; static theme-coloured box shadow; only label text blinks | CSS/markup source checks; visual browser QA pending |
+| Panel transitions | Grid width, panel content opacity/translation and header orientation transition on collapse and reveal | CSS source check; browser visual QA pending |
+| Workspace ruler | Separate horizontal ruler canvas below workspace; visibility only from Interface Settings | DOM/source checks; visual alignment QA pending |
+| Optional node gesture | Manual Standard/Bézier flyout selector always available; double-tap same vertex only when enabled in settings, default off | Pointer/settings source checks; touchscreen QA pending |
+| Standard BCI pin | One logical Standard node stores extended distance and influence weight; same geometry helper drives display and hit-test | Helper assertions; touch interaction pending |
+| BCI conversion | Explicit conversion above default distance creates two individual BCI Bézier nodes; default-distance conversion keeps one node | Helper assertions; canvas conversion QA pending |
+| BCI metadata persistence | Board creation, project load, geometry copy and reduction preserve BCI/Bezier fields; split nodes protected | Source checks and helper regression |
+| Circle/Ellipse | Exactly four cubic nodes; axis-aligned tangents; X/Y handle distances derive independently from bounding radii | Vector geometry suite 15/15 |
+| Geometry/helper verification | BCI pin/split, normal conversion, acute/obtuse/straight pins, circle/ellipse and Node Reduction | Five additional checks passed |

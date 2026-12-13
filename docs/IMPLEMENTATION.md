@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-12**
+**Last updated: 2026-12-13**
 **Status:** Breadboard / Hole Cutter source milestone and touchscreen-first toolbar/pen subtools are committed. Editor and geometry syntax checks pass; the 10-assertion vector geometry suite passes; static layer/tool and touch-source checks pass. Real desktop/mobile browser QA, physical touchscreen interactions, performance profiling, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
 **Repository:** dvs-studio/scifi-studio
 
@@ -705,7 +705,7 @@ Final verification: V8 syntax parsing passed for all touched modules; selection 
 
 The editor now distinguishes three visible surfaces: the workspace surrounding the document (checkerboard), the fixed document Canvas, and the PCB Board/Breadboard base geometry. Canvas and Board each have their own fill and border colours. The Canvas background texture and Board base texture continue to use separate data/image channels; Hole Cutter cutouts restore the Canvas surface rather than the Board substrate. The checkerboard is the default workspace appearance and has independent A/B colour and scale settings. Seamless mode suppresses the workspace checkerboard so the seamless preview reads as the active work environment.
 
-A ruler toggle draws document measurements along the upper and left document edges. Layer and Inspector headings are independent collapse controls; when collapsed, each panel becomes a narrow vertical rail with a centred heading and fade transition. Shelf buttons now share a fixed height. Board Pen/Bézier/Bevel/Chamfer are grouped with the editing/transform tools, while Rectangle/Circle/Polygon remain in the Board shape selector group.
+A separate horizontal ruler canvas draws measurements directly below the workspace/canvas, outside the document. Its only visibility toggle is inside Interface Settings. Layer and Inspector headings are independent collapse controls; when collapsed, each panel becomes a narrow vertical rail with a centred heading and fade transition. Shelf buttons now share a fixed height. Board Pen/Bézier/Bevel/Chamfer are grouped with the editing/transform tools, while Rectangle/Circle/Polygon remain in the Board shape selector group.
 
 Circle and ellipse primitives are authored as four cubic Bézier anchors with separate incoming/outgoing tangent handles. The renderer supports cubic path commands; polygon Boolean operations flatten those curves to sampled segments for the Boolean engine. This keeps normal circle editing compact while retaining polygon-compatible Boolean processing.
 
@@ -718,7 +718,7 @@ Verification performed in the isolated V8 harness: editor/geometry/test sources 
 
 ## 2026-12-13 — Current implementation delta: node tools and UI settings
 
-The active PCB editor now has Standard and Bézier node-edit sets. A node tap that ends without a drag toggles the active set; a movement beyond the tap threshold cancels that toggle. Bézier Sharp is the untouched default and does not create tangent handles. Explicitly choosing Angled, Symmetry + Distance, or Symmetry Line initializes handles for the selected node only. The node stores `bezierMode`, `cornerPinDistance`, `bciWeight`, and `bciMode` metadata on explicit conversion. Existing corner influence remains a separate standard-node control.
+The active PCB editor now has Standard and Bézier node-edit sets. Manual Standard/Bézier switching remains in the Node Edit flyout. An optional double-tap on the same vertex switches sets only when the Interface Settings gesture checkbox is enabled (off by default); movement cancels the gesture. Bézier Sharp is the untouched default and does not create tangent handles. Explicitly choosing Angled, Symmetry + Distance, or Symmetry Line initializes handles for the selected node only. The node stores `bezierMode`, `cornerPinDistance`, `bciWeight`, and `bciMode` metadata on explicit conversion. Existing corner influence remains a separate standard-node control.
 
 Node Reduction has been moved into the Node Edit flyout. Board Constructor preview shows point markers. Bevel Pen now uses straight/sharp segments, leaving Chamfer as a separate corner treatment.
 
@@ -727,3 +727,16 @@ The Interface Settings dialog currently exposes four independent multipliers: `u
 Ruler visibility defaults to on. When the Inspector is expanded, the toggle is available in Interface Settings; when the Inspector is collapsed, a compact ruler button is shown in its collapsed rail. The ruler itself remains rendered in either state when enabled.
 
 Known limitations: reverse Bézier-to-Standard conversion with curve-preserving node insertion is not complete; full corner influence / BCI geometric conversion is not complete; symmetry constraints and device-level tap timing still require hands-on validation. Do not mark these as finished based only on the present UI controls.
+
+
+## 2026-12-13 — Approved vector-node, BCI and workspace interface correction
+### Current implementation state
+
+- Collapsed Layer and Inspector expansion buttons now share a checker-visible style: their background is approximately 80% opaque and fades into the checkerboard; their theme-coloured box shadow is static. Only the vertical header text has a blinking glow. Panel hide/reveal transitions animate the grid, panel content and header presentation.
+- The ruler is a separate horizontal canvas directly below the workspace/canvas. Its only toggle is in Interface Settings; the collapsed Inspector has no ruler button.
+- Standard/Bézier mode is switched manually in the Node Edit flyout by default. An optional double-tap gesture on the same vertex can be enabled in Interface Settings; it defaults off and is not a tap-delay.
+- The Standard corner remains one logical anchor while its BCI distance is increased. The shared BCI pin geometry and hit-test use a robust interior bisector. Explicit active Bézier conversion above the default BCI distance replaces that anchor with two independent Bézier BCI nodes, each with a side identity and cubic control. At or below default distance, conversion stays one Bézier anchor. Bézier Sharp remains inactive.
+- Full node metadata survives Board Constructor creation, project loading, vector point copying and Node Reduction. Split BCI anchors are protected from reduction.
+- Circle/Ellipse uses four cubic Bézier nodes with axis-aligned tangents and independent axis-scaled handle distances.
+
+Verification: existing vector geometry suite 15/15; five additional BCI/Node Reduction helper checks passed; editor and geometry JavaScript syntax parsing passed; static integration checks passed. No live browser or device QA has yet been performed.
