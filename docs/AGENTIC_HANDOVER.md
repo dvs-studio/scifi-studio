@@ -985,11 +985,11 @@ Nine-direction canvas resizing, crop-time intelligent component rearrangement, a
 - Continued hand-drawn Bus Pen paths are restored to the path collection after a successful continuation. The multi-click drawing sequence remains one undoable transaction; cancellation restores the pre-stroke path and does not leave a temporary deleted state in history. Keyboard Delete is included in history.
 - Node selection is currently scoped to one editable vector and ring at a time; it does not yet support selecting vertices across multiple distinct vector objects.
 
-Final source checks after these refinements: all touched JS modules parsed; selection helper passed 14 assertions; vector geometry passed 10 assertions. Browser/device QA remains outstanding.
+Final source checks after these refinements: all touched JS modules parsed; selection helper passed 14 assertions; vector geometry passed 16 assertions. BCI corner-conversion helper tests also pass. Browser/device QA remains outstanding.
 
 ## 2026-12-13 — Surface separation, workspace and vector editing handoff
 
-Latest implementation work is on main. Current changes add independent Canvas and Board/Breadboard fill/border colours, retain their independent texture channels, and restore Canvas appearance inside Board Hole Cutter openings. Workspace checkerboard is active by default with two colour controls and a scale setting; seamless mode removes the checkerboard behind the document. The ruler toggle draws millimetre graduations around the document.
+Latest implementation work is on main. Current changes add independent Canvas and Board/Breadboard fill/border colours, retain their independent texture channels, and restore Canvas appearance inside Board Hole Cutter openings. Workspace checkerboard is active by default with two colour controls and a scale setting; seamless mode removes the checkerboard behind the document. The ruler is a separate horizontal strip beneath the workspace/canvas; Interface Settings is its only visibility control.
 
 Layer and Inspector panels now collapse by clicking their own headings. Collapsed panels become narrow vertical rails with centred headings and fade animation. Tool shelf heights are standardized. Board Pen/Bézier/Bevel/Chamfer are moved next to Select/Node Edit/Move/Resize/Rotate/Duplicate/Delete; Rectangle/Circle/Polygon remain in the Board shape selector group.
 

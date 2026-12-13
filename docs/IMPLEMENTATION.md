@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
 **Last updated: 2026-12-13**
-**Status:** Breadboard / Hole Cutter source milestone and touchscreen-first toolbar/pen subtools are committed. Editor and geometry syntax checks pass; the 10-assertion vector geometry suite passes; static layer/tool and touch-source checks pass. Real desktop/mobile browser QA, physical touchscreen interactions, performance profiling, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
+**Status:** Vector-node/BCI conversion and workspace-interface corrections are committed on main. Editor/geometry syntax checks pass; vector-geometry suite passes 16 assertions; path-corner and BCI helper regressions pass; static UI integration checks pass. Real desktop/mobile browser QA, physical touchscreen interactions, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -724,9 +724,9 @@ Node Reduction has been moved into the Node Edit flyout. Board Constructor previ
 
 The Interface Settings dialog currently exposes four independent multipliers: `uiScale` (0.7–1.5), `buttonScale` (0.7–1.5), `textScale` (0.7–1.6), and `borderWeight` (0–3). Preferences persist under `sfd-pcb-ui-settings` in localStorage. Border weight is multiplicative relative to the existing one-pixel baseline. Theme settings remain deferred.
 
-Ruler visibility defaults to on. When the Inspector is expanded, the toggle is available in Interface Settings; when the Inspector is collapsed, a compact ruler button is shown in its collapsed rail. The ruler itself remains rendered in either state when enabled.
+Ruler visibility defaults to on. Its only toggle is in Interface Settings. A separate horizontal ruler canvas sits beneath the workspace/canvas; the collapsed Inspector has no ruler control.
 
-Known limitations: reverse Bézier-to-Standard conversion with curve-preserving node insertion is not complete; full corner influence / BCI geometric conversion is not complete; symmetry constraints and device-level tap timing still require hands-on validation. Do not mark these as finished based only on the present UI controls.
+Known limitations: reverse Bézier-to-Standard conversion with curve-preserving node insertion remains incomplete; visual verification of BCI conversion, symmetry constraints and device-level double-tap interaction still require hands-on testing. Do not mark these as finished based only on the present UI controls.
 
 
 ## 2026-12-13 — Approved vector-node, BCI and workspace interface correction
@@ -739,4 +739,4 @@ Known limitations: reverse Bézier-to-Standard conversion with curve-preserving 
 - Full node metadata survives Board Constructor creation, project loading, vector point copying and Node Reduction. Split BCI anchors are protected from reduction.
 - Circle/Ellipse uses four cubic Bézier nodes with axis-aligned tangents and independent axis-scaled handle distances.
 
-Verification: existing vector geometry suite 15/15; five additional BCI/Node Reduction helper checks passed; editor and geometry JavaScript syntax parsing passed; static integration checks passed. No live browser or device QA has yet been performed.
+Verification: existing vector geometry suite 16/16; path-corner suite passed; five additional BCI/Node Reduction helper checks passed; editor and geometry JavaScript syntax parsing passed; static integration checks passed. No live browser or device QA has yet been performed.
