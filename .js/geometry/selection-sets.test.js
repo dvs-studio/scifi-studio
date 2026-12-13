@@ -27,7 +27,9 @@ assert(box.length===4&&box[0].x===.2&&box[0].y===.3&&box[2].x===.8&&box[2].y===.
 var outer=[{x:.1,y:.1},{x:.9,y:.1},{x:.9,y:.9},{x:.1,y:.9}],inner=[{x:.35,y:.35},{x:.65,y:.35},{x:.65,y:.65},{x:.35,y:.65}];
 assert(!api.polygonIntersectsRegion([outer,inner],[{x:.4,y:.4},{x:.6,y:.4},{x:.6,y:.6},{x:.4,y:.6}]),'a selection region fully inside a compound shape hole must not select the shape');
 assert(api.polygonIntersectsRegion([outer,inner],[{x:.15,y:.15},{x:.25,y:.15},{x:.25,y:.25},{x:.15,y:.25}]),'a selection region inside the filled area must select the compound shape');
+assert(!api.pointInPolygonRings({x:.5,y:.5},[outer,inner]),'tap hit testing must treat the compound inner ring as a hole');
+assert(api.pointInPolygonRings({x:.2,y:.2},[outer,inner]),'tap hit testing must recognise the filled portion of a compound shape');
 var lasso=api.regionFromGesture({shape:'lasso',points:[{x:0,y:0},{x:1,y:0},{x:0,y:1}]});
 assert(lasso.length===3,'lasso region must preserve the traced polygon');
-root.StudioSelectionSetTests={passed:true,checks:12};
+root.StudioSelectionSetTests={passed:true,checks:14};
 })(typeof globalThis!=='undefined'?globalThis:this);
