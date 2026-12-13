@@ -23,3 +23,8 @@ Two upstream MIT-licensed Agent Skills packs are included under .agents/skills w
 - https://github.com/linyaosky/svg-skill — accessible SVG authoring and vector-asset guidance. The source skill is preserved as UPSTREAM_SKILL.md; the repository-specific SKILL.md constrains its use to the current Canvas/normalized-vector architecture.
 
 The local project-specific pcb-vector-editing skill lives at .agents/skills/pcb-vector-editing/SKILL.md and contains the application-specific geometry, layer and interaction contracts. Skill files are documentation for coding agents; they are not shipped to end users and add no runtime code.
+
+
+## Icon/CDN policy for runtime assets
+
+The active PCB editor currently uses native text glyphs for its toolbar controls and does not load an icon font from a CDN. If a future contribution introduces Font Awesome, another icon font, or an open-source icon set, record the exact upstream project identity, version, source URL, license and attribution here and in the root `CONTRIBUTING.md`. Copy the required distributable assets into the repository and reference them locally; do not depend on the upstream CDN at runtime. Do not copy proprietary or unlicensed icon assets.
