@@ -249,6 +249,7 @@ function drawPath(target,path,box,isSelected,overrideColor){
   if(command.type==='M'){var m=toPixel(command,box);target.moveTo(m.x,m.y);}
   else if(command.type==='L'){var l=toPixel(command,box);target.lineTo(l.x,l.y);}
   else if(command.type==='Q'){var cp=toPixel({x:command.cx,y:command.cy},box),ep=toPixel(command,box);target.quadraticCurveTo(cp.x,cp.y,ep.x,ep.y);}
+  else if(command.type==='C'){var c1=toPixel({x:command.c1x,y:command.c1y},box),c2=toPixel({x:command.c2x,y:command.c2y},box),ce=toPixel(command,box);target.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,ce.x,ce.y);}
   else if(command.type==='Z')target.closePath();
  });
  target.strokeStyle=overrideColor||(isSelected?state.colors.accent:(path.color||state.colors.bus));target.lineWidth=(path.width||1.2)*(global.devicePixelRatio||1)*state.zoom;target.stroke();
