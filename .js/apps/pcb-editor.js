@@ -55,7 +55,8 @@ function geometryForObject(type,object){
  if(type==='cutter'){var x1=Math.min(object.x1,object.x2),x2=Math.max(object.x1,object.x2),y1=Math.min(object.y1,object.y2),y2=Math.max(object.y1,object.y2);return {rings:[object.shape==='circle'?ellipseRing((x1+x2)/2,(y1+y2)/2,(x2-x1)/2,(y2-y1)/2):[{x:x1,y:y1},{x:x2,y:y1},{x:x2,y:y2},{x:x1,y:y2}]],closed:true};}
  var cx=Number(object.x),cy=Number(object.y);if(!Number.isFinite(cx)||!Number.isFinite(cy))return {rings:[],closed:false};
  if(type==='hole'||type==='scatter'||type==='connector'||type==='stamp'&&object.shape!=='square'){var radius=Number(object.radius||object.size||.012);return {rings:[ellipseRing(cx,cy,radius,radius)],closed:true};}
- var w=Number(object.width||object.size||object.radius||.018),h=Number(object.height||object.size||object.radius||.018),angle=(Number(object.rotation)||0)*Math.PI/180,points=[];
+ if(type==='label'){var fontSize=Number(object.size)||12,text=String(object.text||'LABEL'),labelWidth=Math.max(.012,text.length*fontSize*.58/state.width),labelHeight=Math.max(.012,fontSize/state.height);return {rings:[[{x:cx,y:cy-labelHeight},{x:cx+labelWidth,y:cy-labelHeight},{x:cx+labelWidth,y:cy},{x:cx,y:cy}]],closed:true};}
+ var w=type==='stamp'&&object.shape==='square'?Number(object.size||.018)*2:Number(object.width||object.size||object.radius||.018),h=type==='stamp'&&object.shape==='square'?Number(object.size||.018)*2:Number(object.height||object.size||object.radius||.018),angle=(Number(object.rotation)||0)*Math.PI/180,points=[];
  [[-w/2,-h/2],[w/2,-h/2],[w/2,h/2],[-w/2,h/2]].forEach(function(v){points.push({x:cx+v[0]*Math.cos(angle)-v[1]*Math.sin(angle),y:cy+v[0]*Math.sin(angle)+v[1]*Math.cos(angle)});});
  return {rings:[points],closed:true};
 }
