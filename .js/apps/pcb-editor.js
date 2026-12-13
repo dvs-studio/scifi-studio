@@ -323,7 +323,7 @@ function render(){
  if(state.pen&&state.pen.points.length){var preview=state.pen.points.slice();if(state.pen.cursor&&Math.hypot(state.pen.cursor.x-preview[preview.length-1].x,state.pen.cursor.y-preview[preview.length-1].y)>.001)preview.push({x:state.pen.cursor.x,y:state.pen.cursor.y,corner:'bevel'});if(preview.length>=2)drawPath(ctx,{kind:'handdrawn',points:preview,width:state.busWidth,color:state.colors.accent},box,false);}
 }
 function scheduleRender(){if(renderFrame)return;var raf=global.requestAnimationFrame||function(fn){return global.setTimeout(fn,16);};renderFrame=raf(function(){renderFrame=0;render();});}
-function resize(){render();}
+function resize(){renderToolFlyout();render();}
 root.querySelector('#canvas-tool-menu').addEventListener('scroll',function(){renderToolFlyout();},{passive:true,signal:aborter.signal});
 if(global.ResizeObserver){observer=new ResizeObserver(resize);observer.observe(stage);aborter.signal.addEventListener('abort',function(){if(observer)observer.disconnect();},{once:true});}else global.addEventListener('resize',resize,{signal:aborter.signal});
 function renderToolOptions(){
