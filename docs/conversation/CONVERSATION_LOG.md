@@ -235,3 +235,17 @@ A branch-level smoke test exposed and fixed a `publicBundle` scoping issue in th
 
 
 - **Follow-up:** Added a separate Hole Cutter Merge / Intersect / Subtract trio, visible only while the Hole Cutters layer is active. The Board Boolean trio remains Board-only; both sets use the existing layer-specific Boolean target selection.
+
+
+## 2026-12-13 — Touch-first selection/navigation pass
+
+- User clarified that current priority is touch-friendly design. Canvas resizing directions, intelligent crop rearrangement and component restoration remain on hold; do not mix them into current selection fixes.
+- Corrected the bus-line requirement: circuit/bus lines are exported onto 3D models. They are not the only content type that retains scale in the deferred crop design.
+- Added Square/Lasso selection region controls and Replace/Add/Subtract selection modes below the canvas tool shelf. Region selection supports nodes in Node Edit and objects in Select mode, with a visible gesture preview.
+- Added node multi-selection visuals, group movement and resize grip. Added shape multi-selection highlighting, group movement, duplicate/delete and same-layer two-shape Boolean targeting.
+- Moved node corner modifiers into a contextual strip below the shelf for a single selected node; disabled the old floating corner modifier popup.
+- Added double-tap outside the document boundary to clear selection.
+- Added independent Undo/Redo buttons and Ctrl/Cmd+Z/Y shortcuts. History currently snapshots editable object collections (maximum 60); broader inspector edit coverage remains to be tested.
+- Added independently collapsible left/right side navigation with reveal handles centred vertically at the screen edges.
+- Icon treatment currently uses native glyphs; no remote icon font CDN was introduced. Contribution and third-party source documentation records the vendoring/licensing rule.
+- **Not tested:** real browser, phone/tablet touch, selection accuracy, node group resizing, full undo/redo coverage, Boolean ordering, side-panel layout, or 3D model export. Do not claim these verified.
