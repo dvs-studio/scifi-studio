@@ -11,3 +11,8 @@
 ## Current work scope
 
 Touch-friendly selection and navigation are the active priority. Nine-direction canvas resizing, intelligent component rearrangement during cropping, and component restoration after expansion are explicitly deferred. Keep those tasks out of current fixes until the user reopens them.
+
+
+## Current PCB editor icon identity
+
+The current PCB editor toolbar uses authored inline SVG symbol definitions embedded in app/pcb-editor.html. It does not load Font Awesome, another external icon font, or an icon CDN. The current runtime CDN identity is therefore none. Any future third-party icon set must be vendored locally and identified here and in docs/THIRD_PARTY_SOURCES.md by upstream project, exact version, source/CDN URL, license and attribution requirement.
