@@ -181,17 +181,18 @@ function distPointSegment(p,a,b){
  var t=clamp(((p.x-a.x)*dx+(p.y-a.y)*dy)/l,0,1);
  return Math.hypot(p.x-(a.x+t*dx),p.y-(a.y+t*dy));
 }
+function pointToFootprintDistance(point,rings){var best=Infinity;(rings||[]).forEach(function(ring){if(!ring||ring.length<2)return;if(global.StudioSelectionSets&&global.StudioSelectionSets.pointInPolygon(point,ring)){best=0;return;}for(var i=0;i<ring.length;i++)best=Math.min(best,distPointSegment(point,ring[i],ring[(i+1)%ring.length]));});return best;}
 function findHit(point,layerFilter){
  var best=.032,hit=null;
  function consider(type,obj,d,ringIndex){if(layerFilter&&!objectSelectable(type,obj))return;if(d<best){best=d;hit={type:type,object:obj,ringIndex:typeof ringIndex==='number'?ringIndex:0};}}
  state.paths.forEach(function(path){for(var i=0;i<path.points.length-1;i++)consider('path',path,distPointSegment(point,path.points[i],path.points[i+1]));if(path.closed&&path.points.length>2)consider('path',path,distPointSegment(point,path.points[path.points.length-1],path.points[0]));});
  state.holes.forEach(function(o){consider('hole',o,Math.abs(Math.hypot(o.x-point.x,o.y-point.y)-(o.radius||.014)));});
- state.components.forEach(function(o){if(!o.missingComponent)consider('component',o,Math.hypot(o.x-point.x,o.y-point.y));});
- state.cutters.forEach(function(o){var cx=(o.x1+o.x2)/2,cy=(o.y1+o.y2)/2;consider('cutter',o,Math.hypot(cx-point.x,cy-point.y));});
- state.stamps.forEach(function(o){consider('stamp',o,Math.hypot(o.x-point.x,o.y-point.y));});
- state.connectors.forEach(function(o){consider('connector',o,Math.hypot(o.x-point.x,o.y-point.y));});
- state.scatter.forEach(function(o){consider('scatter',o,Math.hypot(o.x-point.x,o.y-point.y));});
- state.labels.forEach(function(o){consider('label',o,Math.hypot(o.x-point.x,o.y-point.y));});
+ state.components.forEach(function(o){if(!o.missingComponent){var footprint=geometryForObject('component',o);consider('component',o,pointToFootprintDistance(point,footprint.rings));}});
+ state.cutters.forEach(function(o){var footprint=geometryForObject('cutter',o);consider('cutter',o,pointToFootprintDistance(point,footprint.rings));});
+ state.stamps.forEach(function(o){var footprint=geometryForObject('stamp',o);consider('stamp',o,pointToFootprintDistance(point,footprint.rings));});
+ state.connectors.forEach(function(o){var footprint=geometryForObject('connector',o);consider('connector',o,pointToFootprintDistance(point,footprint.rings));});
+ state.scatter.forEach(function(o){var footprint=geometryForObject('scatter',o);consider('scatter',o,pointToFootprintDistance(point,footprint.rings));});
+ state.labels.forEach(function(o){var text=String(o.text||'LABEL'),fontSize=Number(o.size)||12,w=Math.max(.012,text.length*fontSize*.58/state.width),h=Math.max(.012,fontSize/state.height),ring=[{x:o.x,y:o.y-h},{x:o.x+w,y:o.y-h},{x:o.x+w,y:o.y},{x:o.x,y:o.y}];consider('label',o,pointToFootprintDistance(point,[ring]));});
  state.boardShapes.forEach(function(shape){var rings=shape.rings||[shape.points],bestRing=0,bestDistance=Infinity,insideAny=false;rings.forEach(function(ring,ri){for(var i=0;i<ring.length;i++)bestDistance=Math.min(bestDistance,distPointSegment(point,ring[i],ring[(i+1)%ring.length]));if(global.StudioVectorGeometry&&global.StudioVectorGeometry.inside(point,ring)){insideAny=true;if(bestDistance===Infinity)bestRing=ri;}});if(insideAny)bestDistance=Math.min(bestDistance,.031);for(var ri=0;ri<rings.length;ri++){var d=Infinity;for(var j=0;j<rings[ri].length;j++)d=Math.min(d,distPointSegment(point,rings[ri][j],rings[ri][(j+1)%rings[ri].length]));if(d<=bestDistance){bestDistance=d;bestRing=ri;}}consider('boardShape',shape,bestDistance,bestRing);});
  state.holeCutters.forEach(function(shape){var rings=shape.rings||[shape.points],bestRing=0,bestDistance=Infinity,insideAny=false;rings.forEach(function(ring,ri){for(var i=0;i<ring.length;i++)bestDistance=Math.min(bestDistance,distPointSegment(point,ring[i],ring[(i+1)%ring.length]));if(global.StudioVectorGeometry&&global.StudioVectorGeometry.inside(point,ring))insideAny=true;});if(insideAny)bestDistance=Math.min(bestDistance,.031);for(var ri=0;ri<rings.length;ri++){var d=Infinity;for(var j=0;j<rings[ri].length;j++)d=Math.min(d,distPointSegment(point,rings[ri][j],rings[ri][(j+1)%rings[ri].length]));if(d<=bestDistance){bestDistance=d;bestRing=ri;}}consider('holeCutter',shape,bestDistance,bestRing);});
  return hit;
