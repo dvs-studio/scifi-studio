@@ -323,6 +323,7 @@ function drawSelectionFeedback(target,box){
 }
 function render(){
  if(!canvas||!canvas.isConnected)return;
+ if(rulerCanvas)rulerCanvas.hidden=!state.ruler;
  var rect=canvas.getBoundingClientRect(),coarse=global.matchMedia&&global.matchMedia('(pointer:coarse)').matches,dpr=Math.min(global.devicePixelRatio||1,state.interacting?1:(coarse?1.25:2)),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  ctx.clearRect(0,0,w,h);stage.classList.toggle('seamless',state.mode==='seamless');var box=geometry();drawCanvasSurface(box);if(state.mode==='seamless'&&state.grid)drawGrid(ctx,null);
