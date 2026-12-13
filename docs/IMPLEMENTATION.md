@@ -689,3 +689,14 @@ JavaScript syntax compilation passed for the editor and geometry modules. The ex
 - No browser or physical touchscreen session was run. Device-level toolbar appearance, tap targeting, Lasso/Square feel, selected-object visibility, Pan/Zoom ergonomics, node scaling, full history coverage and actual Boolean outcomes remain pending.
 
 **Hold:** Nine-direction canvas resizing, crop-time intelligent component rearrangement and component restoration after expansion remain ON HOLD. Bus/circuit lines are intended to be exported onto 3D models; that export is outside this UI pass.
+## 18. Final CAD and touch interaction refinements (2026-12-13)
+
+- Lasso/Square now draws live candidate previews, not only a marquee border. Preview colour and candidate inclusion follow Replace/Add/Subtract; a live label reports the operation and number of vertices or objects that will change.
+- Removed the old on-canvas corner handle and its pointer interception. Sharp/Bevel/Curve/Inverted are available only in the Node Edit flyout for one eligible node. Duplicate modifier controls were removed from the Inspector.
+- Removed duplicate Inspector Add Point / Remove Point controls. Add Point now projects the tap onto the nearest vector segment and inserts at the tapped segment location. Delete Point and Edit Handle remain contextual Node Edit operations.
+- Hit-test footprints were refined for circular/elliptical objects, square stamps and document-scaled labels.
+- Contextual flyout open/closed state persists through selection updates, and the flyout repositions on canvas layout changes.
+- Hand-drawn Bus Pen continuation now re-adds the original path after successful editing and is treated as one atomic undoable stroke. Cancel restores the original path without recording its temporary removal. Keyboard Delete uses the same history transaction system.
+- Vertex selection currently applies to one active vector/ring at a time; cross-vector node selection is not implemented.
+
+Final verification: V8 syntax parsing passed for all touched modules; selection helper 14 assertions passed; vector geometry 10 assertions passed. No real browser/phone/tablet session was available.
