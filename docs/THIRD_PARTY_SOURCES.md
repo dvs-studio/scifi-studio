@@ -28,3 +28,7 @@ The local project-specific pcb-vector-editing skill lives at .agents/skills/pcb-
 ## Icon/CDN policy for runtime assets
 
 The active PCB editor currently uses native text glyphs for its toolbar controls and does not load an icon font from a CDN. If a future contribution introduces Font Awesome, another icon font, or an open-source icon set, record the exact upstream project identity, version, source URL, license and attribution here and in the root `CONTRIBUTING.md`. Copy the required distributable assets into the repository and reference them locally; do not depend on the upstream CDN at runtime. Do not copy proprietary or unlicensed icon assets.
+
+## Current PCB editor runtime icons — 2026-12-13
+
+The redesigned PCB shelf uses an authored SVG symbol sprite embedded locally in app/pcb-editor.html. The application does not currently request Font Awesome, an external icon-font package, or any icon CDN at runtime. There is therefore no third-party CDN identity/version to list for the current tool icons. If that changes, follow the provenance and vendoring rule above and the root CONTRIBUTING.md.
