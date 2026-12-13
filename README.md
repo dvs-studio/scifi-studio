@@ -58,3 +58,8 @@ V8 syntax parsing passed for the PCB editor and touched selection/vector helper 
 ## Touch-first PCB editing
 
 The PCB editor now has grouped, layer-aware SVG tools, active-tool flyouts, separate shape and vertex selection, tap-by-tap Replace/Add/Subtract, visible Lasso/Square previews, direct Duplicate/Delete actions, floating Undo/Redo, and explicit Pan/Zoom navigation. The current icons are authored inline SVG; no remote icon font or CDN is loaded. See the latest sections in the handover and feature-status documents for limits and acceptance tests.
+
+
+### Final interaction refinements
+
+Square/Lasso now highlight candidate shapes or vertices live and show the number that will be changed. Point insertion places the new vertex at the tapped segment location. Corner modifiers are only in the Node Edit flyout; legacy canvas corner handles and duplicate Inspector point/modifier actions have been removed. Continued Bus Pen strokes are atomic undoable edits. Vertex multi-selection is scoped to one vector/ring at a time. These refinements are source-checked but still need real browser and touchscreen testing.
