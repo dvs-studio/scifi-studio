@@ -249,7 +249,7 @@ function drawPath(target,path,box,isSelected){
   else if(command.type==='Z')target.closePath();
  });
  target.strokeStyle=isSelected?state.colors.accent:(path.color||state.colors.bus);target.lineWidth=(path.width||1.2)*(global.devicePixelRatio||1)*state.zoom;target.stroke();
- if(isSelected&&(path.kind==='handdrawn'||path.kind==='boardShape'||path.kind==='holeCutter')){
+ if(isSelected&&state.tool==='edit'&&(path.kind==='handdrawn'||path.kind==='boardShape'||path.kind==='holeCutter')){
   var dpr=Math.min(global.devicePixelRatio||1,2);
   path.points.forEach(function(point,index){var p=toPixel(point,box),r=4*dpr;target.beginPath();target.rect(p.x-r,p.y-r,r*2,r*2);target.fillStyle=state.selectedVertex===index?'#f0b86e':'#e5fff1';target.fill();target.strokeStyle='#24463e';target.lineWidth=1.2;target.stroke();});
 
