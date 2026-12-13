@@ -176,3 +176,18 @@ These are source-level refinements only. Real browser and physical touchscreen t
 - Verification: JavaScript syntax parsing passed for the editor and geometry/test modules; vector geometry tests passed (10 assertions), node reduction/Bezier tests passed (8 assertions), and selection-set tests passed (14 assertions). Static checks passed for independent surface controls, checker controls, collapsible panel headings, ruler wiring, toolbar grouping, shape selector placement, transform tool wiring, cubic rendering, corner/Bezier handle separation and texture-channel separation.
 - Not tested: live browser rendering, touch-device drag ergonomics, real project save/reload, export appearance, resize/rotate interactions, and seamless mode on a physical device. These require browser/device QA.
 - Known scope: Resize/Rotate currently operate on editable vector shapes and selected vector nodes; non-vector component transforms remain controlled through their Inspector fields.
+
+
+## 2026-12-13 — Node editing and interface settings update
+
+- Implemented an explicit Standard/Bézier node tool-set switch. A short tap on a selected node (without a drag) toggles the active node subtool set; pointer movement cancels the tap action.
+- Bézier Sharp is the default, non-converting node state. Bézier handles are shown only for selected nodes that have explicitly entered a non-sharp Bézier mode.
+- Added four per-node Bézier mode choices: Sharp, Angled, Symmetry + Distance, and Symmetry Line. Explicit activation creates initial tangent handles and records corner-pin distance, BCI weight, and prior corner mode metadata.
+- Moved Node Reduction controls from object inspector sections into the Node Edit flyout.
+- Board Constructor now displays point markers during path creation. Bevel Pen creates straight/sharp polyline nodes; Chamfer remains the separate chamfered-corner tool.
+- Sharp-corner influence control is directed into the interior angle sector.
+- Added Interface Settings dialog with independent overall UI, button, text, and border-weight scales. Settings persist in localStorage. Border weight is a multiplier: 0 removes borders, 1 preserves the current base weight, and values above 1 increase it.
+- Ruler is enabled by default. Its toggle is in Interface Settings while the inspector is expanded; a compact ruler control appears when the inspector is collapsed.
+- Theme selection is deliberately deferred; the dialog reserves a note for future theme controls.
+- Verification so far: JavaScript parses in V8; HTML div tags are balanced; source checks confirm the settings dialog, ruler placements, node mode controls, and Node Reduction placement. No live browser or touchscreen testing has been performed.
+- Follow-up work still required: verify the tap-vs-drag interaction on device, confirm Bézier handle hit-testing and symmetry while dragging, finish exact corner/BCI conversion and reverse conversion with shape preservation, and validate scaling/layout across desktop and mobile.
