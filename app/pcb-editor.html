@@ -118,6 +118,38 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 </head>
 <body>
 <div id="board-studio">
+ <svg class="icon-definitions" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <symbol id="i-select" viewBox="0 0 24 24"><path d="M5 3l14 12-7 .6L9 22z"/></symbol>
+ <symbol id="i-node" viewBox="0 0 24 24"><path d="M5 5h14v14H5z"/><circle cx="5" cy="5" r="2"/><circle cx="19" cy="5" r="2"/><circle cx="19" cy="19" r="2"/><circle cx="5" cy="19" r="2"/></symbol>
+ <symbol id="i-move" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M12 2l-3 3m3-3 3 3M12 22l-3-3m3 3 3-3M2 12l3-3m-3 3 3 3M22 12l-3-3m3 3-3 3"/></symbol>
+ <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20l4.5-1 11-11a2.1 2.1 0 0 0-3-3l-11 11zM14.5 6.5l3 3M4 20l3-4"/></symbol>
+ <symbol id="i-bezier" viewBox="0 0 24 24"><path d="M4 18C7 18 7 6 12 6s5 12 8 12"/><circle cx="4" cy="18" r="2"/><circle cx="12" cy="6" r="2"/><circle cx="20" cy="18" r="2"/></symbol>
+ <symbol id="i-bevel" viewBox="0 0 24 24"><path d="M4 19V9l5-5h11v16z"/><path d="M4 9l5-5"/></symbol>
+ <symbol id="i-chamfer" viewBox="0 0 24 24"><path d="M4 20V9l5-5h11v16z"/><path d="M4 9l5 5"/></symbol>
+ <symbol id="i-rect" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/></symbol>
+ <symbol id="i-circle" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></symbol>
+ <symbol id="i-polygon" viewBox="0 0 24 24"><path d="M12 2.8l8.4 6.1-3.2 9.9H6.8L3.6 8.9z"/></symbol>
+ <symbol id="i-merge" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></symbol>
+ <symbol id="i-intersect" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/><path d="M12 6.1a6 6 0 0 1 0 11.8 6 6 0 0 1 0-11.8z"/></symbol>
+ <symbol id="i-subtract" viewBox="0 0 24 24"><circle cx="9" cy="12" r="6"/><path d="M15 6a6 6 0 0 1 0 12"/></symbol>
+ <symbol id="i-hole" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3"/></symbol>
+ <symbol id="i-bus" viewBox="0 0 24 24"><path d="M3 6h7l4 6h7M3 18h7l4-6"/></symbol>
+ <symbol id="i-procedural" viewBox="0 0 24 24"><path d="M3 7c3-5 5 5 8 0s5 5 10 0M3 12c3-5 5 5 8 0s5 5 10 0M3 17c3-5 5 5 8 0s5 5 10 0"/></symbol>
+ <symbol id="i-cutter" viewBox="0 0 24 24"><path d="M4 5h16v14H4z"/><path d="M4 19l16-14M8 5l8 14"/></symbol>
+ <symbol id="i-stamp" viewBox="0 0 24 24"><path d="M7 4h10v6l2 3v2H5v-2l2-3zM4 19h16"/></symbol>
+ <symbol id="i-component" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4m6-4v4M9 18v4m6-4v4M2 9h4m-4 6h4m12-6h4m-4 6h4"/></symbol>
+ <symbol id="i-connector" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></symbol>
+ <symbol id="i-scatter" viewBox="0 0 24 24"><circle cx="5" cy="6" r="1"/><circle cx="12" cy="4" r="1"/><circle cx="19" cy="8" r="1"/><circle cx="8" cy="13" r="1"/><circle cx="16" cy="15" r="1"/><circle cx="5" cy="20" r="1"/><circle cx="20" cy="21" r="1"/></symbol>
+ <symbol id="i-text" viewBox="0 0 24 24"><path d="M4 5h16M12 5v15M8 20h8"/></symbol>
+ <symbol id="i-label" viewBox="0 0 24 24"><path d="M4 4h16v12l-5 4H4zM8 8h8M8 12h6"/></symbol>
+ <symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="8" y="4" width="12" height="14" rx="2"/><path d="M5 8H4v13h11v-2"/></symbol>
+ <symbol id="i-delete" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m3 3v7m6-7v7"/></symbol>
+ <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 7 4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12"/></symbol>
+ <symbol id="i-redo" viewBox="0 0 24 24"><path d="m15 7 5 5-5 5"/><path d="M20 12H10a6 6 0 0 0 0 12"/></symbol>
+ <symbol id="i-zoom-in" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M10.5 7v7m-3.5-3.5h7"/></symbol>
+ <symbol id="i-zoom-out" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5M7 10.5h7"/></symbol>
+ <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="1"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></symbol>
+</svg>
  <div class="command-bar" role="toolbar" aria-label="Drawing tools">
   
   <button class="tool-button mobile-panel-toggle" data-action="layers" title="Show layers">▤</button>
@@ -133,10 +165,8 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
   <button class="action-button primary" data-action="export">PNG Export</button>
  </div>
  <div class="editor-grid">
-  <button class="side-reveal side-reveal-left" data-action="layers" aria-label="Reveal layer navigation" title="Show layers">›</button>
-  <button class="side-reveal side-reveal-right" data-action="inspector" aria-label="Reveal inspector navigation" title="Show inspector">‹</button>
   <aside class="side-panel left-panel" id="layer-panel">
-   <div class="panel-heading">Layer stack <small>11 layers</small><button class="panel-close" type="button" data-action="layers">Close</button></div>
+   <div class="panel-heading">Layer stack <small>11 layers</small></div>
    <section class="panel-block">
     <h3 class="block-title">Composition</h3>
     <div class="layer-list" id="layer-list">
@@ -161,54 +191,70 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
    </section>
   </aside>
   <section class="canvas-zone">
-   <div class="canvas-toolbar"><span class="canvas-title">DESIGN SURFACE</span><div class="history-controls" role="toolbar" aria-label="Undo and redo"><button class="view-button" data-action="undo" title="Undo">↶</button><button class="view-button" data-action="redo" title="Redo">↷</button></div><span class="canvas-detail" id="canvas-subtitle">160 × 100 mm · physical board</span><span class="bar-spacer"></span><button class="view-button" data-action="zoom-out" title="Zoom out">−</button><span id="zoom-value" class="canvas-detail">100%</span><button class="view-button" data-action="zoom-in" title="Zoom in">+</button><button class="view-button" data-action="grid" title="Toggle grid">▦</button></div>
-   <div class="canvas-tool-menu" role="toolbar" aria-label="Canvas drawing tools">
-    <button class="shelf-tool active" data-tool="select" data-tool-layer="all" title="Select and move objects"><span class="shelf-icon">↖</span><span>Select</span></button>
-    <button class="shelf-tool" data-tool="edit" data-tool-layer="all" title="Edit vector nodes (explicit edit mode)"><span class="shelf-icon">⌘</span><span>Node edit</span></button>
-    <button class="shelf-tool" data-tool="move" data-tool-layer="all" title="Move selected objects without editing their nodes"><span class="shelf-icon">✥</span><span>Move</span></button>
-    <span class="tool-divider" data-divider-layer="board"></span>
-    <button class="shelf-tool" data-tool="board-pen" data-tool-layer="board" title="Draw a closed PCB base with the vector pen"><span class="shelf-icon">✎</span><span>Board pen</span></button>
-    <button class="shelf-tool" data-tool="board-bezier" data-tool-layer="board" title="Draw a closed Bézier-based PCB outline"><span class="shelf-icon">⌁</span><span>Bézier</span></button>
-    <button class="shelf-tool" data-tool="board-bevel" data-tool-layer="board" title="Draw a connected path with bevel corners"><span class="shelf-icon">⌟</span><span>Bevel pen</span></button>
-    <button class="shelf-tool" data-tool="board-chamfer" data-tool-layer="board" title="Draw a path with automatically chamfered edges"><span class="shelf-icon">◇</span><span>Chamfer</span></button>
-    <button class="shelf-tool" data-tool="board-rect" data-tool-layer="board" title="Draw a rectangle"><span class="shelf-icon">□</span><span>Rectangle</span></button>
-    <button class="shelf-tool" data-tool="board-circle" data-tool-layer="board" title="Draw a circle or ellipse"><span class="shelf-icon">○</span><span>Circle</span></button>
-    <button class="shelf-tool" data-tool="board-polygon" data-tool-layer="board" title="Draw a polygon with an editable side count"><span class="shelf-icon">⬡</span><span>Polygon</span></button>
-    <span class="tool-divider" data-divider-layer="board"></span>
-    <button class="boolean-action" data-board-boolean="union" data-boolean-layer="board" title="Merge selected board shapes">Merge</button>
-    <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="board" title="Keep only the shared area">Intersect</button>
-    <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="board" title="Subtract the upper shape from the base shape">Subtract</button>
+   <div class="canvas-toolbar"><span class="canvas-title">DESIGN SURFACE</span><span class="canvas-detail" id="canvas-subtitle">160 × 100 mm · physical board</span><span class="bar-spacer"></span><button class="view-button" data-action="zoom-out" title="Zoom out">−</button><span id="zoom-value" class="canvas-detail">100%</span><button class="view-button" data-action="zoom-in" title="Zoom in">+</button><button class="view-button" data-action="grid" title="Toggle grid">▦</button></div>
+   <div class="canvas-tool-menu" id="canvas-tool-menu" role="toolbar" aria-label="Editing tools">
+    <div class="tool-group" data-tool-group="selection">
+     <span class="tool-group-label">SELECT</span>
+     <button class="shelf-tool active" data-tool="select" data-tool-layer="all" aria-label="Select shapes" aria-pressed="true" title="Select complete shapes and objects"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-select"/></svg><span>Select</span></button>
+     <button class="shelf-tool" data-tool="edit" data-tool-layer="all" aria-label="Edit vertices" aria-pressed="false" title="Select and edit vertices"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-node"/></svg><span>Node edit</span></button>
+     <button class="shelf-tool" data-tool="move" data-tool-layer="all" aria-label="Move selection" aria-pressed="false" title="Move selected shapes or objects"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-move"/></svg><span>Move</span></button>
+     <button class="shelf-tool shelf-action" data-action="duplicate" aria-label="Duplicate selection" title="Duplicate selected shapes or objects" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-duplicate"/></svg><span>Duplicate</span></button>
+     <button class="shelf-tool shelf-action danger-action" data-action="delete" aria-label="Delete selection" title="Delete selected shapes or objects" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-delete"/></svg><span>Delete</span></button>
+    </div>
+    <span class="tool-divider"></span>
+    <div class="tool-group" data-tool-group="board-draw">
+     <span class="tool-group-label">BOARD</span>
+     <button class="shelf-tool" data-tool="board-pen" data-tool-layer="board" aria-label="Board pen" aria-pressed="false" title="Draw a closed PCB base"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-pen"/></svg><span>Pen</span></button>
+     <button class="shelf-tool" data-tool="board-bezier" data-tool-layer="board" aria-label="Bézier pen" aria-pressed="false" title="Draw a Bézier PCB outline"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bezier"/></svg><span>Bézier</span></button>
+     <button class="shelf-tool" data-tool="board-bevel" data-tool-layer="board" aria-label="Bevel pen" aria-pressed="false" title="Draw a path with bevel corners"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bevel"/></svg><span>Bevel</span></button>
+     <button class="shelf-tool" data-tool="board-chamfer" data-tool-layer="board" aria-label="Chamfer pen" aria-pressed="false" title="Draw a path with chamfered corners"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-chamfer"/></svg><span>Chamfer</span></button>
+     <button class="shelf-tool" data-tool="board-rect" data-tool-layer="board" aria-label="Draw rectangle" aria-pressed="false" title="Draw a PCB rectangle"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rect"/></svg><span>Rectangle</span></button>
+     <button class="shelf-tool" data-tool="board-circle" data-tool-layer="board" aria-label="Draw circle" aria-pressed="false" title="Draw a circle or ellipse"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg><span>Circle</span></button>
+     <button class="shelf-tool" data-tool="board-polygon" data-tool-layer="board" aria-label="Draw polygon" aria-pressed="false" title="Draw a polygon"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-polygon"/></svg><span>Polygon</span></button>
+    </div>
+    <span class="tool-divider"></span>
+    <div class="tool-group" data-tool-group="board-boolean">
+     <span class="tool-group-label">BOARD BOOLEAN</span>
+     <button class="boolean-action" data-board-boolean="union" data-boolean-layer="board" aria-label="Merge board shapes" title="Merge exactly two selected Board shapes" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-merge"/></svg><span>Merge</span></button>
+     <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="board" aria-label="Intersect board shapes" title="Keep the shared area of two selected Board shapes" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-intersect"/></svg><span>Intersect</span></button>
+     <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="board" aria-label="Subtract board shapes" title="Subtract one selected Board shape from the other" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-subtract"/></svg><span>Subtract</span></button>
+    </div>
     <span class="tool-divider" data-divider-layer="holeCutters"></span>
-    <button class="shelf-tool" data-tool="hole-cutter" data-tool-layer="holeCutters" title="Draw an editable board hole cutter"><span class="shelf-icon">◉</span><span>Hole cutter</span></button>
-    <span class="tool-divider" data-divider-layer="holeCutters"></span>
-    <button class="boolean-action" data-board-boolean="union" data-boolean-layer="holeCutters" title="Merge selected hole cutters">Merge</button>
-    <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="holeCutters" title="Intersect selected hole cutters">Intersect</button>
-    <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="holeCutters" title="Subtract one hole cutter from another">Subtract</button>
-    <span class="tool-divider" data-divider-layer="handdrawn"></span>
-    <button class="shelf-tool" data-tool="bus" data-tool-layer="handdrawn" title="Draw a hand-routed bus path"><span class="shelf-icon">╱</span><span>Bus pen</span></button>
-    <button class="shelf-tool" data-tool="procedural" data-tool-layer="procedural" title="Generate procedural bus paths"><span class="shelf-icon">≋</span><span>Procedural</span></button>
-    <button class="shelf-tool" data-tool="cutter" data-tool-layer="cutters" title="Cut procedural bus artwork only"><span class="shelf-icon">◩</span><span>Line cutter</span></button>
-    <button class="shelf-tool" data-tool="stamp" data-tool-layer="stamps" title="Place a line stamp"><span class="shelf-icon">◎</span><span>Stamp</span></button>
-    <button class="shelf-tool" data-tool="hole" data-tool-layer="holes" title="Place a circular board hole"><span class="shelf-icon">⊙</span><span>Hole</span></button>
-    <button class="shelf-tool" data-tool="component" data-tool-layer="componentText" title="Place a component"><span class="shelf-icon">▦</span><span>Component</span></button>
-    <button class="shelf-tool" data-tool="connector" data-tool-layer="connectors" title="Place a connector terminal"><span class="shelf-icon">⊙</span><span>Connector</span></button>
-    <button class="shelf-tool" data-tool="scatter" data-tool-layer="scatter" title="Place scatter point"><span class="shelf-icon">⁙</span><span>Scatter</span></button>
-    <button class="shelf-tool" data-tool="text" data-tool-layer="componentText" title="Place component text"><span class="shelf-icon">T</span><span>Text</span></button>
-    <button class="shelf-tool" data-tool="label" data-tool-layer="labels" title="Place a manual label"><span class="shelf-icon">A</span><span>Label</span></button>
+    <div class="tool-group" data-tool-group="hole-cutters">
+     <span class="tool-group-label">HOLE CUTTERS</span>
+     <button class="shelf-tool" data-tool="hole-cutter" data-tool-layer="holeCutters" aria-label="Hole cutter" aria-pressed="false" title="Draw an editable Board hole cutter"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hole"/></svg><span>Cutter</span></button>
+     <button class="boolean-action" data-board-boolean="union" data-boolean-layer="holeCutters" aria-label="Merge hole cutters" title="Merge exactly two selected Hole Cutters" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-merge"/></svg><span>Merge</span></button>
+     <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="holeCutters" aria-label="Intersect hole cutters" title="Intersect two selected Hole Cutters" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-intersect"/></svg><span>Intersect</span></button>
+     <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="holeCutters" aria-label="Subtract hole cutters" title="Subtract one selected Hole Cutter from the other" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-subtract"/></svg><span>Subtract</span></button>
+    </div>
+    <span class="tool-divider"></span>
+    <div class="tool-group" data-tool-group="buses">
+     <span class="tool-group-label">BUSES</span>
+     <button class="shelf-tool" data-tool="bus" data-tool-layer="handdrawn" aria-label="Hand-drawn bus pen" aria-pressed="false" title="Draw a hand-routed bus path"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-bus"/></svg><span>Bus pen</span></button>
+     <button class="shelf-tool" data-tool="procedural" data-tool-layer="procedural" aria-label="Procedural buses" aria-pressed="false" title="Generate procedural bus artwork"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-procedural"/></svg><span>Procedural</span></button>
+     <button class="shelf-tool" data-tool="cutter" data-tool-layer="cutters" aria-label="Bus line cutter" aria-pressed="false" title="Cut procedural bus artwork only"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-cutter"/></svg><span>Line cutter</span></button>
+    </div>
+    <span class="tool-divider"></span>
+    <div class="tool-group" data-tool-group="objects">
+     <span class="tool-group-label">OBJECTS</span>
+     <button class="shelf-tool" data-tool="stamp" data-tool-layer="stamps" aria-label="Line stamp" aria-pressed="false" title="Place a line stamp"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-stamp"/></svg><span>Stamp</span></button>
+     <button class="shelf-tool" data-tool="hole" data-tool-layer="holes" aria-label="Board hole" aria-pressed="false" title="Place a circular board hole"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hole"/></svg><span>Hole</span></button>
+     <button class="shelf-tool" data-tool="component" data-tool-layer="componentText" aria-label="Component placement" aria-pressed="false" title="Place a Gallery component"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-component"/></svg><span>Component</span></button>
+     <button class="shelf-tool" data-tool="connector" data-tool-layer="connectors" aria-label="Connector placement" aria-pressed="false" title="Place a connector terminal"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-connector"/></svg><span>Connector</span></button>
+     <button class="shelf-tool" data-tool="scatter" data-tool-layer="scatter" aria-label="Scatter point" aria-pressed="false" title="Place a scatter point"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-scatter"/></svg><span>Scatter</span></button>
+     <button class="shelf-tool" data-tool="text" data-tool-layer="componentText" aria-label="Component text" aria-pressed="false" title="Place component text"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-text"/></svg><span>Text</span></button>
+     <button class="shelf-tool" data-tool="label" data-tool-layer="labels" aria-label="Manual label" aria-pressed="false" title="Place a manual label"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-label"/></svg><span>Label</span></button>
+    </div>
    </div>
-   <div class="pen-subtool-menu selection-subtool-menu" id="selection-subtool-menu" role="toolbar" aria-label="Selection modes" hidden><span class="pen-subtool-label">SELECT</span><button type="button" class="pen-subtool active" data-select-subtool="rectangle">Square</button><button type="button" class="pen-subtool" data-select-subtool="lasso">Lasso</button><span class="subtool-divider"></span><button type="button" class="pen-subtool active" data-select-subtool="replace">Replace</button><button type="button" class="pen-subtool" data-select-subtool="add">Add</button><button type="button" class="pen-subtool" data-select-subtool="subtract">Subtract</button><button type="button" class="pen-subtool" data-select-subtool="confirm">Confirm</button></div>
-   <div class="pen-subtool-menu" id="node-modifier-menu" hidden role="toolbar" aria-label="Selected node modifiers"><span class="pen-subtool-label">NODE CORNER</span><button type="button" class="pen-subtool" data-node-mode="sharp">Sharp</button><button type="button" class="pen-subtool" data-node-mode="bevel">Bevel</button><button type="button" class="pen-subtool" data-node-mode="curve">Curve</button><button type="button" class="pen-subtool" data-node-mode="inverted">Inverted</button></div>
-   <div class="pen-subtool-menu" id="pen-subtool-menu" role="toolbar" aria-label="Pen point editing tools" hidden>
-    <span class="pen-subtool-label">POINT TOOLS</span>
-    <button type="button" class="pen-subtool active" data-pen-subtool="select-point">Select point</button>
-    <button type="button" class="pen-subtool" data-pen-subtool="edit-handle">Edit handle</button>
-    <button type="button" class="pen-subtool" data-pen-subtool="add-point">Add point</button>
-    <button type="button" class="pen-subtool" data-pen-subtool="delete-point">Delete point</button>
+   <div class="active-tool-flyout" id="active-tool-flyout" role="toolbar" aria-label="Active tool options" hidden>
+    <strong class="flyout-title" id="flyout-title">Select</strong>
+    <div class="flyout-content" id="tool-flyout-content"></div>
+    <span class="flyout-count" id="selection-count" aria-live="polite">No selection</span>
    </div>
-   <div class="canvas-stage" id="canvas-stage"><canvas id="board-canvas" aria-label="Editable circuit design surface"></canvas><div id="corner-toggle" hidden aria-label="Selected corner mode"></div><div class="canvas-overlay"><span id="canvas-mode-label">PHYSICAL BOARD</span><span>·</span><span id="canvas-tool-label">SELECT TOOL</span></div><div class="canvas-coordinate" id="canvas-coordinate">X 0.0 / Y 0.0</div></div>
+   <div class="canvas-stage" id="canvas-stage"><canvas id="board-canvas" aria-label="Editable circuit design surface"></canvas><div class="history-controls" role="toolbar" aria-label="History controls"><button type="button" class="history-button" data-action="undo" aria-label="Undo last edit" title="Undo (Ctrl/Cmd+Z)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-undo"/></svg><span>Undo</span></button><button type="button" class="history-button" data-action="redo" aria-label="Redo last undone edit" title="Redo (Ctrl/Cmd+Y)" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-redo"/></svg><span>Redo</span></button></div><div class="canvas-overlay"><span id="canvas-mode-label">PHYSICAL BOARD</span><span>·</span><span id="canvas-tool-label">SELECT TOOL</span></div><div class="canvas-coordinate" id="canvas-coordinate">X 0.0 / Y 0.0</div></div>
   </section>
   <aside class="side-panel right-panel" id="inspector-panel">
-   <div class="panel-heading">Inspector <small id="inspector-context">Board</small><button class="panel-close" type="button" data-action="inspector">Close</button></div>
+   <div class="panel-heading">Inspector <small id="inspector-context">Board</small></div>
    <div class="inspector-tabs"><button class="inspector-tab active" data-tab="geometry">Geometry</button><button class="inspector-tab" data-tab="appearance">Appearance</button><button class="inspector-tab" data-tab="behaviour">Behaviour</button></div>
    <section class="panel-block inspector-pane" data-pane="geometry">
     <h3 class="block-title">Board dimensions</h3>
@@ -242,10 +288,6 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}
    <section class="panel-block">
     <h3 class="block-title">Selection</h3>
     <div class="selection-empty" id="selection-info">Nothing selected. Select an object to edit its geometry, appearance, and behaviour.</div>
-   </section>
-   <section class="panel-block inspector-actions">
-    <button class="action-button" data-action="duplicate">Duplicate selected</button>
-    <button class="action-button quiet" data-action="delete">Delete selected</button>
    </section>
   </aside>
  </div>
