@@ -6,6 +6,6 @@ function simplifyRing(ring,tolerance){if(!Array.isArray(ring)||ring.length<4)ret
 var keep=new Set(anchors);function reduceArc(start,end){var arc=[],i=start;while(true){arc.push(pts[i]);if(i===end)break;i=(i+1)%pts.length;if(arc.length>pts.length+1)break;}var result=simplifyOpen(arc,tolerance);result.forEach(function(p){var idx=pts.indexOf(p);if(idx>=0)keep.add(idx);});}
 for(var a=0;a<anchors.length;a++)reduceArc(anchors[a],anchors[(a+1)%anchors.length]);
 var out=pts.filter(function(p,i){return keep.has(i);});if(out.length<3)return pts;return out;}
-function reduceShape(shape,tolerance){var rings=shape.rings||[shape.points||[]],reduced=rings.map(function(r){return simplifyRing(r,tolerance);});shape.rings=reduced;shape.points=reduced[0]||[];return {before:rings.reduce(function(n,r){return n+r.length;},0),after:reduced.reduce(function(n,r){return n+r.length;},0)};}
-global.StudioNodeReduction={simplifyRing:simplifyRing,reduceShape:reduceShape};
+function reduceShape(shape,tolerance){var rings=shape.rings||[shape.points||[]],reduced=rings.map(function(r){return shape.closed===false?simplifyOpen(r.map(copy),tolerance):simplifyRing(r,tolerance);});if(shape.rings)shape.rings=reduced;shape.points=reduced[0]||[];return {before:rings.reduce(function(n,r){return n+r.length;},0),after:reduced.reduce(function(n,r){return n+r.length;},0)};}
+global.StudioNodeReduction={simplifyRing:simplifyRing,simplifyOpen:simplifyOpen,reduceShape:reduceShape};
 })(typeof window!=='undefined'?window:globalThis);
