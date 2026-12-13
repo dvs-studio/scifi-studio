@@ -261,3 +261,13 @@ A branch-level smoke test exposed and fixed a `publicBundle` scoping issue in th
 - **Icon provenance:** Current icon set is authored inline SVG; no remote font or CDN is loaded. Contribution/third-party docs state the vendoring, version, URL and license recording requirement for any future third-party icon asset.
 - **Verification:** JavaScript syntax parsing passed for the editor and touched geometry/helper/test files. Selection helper assertions passed (14); vector geometry assertions passed (10). Path-corner and procedural tests were syntax-checked but not run in this JS harness because they use Node require. No live browser or physical phone/tablet QA was performed.
 - **Scope hold repeated:** Nine-direction canvas resize, crop-time component rearrangement and component restoration after expansion remain ON HOLD. Circuit/bus lines are intended for 3D model export; export was not part of this pass.
+## 2026-12-13 — Final shelf interaction and history refinements
+
+- Added live Square/Lasso candidate feedback: previewed objects/vertices are highlighted before release, with candidate counts and Add/Subtract-aware visual states.
+- Removed the legacy on-canvas corner handle and the duplicated Inspector corner buttons. Corner modes are only exposed in the Node Edit flyout for one eligible selected node.
+- Removed duplicate Inspector point Add/Remove controls. Add Point now finds the nearest segment and inserts at the pointer projection on the segment.
+- Refined hit-test footprints for circular/elliptical objects and labels.
+- Made active flyout open/closed state stable while selection changes and repositions it on layout changes.
+- Fixed hand-drawn Bus Pen continuation so the original path is reinserted after a successful continuation. The entire multi-tap stroke is one undoable transaction; pointer cancellation restores the original path. Keyboard Delete now participates in history.
+- Node multi-selection remains scoped to one vector/ring at a time; cross-vector node selections are not implemented.
+- Re-ran source checks: all touched JS modules parsed, 14 selection-helper assertions passed, 10 vector-geometry assertions passed. Still no browser or physical touchscreen QA.
