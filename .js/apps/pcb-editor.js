@@ -572,7 +572,65 @@ canvas.addEventListener('pointercancel',function(){state.subhandlePress=null;sta
 canvas.addEventListener('dblclick',function(e){if((state.tool==='bus'||state.tool.indexOf('board-')===0)&&state.pen){e.preventDefault();if(state.pen.target==='board')state.pen.closed=true;commitPen();}},{signal:aborter.signal});
 canvas.addEventListener('wheel',function(e){e.preventDefault();state.zoom=clamp(state.zoom+(e.deltaY<0?.06:-.06),.5,1.8);updateStatus();render();},{passive:false,signal:aborter.signal});
 function constrainShapeEnd(start,end,lockAspect){if(!lockAspect)return end;var box=geometry(),bw=Math.max(1,box.w),bh=Math.max(1,box.h),dx=(end.x-start.x)*bw,dy=(end.y-start.y)*bh,sx=dx===0?(1-start.x>=start.x?1:-1):(dx<0?-1:1),sy=dy===0?(1-start.y>=start.y?1:-1):(dy<0?-1:1),side=Math.max(Math.abs(dx),Math.abs(dy)),maxX=(sx>0?1-start.x:start.x)*bw,maxY=(sy>0?1-start.y:start.y)*bh;side=Math.min(side,maxX,maxY);return {x:start.x+sx*side/bw,y:start.y+sy*side/bh};}
-function refreshLayerTools(){root.querySelectorAll('[data-tool-layer]').forEach(function(button){var layer=button.getAttribute('data-tool-layer');button.hidden=layer!=='all'&&layer!==state.activeLayer;});root.querySelectorAll('[data-boolean-layer]').forEach(function(button){button.hidden=button.getAttribute('data-boolean-layer')!==state.activeLayer;});root.querySelectorAll('[data-divider-layer]').forEach(function(divider){divider.hidden=divider.getAttribute('data-divider-layer')!==state.activeLayer;});var selectionMenu=root.querySelector('#selection-subtool-menu');if(selectionMenu){selectionMenu.hidden=['select','edit'].indexOf(state.tool)<0;var anchorButton=root.querySelector('[data-tool="'+state.tool+'"]');if(anchorButton)selectionMenu.style.marginLeft=Math.max(0,anchorButton.offsetLeft)+'px';selectionMenu.querySelectorAll('[data-select-subtool]').forEach(function(b){var v=b.getAttribute('data-select-subtool');b.classList.toggle('active',v===state.selectionShape||v===state.selectionMode);});}var penMenu=root.querySelector('#pen-subtool-menu'),showPen=['board','holeCutters','handdrawn'].indexOf(state.activeLayer)>=0&&(['board-pen','board-bezier','board-bevel','board-chamfer','bus','edit'].indexOf(state.tool)>=0);if(penMenu){penMenu.hidden=!showPen;penMenu.querySelectorAll('[data-pen-subtool]').forEach(function(button){button.classList.toggle('active',button.getAttribute('data-pen-subtool')===state.penSubtool);});}}
+function refreshSelectionActions(){
+ var hasObjects=state.multiSelection.length>0||!!selected(),hasNodes=state.nodeSelection.length>0;
+ var duplicate=root.querySelector('[data-action="duplicate"]'),del=root.querySelector('[data-action="delete"]');
+ if(duplicate)duplicate.disabled=!hasObjects||hasNodes;
+ if(del)del.disabled=!hasObjects&&!hasNodes;
+ root.querySelectorAll('[data-boolean-layer]').forEach(function(button){
+  var expected=button.getAttribute('data-boolean-layer')==='board'?'boardShape':'holeCutter';
+  button.disabled=state.multiSelection.length!==2||!state.multiSelection.every(function(item){return item.type===expected;});
+ });
+}
+function flyoutButton(action,value,label,active,extra){return '<button type="button" class="flyout-button'+(active?' active':'')+'" data-flyout-action="'+action+'" data-value="'+value+'" aria-pressed="'+(active?'true':'false')+'" '+(extra||'')+'>'+label+'</button>';}
+function renderToolFlyout(){
+ var flyout=root.querySelector('#active-tool-flyout'),content=root.querySelector('#tool-flyout-content'),title=root.querySelector('#flyout-title');
+ if(!flyout||!content)return;
+ var html='',tool=state.tool,hasFlyout=false,subtitle='';
+ function row(label,buttons){html+='<div class="flyout-row"><span class="flyout-label">'+label+'</span><div class="flyout-options">'+buttons+'</div></div>';}
+ if(tool==='select'){
+  hasFlyout=true;subtitle='Select complete shapes and objects';
+  row('SELECT BY',flyoutButton('selection-shape','tap','Tap',state.selectionShape==='tap')+flyoutButton('selection-shape','square','Square',state.selectionShape==='square')+flyoutButton('selection-shape','lasso','Lasso',state.selectionShape==='lasso'));
+  row('TAP MODE',flyoutButton('selection-mode','replace','Replace',state.selectionMode==='replace')+flyoutButton('selection-mode','add','Add',state.selectionMode==='add')+flyoutButton('selection-mode','subtract','Subtract',state.selectionMode==='subtract'));
+  html+='<p class="flyout-hint">Add or subtract by tapping shapes one at a time, or drag a Square/Lasso region over the active layer.</p>';
+ }else if(tool==='edit'){
+  hasFlyout=true;subtitle='Select vertices on the active vector';
+  row('SELECT BY',flyoutButton('selection-shape','tap','Tap vertex',state.selectionShape==='tap')+flyoutButton('selection-shape','square','Square',state.selectionShape==='square')+flyoutButton('selection-shape','lasso','Lasso',state.selectionShape==='lasso'));
+  row('TAP MODE',flyoutButton('selection-mode','replace','Replace',state.selectionMode==='replace')+flyoutButton('selection-mode','add','Add',state.selectionMode==='add')+flyoutButton('selection-mode','subtract','Subtract',state.selectionMode==='subtract'));
+  row('NODE TOOLS','<button type="button" class="flyout-button'+(state.penSubtool==='select-point'?' active':'')+'" data-pen-subtool="select-point">Select point</button><button type="button" class="flyout-button'+(state.penSubtool==='edit-handle'?' active':'')+'" data-pen-subtool="edit-handle">Edit handle</button><button type="button" class="flyout-button'+(state.penSubtool==='add-point'?' active':'')+'" data-pen-subtool="add-point">Add point</button><button type="button" class="flyout-button'+(state.penSubtool==='delete-point'?' active':'')+'" data-pen-subtool="delete-point">Delete point</button>');
+  if(state.selectionMode==='add'&&state.nodeSelection.length)row('FINISH','<button type="button" class="flyout-button confirm-button" data-flyout-action="confirm-nodes">Confirm node selection ('+state.nodeSelection.length+')</button>');
+  var pick=selected(),ring=pick&&((pick.object.rings&&pick.object.rings[state.selectedRingIndex])||pick.object.points)||[];
+  if(state.nodeEditMode&&state.nodeSelection.length===1&&state.selectedVertex>=0&&ring[state.selectedVertex])row('NODE CORNER',['sharp','bevel','curve','inverted'].map(function(mode){var label=mode.charAt(0).toUpperCase()+mode.slice(1);return '<button type="button" class="flyout-button'+((ring[state.selectedVertex].corner||'sharp')===mode?' active':'')+'" data-node-mode="'+mode+'">'+label+'</button>';}).join(''));
+  html+='<p class="flyout-hint">Tap vertices to build a stacked selection. Add and Subtract work on individual vertices; Square and Lasso select vertex regions.</p>';
+ }else if(['board-pen','board-bezier','board-bevel','board-chamfer','bus'].indexOf(tool)>=0){
+  hasFlyout=true;subtitle='Pen editing options';
+  row('POINT MODE','<button type="button" class="flyout-button'+(state.penSubtool==='select-point'?' active':'')+'" data-pen-subtool="select-point">Select point</button><button type="button" class="flyout-button'+(state.penSubtool==='edit-handle'?' active':'')+'" data-pen-subtool="edit-handle">Edit handle</button><button type="button" class="flyout-button'+(state.penSubtool==='add-point'?' active':'')+'" data-pen-subtool="add-point">Add point</button><button type="button" class="flyout-button'+(state.penSubtool==='delete-point'?' active':'')+'" data-pen-subtool="delete-point">Delete point</button>');
+  html+='<p class="flyout-hint">Drawing tools retain straight-line and editable-vector behaviour. Switch to Node Edit to select multiple vertices.</p>';
+ }else if(tool==='hole-cutter'){
+  hasFlyout=true;subtitle='Hole Cutter shape';
+  row('SHAPE',['square','rectangle','circle','polygon'].map(function(v){var label=v==='circle'?'Circle / ellipse':v.charAt(0).toUpperCase()+v.slice(1);return '<button type="button" class="flyout-button'+(state.holeCutterShape===v?' active':'')+'" data-flyout-action="hole-shape" data-value="'+v+'" aria-pressed="'+(state.holeCutterShape===v)+'">'+label+'</button>';}).join(''));
+  row('CONSTRAINT','<label class="flyout-check"><input type="checkbox" data-flyout-action="hole-ratio" '+(state.holeCutterAspectLock||state.holeCutterShape==='square'?'checked':'')+' '+(state.holeCutterShape==='square'?'disabled':'')+'> Lock 1:1 aspect</label>');
+ }
+ flyout.hidden=!hasFlyout;
+ if(!hasFlyout)return;
+ title.textContent=subtitle;content.innerHTML=html;
+ var button=root.querySelector('[data-tool="'+tool+'"]'),zone=root.querySelector('.canvas-zone');
+ if(button&&zone){
+  var br=button.getBoundingClientRect(),zr=zone.getBoundingClientRect();
+  flyout.style.left=Math.max(8,Math.min(br.left-zr.left,zone.clientWidth-Math.min(flyout.offsetWidth||480,zone.clientWidth)-8))+'px';
+  flyout.style.top=(br.bottom-zr.top+5)+'px';
+ }
+ refreshSelectionActions();
+}
+function refreshLayerTools(){
+ root.querySelectorAll('[data-tool-layer]').forEach(function(button){var layer=button.getAttribute('data-tool-layer');button.hidden=layer!=='all'&&layer!==state.activeLayer;});
+ root.querySelectorAll('[data-boolean-layer]').forEach(function(button){button.hidden=button.getAttribute('data-boolean-layer')!==state.activeLayer;});
+ root.querySelectorAll('[data-divider-layer]').forEach(function(divider){divider.hidden=divider.getAttribute('data-divider-layer')!==state.activeLayer;});
+ root.querySelectorAll('[data-tool-group]').forEach(function(group){var buttons=Array.prototype.slice.call(group.querySelectorAll('button'));group.hidden=buttons.length>0&&!buttons.some(function(button){return !button.hidden;});});
+ root.querySelectorAll('[data-tool-divider]').forEach(function(divider){var group=root.querySelector('[data-tool-group="'+divider.getAttribute('data-tool-divider')+'"]');divider.hidden=!group||group.hidden;});
+ root.querySelectorAll('[data-tool]').forEach(function(button){button.classList.toggle('active',button.getAttribute('data-tool')===state.tool);button.setAttribute('aria-pressed',button.getAttribute('data-tool')===state.tool?'true':'false');});
+ renderToolFlyout();refreshSelectionActions();
+}
 function activateLayer(layer){var current=selected(),keep=false;if(current){var object=current.object,type=current.type;keep=layer==='board'&&type==='boardShape'||layer==='holeCutters'&&type==='holeCutter'||layer==='holes'&&type==='hole'||layer==='procedural'&&type==='path'&&object.kind==='procedural'||layer==='cutters'&&type==='cutter'||layer==='handdrawn'&&type==='path'&&object.kind==='handdrawn'||layer==='stamps'&&type==='stamp'||layer==='connectors'&&type==='connector'||layer==='scatter'&&type==='scatter'||layer==='componentText'&&(type==='component'||type==='label'&&object.kind==='componentText')||layer==='labels'&&type==='label'&&object.kind!=='componentText';if(!keep)clearSelection();}state.activeLayer=layer;root.querySelectorAll('.layer-row').forEach(function(row){row.classList.toggle('active',row.getAttribute('data-layer')===layer);});setText('#inspector-context',layer);refreshLayerTools();var activeButton=root.querySelector('[data-tool="'+state.tool+'"]');if(!activeButton||activeButton.hidden){var defaults={board:'select',holeCutters:'hole-cutter',holes:'hole',procedural:'procedural',cutters:'cutter',handdrawn:'bus',stamps:'stamp',connectors:'connector',scatter:'scatter',componentText:'component',labels:'label'};setTool(defaults[layer]||'select');}else{renderToolOptions();updateStatus();render();}}
 function setPenSubtool(mode){state.penSubtool=mode;setTool('edit');state.nodeEditMode=true;root.querySelectorAll('[data-tool="edit"]').forEach(function(button){button.classList.add('active');});refreshLayerTools();renderToolOptions();announce(({ 'select-point':'Select a vector point.','edit-handle':'Drag a selected point or its corner handle.','add-point':'Tap a segment to insert a point.','delete-point':'Tap a point to delete it.'})[mode]||'Pen editing mode active.');}
 function setTool(tool){
