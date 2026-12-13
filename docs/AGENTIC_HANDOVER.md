@@ -1000,3 +1000,12 @@ Resize/Rotate tools currently cover editable vector shapes and selected node set
 Checks: isolated V8 syntax parsing passed for the editor and geometry/test files; vector geometry 10 assertions, node reduction/Bezier 8 assertions, selection helper 14 assertions. Static checks passed for surface colour controls, checker controls, panel headings, ruler, shelf grouping, transforms, cubic rendering and independent texture channels. No real browser, physical touchscreen, project save/reload or PNG export test has been performed.
 
 Next QA: open the editor in a browser at desktop and phone widths; collapse/expand each panel; change each of the four surface colours; load independent Canvas and Board textures; switch to seamless mode; test ruler; create a circle and inspect four anchors/handles; edit Bézier handles and sharp-corner influence separately; run Node Reduction and undo; resize/rotate selected vector shapes and multi-selected nodes; verify PNG export and project persistence. Do not claim those runtime checks until they have been run.
+
+
+## 2026-12-13 — Latest work order and remaining vector tasks
+
+Read `docs/FEATURE_STATUS.md` and `docs/IMPLEMENTATION.md` for the latest node-edit and interface-settings implementation. Do not assume the Bézier conversion system is complete: current code initializes per-node modes and tangent metadata, but robust Standard↔Bézier conversion that inserts shape-preserving nodes and exact BCI/corner geometry is still pending. Test and finish symmetry drag constraints, tap-vs-drag behaviour, and selected-node-only handle hit targets before claiming parity with a mature vector editor.
+
+Bézier Sharp is the non-converting default. Do not auto-convert nodes merely because they are selected. A short tap without movement switches the Node Edit flyout between Standard and Bézier tool sets. Bevel Pen is a straight polyline tool; Chamfer remains separate. Node Reduction belongs in the Node Edit flyout.
+
+Interface Settings currently contains overall UI scale, button scale, text scale, and border-weight multiplier. Ruler defaults on; its setting lives in Interface Settings while the Inspector is expanded, and its compact toggle is exposed when the Inspector is collapsed. Theme controls are future work and must not be added until requested.
