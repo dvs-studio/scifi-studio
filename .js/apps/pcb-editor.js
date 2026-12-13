@@ -424,7 +424,6 @@ function reflectControls(){
  var bc=root.querySelector('#board-color');if(bc)bc.value=state.colors.board;
  ['board-border-color','canvas-color','canvas-border-color','checker-color-a','checker-color-b'].forEach(function(id){var el=root.querySelector('#'+id);var key={'board-border-color':'boardBorder','canvas-color':'canvas','canvas-border-color':'canvasBorder','checker-color-a':'checkerA','checker-color-b':'checkerB'}[id];if(el)el.value=state.colors[key]||({'boardBorder':'#56786c','canvas':'#202d30','canvasBorder':'#78918b','checkerA':'#1b292c','checkerB':'#26383a'}[key]||'#78918b');});
  var scale=root.querySelector('#checker-scale');if(scale)scale.value=state.checkerScale||24;var scaleText=root.querySelector('#checker-scale-value');if(scaleText)scaleText.textContent=(state.checkerScale||24)+' px';root.querySelector('.canvas-stage').style.setProperty('--checker-a',state.colors.checkerA||'#1b292c');root.querySelector('.canvas-stage').style.setProperty('--checker-b',state.colors.checkerB||'#26383a');root.querySelector('.canvas-stage').style.setProperty('--checker-size',(state.checkerScale||24)+'px');
- var rulerButton=root.querySelector('[data-action="ruler"]');if(rulerButton){rulerButton.classList.toggle('active',!!state.ruler);rulerButton.setAttribute('aria-pressed',String(!!state.ruler));}
  var bus=root.querySelector('#bus-color');if(bus)bus.value=state.colors.bus;
  var ac=root.querySelector('#accent-color');if(ac)ac.value=state.colors.accent;
  root.querySelector('#snap-toggle').checked=state.snap;root.querySelector('#wrap-toggle').checked=state.wrapGuides;
@@ -820,7 +819,6 @@ function action(name){
  if(name==='save'){saveProject();return;}if(name==='export'){exportPng();return;}
  if(name==='regenerate'){withHistory(function(){state.seed=parseInt(root.querySelector('#generator-seed').value,10)||1;state.count=parseInt(root.querySelector('#trace-count').value,10)||12;buildPattern();});return;}
  if(name==='grid'){state.grid=!state.grid;root.querySelector('[data-action="grid"]').classList.toggle('active',state.grid);render();return;}
- if(name==='ruler'){state.ruler=!state.ruler;syncUISettingsFields();render();announce(state.ruler?'Measurement rulers enabled.':'Measurement rulers hidden.');return;}
  if(name==='settings'){root.querySelector('#ui-settings-dialog').hidden=false;syncUISettingsFields();return;}
  if(name==='zoom-in'||name==='zoom-out'){state.zoom=clamp(state.zoom+(name==='zoom-in'?.1:-.1),.25,4);updateStatus();render();return;}
  if(name==='layers'){var lp=root.querySelector('#layer-panel');if(global.matchMedia&&global.matchMedia('(max-width:820px)').matches)lp.classList.toggle('open');return;}if(name==='inspector'){var ip=root.querySelector('#inspector-panel');if(global.matchMedia&&global.matchMedia('(max-width:820px)').matches)ip.classList.toggle('open');return;}
@@ -829,7 +827,6 @@ function action(name){
 root.addEventListener('click',function(e){
  if(e.target.closest('[data-settings-close]')){root.querySelector('#ui-settings-dialog').hidden=true;return;}
  if(e.target.closest('[data-settings-reset]')){state.uiSettings={uiScale:1,buttonScale:1,textScale:1,borderWeight:1,doubleTapNodeMode:false};applyUISettings();persistUISettings();syncUISettingsFields();return;}
- var rulerCompact=e.target.closest('[data-action="ruler"]');if(rulerCompact){state.ruler=!state.ruler;syncUISettingsFields();render();announce(state.ruler?'Measurement rulers enabled.':'Measurement rulers hidden.');return;}
  var settingsOpen=e.target.closest('[data-action="settings"]');if(settingsOpen){root.querySelector('#ui-settings-dialog').hidden=false;syncUISettingsFields();return;}
  var panelHeading=e.target.closest('.panel-heading');if(panelHeading){var panel=panelHeading.closest('.side-panel');if(panel){panel.classList.toggle('collapsed');panelHeading.setAttribute('aria-expanded',String(!panel.classList.contains('collapsed')));var grid=root.querySelector('.editor-grid');grid.classList.toggle('left-collapsed',root.querySelector('#layer-panel').classList.contains('collapsed'));grid.classList.toggle('right-collapsed',root.querySelector('#inspector-panel').classList.contains('collapsed'));render();}return;}
  var navButton=e.target.closest('[data-nav-mode]');if(navButton){var requested=navButton.getAttribute('data-nav-mode');setNavigationMode(state.navigationMode===requested?'edit':requested);return;}
