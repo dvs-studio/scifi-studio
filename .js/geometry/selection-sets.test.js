@@ -1,0 +1,30 @@
+(function(root){
+'use strict';
+var api=root.StudioSelectionSets;if(!api)throw new Error('selection set helper missing');
+function assert(ok,message){if(!ok)throw new Error(message);}
+var a={type:'boardShape',id:'a'},b={type:'boardShape',id:'b'};
+var set=api.applySelection([],a,'replace');
+set=api.applySelection(set,b,'add');
+assert(set.length===2,'tap-add must stack a second object');
+set=api.applySelection(set,a,'subtract');
+assert(set.length===1&&set[0].id==='b','tap-subtract must remove only the chosen object');
+set=api.applySelection(set,a,'add');
+assert(set.length===2,'re-adding a removed object must work');
+set=api.applySelection(set,b,'add');
+assert(set.length===2,'adding an existing object must not duplicate it');
+var nodes=api.applyNodeSelection([],2,'replace');
+nodes=api.applyNodeSelection(nodes,4,'add');
+nodes=api.applyNodeSelection(nodes,2,'add');
+assert(nodes.length===2&&nodes[0]===2&&nodes[1]===4,'node add must maintain a unique sorted set');
+nodes=api.applyNodeSelection(nodes,2,'subtract');
+assert(nodes.length===1&&nodes[0]===4,'node subtract must remove the selected vertex');
+var rect=[{x:.2,y:.2},{x:.8,y:.2},{x:.8,y:.8},{x:.2,y:.8}];
+assert(api.pathIntersectsRegion([[{x:.1,y:.5},{x:.9,y:.5}]],false,rect),'region selection must detect a segment crossing a box even when endpoints are outside');
+assert(api.pathIntersectsRegion([[{x:.1,y:.1},{x:.9,y:.1},{x:.9,y:.9},{x:.1,y:.9}]],true,rect),'region selection must detect a region enclosed by a larger shape');
+assert(!api.pathIntersectsRegion([[{x:.05,y:.05},{x:.1,y:.1}]],false,rect),'disjoint path must not be selected');
+var box=api.regionFromGesture({shape:'rectangle',start:{x:.8,y:.7},end:{x:.2,y:.3}});
+assert(box.length===4&&box[0].x===.2&&box[0].y===.3&&box[2].x===.8&&box[2].y===.7,'box region must normalize all drag directions');
+var lasso=api.regionFromGesture({shape:'lasso',points:[{x:0,y:0},{x:1,y:0},{x:0,y:1}]});
+assert(lasso.length===3,'lasso region must preserve the traced polygon');
+root.StudioSelectionSetTests={passed:true,checks:10};
+})(typeof globalThis!=='undefined'?globalThis:this);
