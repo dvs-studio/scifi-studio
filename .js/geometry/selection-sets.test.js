@@ -24,7 +24,10 @@ assert(api.pathIntersectsRegion([[{x:.1,y:.1},{x:.9,y:.1},{x:.9,y:.9},{x:.1,y:.9
 assert(!api.pathIntersectsRegion([[{x:.05,y:.05},{x:.1,y:.1}]],false,rect),'disjoint path must not be selected');
 var box=api.regionFromGesture({shape:'rectangle',start:{x:.8,y:.7},end:{x:.2,y:.3}});
 assert(box.length===4&&box[0].x===.2&&box[0].y===.3&&box[2].x===.8&&box[2].y===.7,'box region must normalize all drag directions');
+var outer=[{x:.1,y:.1},{x:.9,y:.1},{x:.9,y:.9},{x:.1,y:.9}],inner=[{x:.35,y:.35},{x:.65,y:.35},{x:.65,y:.65},{x:.35,y:.65}];
+assert(!api.polygonIntersectsRegion([outer,inner],[{x:.4,y:.4},{x:.6,y:.4},{x:.6,y:.6},{x:.4,y:.6}]),'a selection region fully inside a compound shape hole must not select the shape');
+assert(api.polygonIntersectsRegion([outer,inner],[{x:.15,y:.15},{x:.25,y:.15},{x:.25,y:.25},{x:.15,y:.25}]),'a selection region inside the filled area must select the compound shape');
 var lasso=api.regionFromGesture({shape:'lasso',points:[{x:0,y:0},{x:1,y:0},{x:0,y:1}]});
 assert(lasso.length===3,'lasso region must preserve the traced polygon');
-root.StudioSelectionSetTests={passed:true,checks:10};
+root.StudioSelectionSetTests={passed:true,checks:12};
 })(typeof globalThis!=='undefined'?globalThis:this);
