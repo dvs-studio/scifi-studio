@@ -636,6 +636,46 @@ function renderToolFlyout(){
   hasFlyout=true;subtitle='Hole Cutter shape';
   row('SHAPE',['square','rectangle','circle','polygon'].map(function(v){var label=v==='circle'?'Circle / ellipse':v.charAt(0).toUpperCase()+v.slice(1);return '<button type="button" class="flyout-button'+(state.holeCutterShape===v?' active':'')+'" data-flyout-action="hole-shape" data-value="'+v+'" aria-pressed="'+(state.holeCutterShape===v)+'">'+label+'</button>';}).join(''));
   row('CONSTRAINT','<label class="flyout-check"><input type="checkbox" data-flyout-action="hole-ratio" '+(state.holeCutterAspectLock||state.holeCutterShape==='square'?'checked':'')+' '+(state.holeCutterShape==='square'?'disabled':'')+'> Lock 1:1 aspect</label>');
+ }else if(tool==='board-polygon'){
+  hasFlyout=true;subtitle='Polygon tool controls';
+  row('SIDES','<input class="flyout-number" type="number" min="3" max="64" step="1" value="'+state.boardPolygonSides+'" data-flyout-input="polygon-sides" aria-label="Polygon sides">');
+  html+='<p class="flyout-hint">Drag to place a polygon. Its side count is editable before drawing.</p>';
+ }else if(tool==='cutter'){
+  hasFlyout=true;subtitle='Procedural bus cutter';
+  row('SHAPE',flyoutButton('cutter-shape','rectangle','Rectangle',state.cutterShape==='rectangle')+flyoutButton('cutter-shape','circle','Ellipse',state.cutterShape==='circle'));
+  html+='<p class="flyout-hint">Drag over procedural bus artwork. Hand-drawn buses and board vectors are not affected.</p>';
+ }else if(tool==='stamp'){
+  hasFlyout=true;subtitle='Line stamp options';
+  row('SHAPE',flyoutButton('stamp-shape','ring','Ring',state.stampShape==='ring')+flyoutButton('stamp-shape','square','Square',state.stampShape==='square'));
+  row('SIZE','<input class="flyout-range" type="range" min="0.004" max="0.12" step="0.002" value="'+state.stampSize+'" data-flyout-input="stamp-size" aria-label="Stamp size"><output>'+Number(state.stampSize).toFixed(3)+'</output>');
+ }else if(tool==='connector'){
+  hasFlyout=true;subtitle='Connector placement';
+  row('TYPE',flyoutButton('connector-kind','pad','Physical pad',state.terminalKind==='pad')+flyoutButton('connector-kind','terminal','Logical terminal',state.terminalKind==='terminal'));
+ }else if(tool==='scatter'){
+  hasFlyout=true;subtitle='Scatter placement';
+  row('SIZE','<input class="flyout-range" type="range" min="0.001" max="0.03" step="0.001" value="'+state.scatterSize+'" data-flyout-input="scatter-size" aria-label="Scatter point size"><output>'+Number(state.scatterSize).toFixed(3)+'</output>');
+ }else if(tool==='hole'){
+  hasFlyout=true;subtitle='Hole placement';
+  row('RADIUS','<input class="flyout-range" type="range" min="0.002" max="0.1" step="0.002" value="'+state.holeRadius+'" data-flyout-input="hole-radius" aria-label="Hole radius"><output>'+Number(state.holeRadius).toFixed(3)+'</output>');
+ }else if(tool==='component'){
+  hasFlyout=true;subtitle='Component placement';
+  row('SOURCE','<span class="flyout-hint">Choose a component in the Inspector or drag one from the Gallery onto the board.</span>');
+ }else if(tool==='text'||tool==='label'){
+  hasFlyout=true;subtitle=tool==='text'?'Component text':'Manual label';
+  row('CONTENT','<input class="flyout-text" type="text" value="'+String(state.labelText||'LABEL').replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" data-flyout-input="label-text" aria-label="Text content">');
+ }else if(tool==='procedural'){
+  hasFlyout=true;subtitle='Procedural bus generator';
+  var quickEngines=global.StudioProceduralEngines?global.StudioProceduralEngines.list():[];
+  row('ENGINE',quickEngines.map(function(engine){return flyoutButton('engine',engine.id,engine.name,state.proceduralEngine===engine.id);}).join(''));
+  row('COUNT','<input class="flyout-number" type="number" min="1" max="80" step="1" value="'+state.count+'" data-flyout-input="path-count" aria-label="Generated path count">');
+  html+='<p class="flyout-hint">Changing engines replaces only generated paths. Detailed controls remain in the Inspector.</p>';
+ }else if(tool==='move'){
+  hasFlyout=true;subtitle='Move selected items';
+  row('SELECTION','<span class="flyout-hint">'+(state.multiSelection.length?state.multiSelection.length+' shapes selected':state.nodeSelection.length?state.nodeSelection.length+' vertices selected':'Select one or more shapes or vertices first.')+'</span>');
+  row('SNAP',flyoutButton('snap','on','Snap on',state.snap)+flyoutButton('snap','off','Snap off',!state.snap));
+ }else{
+  hasFlyout=true;subtitle=(tool.charAt(0).toUpperCase()+tool.slice(1))+' tool';
+  html+='<p class="flyout-hint">Tool is active for the selected layer. Its detailed settings are available in the Inspector.</p>';
  }
  flyout.hidden=!hasFlyout;
  if(!hasFlyout)return;
