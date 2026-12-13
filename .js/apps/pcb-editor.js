@@ -59,7 +59,7 @@ function geometryForObject(type,object){
 }
 function insidePolygon(p,poly){return global.StudioSelectionSets?global.StudioSelectionSets.pointInPolygon(p,poly):false;}
 function getSelectionRegion(g){return global.StudioSelectionSets?global.StudioSelectionSets.regionFromGesture(g):[];}
-function objectIntersectsRegion(type,object,region){var geometry=geometryForObject(type,object);return !!(global.StudioSelectionSets&&global.StudioSelectionSets.pathIntersectsRegion(geometry.rings,geometry.closed,region));}
+function objectIntersectsRegion(type,object,region){var geometry=geometryForObject(type,object);if(!global.StudioSelectionSets)return false;if(type==='boardShape'||type==='holeCutter')return global.StudioSelectionSets.polygonIntersectsRegion(geometry.rings,region);return global.StudioSelectionSets.pathIntersectsRegion(geometry.rings,geometry.closed,region);}
 function setActiveObjectFromMulti(){if(!state.multiSelection.length){state.selectedId=null;state.selectedType=null;state.selectedVertex=-1;return;}var item=state.multiSelection[state.multiSelection.length-1],obj=(objectCollections()[item.type]||[]).find(function(value){return value.id===item.id;});state.selectedType=obj?item.type:null;state.selectedId=obj?item.id:null;state.selectedVertex=-1;}
 function applyObjectTapSelection(hit){
  if(!hit||!objectSelectable(hit.type,hit.object)){if(state.selectionMode==='replace'){state.multiSelection=[];setActiveObjectFromMulti();}updateSelectionInfo();renderToolFlyout();renderToolOptions();render();return;}
