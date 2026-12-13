@@ -918,3 +918,21 @@ The same editable vector representation is retained for Board and Hole Cutter sh
 5. Check that the touch toolbar scrolls without shrinking buttons and that both side drawers can be opened and closed.
 6. Confirm the working Bus Pen still draws and edits routes.
 7. Report any slow preview feedback or touch target issue before the next module is started.
+
+
+## 29. Touch-first selection and navigation — active implementation pass (2026-12-13)
+
+**Priority remains touch-friendly interaction. Do not begin canvas-resize or seamless-placement work during this phase.**
+
+- Selection toolbar now has Square and Lasso region modes plus Replace, Add and Subtract selection modes. Selecting a mode arms the next drag; the region preview is shown on the canvas. On touch devices the user can arm the tool from its subtool row and drag without a keyboard modifier.
+- Node region selection uses the same Replace/Add/Subtract modes while Node Edit is active. Multiple selected nodes can be dragged together; a visible bounding outline and corner grip are provided for group resizing.
+- Multi-object selection is highlighted, supports group movement, duplication and deletion, and can feed exactly two selected same-layer shapes to the existing Boolean operation.
+- Sharp / Bevel / Curve / Inverted controls are moved into a contextual strip below the tool shelf and shown only for a single selected node. The old floating corner chip is disabled.
+- Double-tapping outside the document boundary clears the current selection.
+- Independent Undo and Redo buttons were added, with Ctrl/Cmd+Z and Ctrl/Cmd+Y shortcuts. The initial history implementation snapshots editable object collections and is bounded to 60 states.
+- Left layer navigation and right inspector can be collapsed independently. Reveal handles sit at the vertical centre of the corresponding screen edge.
+- No remote icon font/CDN was introduced; current controls use native text glyphs. Any future third-party icon/font identity, version, source URL and license must be recorded in `CONTRIBUTING.md` and `docs/THIRD_PARTY_SOURCES.md`, with the actual assets vendored into the repository.
+
+**Deferred and intentionally out of scope:** Nine-direction canvas resizing, inward-crop component rearrangement, and component restoration after expansion remain ON HOLD. Keep these out of current fixes and repeat this warning in progress reports. Circuit/bus lines are intended to be exported onto 3D models; do not describe them as the only content that retains scale during deferred cropping work.
+
+**Verification limits:** Source-level JavaScript parsing and static wiring checks only; no browser or physical touchscreen test is claimed. Selection gesture feel, node group resizing, history completeness for every inspector edit, Boolean order, and side reveal handles require user/device QA. This is an incremental source milestone, not a completed acceptance milestone.
