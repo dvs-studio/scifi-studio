@@ -334,7 +334,6 @@ function renderToolOptions(){
  function field(label,id,value,type,extra){return '<div class="option-row"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+String(value==null?'':value).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" '+(extra||'')+'></div>';}
  function checkField(label,id,checked,disabled){return '<label class="touch-check" for="'+id+'"><input id="'+id+'" type="checkbox" '+(checked?'checked':'')+' '+(disabled?'disabled':'')+'><span>'+label+'</span></label>';}
  function selectField(label,id,value,options){return '<div class="option-row"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+options.map(function(o){return '<option value="'+o[0]+'" '+(o[0]===value?'selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';}
- function buttonGroup(label,values,active,attr){return '<div class="option-row"><label>'+label+'</label><div class="option-actions">'+values.map(function(v){return '<button type="button" data-'+attr+'="'+v[0]+'" class="'+(v[0]===active?'active':'')+'">'+v[1]+'</button>';}).join('')+'</div></div>';}
  if(picked){
   var o=picked.object,t=picked.type;
   if(t==='path'){
