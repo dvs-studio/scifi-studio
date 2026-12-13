@@ -46,7 +46,7 @@ function objectLayer(type,object){
  if(type==='label')return object.kind==='componentText'?'componentText':'labels';return null;
 }
 function objectSelectable(type,object){var layer=objectLayer(type,object);return layer===state.activeLayer&&state.layers[layer]!==false;}
-function updateSelectionInfo(){var el=root.querySelector('#selection-info');if(el){var count=state.nodeSelection.length||state.multiSelection.length;el.textContent=count?(state.nodeSelection.length?state.nodeSelection.length+' vertices selected':' '+state.multiSelection.length+' shapes selected')+' · '+state.selectionMode.toUpperCase():'Nothing selected. Choose a tool or select an object on the board.';}setText('#selection-count',state.nodeSelection.length?state.nodeSelection.length+' vertices':state.multiSelection.length?state.multiSelection.length+' selected':'No selection');refreshSelectionActions();}
+function updateSelectionInfo(){var el=root.querySelector('#selection-info');if(el){var count=state.nodeSelection.length||state.multiSelection.length;el.textContent=count?(state.nodeSelection.length?state.nodeSelection.length+' '+(state.nodeSelection.length===1?'vertex':'vertices')+' selected':state.multiSelection.length+' '+(state.multiSelection.length===1?'shape':'shapes')+' selected')+' · '+state.selectionMode.toUpperCase():'Nothing selected. Choose a tool or select an object on the board.';}setText('#selection-count',state.nodeSelection.length?state.nodeSelection.length+' vertices':state.multiSelection.length?state.multiSelection.length+' selected':'No selection');refreshSelectionActions();}
 function getNodeSelectionBounds(pick){var ring=pick&&((pick.object.rings&&pick.object.rings[state.selectedRingIndex])||pick.object.points)||[],points=state.nodeSelection.map(function(i){return ring[i];}).filter(Boolean);if(!points.length)return null;return {minX:Math.min.apply(null,points.map(function(p){return p.x;})),maxX:Math.max.apply(null,points.map(function(p){return p.x;})),minY:Math.min.apply(null,points.map(function(p){return p.y;})),maxY:Math.max.apply(null,points.map(function(p){return p.y;}))};}
 function geometryForObject(type,object){
  if(type==='boardShape'||type==='holeCutter')return {rings:object.rings||[object.points||[]],closed:true};
@@ -724,7 +724,7 @@ function setTool(tool){
 }
 function duplicateSelected(){
  if(state.tool==='edit'){announce('Switch to Select or Move to duplicate complete shapes.');return;}
- if(state.multiSelection.length>1){var collections=objectCollections(),copies=[];state.multiSelection.forEach(function(item){var source=(collections[item.type]||[]).find(function(o){return o.id===item.id;});if(source){var copy=JSON.parse(JSON.stringify(source));copy.id=uid(item.type+'-copy');updateObjectPosition(copy,.025,.025,item.type);(collections[item.type]||[]).push(copy);copies.push({type:item.type,id:copy.id});}});state.multiSelection=copies;updateSelectionInfo();render();announce(copies.length+' objects duplicated.');return;}
+ if(state.multiSelection.length>1){var collections=objectCollections(),copies=[];state.multiSelection.forEach(function(item){var source=(collections[item.type]||[]).find(function(o){return o.id===item.id;});if(source){var copy=JSON.parse(JSON.stringify(source));copy.id=uid(item.type+'-copy');updateObjectPosition(copy,.025,.025,item.type);(collections[item.type]||[]).push(copy);copies.push({type:item.type,id:copy.id});}});state.multiSelection=copies;setActiveObjectFromMulti();updateSelectionInfo();renderToolFlyout();renderToolOptions();render();announce(copies.length+' objects duplicated.');return;}
  var pick=selected();if(!pick){announce('Select an object first.');return;}
  var copy=JSON.parse(JSON.stringify(pick.object));copy.id=uid(pick.type+'-copy');
  if(pick.type==='path')copy.points=copy.points.map(function(p){return {x:clamp(p.x+.025,0,1),y:clamp(p.y+.025,0,1),corner:p.corner||p.mode||'bevel'};});
@@ -749,13 +749,13 @@ function addNode(){
  if(state.selectedVertex>=0&&state.selectedVertex<pts.length-1)index=state.selectedVertex;
  else if(path.closed&&state.selectedVertex===pts.length-1)index=pts.length-1;
  else{var best=Infinity,segments=path.closed?pts.length:pts.length-1;for(var i=0;i<segments;i++){var j=(i+1)%pts.length,d=distPointSegment(state.lastPointer,pts[i],pts[j]);if(d<best){best=d;index=i;}}}
- var next=(index+1)%pts.length,a=pts[index],b=pts[next];pts.splice(index+1,0,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,corner:'bevel'});if(path.rings&&path.rings.length){path.rings[state.selectedRingIndex]=pts;if(state.selectedRingIndex===0)path.points=pts;}
+ var next=(index+1)%pts.length,a=pts[index],b=pts[next];pts.splice(index+1,0,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,corner:'bevel'});if(path.rings&&path.rings.length){path.rings[state.selectedRingIndex]=pts;if(state.selectedRingIndex===0)path.points=pts;}state.nodeSelection=[];
  selectObject(pick.type,path,index+1,state.selectedRingIndex);announce('Path point added on the selected segment.');
 }
 function removeNode(){
  var pick=selected();if(!pick||['path','boardShape','holeCutter'].indexOf(pick.type)<0||state.selectedVertex<0){announce('Select a vector corner first.');return;}
  var path=pick.object,activePoints=(path.rings&&path.rings[state.selectedRingIndex])||path.points,minimum=path.closed?3:2;if(activePoints.length<=minimum){announce(path.closed?'A closed shape must keep at least three points.':'An open path must keep at least two points.');return;}
- activePoints.splice(state.selectedVertex,1);if(path.rings&&path.rings.length){path.rings[state.selectedRingIndex]=activePoints;if(state.selectedRingIndex===0)path.points=activePoints;}selectObject(pick.type,path,-1,state.selectedRingIndex);announce('Path point removed.');
+ activePoints.splice(state.selectedVertex,1);if(path.rings&&path.rings.length){path.rings[state.selectedRingIndex]=activePoints;if(state.selectedRingIndex===0)path.points=activePoints;}state.nodeSelection=[];selectObject(pick.type,path,-1,state.selectedRingIndex);announce('Path point removed.');
 }
 function applyBoardBoolean(operation){
  var expected=state.activeLayer==='holeCutters'?'holeCutter':state.activeLayer==='board'?'boardShape':null;
