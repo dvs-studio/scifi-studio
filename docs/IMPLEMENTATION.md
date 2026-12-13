@@ -636,3 +636,19 @@ These modes are implemented as explicit pointer interaction states. Add Point in
 ### Verification
 
 JavaScript syntax compilation passed for the editor and geometry modules. The existing 10-assertion vector geometry suite passed. Static source checks confirmed the layer-tool mapping, pen subtools, square and ratio-lock controls, drag/release constraint, requestAnimationFrame scheduling and responsive controls. Real browser, phone/tablet, touch-performance, and visual QA have not been performed. If profiling still identifies lag, cache static layers and use dirty-region redraws in the next performance pass.
+
+
+## 16. Touch-first multi-selection, history and side navigation (2026-12-13)
+
+- Added selectable Square/Lasso region modes and Replace/Add/Subtract selection modes in a contextual strip below the canvas tools. The active mode arms the next touch drag; a visible region outline previews the selection.
+- Node Edit region selection supports additive and subtractive node selection. Multiple selected nodes can be moved as a group and show a bounding outline/grip for proportional group resizing.
+- Shape selection highlights selected objects and supports multi-object movement, duplication and deletion. Exactly two selected shapes in the same Board or Hole Cutter layer can be passed to the corresponding Boolean operation.
+- Sharp, Bevel, Curve and Inverted controls now appear in a toolbar below the tool shelf only for a single selected node; the prior floating corner chip is suppressed.
+- Double-tap outside the document boundary clears selection.
+- Added independent Undo/Redo controls and Ctrl/Cmd+Z, Ctrl/Cmd+Y shortcuts. Initial bounded history stores editable object collection snapshots (maximum 60 states); inspector-field history coverage still needs QA.
+- Both side panels can collapse independently, with reveal handles centred vertically at the left/right screen edges.
+- The current icon treatment uses native glyphs; no runtime icon CDN was added. Third-party CDN/icon identity and license requirements are documented in CONTRIBUTING.md and THIRD_PARTY_SOURCES.md.
+
+**Scope hold:** Do not implement nine-direction resize, intelligent crop rearrangement, or component restoration until the touch-first selection/navigation work is tested. Circuit/bus lines are exported onto 3D models; they are not the only content-scale rule for the deferred crop feature.
+
+**QA:** Syntax parsing and static checks only; browser and physical touchscreen behaviour remain unverified.
