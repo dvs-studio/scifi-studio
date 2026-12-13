@@ -71,7 +71,7 @@
     if(!Array.isArray(points)||!points[index]||mode==='sharp')return {converted:false,reason:'inactive'};
     var source=points[index];
     if(source.bciSplitId){source.bciMode=mode;source.bezierMode=mode;return {converted:true,alreadySplit:true,index:index};}
-    var existingBezier=(source.handleIn||source.handleOut)&&source.bezierMode&&source.bezierMode!=='sharp';
+    var existingBezier=(source.handleIn||source.handleOut)&&source.bezierMode!=='sharp';
     if(existingBezier){
       if(mode==='angled'){source.bezierMode=mode;source.bciMode=mode;return {converted:true,existing:true,split:false,index:index,nodes:[source]};}
       var neighboursNow=neighbours(points,index,closed),outVector=source.handleOut?unit(source.handleOut.x-source.x,source.handleOut.y-source.y):null,inVector=source.handleIn?unit(source.x-source.handleIn.x,source.y-source.handleIn.y):null;

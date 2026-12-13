@@ -16,7 +16,7 @@ var state={
  busWidth:1.8,cutterShape:'rectangle',stampShape:'ring',stampSize:.018,terminalKind:'pad',scatterSize:.006,holeRadius:.014,labelText:'LABEL',labelSize:12
 };
 function uid(prefix){return prefix+'-'+Date.now().toString(36)+'-'+(nextId++).toString(36);}
-function cloneVectorNode(point){var copy=Object.assign({},point);if(point.handleIn)copy.handleIn={x:point.handleIn.x,y:point.handleIn.y};if(point.handleOut)copy.handleOut={x:point.handleOut.x,y:point.handleOut.y};if(point.bciOrigin)copy.bciOrigin=Object.assign({},point.bciOrigin);return copy;}
+function cloneVectorNode(point){var copy=Object.assign({},point);if(point.handleIn)copy.handleIn={x:point.handleIn.x,y:point.handleIn.y};if(point.handleOut)copy.handleOut={x:point.handleOut.x,y:point.handleOut.y};if(point.bciOrigin)copy.bciOrigin=Object.assign({},point.bciOrigin);if(!copy.bezierMode&&(copy.handleIn||copy.handleOut))copy.bezierMode='angled';return copy;}
 function rng(seed){var n=seed>>>0;return function(){n=(n*1664525+1013904223)>>>0;return n/4294967296;};}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function persistUISettings(){try{if(global.localStorage)global.localStorage.setItem('sfd-pcb-ui-settings',JSON.stringify(state.uiSettings));}catch(error){}}
