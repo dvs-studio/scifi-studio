@@ -13,7 +13,7 @@ var state={
  paths:[],holes:[],components:[],cutters:[],stamps:[],connectors:[],scatter:[],labels:[],boardShapes:[],holeCutters:[],drawingBoardShape:null,drawingHoleCutter:null,boardPolygonSides:6,holeCutterShape:'square',holeCutterAspectLock:false,nodeEditMode:false,interacting:false,exporting:false,backgroundTextureData:null,baseTextureData:null,backgroundTextureImage:null,baseTextureImage:null,
  layers:{board:true,holeCutters:true,holes:true,procedural:true,cutters:true,handdrawn:true,stamps:true,connectors:true,scatter:true,componentText:true,labels:true},
  selectedId:null,selectedType:null,selectedVertex:-1,selectedRingIndex:0,activePointerId:null,activePointerType:null,multiSelection:[],nodeSelection:[],selectionGesture:null,selectionShape:'tap',selectionMode:'replace',selectionArmed:false,nodeSelectionConfirmed:false,history:[],historyBefore:null,historyIndex:-1,pen:null,drawingCutter:null,drag:null,subhandlePress:null,lastPointer:{x:.5,y:.5},ignoreNextPenClick:false,projectId:null,
- busWidth:1.8,cutterShape:'rectangle',stampShape:'ring',stampSize:.018,terminalKind:'pad',scatterSize:.006,labelText:'LABEL',labelSize:12
+ busWidth:1.8,cutterShape:'rectangle',stampShape:'ring',stampSize:.018,terminalKind:'pad',scatterSize:.006,holeRadius:.014,labelText:'LABEL',labelSize:12
 };
 function uid(prefix){return prefix+'-'+Date.now().toString(36)+'-'+(nextId++).toString(36);}
 function rng(seed){var n=seed>>>0;return function(){n=(n*1664525+1013904223)>>>0;return n/4294967296;};}
@@ -563,7 +563,7 @@ canvas.addEventListener('pointerdown',function(e){
   }
   return;
  }
- if(state.tool==='hole'){var hole={id:uid('hole'),x:p.x,y:p.y,radius:.014,name:'Hole '+(state.holes.length+1)};state.holes.push(hole);selectObject('hole',hole);announce('Board hole placed.');return;}
+ if(state.tool==='hole'){var hole={id:uid('hole'),x:p.x,y:p.y,radius:state.holeRadius||.014,name:'Hole '+(state.holes.length+1)};state.holes.push(hole);selectObject('hole',hole);announce('Board hole placed.');return;}
  if(state.tool==='component'){if(!componentAssetMap[componentSelectionId]){announce('Choose a gallery component in the inspector first.');return;}placeGalleryComponent(componentSelectionId,p);return;}
  if(state.tool==='connector'){var terminal={id:uid('terminal'),x:p.x,y:p.y,label:'PAD'+(state.connectors.length+1),kind:state.terminalKind,size:.012};state.connectors.push(terminal);selectObject('connector',terminal);announce('Independent terminal placed.');return;}
  if(state.tool==='scatter'){var dot={id:uid('scatter'),x:p.x,y:p.y,size:state.scatterSize};state.scatter.push(dot);selectObject('scatter',dot);announce('Scatter point placed.');return;}
@@ -778,6 +778,11 @@ root.addEventListener('click',function(e){
   else if(fa==='selection-shape'){state.selectionShape=value;state.selectionArmed=false;renderToolFlyout();announce(value==='tap'?'Tap selection active.':value.toUpperCase()+' selection active. Drag to select.');}
   else if(fa==='confirm-nodes'){state.nodeSelectionConfirmed=true;state.selectionMode='replace';renderToolFlyout();updateSelectionInfo();announce(state.nodeSelection.length+' vertices confirmed.');}
   else if(fa==='hole-shape'){state.holeCutterShape=value;if(value==='square')state.holeCutterAspectLock=true;renderToolFlyout();renderToolOptions();}
+  else if(fa==='cutter-shape'){state.cutterShape=value;renderToolFlyout();renderToolOptions();}
+  else if(fa==='stamp-shape'){state.stampShape=value;renderToolFlyout();renderToolOptions();}
+  else if(fa==='connector-kind'){state.terminalKind=value;renderToolFlyout();renderToolOptions();}
+  else if(fa==='engine'){withHistory(function(){state.proceduralEngine=value;buildPattern();});renderToolFlyout();renderToolOptions();}
+  else if(fa==='snap'){state.snap=value==='on';reflectControls();renderToolFlyout();}
   else if(fa==='hole-ratio'){var ratio=flyoutAction.querySelector('input');state.holeCutterAspectLock=!!(ratio&&ratio.checked);}
   return;
  }
@@ -796,7 +801,7 @@ root.addEventListener('click',function(e){
 },{signal:aborter.signal});
 root.addEventListener('focusin',function(e){var el=e.target;if(el&&/INPUT|SELECT|TEXTAREA/.test(el.tagName)&&el.type!=='file')beginHistory();},{signal:aborter.signal});
 root.addEventListener('input',function(e){
- var el=e.target;if(el.id==='project-name'){state.name=el.value;return;}
+ var el=e.target,flyoutField=el.getAttribute&&el.getAttribute('data-flyout-input');if(flyoutField){var parsed=Number(el.value);if(flyoutField==='polygon-sides')state.boardPolygonSides=clamp(parseInt(el.value,10)||6,3,64);else if(flyoutField==='stamp-size'&&Number.isFinite(parsed))state.stampSize=clamp(parsed,.004,.12);else if(flyoutField==='scatter-size'&&Number.isFinite(parsed))state.scatterSize=clamp(parsed,.001,.03);else if(flyoutField==='hole-radius'&&Number.isFinite(parsed))state.holeRadius=clamp(parsed,.002,.1);else if(flyoutField==='label-text')state.labelText=el.value;else if(flyoutField==='path-count')state.count=clamp(parseInt(el.value,10)||12,1,80);var output=el.closest('.flyout-row')&&el.closest('.flyout-row').querySelector('output');if(output)output.textContent=flyoutField==='label-text'?el.value:Number(el.value).toFixed(3);if(['polygon-sides','path-count'].indexOf(flyoutField)>=0)renderToolOptions();return;}if(el.id==='project-name'){state.name=el.value;return;}
  if(el.id==='hole-cutter-lock-ratio'){state.holeCutterAspectLock=el.checked;return;}
  if(el.id==='board-width'||el.id==='board-height'||el.id==='board-padding'||el.id==='trace-count'||el.id==='generator-seed'||el.id==='board-color'||el.id==='bus-color'||el.id==='accent-color'||el.id==='snap-toggle'||el.id==='wrap-toggle'){applyObjectField(el.id,el.type==='checkbox'?el.checked:el.value);return;}
  if(el.id==='tool-component-asset'){componentSelectionId=el.value;return;}
