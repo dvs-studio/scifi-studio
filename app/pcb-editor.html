@@ -51,6 +51,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 .flyout-check{display:flex;align-items:center;gap:9px;min-height:44px;color:#c0d0ca;font-size:11px}.flyout-check input{width:20px;height:20px;accent-color:var(--mint)}
 .flyout-count{display:inline-flex;align-items:center;min-height:28px;padding:0 9px;border:1px solid #44645a;border-radius:6px;background:#152a25;color:#b8f3de;font-size:10px;font-variant-numeric:tabular-nums}
 .canvas-stage{position:relative;flex:1;min-height:0;overflow:hidden;background-color:var(--checker-a);background-image:linear-gradient(45deg,var(--checker-b) 25%,transparent 25%,transparent 75%,var(--checker-b) 75%),linear-gradient(45deg,var(--checker-b) 25%,transparent 25%,transparent 75%,var(--checker-b) 75%);background-position:0 0,calc(var(--checker-size)/2) calc(var(--checker-size)/2);background-size:var(--checker-size) var(--checker-size)}
+.canvas-stage.seamless{background-image:none;background-color:var(--page)}
 #board-canvas{display:block;width:100%;height:100%;touch-action:none;cursor:crosshair}
 .canvas-overlay{position:absolute;left:14px;bottom:13px;display:flex;gap:8px;align-items:center;pointer-events:none;color:#6e8983;font:9px ui-monospace,monospace;letter-spacing:.08em}
 .canvas-coordinate{position:absolute;right:14px;bottom:76px;color:#92aaa2;font:10px ui-monospace,monospace;pointer-events:none;padding:4px 7px;border:1px solid #2e4440;border-radius:5px;background:#0d181acc}
