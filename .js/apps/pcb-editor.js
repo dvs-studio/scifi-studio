@@ -340,7 +340,7 @@ function render(){
 function drawRulers(box){
  if(!rulerCanvas||!rulerCtx)return;
  rulerCanvas.hidden=!state.ruler;if(!state.ruler)return;
- var rect=rulerCanvas.getBoundingClientRect(),dpr=Math.min(global.devicePixelRatio||1,2),width=Math.max(1,Math.floor(rect.width*dpr)),height=Math.max(1,Math.floor(rect.height*dpr));
+ var rect=rulerCanvas.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect(),dpr=canvasRect.width>0?canvas.width/canvasRect.width:1,width=Math.max(1,Math.floor(rect.width*dpr)),height=Math.max(1,Math.floor(rect.height*dpr));
  if(rulerCanvas.width!==width||rulerCanvas.height!==height){rulerCanvas.width=width;rulerCanvas.height=height;}
  rulerCtx.clearRect(0,0,width,height);rulerCtx.save();rulerCtx.strokeStyle='rgba(205,224,215,.82)';rulerCtx.fillStyle='#c6d8cf';rulerCtx.lineWidth=dpr;rulerCtx.font=(9*dpr)+'px ui-monospace,monospace';rulerCtx.textBaseline='middle';
  var unitX=box.w/state.width,step=5;

@@ -71,6 +71,19 @@
     if(!Array.isArray(points)||!points[index]||mode==='sharp')return {converted:false,reason:'inactive'};
     var source=points[index];
     if(source.bciSplitId){source.bciMode=mode;source.bezierMode=mode;return {converted:true,alreadySplit:true,index:index};}
+    var existingBezier=(source.handleIn||source.handleOut)&&source.bezierMode&&source.bezierMode!=='sharp';
+    if(existingBezier){
+      if(mode==='angled'){source.bezierMode=mode;source.bciMode=mode;return {converted:true,existing:true,split:false,index:index,nodes:[source]};}
+      var neighboursNow=neighbours(points,index,closed),outVector=source.handleOut?unit(source.handleOut.x-source.x,source.handleOut.y-source.y):null,inVector=source.handleIn?unit(source.x-source.handleIn.x,source.y-source.handleIn.y):null;
+      var tangent=unit((outVector?outVector.x:0)+(inVector?inVector.x:0),(outVector?outVector.y:0)+(inVector?inVector.y:0));
+      if(Math.hypot(tangent.x,tangent.y)<1e-8&&neighboursNow)tangent=unit(neighboursNow.toNext.x-neighboursNow.toPrev.x,neighboursNow.toNext.y-neighboursNow.toPrev.y);
+      if(Math.hypot(tangent.x,tangent.y)<1e-8)tangent=outVector||inVector||{x:1,y:0};
+      var currentIn=source.handleIn?dist(source,source.handleIn):0,currentOut=source.handleOut?dist(source,source.handleOut):0;
+      if(mode==='symmetric-distance'){var equalLength=(currentIn+currentOut)/2||Math.min(.022,(neighboursNow?Math.min(neighboursNow.ab,neighboursNow.bc):.04)*.3);currentIn=equalLength;currentOut=equalLength;}
+      else {if(!currentIn)currentIn=currentOut||.012;if(!currentOut)currentOut=currentIn||.012;}
+      source.handleIn={x:source.x-tangent.x*currentIn,y:source.y-tangent.y*currentIn};source.handleOut={x:source.x+tangent.x*currentOut,y:source.y+tangent.y*currentOut};source.bezierMode=mode;source.bciMode=mode;
+      return {converted:true,existing:true,split:false,index:index,nodes:[source]};
+    }
     var data=bciData(points,index,closed);if(!data)return {converted:false,reason:'missing-neighbour'};
     var distance=data.distance,weight=distance/DEFAULT_BCI_DISTANCE;
     if(distance>DEFAULT_BCI_DISTANCE+1e-6){
