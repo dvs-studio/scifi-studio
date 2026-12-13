@@ -145,3 +145,18 @@ No real browser/device session has been run. Drawing gestures, shape hit testing
 **Not verified:** Real browser rendering, phone/tablet touch input, responsive flyout positioning, exact hit areas, node group scaling, actual Boolean output geometry after this interaction change, texture undo, full undo/redo coverage, component footprint selection with image-loaded assets, and PNG/3D export.
 
 **ON HOLD:** Nine-direction canvas resizing, intelligent component rearrangement during cropping, and restoration after canvas expansion. Do not mix these into the current touch-first repair. Circuit/bus lines are intended for 3D model export; that export is not part of this source milestone.
+## Follow-up hardening — 2026-12-13
+
+| Capability | Latest source refinement | Verification |
+|---|---|---|
+| Marquee preview | Live candidate shape/vertex highlighting, Add/Subtract-aware preview colour and candidate count | Source check; browser visual QA pending |
+| Node corner controls | Canvas corner hit handle and Inspector duplicate controls removed; modifiers only in Node Edit flyout for one eligible node | Source check; touch QA pending |
+| Add Point | Projects the tap onto the nearest editable segment and inserts at the tapped position | Source check; actual canvas QA pending |
+| Object footprints | Hit testing accounts for round/elliptical elements and label text bounds | Source check; visual hit QA pending |
+| Tool flyout | Open/closed state persists across selection changes and is repositioned on layout resize | Source check; responsive QA pending |
+| Bus Pen continuation | Existing hand-drawn path is reinserted after successful continuation; multi-tap stroke is one history transaction; cancel restores original path | Source check; undo/redo browser QA pending |
+| Keyboard Delete | Uses undoable edit transaction | Source check; browser QA pending |
+
+**Selection limitation:** Node selection is scoped to one active vector/ring at a time; cross-vector node selection is not implemented.
+
+These are source-level refinements only. Real browser and physical touchscreen tests remain outstanding.
