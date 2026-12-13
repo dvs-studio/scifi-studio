@@ -82,7 +82,7 @@
       [first,second].forEach(function(node,side){
         node.x=side?p2.x:p1.x;node.y=side?p2.y:p1.y;node.corner='sharp';node.nodeType='bci';node.bciNode=true;node.bciSplitId=splitId;node.bciSide=side?'outgoing':'incoming';node.bciRole=node.bciSide;node.bciOrigin=Object.assign({},origin);node.bciMode=mode;node.bezierMode='angled';node.cornerPinDistance=distance;node.bciWeight=weight;delete node.cornerInfluence;
       });
-      first.handleIn={x:p1.x,y:p1.y};first.handleOut=c1;second.handleIn=c2;second.handleOut={x:p2.x,y:p2.y};
+      delete first.handleIn;first.handleOut=c1;second.handleIn=c2;delete second.handleOut;
       points.splice(index,1,first,second);return {converted:true,split:true,index:index,secondIndex:index+1,splitId:splitId,nodes:[first,second],distance:distance};
     }
     var tangent=unit(data.toNext.x-data.toPrev.x,data.toNext.y-data.toPrev.y),inLength=Math.min(distance*.58,data.ab*.42),outLength=Math.min(distance*.58,data.bc*.42),handleIn,handleOut;

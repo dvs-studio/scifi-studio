@@ -48,7 +48,7 @@ assert(pin.maxDistance>.06,'BCI pin has geometry-aware movement range');
 var conversion=api.convertCornerToBezier(testPath,1,'angled',false);
 assert(conversion.split===true&&testPath.length===4,'extended BCI conversion creates exactly two split nodes');
 var splitNodes=testPath.filter(function(p){return p.bciSplitId===conversion.splitId;});
-assert(splitNodes.length===2&&splitNodes.every(function(p){return p.bciNode&&p.nodeType==='bci'&&p.handleIn&&p.handleOut;}),'both split points are independent BCI nodes with curve controls');
+assert(splitNodes.length===2&&splitNodes[0].bciNode&&splitNodes[0].nodeType==='bci'&&splitNodes[0].handleOut&&splitNodes[1].bciNode&&splitNodes[1].nodeType==='bci'&&splitNodes[1].handleIn,'both split points are independent BCI nodes with curve controls');
 assert(splitNodes[0].bciSide==='incoming'&&splitNodes[1].bciSide==='outgoing','split points retain their respective path-side identities');
 assert(Math.hypot(splitNodes[0].x-splitNodes[1].x,splitNodes[0].y-splitNodes[1].y)>0,'split points occupy distinct positions');
 var normal=[{x:0,y:0},{x:.5,y:0},{x:.5,y:.5}],normalResult=api.convertCornerToBezier(normal,1,'symmetric-distance',false);
