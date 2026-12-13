@@ -280,4 +280,4 @@ Implemented independent Canvas and Board palette controls and kept their texture
 
 Replaced polygon-heavy circle/ellipse primitives with four cubic Bézier anchors and editable incoming/outgoing tangent handles. Added cubic rendering and Boolean flattening support. Added a tolerance-based Node Reduction modifier for open paths and closed rings; modified corners and Bézier anchors are preserved. Added separate sharp-corner influence handles. Added Resize/Rotate tools for vector shapes and selected node sets, preserving Bézier handles.
 
-Verification in isolated V8: JavaScript syntax parsing passed; vector geometry tests 10/10, node reduction/Bezier tests 6/6, selection-set tests 14/14; static integration checks passed. Browser rendering, physical touch testing, project persistence and PNG export remain unverified.
+Verification in isolated V8: JavaScript syntax parsing passed; vector geometry tests 10/10, node reduction/Bezier tests 8/8, selection-set tests 14/14; static integration checks passed. Browser rendering, physical touch testing, project persistence and PNG export remain unverified.
