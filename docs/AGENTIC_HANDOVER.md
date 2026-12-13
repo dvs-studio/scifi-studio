@@ -936,3 +936,42 @@ The same editable vector representation is retained for Board and Hole Cutter sh
 **Deferred and intentionally out of scope:** Nine-direction canvas resizing, inward-crop component rearrangement, and component restoration after expansion remain ON HOLD. Keep these out of current fixes and repeat this warning in progress reports. Circuit/bus lines are intended to be exported onto 3D models; do not describe them as the only content that retains scale during deferred cropping work.
 
 **Verification limits:** Source-level JavaScript parsing and static wiring checks only; no browser or physical touchscreen test is claimed. Selection gesture feel, node group resizing, history completeness for every inspector edit, Boolean order, and side reveal handles require user/device QA. This is an incremental source milestone, not a completed acceptance milestone.
+
+## 30. Touch-first selection, shelf and navigation audit repair (2026-12-13)
+
+This section supersedes earlier Section 29 statements about edge reveal handles and collapsible side panels. The user explicitly requested no reveal/collapse controls attached to the side panels. Those controls have been removed. The existing top command-bar panel controls remain available for opening the mobile layer and Inspector drawers; no new side-mounted handles or in-panel Close buttons are used.
+
+### Selection contract
+
+- Select is for complete objects/shapes only. It must not select or drag vertices.
+- Node Edit is a separate mode for vertices on editable Board vectors, Hole Cutters and hand-drawn bus vectors. Procedural paths remain read-only.
+- Both modes provide Tap, Square and Lasso region selection, with Replace, Add and Subtract modes.
+- Add and Subtract also work on individual taps: tap adds an unselected item to the existing selection; tap on a selected item with Subtract active removes only that item. Shape selection maintains a set of object IDs; Node Edit maintains vertex indices for the active vector/ring.
+- The Additive Node Edit workflow exposes its own Confirm control.
+- Square/Lasso gestures preview a visible mint region with a high-contrast dashed outline, cursor marker and mode label. Selected objects and vertices receive persistent outlines/handles and visible selected counts.
+- Marquee selection is restricted to the active, visible layer. Vector-region intersection checks the geometry rather than only testing object centres/endpoints; Board/Hole Cutter compound rings respect internal holes.
+- Board and Hole Cutter Boolean actions require exactly two selected shapes in the active, corresponding layer. No arbitrary first-and-last fallback selection is allowed.
+- Node multi-selection supports group movement and group scaling; shape multi-selection supports group movement, duplicate and delete. Node Delete enforces the minimum topology of 3 points for closed shapes and 2 for open paths.
+- Double-tapping outside the document boundary clears selection.
+
+### Tool shelf and contextual settings
+
+- The centre shelf is grouped by Selection, Board drawing, Board Boolean, Hole Cutters, Buses and Objects. Layer-specific groups/buttons/separators are hidden when their layer is inactive.
+- Each active tool opens a contextual flyout anchored below that tool. Selection/Node Edit flyouts contain the corresponding selection modes and editing subtools; placement tools expose their own quick settings.
+- Duplicate and Delete are direct shelf actions and reflect whether the current shape/node selection can use them.
+- Sharp, Bevel, Curve and Inverted controls are shown in the Node Edit flyout only when exactly one eligible node is selected. The old floating corner popup is disabled.
+- Toolbar artwork uses a locally embedded SVG symbol sprite in app/pcb-editor.html, with semantic buttons, accessible labels and current-colour strokes. It does not import Font Awesome or any remote icon font. There is no runtime icon CDN identity to list; the project policy and provenance are documented in CONTRIBUTING.md and docs/THIRD_PARTY_SOURCES.md.
+- Undo/Redo are separate floating buttons at the bottom-right of the canvas with disabled states and keyboard shortcuts (Ctrl/Cmd+Z and Ctrl/Cmd+Y). History is transaction-based, capped at 60 snapshots, and covers editable object collections, board dimensions/mode, appearance and common tool settings. Texture file imports and every possible browser-side setting have not been proven to participate in history.
+- Explicit Pan and Zoom modes are available in the canvas toolbar. Pan supports one-finger drag; Zoom uses vertical drag. Pointer lifecycle recovery covers pointer cancellation, capture loss and window blur.
+
+### Verification status and limitations
+
+- V8 syntax compilation passed for the PCB editor and touched selection/vector helper/test modules.
+- The new selection helper suite passed 14 assertions covering tap Add/Subtract, unique selections, marquee geometry, compound holes and region containment.
+- The existing vector geometry suite passed 10 assertions.
+- The path-corner and procedural test files were syntax-checked but not executed in this harness because they depend on Node's require; do not report those runtime suites as passed here.
+- No real browser session or physical phone/tablet test was run. Actual rendered layout, gesture feel, group scaling accuracy, pointer cancellation on real devices, Undo/Redo across all controls, component visual hit areas, and Boolean outcomes still require browser/device QA.
+
+### Explicit scope hold
+
+Nine-direction canvas resizing, crop-time intelligent component rearrangement, and component restoration after canvas expansion remain ON HOLD. Do not mix them into touch-selection fixes. Circuit/bus lines are intended to be exported onto 3D models; that export is not implemented or tested by this UI pass.
