@@ -700,3 +700,17 @@ JavaScript syntax compilation passed for the editor and geometry modules. The ex
 - Vertex selection currently applies to one active vector/ring at a time; cross-vector node selection is not implemented.
 
 Final verification: V8 syntax parsing passed for all touched modules; selection helper 14 assertions passed; vector geometry 10 assertions passed. No real browser/phone/tablet session was available.
+
+## 2026-12-13 — Workspace, surface and vector editing refinement
+
+The editor now distinguishes three visible surfaces: the workspace surrounding the document (checkerboard), the fixed document Canvas, and the PCB Board/Breadboard base geometry. Canvas and Board each have their own fill and border colours. The Canvas background texture and Board base texture continue to use separate data/image channels; Hole Cutter cutouts restore the Canvas surface rather than the Board substrate. The checkerboard is the default workspace appearance and has independent A/B colour and scale settings. Seamless mode suppresses the workspace checkerboard so the seamless preview reads as the active work environment.
+
+A ruler toggle draws document measurements along the upper and left document edges. Layer and Inspector headings are independent collapse controls; when collapsed, each panel becomes a narrow vertical rail with a centred heading and fade transition. Shelf buttons now share a fixed height. Board Pen/Bézier/Bevel/Chamfer are grouped with the editing/transform tools, while Rectangle/Circle/Polygon remain in the Board shape selector group.
+
+Circle and ellipse primitives are authored as four cubic Bézier anchors with separate incoming/outgoing tangent handles. The renderer supports cubic path commands; polygon Boolean operations flatten those curves to sampled segments for the Boolean engine. This keeps normal circle editing compact while retaining polygon-compatible Boolean processing.
+
+The Node Reduction modifier uses a tolerance-based simplifier for closed rings and open paths. Open paths preserve endpoints. Nodes with Bézier handles, non-default corner modifiers, or explicit corner influence are retained as anchors. Reduction is an undoable edit. Bézier tangent handles and the sharp-corner influence handle are visually and interactively distinct: blue tangent handles edit cubic curves, while the separate corner influence handle appears only on a selected sharp corner without tangent handles.
+
+Resize and Rotate tools provide on-canvas grips for selected vector geometry and selected node sets, and transform the associated Bézier handles with their anchors. These tools do not yet replace the Inspector-based width/height/rotation controls for non-vector component objects.
+
+Verification performed in the isolated V8 harness: editor/geometry/test sources parsed; vector geometry suite passed 10 assertions; node reduction/Bezier suite passed 6 assertions; selection helper suite passed 14 assertions. Static source checks confirmed surface separation, checker settings, panel collapse, ruler wiring, tool grouping, transform paths, cubic rendering and corner-handle separation. No browser/device, persistence round-trip, or export QA was performed.
