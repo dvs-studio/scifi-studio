@@ -271,3 +271,13 @@ A branch-level smoke test exposed and fixed a `publicBundle` scoping issue in th
 - Fixed hand-drawn Bus Pen continuation so the original path is reinserted after a successful continuation. The entire multi-tap stroke is one undoable transaction; pointer cancellation restores the original path. Keyboard Delete now participates in history.
 - Node multi-selection remains scoped to one vector/ring at a time; cross-vector node selections are not implemented.
 - Re-ran source checks: all touched JS modules parsed, 14 selection-helper assertions passed, 10 vector-geometry assertions passed. Still no browser or physical touchscreen QA.
+
+## 2026-12-13 — Independent Canvas/Board styling and vector control update
+
+User authorized development and clarified that Canvas and Board/Breadboard must each have independent fill and border colours as well as independent textures. The workspace checkerboard remains a separate default background with its own two colours and scale; seamless mode switches away from that checkerboard. User also confirmed that the sharp-corner influence handle is distinct from Bézier tangent handles: it is only for sharp corners and must not be confused with the blue Bézier controls.
+
+Implemented independent Canvas and Board palette controls and kept their texture channels separate. Added checkerboard controls and seamless-mode workspace styling, a millimetre ruler toggle, and independent panel collapse via the Layer/Inspector headings with centred vertical headings and fade animation. Standardized tool shelf button height and moved Board Constructor/Pen family beside selection and transform tools, leaving the shape selector group in place.
+
+Replaced polygon-heavy circle/ellipse primitives with four cubic Bézier anchors and editable incoming/outgoing tangent handles. Added cubic rendering and Boolean flattening support. Added a tolerance-based Node Reduction modifier for open paths and closed rings; modified corners and Bézier anchors are preserved. Added separate sharp-corner influence handles. Added Resize/Rotate tools for vector shapes and selected node sets, preserving Bézier handles.
+
+Verification in isolated V8: JavaScript syntax parsing passed; vector geometry tests 10/10, node reduction/Bezier tests 6/6, selection-set tests 14/14; static integration checks passed. Browser rendering, physical touch testing, project persistence and PNG export remain unverified.
