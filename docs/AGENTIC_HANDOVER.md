@@ -986,3 +986,17 @@ Nine-direction canvas resizing, crop-time intelligent component rearrangement, a
 - Node selection is currently scoped to one editable vector and ring at a time; it does not yet support selecting vertices across multiple distinct vector objects.
 
 Final source checks after these refinements: all touched JS modules parsed; selection helper passed 14 assertions; vector geometry passed 10 assertions. Browser/device QA remains outstanding.
+
+## 2026-12-13 — Surface separation, workspace and vector editing handoff
+
+Latest implementation work is on main. Current changes add independent Canvas and Board/Breadboard fill/border colours, retain their independent texture channels, and restore Canvas appearance inside Board Hole Cutter openings. Workspace checkerboard is active by default with two colour controls and a scale setting; seamless mode removes the checkerboard behind the document. The ruler toggle draws millimetre graduations around the document.
+
+Layer and Inspector panels now collapse by clicking their own headings. Collapsed panels become narrow vertical rails with centred headings and fade animation. Tool shelf heights are standardized. Board Pen/Bézier/Bevel/Chamfer are moved next to Select/Node Edit/Move/Resize/Rotate/Duplicate/Delete; Rectangle/Circle/Polygon remain in the Board shape selector group.
+
+Vector circles/ellipses now use four cubic Bézier anchors with editable incoming/outgoing tangent handles. Cubic paths render directly and are flattened only for polygon Boolean computation. Node Reduction provides adjustable tolerance for closed rings and open paths; open paths retain endpoints, and explicitly curved or modified corner nodes are retained. Reduction is undoable. Blue Bézier tangent handles and the separate sharp-corner influence handle are distinct; the latter appears only on a selected sharp corner that has no tangent handles.
+
+Resize/Rotate tools currently cover editable vector shapes and selected node sets, including their Bézier handles. Component objects continue to use their Inspector geometry fields.
+
+Checks: isolated V8 syntax parsing passed for the editor and geometry/test files; vector geometry 10 assertions, node reduction/Bezier 6 assertions, selection helper 14 assertions. Static checks passed for surface colour controls, checker controls, panel headings, ruler, shelf grouping, transforms, cubic rendering and independent texture channels. No real browser, physical touchscreen, project save/reload or PNG export test has been performed.
+
+Next QA: open the editor in a browser at desktop and phone widths; collapse/expand each panel; change each of the four surface colours; load independent Canvas and Board textures; switch to seamless mode; test ruler; create a circle and inspect four anchors/handles; edit Bézier handles and sharp-corner influence separately; run Node Reduction and undo; resize/rotate selected vector shapes and multi-selected nodes; verify PNG export and project persistence. Do not claim those runtime checks until they have been run.
