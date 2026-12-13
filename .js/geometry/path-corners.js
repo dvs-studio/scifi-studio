@@ -5,7 +5,7 @@
     var ab = dist(prev, B), bc = dist(B, next);
     if (ab < 1e-4 || bc < 1e-4) return { skip: true, B: B };
     var mode=B.corner||B.mode||'bevel';
-    var d = mode==='chamfer'?Math.min(0.48*Math.min(ab,bc),0.12):Math.min(0.35*Math.min(ab,bc),0.08);
+    var d = mode==='chamfer'?Math.min(0.48*Math.min(ab,bc),0.12):Math.min(0.35*Math.min(ab,bc),0.08);var influence=Number(B.cornerInfluence);if(Number.isFinite(influence))d*=Math.max(.15,Math.min(2.5,influence));
     var Ux = (B.x - prev.x) / ab, Uy = (B.y - prev.y) / ab;
     var Vx = (next.x - B.x) / bc, Vy = (next.y - B.y) / bc;
     var P1 = { x: B.x - Ux * d, y: B.y - Uy * d };
@@ -30,6 +30,7 @@
   }
   function expandCorners(points, closed) {
     var cmds = [];
+    if(points&&points.some(function(p){return p&& (p.handleIn||p.handleOut);})){var nBezier=points.length;if(!nBezier)return cmds;cmds.push({type:'M',x:points[0].x,y:points[0].y});var edgeCount=closed?nBezier:nBezier-1;for(var bi=0;bi<edgeCount;bi++){var from=points[bi],to=points[(bi+1)%nBezier];if(from.handleOut||to.handleIn){var h1=from.handleOut||from,h2=to.handleIn||to;cmds.push({type:'C',c1x:h1.x,c1y:h1.y,c2x:h2.x,c2y:h2.y,x:to.x,y:to.y});}else cmds.push({type:'L',x:to.x,y:to.y});}if(closed)cmds.push({type:'Z'});return cmds;}
     if (!points || !points.length) return cmds;
     var n = points.length;
     if (n === 1) { cmds.push({ type: 'M', x: points[0].x, y: points[0].y }); return cmds; }
