@@ -975,3 +975,14 @@ This section supersedes earlier Section 29 statements about edge reveal handles 
 ### Explicit scope hold
 
 Nine-direction canvas resizing, crop-time intelligent component rearrangement, and component restoration after canvas expansion remain ON HOLD. Do not mix them into touch-selection fixes. Circuit/bus lines are intended to be exported onto 3D models; that export is not implemented or tested by this UI pass.
+## 31. Final interaction refinements after shelf audit (2026-12-13)
+
+- Square/Lasso selection now previews not only the region boundary but also the candidate objects or vertices that will change. The preview label reports the current operation and candidate count; Add highlights new candidates and Subtract highlights only currently selected candidates.
+- The old corner-mode handle has been removed from the canvas and from pointer hit-testing. Sharp, Bevel, Curve and Inverted controls exist only in the Node Edit flyout, and only for one eligible corner. The duplicate Inspector corner controls were also removed.
+- The legacy Inspector Add Point / Remove Point buttons were removed. Node point selection, insertion, deletion and handle editing are reached through the Node Edit flyout. Add Point now projects the tap onto the nearest segment and inserts the vertex at that actual position rather than at a midpoint.
+- Object footprint hit testing now uses circle/ellipse footprints for holes, stamps, connectors, scatter points and circular cutters, and document-scaled text bounds for labels.
+- The active tool flyout remembers whether it is open or closed across selection changes and is repositioned after canvas layout changes.
+- Continued hand-drawn Bus Pen paths are restored to the path collection after a successful continuation. The multi-click drawing sequence remains one undoable transaction; cancellation restores the pre-stroke path and does not leave a temporary deleted state in history. Keyboard Delete is included in history.
+- Node selection is currently scoped to one editable vector and ring at a time; it does not yet support selecting vertices across multiple distinct vector objects.
+
+Final source checks after these refinements: all touched JS modules parsed; selection helper passed 14 assertions; vector geometry passed 10 assertions. Browser/device QA remains outstanding.
