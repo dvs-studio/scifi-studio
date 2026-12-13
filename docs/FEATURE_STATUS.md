@@ -120,3 +120,28 @@ No real browser/device session has been run. Drawing gestures, shape hit testing
 | Icon assets | No remote icon font introduced; future third-party assets must be vendored | Source/documentation check |
 
 **On hold:** nine-direction canvas resizing; crop-time component rearrangement; component restoration on expansion. Do not mix these with the touch-first fixes. Circuit/bus lines are intended for 3D-model export.
+
+## Touch-first selection and shelf repair — 2026-12-13
+
+| Capability | Current source state | Verification |
+|---|---|---|
+| Shape tap selection | Select maintains a whole-object set; Replace/Add/Subtract apply per tap | Static wiring; real tap QA pending |
+| Node tap selection | Node Edit maintains vertex indices for the active editable vector; Add/Subtract apply per tap | Static wiring; real touch QA pending |
+| Confirm node selection | Dedicated Confirm control in additive Node Edit | Source wiring; device QA pending |
+| Square/Lasso region selection | Active-layer geometry intersection; compound rings respect inner holes | 14 selection-helper assertions passed; browser QA pending |
+| Selection feedback | Region preview, cursor marker, mode tag, selected outlines, vertex highlights and counts | Source wiring; visual/device QA pending |
+| Whole-shape vs vertex separation | Select handles shapes; Node Edit handles vertices | Source wiring; browser QA pending |
+| Group operations | Multi-shape move/duplicate/delete; two-shape same-layer Boolean; multi-node move/scale | Source wiring; real geometry QA pending |
+| Direct shelf actions | Duplicate/Delete are in Selection group and disabled without applicable selection | Markup/source check |
+| Contextual tool flyouts | Active tool's flyout is anchored beneath its shelf button; tool quick-settings included | Source wiring; responsive visual QA pending |
+| Node corner modifiers | Sharp/Bevel/Curve/Inverted only for a single eligible node in Node Edit flyout | Source wiring; browser QA pending |
+| Undo/Redo | Floating bottom-right buttons, disabled state, keyboard shortcuts, bounded transactions | Source checks; full control-history QA pending |
+| Canvas navigation | Explicit Pan and Zoom modes; pointer cancel/capture-loss/blur recovery | Source wiring; physical device QA pending |
+| Side-panel controls | Side-mounted reveal handles and panel Close buttons removed; mobile uses existing command-bar toggles | Markup/source check |
+| Icons | Inline locally stored SVG symbols; no external icon font/CDN | Markup/source check |
+
+**Executed tests:** Selection-set helper assertions: 14 passed. Existing vector geometry assertions: 10 passed. V8 syntax parsing passed for the editor and touched geometry/helper/test modules. Path-corner and procedural test files were syntax-checked but not executed in this harness because they depend on Node's require.
+
+**Not verified:** Real browser rendering, phone/tablet touch input, responsive flyout positioning, exact hit areas, node group scaling, actual Boolean output geometry after this interaction change, texture undo, full undo/redo coverage, component footprint selection with image-loaded assets, and PNG/3D export.
+
+**ON HOLD:** Nine-direction canvas resizing, intelligent component rearrangement during cropping, and restoration after canvas expansion. Do not mix these into the current touch-first repair. Circuit/bus lines are intended for 3D model export; that export is not part of this source milestone.
