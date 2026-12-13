@@ -28,6 +28,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 .canvas-title{font-size:11px;font-weight:700;letter-spacing:.07em}.canvas-detail{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
 .view-button{width:36px;height:36px;border:1px solid var(--edge);border-radius:6px;background:#172427;color:#b2c4bd;display:inline-flex;align-items:center;justify-content:center}
 .view-button.active{border-color:var(--mint);color:var(--mint);background:#1b302d}
+.navigation-tools{display:flex;align-items:center;gap:4px;flex:none}.nav-mode-button{width:auto;min-width:52px;height:34px;padding:0 7px;display:inline-flex;align-items:center;justify-content:center;gap:4px;font-size:9px}.nav-mode-button svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}.nav-mode-button span{font-size:9px}.nav-mode-button.active{border-color:var(--mint);color:var(--mint);background:#1b302d}
 .canvas-tool-menu{min-height:68px;flex:none;display:flex;align-items:stretch;gap:4px;padding:7px 8px;border-bottom:1px solid var(--edge);background:#101a1d;overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scrollbar-width:thin;touch-action:pan-x;scrollbar-color:#405b53 #101a1d}
 .tool-group{flex:none;display:flex;align-items:stretch;gap:5px;padding:0 7px;border-right:1px solid #2a3c3e}
 .tool-group:last-child{border-right:0}.tool-group[hidden]{display:none!important}
@@ -43,7 +44,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 .active-tool-flyout{position:absolute;z-index:30;min-width:min(360px,calc(100% - 16px));max-width:min(700px,calc(100% - 16px));max-height:min(42vh,360px);overflow:auto;padding:11px 12px;border:1px solid #45655b;border-radius:9px;background:rgba(14,25,26,.98);box-shadow:0 14px 36px #000b;backdrop-filter:blur(10px)}
 .active-tool-flyout[hidden]{display:none!important}.flyout-title{display:block;margin:0 0 9px;color:#d9ebe3;font-size:11px;font-weight:700;letter-spacing:.04em}
 .flyout-row{display:flex;align-items:center;gap:10px;padding:7px 0;border-top:1px solid #263b38}.flyout-label{width:80px;flex:none;color:#829b93;font-size:9px;font-weight:800;letter-spacing:.1em}
-.flyout-options{display:flex;gap:6px;flex-wrap:wrap;min-width:0}.flyout-button{min-height:44px;min-width:62px;padding:7px 11px;border:1px solid var(--edge2);border-radius:7px;background:#192829;color:#b8cbc2;font-size:11px;touch-action:manipulation}
+.flyout-options{display:flex;gap:6px;flex-wrap:wrap;align-items:center;min-width:0}.flyout-number,.flyout-text,.flyout-range{min-height:40px;padding:0 8px;border:1px solid var(--edge2);border-radius:6px;background:#0d171a;color:var(--text);accent-color:var(--mint)}.flyout-number{width:88px}.flyout-text{width:min(280px,100%)}.flyout-range{width:min(220px,100%)}.flyout-options output{min-width:48px;color:var(--mint);font:10px ui-monospace,monospace}.flyout-button{min-height:44px;min-width:62px;padding:7px 11px;border:1px solid var(--edge2);border-radius:7px;background:#192829;color:#b8cbc2;font-size:11px;touch-action:manipulation}
 .flyout-button.active{border-color:var(--mint);background:#1b3a32;color:#bff7df;box-shadow:inset 0 0 0 1px #78d9ba20}
 .flyout-button.confirm-button{border-color:#927044;background:#352a19;color:#ffdfa8}
 .flyout-hint{margin:8px 0 1px;color:#8aa39b;font-size:10px;line-height:1.45}
@@ -80,7 +81,7 @@ button,input,select{font:inherit;color:inherit}button{cursor:pointer}button:disa
 @media(max-width:520px){
  .command-bar{height:50px;min-height:50px;gap:5px;padding:0 6px}
  .tool-button{min-width:44px;min-height:44px;padding:0 7px}.action-button{min-height:44px;padding:0 9px;font-size:10px}
- .mode-button{padding:0 8px}.canvas-detail{display:none}.canvas-title{font-size:10px}
+ .mode-button{padding:0 8px}.canvas-detail{display:none}.canvas-title{font-size:10px}.nav-mode-button{min-width:44px;min-height:44px;padding:0 5px}.nav-mode-button span{font-size:8px}
  .status-strip{gap:7px;font-size:8px;min-height:27px}
  .canvas-tool-menu{min-height:66px;padding:6px}
  .shelf-tool,.boolean-action{min-width:70px;min-height:54px}
