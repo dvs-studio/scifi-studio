@@ -63,3 +63,12 @@ The PCB editor now has grouped, layer-aware SVG tools, active-tool flyouts, sepa
 ### Final interaction refinements
 
 Square/Lasso now highlight candidate shapes or vertices live and show the number that will be changed. Point insertion places the new vertex at the tapped segment location. Corner modifiers are only in the Node Edit flyout; legacy canvas corner handles and duplicate Inspector point/modifier actions have been removed. Continued Bus Pen strokes are atomic undoable edits. Vertex multi-selection is scoped to one vector/ring at a time. These refinements are source-checked but still need real browser and touchscreen testing.
+
+
+## Independent surfaces and vector editing
+
+The PCB editor now keeps the workspace checkerboard, document Canvas and PCB Board/Breadboard visually independent. Canvas and Board have separate fill colours, border colours and texture channels. The checkerboard has two colour controls and a scale setting; seamless mode hides the workspace checkerboard. A millimetre ruler can be toggled on/off. Layer and Inspector panels collapse independently from their headings into centred vertical rails.
+
+The editing shelf groups Select, Node Edit, Move, Resize, Rotate, Duplicate, Delete and Board Constructor tools together; Rectangle, Circle and Polygon remain in the Board shape selector group. Circles and ellipses use four cubic Bézier anchors with editable tangent handles. A tolerance-based Node Reduction modifier is available for closed shapes and open paths. Sharp-corner influence handles are separate from Bézier tangent handles and appear only on a selected sharp corner.
+
+Latest isolated V8 verification: JavaScript syntax parsing passed; vector geometry tests passed 10 assertions, node reduction/Bézier tests passed 6 assertions, and selection-set tests passed 14 assertions. These remain source-level checks; live browser, touchscreen, save/reload and export testing are still outstanding.
