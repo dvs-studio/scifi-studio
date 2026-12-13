@@ -200,6 +200,7 @@ function findHit(point,layerFilter){
  state.holeCutters.forEach(function(shape){var rings=shape.rings||[shape.points],bestRing=0,bestDistance=Infinity,insideAny=false;rings.forEach(function(ring,ri){for(var i=0;i<ring.length;i++)bestDistance=Math.min(bestDistance,distPointSegment(point,ring[i],ring[(i+1)%ring.length]));if(global.StudioSelectionSets&&global.StudioSelectionSets.pointInPolygonRings(point,rings))insideAny=true;});if(insideAny)bestDistance=Math.min(bestDistance,.031);for(var ri=0;ri<rings.length;ri++){var d=Infinity;for(var j=0;j<rings[ri].length;j++)d=Math.min(d,distPointSegment(point,rings[ri][j],rings[ri][(j+1)%rings[ri].length]));if(d<=bestDistance){bestDistance=d;bestRing=ri;}}consider('holeCutter',shape,bestDistance,bestRing);});
  return hit;
 }
+function closestPointOnSegment(point,a,b){var dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/len,0,1):0;return {x:a.x+t*dx,y:a.y+t*dy};}
 function nearestVertex(point,path){
  var index=-1,box=geometry(),rect=canvas.getBoundingClientRect(),scale=canvas.width/Math.max(1,rect.width),best=22*scale;
  path.points.forEach(function(p,i){var d=Math.hypot((p.x-point.x)*box.w,(p.y-point.y)*box.h);if(d<best){best=d;index=i;}});
@@ -549,11 +550,11 @@ canvas.addEventListener('pointerdown',function(e){
  if(state.tool==='edit'){
   if(!state.nodeEditMode){announce('Node Edit is off. Activate it before selecting vertices.');return;}
   if(!hit||!objectSelectable(hit.type,hit.object)||['boardShape','holeCutter','path'].indexOf(hit.type)<0||hit.object.kind==='procedural'){announce('Select an editable Board, Hole Cutter or hand-drawn bus vertex.');return;}
+  if(state.penSubtool==='add-point'){selectObject(hit.type,hit.object,-1,hit.ringIndex);state.lastPointer=p;addNode();return;}
   var nodePoints=(hit.object.rings&&hit.object.rings[hit.ringIndex])||hit.object.points||[],nodeIndex=nearestVertex(p,{points:nodePoints});
   if(nodeIndex<0){announce('Tap closer to a vertex.');return;}
   var isSelected=applyNodeTapSelection(hit,nodeIndex,hit.ringIndex);
   state.lastPointer=p;
-  if(state.penSubtool==='add-point'){addNode();return;}
   if(state.penSubtool==='delete-point'){if(isSelected)removeNode();return;}
   if(state.penSubtool==='edit-handle'&&isSelected){
    if(state.nodeSelection.length>1)state.drag={kind:'multi-vertex',object:hit.object,ringIndex:hit.ringIndex,last:p};
@@ -739,11 +740,12 @@ function deleteSelected(){
 }
 function addNode(){
  var pick=selected();if(!pick||!(['path','boardShape','holeCutter'].indexOf(pick.type)>=0)||['handdrawn','boardShape','holeCutter'].indexOf(pick.object.kind)<0){announce('Select an editable vector path to add a point.');return;}
- var path=pick.object,pts=(path.rings&&path.rings[state.selectedRingIndex])||path.points;if(pts.length<2)return;var index=-1;
- if(state.selectedVertex>=0&&state.selectedVertex<pts.length-1)index=state.selectedVertex;
+ var path=pick.object,pts=(path.rings&&path.rings[state.selectedRingIndex])||path.points;if(pts.length<2)return;var index=-1,insertPoint=null;
+ if(state.penSubtool==='add-point'){var best=Infinity,segments=path.closed?pts.length:pts.length-1;for(var i=0;i<segments;i++){var j=(i+1)%pts.length,d=distPointSegment(state.lastPointer,pts[i],pts[j]);if(d<best){best=d;index=i;insertPoint=closestPointOnSegment(state.lastPointer,pts[i],pts[j]);}}if(index<0||best>.04){announce('Tap directly on a vector segment to add a point.');return;}}
+ else if(state.selectedVertex>=0&&state.selectedVertex<pts.length-1)index=state.selectedVertex;
  else if(path.closed&&state.selectedVertex===pts.length-1)index=pts.length-1;
- else{var best=Infinity,segments=path.closed?pts.length:pts.length-1;for(var i=0;i<segments;i++){var j=(i+1)%pts.length,d=distPointSegment(state.lastPointer,pts[i],pts[j]);if(d<best){best=d;index=i;}}}
- var next=(index+1)%pts.length,a=pts[index],b=pts[next];pts.splice(index+1,0,{x:(a.x+b.x)/2,y:(a.y+b.y)/2,corner:'bevel'});if(path.rings&&path.rings.length){path.rings[state.selectedRingIndex]=pts;if(state.selectedRingIndex===0)path.points=pts;}state.nodeSelection=[];
+ else{var nearest=Infinity,segmentCount=path.closed?pts.length:pts.length-1;for(var k=0;k<segmentCount;k++){var nextIndex=(k+1)%pts.length,dist=distPointSegment(state.lastPointer,pts[k],pts[nextIndex]);if(dist<nearest){nearest=dist;index=k;}}}
+ var next=(index+1)%pts.length,a=pts[index],b=pts[next];if(!insertPoint)insertPoint={x:(a.x+b.x)/2,y:(a.y+b.y)/2};pts.splice(index+1,0,{x:insertPoint.x,y:insertPoint.y,corner:'bevel'});if(path.rings&&path.rings.length){path.rings[state.selectedRingIndex]=pts;if(state.selectedRingIndex===0)path.points=pts;}state.nodeSelection=[];
  selectObject(pick.type,path,index+1,state.selectedRingIndex);announce('Path point added on the selected segment.');
 }
 function removeNode(){
