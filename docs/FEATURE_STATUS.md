@@ -160,3 +160,19 @@ No real browser/device session has been run. Drawing gestures, shape hit testing
 **Selection limitation:** Node selection is scoped to one active vector/ring at a time; cross-vector node selection is not implemented.
 
 These are source-level refinements only. Real browser and physical touchscreen tests remain outstanding.
+
+## 2026-12-13 — Independent surface styling, workspace and vector controls
+
+- Canvas and Board/Breadboard now have independent fill and border colours. The existing Canvas background texture and Board base texture remain separate, and the Board hole cutter reveals the Canvas surface beneath it.
+- The workspace defaults to a checkerboard, with independent colour A/colour B and scale controls. Switching to seamless mode hides the workspace checkerboard while retaining the seamless preview and cutout transparency preview.
+- Added a ruler visibility toggle with millimetre tick labels.
+- Layer and Inspector panel headings are now the collapse controls. Collapsed panels become narrow vertical rails with centred, animated headings; the two panels collapse independently.
+- Standardized shelf tool heights. Moved Board Pen, Bézier, Bevel and Chamfer constructor tools alongside Select, Node Edit, Move, Resize, Rotate, Duplicate and Delete. Rectangle, Circle and Polygon remain in the Board shape-selector group.
+- Circle/Ellipse primitives now use four cubic Bézier anchor nodes and independent in/out tangent handles instead of a dense polygon ring. Cubic curves are flattened only for polygon Boolean processing.
+- Added a Node Reduction modifier with adjustable tolerance. Closed rings use a closed-ring simplification pass; open hand-drawn paths preserve endpoints. Non-default corner modifiers, Bézier-handle nodes and explicit corner-influence nodes are retained.
+- Added editable Bézier handle display and dragging. The separate sharp-corner influence handle is only shown for a selected sharp corner and is suppressed on nodes that have Bézier tangent handles.
+- Added vector Resize and Rotate shelf tools for selected vector shapes or selected node sets. Transform grips are touch-sized and preserve attached Bézier handles.
+- Project format advanced to version 6 to persist ruler and checker scale; surface palette remains part of the appearance snapshot. Older projects receive defaults for the new surface palette.
+- Verification: JavaScript syntax parsing passed for the editor and geometry/test modules; vector geometry tests passed (10 assertions), node reduction/Bezier tests passed (6 assertions), and selection-set tests passed (14 assertions). Static checks passed for independent surface controls, checker controls, collapsible panel headings, ruler wiring, toolbar grouping, shape selector placement, transform tool wiring, cubic rendering, corner/Bezier handle separation and texture-channel separation.
+- Not tested: live browser rendering, touch-device drag ergonomics, real project save/reload, export appearance, resize/rotate interactions, and seamless mode on a physical device. These require browser/device QA.
+- Known scope: Resize/Rotate currently operate on editable vector shapes and selected vector nodes; non-vector component transforms remain controlled through their Inspector fields.
