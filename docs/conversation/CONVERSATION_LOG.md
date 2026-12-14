@@ -318,3 +318,12 @@ Verification in the current source harness: vector geometry 15 assertions passed
 ## 2026-12-14 — temporary mouse input and ruler layout
 
 The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feedback to the shared Pointer Events pipeline. The workspace ruler is now four-sided, and Interface Settings contains an explicit “Show workspace rulers” checkbox. Runtime browser and physical device testing remain pending.
+
+
+## 2026-12-14 — PCB editor startup repair
+
+- Root cause: the four-sided ruler change accidentally replaced the code between `drawRulers()` and `setNavigationMode()`. This removed `scheduleRender()`, resize/observer wiring, and the complete `renderToolOptions()` function, while leaving a dangling `else if` after `drawRulers()`. The JavaScript parser therefore rejected the editor bundle before any controls could initialize.
+- Restored the missing helper and tool-options section from the immediately preceding known-good revision, while retaining the current four-sided ruler renderer and mouse/pointer input changes.
+- Corrected two malformed collapsed-panel CSS selectors in the editor HTML.
+- Verification: `new Function(editorSource)` syntax parse passed; static checks confirm `renderToolOptions`, `scheduleRender`, resize handling, four-sided ruler rendering, pointer input, mouse-wheel handling, and the ruler settings control are present.
+- Not verified: no live browser session or physical mouse/touch QA was available in this repair pass. Do not mark runtime responsiveness as browser-tested until opened and exercised in a browser.
