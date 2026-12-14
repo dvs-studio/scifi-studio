@@ -349,7 +349,37 @@ function drawRulers(box){
   else{var unitY=box.h/state.height;for(var y=0;y<=state.height;y+=5){var py=box.y+y*unitY;if(py<0||py>height)continue;var majorY=y%20===0,mediumY=y%10===0,tickY=majorY?width*.72:mediumY?width*.48:width*.25;rctx.beginPath();rctx.moveTo(side==='left'?width:0,py);rctx.lineTo(side==='left'?width-tickY:tickY,py);rctx.stroke();if(majorY){rctx.save();rctx.translate(side==='left'?Math.max(7*dpr,width*.25):width-Math.max(7*dpr,width*.25),py+3*dpr);rctx.rotate(-Math.PI/2);rctx.fillText(String(y),0,0);rctx.restore();}}}
   rctx.restore();
  });
-}else if(state.tool==='board'||state.tool==='board-pen'||state.tool==='board-bezier'||state.tool==='board-bevel'||state.tool==='board-chamfer'||state.tool==='board-rect'||state.tool==='board-circle'||state.tool==='board-polygon'){
+
+}
+function scheduleRender(){if(renderFrame)return;var raf=global.requestAnimationFrame||function(fn){return global.setTimeout(fn,16);};renderFrame=raf(function(){renderFrame=0;render();});}
+function resize(){renderToolFlyout();render();}
+root.querySelector('#canvas-tool-menu').addEventListener('scroll',function(){renderToolFlyout();},{passive:true,signal:aborter.signal});
+if(global.ResizeObserver){observer=new ResizeObserver(resize);observer.observe(stage);aborter.signal.addEventListener('abort',function(){if(observer)observer.disconnect();},{once:true});}else global.addEventListener('resize',resize,{signal:aborter.signal});
+function renderToolOptions(){
+ var host=root.querySelector('#tool-options-content'),title=root.querySelector('#object-options-title'),picked=selected();
+ title.textContent=picked?'Selected object · '+picked.type:'Tool options · '+state.tool;
+ var html='';
+ function field(label,id,value,type,extra){return '<div class="option-row"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+String(value==null?'':value).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" '+(extra||'')+'></div>';}
+ function checkField(label,id,checked,disabled){return '<label class="touch-check" for="'+id+'"><input id="'+id+'" type="checkbox" '+(checked?'checked':'')+' '+(disabled?'disabled':'')+'><span>'+label+'</span></label>';}
+ function selectField(label,id,value,options){return '<div class="option-row"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+options.map(function(o){return '<option value="'+o[0]+'" '+(o[0]===value?'selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';}
+ if(picked){
+  var o=picked.object,t=picked.type;
+  if(t==='path'){
+   html+=field('Object name','object-name',o.name||'Bus');
+   html+=field('Line width · mm','object-width',o.width||1,'number','min="0.1" max="20" step="0.1"');
+   html+=field('Line colour','object-color',o.color||state.colors.bus,'color');
+   if(o.kind==='handdrawn'&&state.selectedVertex>=0&&!cornerEligible(o,state.selectedVertex)){html+='<p class="option-hint">Open endpoints do not have corner modifiers.</p>';}
+   else if(state.nodeEditMode&&state.nodeSelection.length===1){html+='<p class="option-hint">Corner modifiers are in the Node Edit flyout below the tool shelf.</p>';}
+   else if(o.kind==='procedural'){html+='<p class="option-hint">Procedural lines are not point-editable. Use the procedural tool to regenerate them.</p>';}
+   if(o.kind==='handdrawn')html+='<p class="option-hint">Use the Node Edit flyout for point selection, insertion and deletion.</p>';
+  }else if(t==='boardShape'||t==='holeCutter'){html+=field('Shape name','object-name',o.name||'Shape');if(state.nodeEditMode&&state.nodeSelection.length===1)html+='<p class="option-hint">Corner modifiers are in the Node Edit flyout below the tool shelf.</p>';html+='<p class="option-hint">'+(t==='boardShape'?'Closed vector geometry forming the PCB base.':'Secondary editable Boolean cutter; affects the board base only.')+'</p>';}else if(t==='hole'){html+=field('Hole radius · board units','object-radius',o.radius||.014,'number','min="0.002" max="0.1" step="0.002"');}
+  else if(t==='component'){html+=field('Reference / name','object-label',o.label||'U1');html+=field('Width · board ratio','object-width',o.width||o.size||.075,'number','min="0.01" max="0.3" step="0.005"');html+=field('Height · board ratio','object-height',o.height||.05,'number','min="0.01" max="0.3" step="0.005"');html+=field('Rotation · degrees','object-rotation',o.rotation||0,'number','min="-360" max="360" step="1"');html+='<p class="option-hint">Artwork and its normalized contact pads move and rotate together. Pad snapping follows the independent snap setting.</p>';}
+  else if(t==='connector'){html+=field('Terminal name','object-label',o.label||'PAD');html+=selectField('Terminal type','object-kind',o.kind||'pad',[['pad','Physical pad'],['terminal','Logical terminal']]);html+=field('Pad size','object-size',o.size||.012,'number','min="0.003" max="0.06" step="0.001"');}
+  else if(t==='cutter'){html+=selectField('Cutter shape','object-shape',o.shape||'rectangle',[['rectangle','Rectangle'],['circle','Ellipse']]);html+='<div class="option-pair">'+field('Width · %','object-cutter-width',Math.abs(o.x2-o.x1)*100,'number','min="0.5" max="100" step="0.5"')+field('Height · %','object-cutter-height',Math.abs(o.y2-o.y1)*100,'number','min="0.5" max="100" step="0.5"')+'</div><p class="option-hint">This non-destructive mask affects procedural bus artwork only. Move it with the Move tool or edit its size here.</p>';}
+  else if(t==='stamp'){html+=selectField('Stamp shape','object-shape',o.shape||'ring',[['ring','Ring'],['square','Square']]);html+=field('Stamp size','object-size',o.size||.018,'number','min="0.004" max="0.12" step="0.002"');}
+  else if(t==='scatter'){html+=field('Point size','object-size',o.size||.006,'number','min="0.001" max="0.03" step="0.001"');}
+  else if(t==='label'){html+=field('Text content','object-text',o.text||'LABEL');html+=field('Text size · px','object-size',o.size||12,'number','min="6" max="48" step="1');html+=field('Text colour','object-color',o.color||'#e2e9e2','color');}
+ }else if(state.tool==='board'||state.tool==='board-pen'||state.tool==='board-bezier'||state.tool==='board-bevel'||state.tool==='board-chamfer'||state.tool==='board-rect'||state.tool==='board-circle'||state.tool==='board-polygon'){
   html+='<p class="option-hint">The Breadboard is an empty vector document. With no closed base shapes, the full canvas is the PCB. The first closed shape makes the remaining canvas a separate decorative background.</p>';
   html+='<div class="option-row"><label for="board-polygon-sides">Polygon sides</label><input id="board-polygon-sides" type="number" min="3" max="64" value="'+state.boardPolygonSides+'"></div><p class="option-hint">Activate Node edit to expose and drag joints. Corner handles offer Bevel, Curve and Inverted effects.</p>';
   html+=field('Width · mm','board-width-tool',state.width,'number','min="30" max="500"');html+=field('Height · mm','board-height-tool',state.height,'number','min="30" max="500"');html+=field('Inner padding · mm','board-padding-tool',state.padding,'number','min="0" max="40" step="0.5"');
