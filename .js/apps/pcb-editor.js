@@ -1,7 +1,7 @@
 (function(global){
 'use strict';
 var root=document.getElementById('board-studio');if(!root)return;
-var canvas=root.querySelector('#board-canvas'),ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage'),rulerCanvas=root.querySelector('#workspace-ruler'),rulerCtx=rulerCanvas&&rulerCanvas.getContext('2d');
+var canvas=root.querySelector('#board-canvas'),ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage'),rulerCanvases={top:root.querySelector('#workspace-ruler-top'),bottom:root.querySelector('#workspace-ruler-bottom'),left:root.querySelector('#workspace-ruler-left'),right:root.querySelector('#workspace-ruler-right')},rulerContexts={top:rulerCanvases.top&&rulerCanvases.top.getContext('2d'),bottom:rulerCanvases.bottom&&rulerCanvases.bottom.getContext('2d'),left:rulerCanvases.left&&rulerCanvases.left.getContext('2d'),right:rulerCanvases.right&&rulerCanvases.right.getContext('2d')};
 var aborter=new AbortController(),observer=null,nextId=1;
 var procedureCanvas=document.createElement('canvas'),procedureContext=procedureCanvas.getContext('2d'),renderFrame=0;
 var componentAssets=[],componentAssetMap=Object.create(null),componentImages=Object.create(null),contactPadsByAsset=Object.create(null),componentSelectionId='',componentWorker=null;
@@ -323,7 +323,7 @@ function drawSelectionFeedback(target,box){
 }
 function render(){
  if(!canvas||!canvas.isConnected)return;
- if(rulerCanvas)rulerCanvas.hidden=!state.ruler;
+ Object.keys(rulerCanvases).forEach(function(side){if(rulerCanvases[side])rulerCanvases[side].hidden=!state.ruler;});
  var rect=canvas.getBoundingClientRect(),coarse=global.matchMedia&&global.matchMedia('(pointer:coarse)').matches,dpr=Math.min(global.devicePixelRatio||1,state.interacting?1:(coarse?1.25:2)),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  ctx.clearRect(0,0,w,h);stage.classList.toggle('seamless',state.mode==='seamless');var box=geometry();drawCanvasSurface(box);if(state.mode==='seamless'&&state.grid)drawGrid(ctx,null);
@@ -338,44 +338,18 @@ function render(){
  drawRulers(box);
 }
 function drawRulers(box){
- if(!rulerCanvas||!rulerCtx)return;
- rulerCanvas.hidden=!state.ruler;if(!state.ruler)return;
- var rect=rulerCanvas.getBoundingClientRect(),canvasRect=canvas.getBoundingClientRect(),dpr=canvasRect.width>0?canvas.width/canvasRect.width:1,width=Math.max(1,Math.floor(rect.width*dpr)),height=Math.max(1,Math.floor(rect.height*dpr));
- if(rulerCanvas.width!==width||rulerCanvas.height!==height){rulerCanvas.width=width;rulerCanvas.height=height;}
- rulerCtx.clearRect(0,0,width,height);rulerCtx.save();rulerCtx.strokeStyle='rgba(205,224,215,.82)';rulerCtx.fillStyle='#c6d8cf';rulerCtx.lineWidth=dpr;rulerCtx.font=(9*dpr)+'px ui-monospace,monospace';rulerCtx.textBaseline='middle';
- var unitX=box.w/state.width,step=5;
- for(var x=0;x<=state.width+1e-6;x+=step){var px=box.x+x*unitX;if(px<0||px>width)continue;var major=x%20===0,medium=x%10===0,tick=major?height*.72:medium?height*.48:height*.25;rulerCtx.beginPath();rulerCtx.moveTo(px,height);rulerCtx.lineTo(px,height-tick);rulerCtx.stroke();if(major)rulerCtx.fillText(String(x),px+3*dpr,Math.max(7*dpr,height*.25));}
- rulerCtx.restore();
-}
-function scheduleRender(){if(renderFrame)return;var raf=global.requestAnimationFrame||function(fn){return global.setTimeout(fn,16);};renderFrame=raf(function(){renderFrame=0;render();});}
-function resize(){renderToolFlyout();render();}
-root.querySelector('#canvas-tool-menu').addEventListener('scroll',function(){renderToolFlyout();},{passive:true,signal:aborter.signal});
-if(global.ResizeObserver){observer=new ResizeObserver(resize);observer.observe(stage);aborter.signal.addEventListener('abort',function(){if(observer)observer.disconnect();},{once:true});}else global.addEventListener('resize',resize,{signal:aborter.signal});
-function renderToolOptions(){
- var host=root.querySelector('#tool-options-content'),title=root.querySelector('#object-options-title'),picked=selected();
- title.textContent=picked?'Selected object · '+picked.type:'Tool options · '+state.tool;
- var html='';
- function field(label,id,value,type,extra){return '<div class="option-row"><label for="'+id+'">'+label+'</label><input id="'+id+'" type="'+(type||'text')+'" value="'+String(value==null?'':value).replace(/&/g,'&amp;').replace(/"/g,'&quot;')+'" '+(extra||'')+'></div>';}
- function checkField(label,id,checked,disabled){return '<label class="touch-check" for="'+id+'"><input id="'+id+'" type="checkbox" '+(checked?'checked':'')+' '+(disabled?'disabled':'')+'><span>'+label+'</span></label>';}
- function selectField(label,id,value,options){return '<div class="option-row"><label for="'+id+'">'+label+'</label><select id="'+id+'">'+options.map(function(o){return '<option value="'+o[0]+'" '+(o[0]===value?'selected':'')+'>'+o[1]+'</option>';}).join('')+'</select></div>';}
- if(picked){
-  var o=picked.object,t=picked.type;
-  if(t==='path'){
-   html+=field('Object name','object-name',o.name||'Bus');
-   html+=field('Line width · mm','object-width',o.width||1,'number','min="0.1" max="20" step="0.1"');
-   html+=field('Line colour','object-color',o.color||state.colors.bus,'color');
-   if(o.kind==='handdrawn'&&state.selectedVertex>=0&&!cornerEligible(o,state.selectedVertex)){html+='<p class="option-hint">Open endpoints do not have corner modifiers.</p>';}
-   else if(state.nodeEditMode&&state.nodeSelection.length===1){html+='<p class="option-hint">Corner modifiers are in the Node Edit flyout below the tool shelf.</p>';}
-   else if(o.kind==='procedural'){html+='<p class="option-hint">Procedural lines are not point-editable. Use the procedural tool to regenerate them.</p>';}
-   if(o.kind==='handdrawn')html+='<p class="option-hint">Use the Node Edit flyout for point selection, insertion and deletion.</p>';
-  }else if(t==='boardShape'||t==='holeCutter'){html+=field('Shape name','object-name',o.name||'Shape');if(state.nodeEditMode&&state.nodeSelection.length===1)html+='<p class="option-hint">Corner modifiers are in the Node Edit flyout below the tool shelf.</p>';html+='<p class="option-hint">'+(t==='boardShape'?'Closed vector geometry forming the PCB base.':'Secondary editable Boolean cutter; affects the board base only.')+'</p>';}else if(t==='hole'){html+=field('Hole radius · board units','object-radius',o.radius||.014,'number','min="0.002" max="0.1" step="0.002"');}
-  else if(t==='component'){html+=field('Reference / name','object-label',o.label||'U1');html+=field('Width · board ratio','object-width',o.width||o.size||.075,'number','min="0.01" max="0.3" step="0.005"');html+=field('Height · board ratio','object-height',o.height||.05,'number','min="0.01" max="0.3" step="0.005"');html+=field('Rotation · degrees','object-rotation',o.rotation||0,'number','min="-360" max="360" step="1"');html+='<p class="option-hint">Artwork and its normalized contact pads move and rotate together. Pad snapping follows the independent snap setting.</p>';}
-  else if(t==='connector'){html+=field('Terminal name','object-label',o.label||'PAD');html+=selectField('Terminal type','object-kind',o.kind||'pad',[['pad','Physical pad'],['terminal','Logical terminal']]);html+=field('Pad size','object-size',o.size||.012,'number','min="0.003" max="0.06" step="0.001"');}
-  else if(t==='cutter'){html+=selectField('Cutter shape','object-shape',o.shape||'rectangle',[['rectangle','Rectangle'],['circle','Ellipse']]);html+='<div class="option-pair">'+field('Width · %','object-cutter-width',Math.abs(o.x2-o.x1)*100,'number','min="0.5" max="100" step="0.5"')+field('Height · %','object-cutter-height',Math.abs(o.y2-o.y1)*100,'number','min="0.5" max="100" step="0.5"')+'</div><p class="option-hint">This non-destructive mask affects procedural bus artwork only. Move it with the Move tool or edit its size here.</p>';}
-  else if(t==='stamp'){html+=selectField('Stamp shape','object-shape',o.shape||'ring',[['ring','Ring'],['square','Square']]);html+=field('Stamp size','object-size',o.size||.018,'number','min="0.004" max="0.12" step="0.002"');}
-  else if(t==='scatter'){html+=field('Point size','object-size',o.size||.006,'number','min="0.001" max="0.03" step="0.001"');}
-  else if(t==='label'){html+=field('Text content','object-text',o.text||'LABEL');html+=field('Text size · px','object-size',o.size||12,'number','min="6" max="48" step="1');html+=field('Text colour','object-color',o.color||'#e2e9e2','color');}
- }else if(state.tool==='board'||state.tool==='board-pen'||state.tool==='board-bezier'||state.tool==='board-bevel'||state.tool==='board-chamfer'||state.tool==='board-rect'||state.tool==='board-circle'||state.tool==='board-polygon'){
+ if(!state.ruler)return;
+ var canvasRect=canvas.getBoundingClientRect(),dpr=canvasRect.width>0?canvas.width/canvasRect.width:1;
+ Object.keys(rulerCanvases).forEach(function(side){
+  var ruler=rulerCanvases[side],rctx=rulerContexts[side];if(!ruler||!rctx)return;ruler.hidden=false;
+  var rect=ruler.getBoundingClientRect(),horizontal=side==='top'||side==='bottom',width=Math.max(1,Math.floor(rect.width*dpr)),height=Math.max(1,Math.floor(rect.height*dpr));
+  if(ruler.width!==width||ruler.height!==height){ruler.width=width;ruler.height=height;}
+  rctx.clearRect(0,0,width,height);rctx.save();rctx.strokeStyle='rgba(205,224,215,.82)';rctx.fillStyle='#c6d8cf';rctx.lineWidth=dpr;rctx.font=(9*dpr)+'px ui-monospace,monospace';rctx.textBaseline='middle';
+  if(horizontal){var unit=box.w/state.width;for(var x=0;x<=state.width+1e-6;x+=5){var px=box.x+x*unit;if(px<0||px>width)continue;var major=x%20===0,medium=x%10===0,tick=major?height*.72:medium?height*.48:height*.25;rctx.beginPath();rctx.moveTo(px,side==='top'?height:0);rctx.lineTo(px,side==='top'?height-tick:tick);rctx.stroke();if(major)rctx.fillText(String(x),px+3*dpr,side==='top'?Math.max(7*dpr,height*.25):height-Math.max(7*dpr,height*.25));}}
+  else{var unitY=box.h/state.height;for(var y=0;y<=state.height;y+=5){var py=box.y+y*unitY;if(py<0||py>height)continue;var majorY=y%20===0,mediumY=y%10===0,tickY=majorY?width*.72:mediumY?width*.48:width*.25;rctx.beginPath();rctx.moveTo(side==='left'?width:0,py);rctx.lineTo(side==='left'?width-tickY:tickY,py);rctx.stroke();if(majorY){rctx.save();rctx.translate(side==='left'?Math.max(7*dpr,width*.25):width-Math.max(7*dpr,width*.25),py+3*dpr);rctx.rotate(-Math.PI/2);rctx.fillText(String(y),0,0);rctx.restore();}}}
+  rctx.restore();
+ });
+}else if(state.tool==='board'||state.tool==='board-pen'||state.tool==='board-bezier'||state.tool==='board-bevel'||state.tool==='board-chamfer'||state.tool==='board-rect'||state.tool==='board-circle'||state.tool==='board-polygon'){
   html+='<p class="option-hint">The Breadboard is an empty vector document. With no closed base shapes, the full canvas is the PCB. The first closed shape makes the remaining canvas a separate decorative background.</p>';
   html+='<div class="option-row"><label for="board-polygon-sides">Polygon sides</label><input id="board-polygon-sides" type="number" min="3" max="64" value="'+state.boardPolygonSides+'"></div><p class="option-hint">Activate Node edit to expose and drag joints. Corner handles offer Bevel, Curve and Inverted effects.</p>';
   html+=field('Width · mm','board-width-tool',state.width,'number','min="30" max="500"');html+=field('Height · mm','board-height-tool',state.height,'number','min="30" max="500"');html+=field('Inner padding · mm','board-padding-tool',state.padding,'number','min="0" max="40" step="0.5"');
@@ -550,8 +524,8 @@ canvas.addEventListener('drop',function(e){
 },{signal:aborter.signal});
 canvas.addEventListener('pointerdown',function(e){
  if(state.activePointerId!==null&&state.activePointerId!==e.pointerId)return;
- if(e.button===1||state.spaceHeld||state.navigationMode==='pan'){state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;canvas.setPointerCapture(e.pointerId);state.panning={x:e.clientX,y:e.clientY};canvas.style.cursor='grabbing';return;}
- if(e.button!==0)return;state.pointerMoved=false;state.pointerStart={x:e.clientX,y:e.clientY,at:Date.now()};state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;canvas.setPointerCapture(e.pointerId);state.interacting=true;
+ if(e.button===1||state.spaceHeld||state.navigationMode==='pan'){e.preventDefault();state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;canvas.setPointerCapture(e.pointerId);state.panning={x:e.clientX,y:e.clientY};canvas.style.cursor='grabbing';return;}
+ if(e.button!==0)return;e.preventDefault();state.pointerMoved=false;state.pointerStart={x:e.clientX,y:e.clientY,at:Date.now()};state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;canvas.setPointerCapture(e.pointerId);state.interacting=true;
  if(state.navigationMode==='zoom'){state.zooming={startY:e.clientY,startZoom:state.zoom};canvas.style.cursor='ns-resize';return;}if(e.detail>=2){var rect=canvas.getBoundingClientRect(),box=geometry(),dpr=global.devicePixelRatio||1,px=(e.clientX-rect.left)*dpr,py=(e.clientY-rect.top)*dpr;if(px<box.x||px>box.x+box.w||py<box.y||py>box.y+box.h){clearSelection();renderToolOptions();updateSelectionInfo();render();announce('Selection cleared.');return;}}
  if((state.tool==='bus'||state.tool.indexOf('board-')===0)&&state.ignoreNextPenClick){state.ignoreNextPenClick=false;if(e.detail>=2)return;}
  var p=toNormal(e,['select','move','edit','component'].indexOf(state.tool)>=0?false:undefined),hit=findHit(p,['select','move','edit'].indexOf(state.tool)>=0?state.activeLayer:null),box=geometry(),dpr=Math.min(global.devicePixelRatio||1,2),screenX=(e.clientX-canvas.getBoundingClientRect().left)*dpr,screenY=(e.clientY-canvas.getBoundingClientRect().top)*dpr;if(state.tool==='edit'&&!hit){var previouslySelected=selected();if(previouslySelected)hit={type:previouslySelected.type,object:previouslySelected.object,ringIndex:state.selectedRingIndex||0};}state.lastPointer=p;beginHistory();
@@ -611,7 +585,7 @@ canvas.addEventListener('pointerdown',function(e){
  if(state.tool==='cutter'){state.drawingCutter={start:p,end:p};render();return;}
 },{signal:aborter.signal});
 canvas.addEventListener('pointermove',function(e){
- if(state.activePointerId!==null&&e.pointerId!==state.activePointerId)return;if(state.pointerStart&&Math.hypot(e.clientX-state.pointerStart.x,e.clientY-state.pointerStart.y)>5){state.pointerMoved=true;state.nodeDoubleTapCandidate=null;}
+ if(state.activePointerId!==null&&e.pointerId!==state.activePointerId)return;if(e.pointerType==='mouse'&&state.activePointerId===null&&!state.drag&&!state.pen&&!state.panning){canvas.style.cursor=state.navigationMode==='pan'?'grab':state.navigationMode==='zoom'?'ns-resize':state.tool==='select'?'default':'crosshair';}if(state.pointerStart&&Math.hypot(e.clientX-state.pointerStart.x,e.clientY-state.pointerStart.y)>5){state.pointerMoved=true;state.nodeDoubleTapCandidate=null;}
  if(state.zooming){var zoomDelta=state.zooming.startY-e.clientY;state.zoom=clamp(state.zooming.startZoom*Math.exp(zoomDelta*.008),.25,4);updateStatus();scheduleRender();return;}
  if(state.drawingBoardShape){state.drawingBoardShape.end=constrainShapeEnd(state.drawingBoardShape.start,toNormal(e,false),state.drawingBoardShape.lockAspect);scheduleRender();return;}
  if(state.selectionGesture){var gp=toNormal(e,false);state.selectionGesture.end=gp;if(state.selectionGesture.shape==='lasso'){var prev=state.selectionGesture.points[state.selectionGesture.points.length-1];if(Math.hypot(gp.x-prev.x,gp.y-prev.y)>.004)state.selectionGesture.points.push(gp);}scheduleRender();return;}
@@ -634,7 +608,8 @@ canvas.addEventListener('pointercancel',function(e){if(state.activePointerId!==n
 canvas.addEventListener('lostpointercapture',function(e){if(state.activePointerId===e.pointerId){state.activePointerId=null;state.activePointerType=null;state.nodeDoubleTapCandidate=null;state.zooming=null;state.drag=null;state.panning=null;state.selectionGesture=null;state.drawingBoardShape=null;state.drawingHoleCutter=null;state.drawingCutter=null;state.interacting=false;if(state.pen)cancelPen('Stroke cancelled after pointer capture loss.');else rollbackHistory();canvas.style.cursor=state.navigationMode==='pan'?'grab':state.navigationMode==='zoom'?'ns-resize':'crosshair';render();}},{signal:aborter.signal});
 global.addEventListener('blur',function(){if(state.activePointerId!==null){state.activePointerId=null;state.activePointerType=null;state.nodeDoubleTapCandidate=null;state.zooming=null;state.drag=null;state.panning=null;state.selectionGesture=null;state.drawingBoardShape=null;state.drawingHoleCutter=null;state.drawingCutter=null;state.interacting=false;if(state.pen)cancelPen('Stroke cancelled after focus loss.');else rollbackHistory();canvas.style.cursor=state.navigationMode==='pan'?'grab':state.navigationMode==='zoom'?'ns-resize':'crosshair';render();}},{signal:aborter.signal});
 canvas.addEventListener('dblclick',function(e){if((state.tool==='bus'||state.tool.indexOf('board-')===0)&&state.pen){e.preventDefault();if(state.pen.target==='board')state.pen.closed=true;commitPen();}},{signal:aborter.signal});
-canvas.addEventListener('wheel',function(e){e.preventDefault();state.zoom=clamp(state.zoom+(e.deltaY<0?.06:-.06),.25,4);updateStatus();render();},{passive:false,signal:aborter.signal});
+canvas.addEventListener('contextmenu',function(e){e.preventDefault();},{signal:aborter.signal});
+ canvas.addEventListener('wheel',function(e){e.preventDefault();var rect=canvas.getBoundingClientRect(),dpr=canvas.width/Math.max(1,rect.width),anchor={x:(e.clientX-rect.left)*dpr,y:(e.clientY-rect.top)*dpr},before=geometry(),nx=(anchor.x-before.x)/before.w,ny=(anchor.y-before.y)/before.h,oldZoom=state.zoom,nextZoom=clamp(oldZoom*Math.exp(-e.deltaY*.0012),.25,4);if(nextZoom===oldZoom)return;state.zoom=nextZoom;var after=geometry();state.panX+=anchor.x-(after.x+nx*after.w);state.panY+=anchor.y-(after.y+ny*after.h);updateStatus();render();},{passive:false,signal:aborter.signal});
 function constrainShapeEnd(start,end,lockAspect){if(!lockAspect)return end;var box=geometry(),bw=Math.max(1,box.w),bh=Math.max(1,box.h),dx=(end.x-start.x)*bw,dy=(end.y-start.y)*bh,sx=dx===0?(1-start.x>=start.x?1:-1):(dx<0?-1:1),sy=dy===0?(1-start.y>=start.y?1:-1):(dy<0?-1:1),side=Math.max(Math.abs(dx),Math.abs(dy)),maxX=(sx>0?1-start.x:start.x)*bw,maxY=(sy>0?1-start.y:start.y)*bh;side=Math.min(side,maxX,maxY);return {x:start.x+sx*side/bw,y:start.y+sy*side/bh};}
 function refreshSelectionActions(){
  var nodeEditing=state.tool==='edit',hasObjects=!nodeEditing&&(state.multiSelection.length>0||!!selected()),hasNodes=nodeEditing&&state.nodeSelection.length>0;

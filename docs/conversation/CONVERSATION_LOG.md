@@ -304,3 +304,17 @@ The Standard corner remains a single anchor while its BCI distance is increased.
 Circle/Ellipse continues to use exactly four cubic anchors; tangent directions follow the axes and their distances follow independent width and height radii, allowing an oval when aspect ratio is unlocked.
 
 Verification in the current source harness: vector geometry 15 assertions passed; five additional BCI/circle/reduction checks passed; JavaScript syntax and static integration checks passed. No real browser/physical touchscreen test, save/reload round-trip, or PNG export test was run.
+
+
+## 2026-12-14 — temporary desktop mouse and workspace ruler correction
+
+- Canvas input remains on the shared Pointer Events pipeline for mouse, pen and touch. Desktop mouse behaviour now has explicit hover cursor feedback, primary-button-only editing, middle-button/Space panning, and cursor-anchored wheel zoom. Canvas context menus are suppressed so right-click does not interrupt drawing gestures.
+- Replaced the single bottom ruler with a four-sided workspace ruler frame: top and bottom horizontal scales, left and right vertical scales, surrounding the central canvas between the Layer and Inspector docks and below the tool shelf/above the footer.
+- Interface Settings now presents an explicit visible checkbox labelled “Show workspace rulers”. It controls all four rulers together through the existing ruler preference.
+- Rulers measure the central workspace, not the board boundary. Panel collapse/expand changes the central grid width, so the ruler frame follows the available workspace.
+- This is a temporary desktop-input pass, not a replacement of touch interactions. Live browser and physical mouse/touch QA remain outstanding.
+
+
+## 2026-12-14 — temporary mouse input and ruler layout
+
+The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feedback to the shared Pointer Events pipeline. The workspace ruler is now four-sided, and Interface Settings contains an explicit “Show workspace rulers” checkbox. Runtime browser and physical device testing remain pending.

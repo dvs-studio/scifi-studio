@@ -740,3 +740,11 @@ Known limitations: reverse Bézier-to-Standard conversion with curve-preserving 
 - Circle/Ellipse uses four cubic Bézier nodes with axis-aligned tangents and independent axis-scaled handle distances.
 
 Verification: existing vector geometry suite 16/16; path-corner suite passed; five additional BCI/Node Reduction helper checks passed; editor and geometry JavaScript syntax parsing passed; static integration checks passed. No live browser or device QA has yet been performed.
+
+## 2026-12-14 — temporary desktop mouse and workspace ruler correction
+
+- Canvas input remains on the shared Pointer Events pipeline for mouse, pen and touch. Desktop mouse behaviour now has explicit hover cursor feedback, primary-button-only editing, middle-button/Space panning, and cursor-anchored wheel zoom. Canvas context menus are suppressed so right-click does not interrupt drawing gestures.
+- Replaced the single bottom ruler with a four-sided workspace ruler frame: top and bottom horizontal scales, left and right vertical scales, surrounding the central canvas between the Layer and Inspector docks and below the tool shelf/above the footer.
+- Interface Settings now presents an explicit visible checkbox labelled “Show workspace rulers”. It controls all four rulers together through the existing ruler preference.
+- Rulers measure the central workspace, not the board boundary. Panel collapse/expand changes the central grid width, so the ruler frame follows the available workspace.
+- This is a temporary desktop-input pass, not a replacement of touch interactions. Live browser and physical mouse/touch QA remain outstanding.

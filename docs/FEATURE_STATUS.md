@@ -205,3 +205,12 @@ These are source-level refinements only. Real browser and physical touchscreen t
 | BCI metadata persistence | Board creation, project load, geometry copy and reduction preserve BCI/Bezier fields; split nodes protected | Source checks and helper regression |
 | Circle/Ellipse | Exactly four cubic nodes; axis-aligned tangents; X/Y handle distances derive independently from bounding radii | Vector geometry suite 15/15 |
 | Geometry/helper verification | BCI pin/split, normal conversion, acute/obtuse/straight pins, circle/ellipse and Node Reduction | Five additional checks passed |
+
+
+## 2026-12-14 — temporary desktop mouse and workspace ruler correction
+
+- Canvas input remains on the shared Pointer Events pipeline for mouse, pen and touch. Desktop mouse behaviour now has explicit hover cursor feedback, primary-button-only editing, middle-button/Space panning, and cursor-anchored wheel zoom. Canvas context menus are suppressed so right-click does not interrupt drawing gestures.
+- Replaced the single bottom ruler with a four-sided workspace ruler frame: top and bottom horizontal scales, left and right vertical scales, surrounding the central canvas between the Layer and Inspector docks and below the tool shelf/above the footer.
+- Interface Settings now presents an explicit visible checkbox labelled “Show workspace rulers”. It controls all four rulers together through the existing ruler preference.
+- Rulers measure the central workspace, not the board boundary. Panel collapse/expand changes the central grid width, so the ruler frame follows the available workspace.
+- This is a temporary desktop-input pass, not a replacement of touch interactions. Live browser and physical mouse/touch QA remain outstanding.
