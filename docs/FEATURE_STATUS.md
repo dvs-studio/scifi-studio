@@ -234,3 +234,13 @@ These are source-level refinements only. Real browser and physical touchscreen t
 | Canvas/workspace colour coding | Brighter ticks/labels inside the finite document canvas; subdued marks in surrounding workspace | Source inspection; contrast/accessibility visual QA pending |
 | SI ruler units | µm, mm, cm and m; mm default; display conversion only, stored geometry remains mm | Settings wiring/source checks; browser preference persistence pending |
 | Tool flyout startup | Contextual sub-tool flyout starts collapsed; neutral Select remains active | Static state/markup checks; browser interaction pending |
+
+
+## BCI conversion and add-point feedback — 2026-12-14
+
+| Capability | Current state | Verification |
+|---|---|---|
+| Active BCI-to-Bézier conversion | Bevel/Curve/Inverted corners split into two independent Bézier BCI nodes at transition boundaries, including default influence distance | Isolated conversion assertions; browser geometry QA pending |
+| Default sharp conversion | No-effect/default-distance corner remains one zero-distance Bézier anchor | Isolated conversion assertion |
+| Independent BCI handles | BCI controls remain separate from tangent handles and are accessible on active-effect/split nodes | Static render/hit-test checks; browser interaction pending |
+| Add Point edge feedback | Target edge highlighted separately from insertion marker; both new segments remain highlighted after insertion | Static integration checks; browser/touch QA pending |

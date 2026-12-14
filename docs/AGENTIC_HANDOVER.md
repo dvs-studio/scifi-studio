@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-14T18:00:00Z**
+**Last updated: 2026-12-14T18:12:00Z**
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
@@ -1044,3 +1044,11 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - Ruler design contract: the design document remains the finite canvas (0..document width/height); the surrounding workspace is an unbounded coordinate field. All four ruler edges calculate visible coordinates from the current zoom/pan transform, including negative and beyond-document values. Canvas-range marks are bright; outside-canvas workspace marks are subdued. Ruler units are display-only and do not change stored document dimensions (millimetres).
 - Unit choices: µm, mm, cm and m. Unit preference is persisted with the existing UI settings. Tick spacing adapts to zoom using readable 1/2/5 × powers-of-ten intervals.
 - Startup: the active-tool sub-tool flyout is closed by default. The neutral Select tool remains the editor's base interaction mode; no contextual sub-tool menu expands until the user opens a tool.
+
+
+## 2026-12-14 — BCI conversion and add-point edge feedback
+
+- Active Bevel, Curve or Inverted corner effects now trigger BCI-to-Bézier conversion into two independent nodes at the transition boundaries, even at default influence distance. The original anchor is replaced; each split point retains independent Bézier and BCI metadata.
+- The orange BCI influence handle remains visible and hit-testable for eligible selected nodes even when a corner effect or Bézier tangents are active. It is also available on both split nodes and remains distinct from blue Bézier tangent handles.
+- Switching node tool sets does not merge split BCI nodes.
+- Add Point mode previews the target edge with a bright line and a separate amber insertion marker on hover. After insertion, both resulting edge segments remain highlighted around the new node. Touch users receive the same feedback on tap.

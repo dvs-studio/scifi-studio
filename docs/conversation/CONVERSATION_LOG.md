@@ -335,3 +335,10 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Implementation:** Rulers calculate visible negative and positive document coordinates from the live zoom/pan transform and span all four ruler edges. Adaptive 1/2/5 × powers-of-ten intervals keep tick spacing readable. Canvas-range ticks/labels are brighter than workspace-range ticks/labels. SI units µm, mm, cm and m are selectable; mm is the default and preferences persist. Geometry remains stored in millimetres. The active-tool flyout starts collapsed; Select remains the neutral base tool.
 - **Verification:** JavaScript syntax parsing and static wiring checks performed in the implementation session. Browser visual QA, zoom/pan edge cases, device layout and touch interaction remain unverified.
 - **Open work:** Complete BCI-to-Bézier conversion/reverse-conversion edge cases and add visible target-edge highlighting for node insertion; verify ruler appearance and menu behaviour in a real browser.
+
+
+## 2026-12-14T18:12:00Z — BCI conversion and target-edge selection feedback
+
+- **Implementation:** Active Bevel/Curve/Inverted corner effects force two-node BCI-to-Bézier conversion at transition boundaries, even at default influence distance. The default sharp/no-effect corner retains one zero-distance Bézier anchor. BCI handles remain separate from tangent handles and are available on selected active-effect and split nodes. Split points are not merged when switching node tool sets.
+- **Edge feedback:** Add Point mode previews the selected edge with a bright line and a distinct amber point marker. After insertion, both new edge segments remain highlighted around the new node. Hover preview is available on pointer devices; tap computes the same target on touch. The coordinate readout follows the selected SI unit.
+- **Verification:** JavaScript syntax parsing and isolated conversion assertions passed; static integration checks passed. Live browser, physical mouse/touch and visual contrast QA remain pending.

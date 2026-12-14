@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-14T18:00:00Z**
+**Last updated: 2026-12-14T18:12:00Z**
 **Status:** Vector-node/BCI conversion and workspace-interface corrections are committed on main. Editor/geometry syntax checks pass; vector-geometry suite passes 16 assertions; path-corner and BCI helper regressions pass; static UI integration checks pass. Real desktop/mobile browser QA, physical touchscreen interactions, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
 **Repository:** dvs-studio/scifi-studio
 
@@ -766,3 +766,12 @@ Verification: existing vector geometry suite 16/16; path-corner suite passed; fi
 - Interface Settings offers µm, mm, cm and m. mm is default; preference persists. Conversion is display-only and project geometry remains stored in millimetres.
 - The active-tool sub-tool flyout starts collapsed. Select remains the neutral base tool; contextual controls open only after deliberate tool activation.
 - Source-level verification: JavaScript syntax parsing and static wiring checks. Browser visual QA, zoom/pan edge cases, responsive layout and physical touch QA remain outstanding.
+
+
+## 2026-12-14 — BCI split conversion and target-edge feedback
+
+- Active Bevel/Curve/Inverted corner effects always convert to two Bézier nodes at transition boundaries, including default influence distance. A no-effect/default-distance corner remains one zero-distance Bézier anchor.
+- Each split point keeps its own BCI data and Bézier tangent controls. The original vertex is replaced; switching node tool sets does not merge the pair. Each split node can be independently selected and adjusted.
+- BCI influence handles remain independently visible/hit-testable for selected eligible nodes, including active-corner and split-node cases; blue tangent handles remain separate.
+- Add Point mode provides a live edge highlight plus a separate insertion marker. After insertion, the two resulting edge segments remain highlighted. The canvas coordinate readout follows the selected SI display unit.
+- Verification: syntax parsing and isolated BCI conversion assertions; static editor integration checks. Browser/physical input and rendered edge-highlight QA remain outstanding.

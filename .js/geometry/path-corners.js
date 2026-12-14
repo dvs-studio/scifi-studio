@@ -86,7 +86,8 @@
     }
     var data=bciData(points,index,closed);if(!data)return {converted:false,reason:'missing-neighbour'};
     var distance=data.distance,weight=distance/DEFAULT_BCI_DISTANCE;
-    if(distance>DEFAULT_BCI_DISTANCE+1e-6){
+    var activeCornerEffect=!!source.corner&&source.corner!=='sharp'&&['bevel','curve','inverted'].indexOf(source.corner)>=0;
+    if(distance>DEFAULT_BCI_DISTANCE+1e-6||activeCornerEffect){
       var splitId='bci-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
       var p1={x:source.x+data.toPrev.x*distance,y:source.y+data.toPrev.y*distance},p2={x:source.x+data.toNext.x*distance,y:source.y+data.toNext.y*distance};
       var c1={x:p1.x+(source.x-p1.x)*2/3,y:p1.y+(source.y-p1.y)*2/3},c2={x:p2.x+(source.x-p2.x)*2/3,y:p2.y+(source.y-p2.y)*2/3};
