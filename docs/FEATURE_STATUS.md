@@ -223,3 +223,14 @@ These are source-level refinements only. Real browser and physical touchscreen t
 - Corrected two malformed collapsed-panel CSS selectors in the editor HTML.
 - Verification: `new Function(editorSource)` syntax parse passed; static checks confirm `renderToolOptions`, `scheduleRender`, resize handling, four-sided ruler rendering, pointer input, mouse-wheel handling, and the ruler settings control are present.
 - Not verified: no live browser session or physical mouse/touch QA was available in this repair pass. Do not mark runtime responsiveness as browser-tested until opened and exercised in a browser.
+
+
+## Workspace rulers and interface startup — 2026-12-14
+
+| Capability | Current state | Verification |
+|---|---|---|
+| Infinite workspace scale | Four rulers display visible coordinates beyond document boundaries, including negative values, using current zoom/pan | Source/static checks; browser visual QA pending |
+| Adaptive ruler intervals | 1/2/5 × powers-of-ten major intervals with intermediate ticks | Source inspection; zoom-level visual QA pending |
+| Canvas/workspace colour coding | Brighter ticks/labels inside the finite document canvas; subdued marks in surrounding workspace | Source inspection; contrast/accessibility visual QA pending |
+| SI ruler units | µm, mm, cm and m; mm default; display conversion only, stored geometry remains mm | Settings wiring/source checks; browser preference persistence pending |
+| Tool flyout startup | Contextual sub-tool flyout starts collapsed; neutral Select remains active | Static state/markup checks; browser interaction pending |

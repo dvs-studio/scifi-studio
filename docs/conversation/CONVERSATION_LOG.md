@@ -327,3 +327,11 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Corrected two malformed collapsed-panel CSS selectors in the editor HTML.
 - Verification: `new Function(editorSource)` syntax parse passed; static checks confirm `renderToolOptions`, `scheduleRender`, resize handling, four-sided ruler rendering, pointer input, mouse-wheel handling, and the ruler settings control are present.
 - Not verified: no live browser session or physical mouse/touch QA was available in this repair pass. Do not mark runtime responsiveness as browser-tested until opened and exercised in a browser.
+
+
+## 2026-12-14T18:00:00Z — Infinite rulers, SI units and collapsed sub-tool menu
+
+- **User direction:** Continue the active vector/BCI and edge-selection correction work. Add ruler scales through the surrounding workspace; brighter marks for the finite document canvas and dimmer marks for the workspace; selectable SI measurement units in Interface Settings; and a collapsed sub-tool flyout on startup.
+- **Implementation:** Rulers calculate visible negative and positive document coordinates from the live zoom/pan transform and span all four ruler edges. Adaptive 1/2/5 × powers-of-ten intervals keep tick spacing readable. Canvas-range ticks/labels are brighter than workspace-range ticks/labels. SI units µm, mm, cm and m are selectable; mm is the default and preferences persist. Geometry remains stored in millimetres. The active-tool flyout starts collapsed; Select remains the neutral base tool.
+- **Verification:** JavaScript syntax parsing and static wiring checks performed in the implementation session. Browser visual QA, zoom/pan edge cases, device layout and touch interaction remain unverified.
+- **Open work:** Complete BCI-to-Bézier conversion/reverse-conversion edge cases and add visible target-edge highlighting for node insertion; verify ruler appearance and menu behaviour in a real browser.

@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-13**
+**Last updated: 2026-12-14T18:00:00Z**
 **Status:** Vector-node/BCI conversion and workspace-interface corrections are committed on main. Editor/geometry syntax checks pass; vector-geometry suite passes 16 assertions; path-corner and BCI helper regressions pass; static UI integration checks pass. Real desktop/mobile browser QA, physical touchscreen interactions, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
 **Repository:** dvs-studio/scifi-studio
 
@@ -757,3 +757,12 @@ Verification: existing vector geometry suite 16/16; path-corner suite passed; fi
 - Corrected two malformed collapsed-panel CSS selectors in the editor HTML.
 - Verification: `new Function(editorSource)` syntax parse passed; static checks confirm `renderToolOptions`, `scheduleRender`, resize handling, four-sided ruler rendering, pointer input, mouse-wheel handling, and the ruler settings control are present.
 - Not verified: no live browser session or physical mouse/touch QA was available in this repair pass. Do not mark runtime responsiveness as browser-tested until opened and exercised in a browser.
+
+
+## 2026-12-14 — Infinite ruler scale, SI display units and collapsed tool flyout
+
+- All four workspace rulers display visible coordinates beyond document boundaries, including negative values, using the current zoom/pan transform.
+- Major intervals adapt with 1/2/5 × powers of ten and intermediate ticks. Canvas-range ticks/labels are brighter; surrounding workspace marks are subdued.
+- Interface Settings offers µm, mm, cm and m. mm is default; preference persists. Conversion is display-only and project geometry remains stored in millimetres.
+- The active-tool sub-tool flyout starts collapsed. Select remains the neutral base tool; contextual controls open only after deliberate tool activation.
+- Source-level verification: JavaScript syntax parsing and static wiring checks. Browser visual QA, zoom/pan edge cases, responsive layout and physical touch QA remain outstanding.

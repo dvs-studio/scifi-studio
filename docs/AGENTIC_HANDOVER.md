@@ -1,13 +1,13 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-13**
+**Last updated: 2026-12-14T18:00:00Z**
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
 
 ## 0. Current work order — read this before writing code
 
-Current active work is the **vector-node, BCI conversion and workspace-interface correction pass** authorised on 2026-12-13. This latest work is recorded in the final section of this file and in docs/IMPLEMENTATION.md and docs/FEATURE_STATUS.md.
+Current active work is the **vector-node/BCI conversion, edge-selection feedback, and infinite measurement ruler/interface pass** authorised on 2026-12-14. This latest work is recorded in the final section of this file and in docs/IMPLEMENTATION.md and docs/FEATURE_STATUS.md.
 
 The current source changes are committed to main. Geometry regression tests and static wiring checks have been executed; live-browser rendering and physical touchscreen behaviour remain unverified. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
 
@@ -1036,3 +1036,11 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - Corrected two malformed collapsed-panel CSS selectors in the editor HTML.
 - Verification: `new Function(editorSource)` syntax parse passed; static checks confirm `renderToolOptions`, `scheduleRender`, resize handling, four-sided ruler rendering, pointer input, mouse-wheel handling, and the ruler settings control are present.
 - Not verified: no live browser session or physical mouse/touch QA was available in this repair pass. Do not mark runtime responsiveness as browser-tested until opened and exercised in a browser.
+
+
+## 2026-12-14 — Infinite measurement ruler and clean tool-shelf startup
+
+- User authorised development of the current vector/BCI correction work and added three interface requirements: ruler scales must continue through the surrounding workspace, document-canvas ticks must be brighter than workspace ticks, and SI display units must be selectable in Interface Settings. The active tool's sub-tool flyout must start collapsed.
+- Ruler design contract: the design document remains the finite canvas (0..document width/height); the surrounding workspace is an unbounded coordinate field. All four ruler edges calculate visible coordinates from the current zoom/pan transform, including negative and beyond-document values. Canvas-range marks are bright; outside-canvas workspace marks are subdued. Ruler units are display-only and do not change stored document dimensions (millimetres).
+- Unit choices: µm, mm, cm and m. Unit preference is persisted with the existing UI settings. Tick spacing adapts to zoom using readable 1/2/5 × powers-of-ten intervals.
+- Startup: the active-tool sub-tool flyout is closed by default. The neutral Select tool remains the editor's base interaction mode; no contextual sub-tool menu expands until the user opens a tool.
