@@ -674,7 +674,7 @@ function refreshSelectionActions(){
 function flyoutButton(action,value,label,active,extra){return '<button type="button" class="flyout-button'+(active?' active':'')+'" data-flyout-action="'+action+'" data-value="'+value+'" aria-pressed="'+(active?'true':'false')+'" '+(extra||'')+'>'+label+'</button>';}
 function flyoutIconButton(action,value,icon,label,active,tooltip){
  var markup='<svg class="flyout-icon" aria-hidden="true" focusable="false"><use href="#i-'+icon+'"></use></svg><span>'+label+'</span>';
- return flyoutButton(action,value,markup,active,'class="icon-button" title="'+tooltip+'" aria-label="'+tooltip+'"');
+ return flyoutButton(action,value,markup,active,'data-icon-label="true" title="'+tooltip+'" aria-label="'+tooltip+'"');
 }
 function bezierIconButton(mode,icon,tooltip,active){
  return '<button type="button" class="flyout-button'+(active?' active':'')+'" data-bezier-mode="'+mode+'" data-icon-only="true" data-tooltip="'+tooltip+'" title="'+tooltip+'" aria-label="'+tooltip+'" aria-pressed="'+(active?'true':'false')+'"><svg class="flyout-icon" aria-hidden="true" focusable="false"><use href="#i-'+icon+'"></use></svg></button>';
