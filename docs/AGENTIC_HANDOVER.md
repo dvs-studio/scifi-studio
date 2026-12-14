@@ -1070,3 +1070,13 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - Bézier mode buttons: Sharp remains text-labelled; Angled, Symmetry Line + Distance and Symmetry Line are icon-only, with hover titles and accessible names. Selector controls now pair SVG symbols with their text, including Tap/Square/Lasso, Replace/Add/Subtract, Standard/Bézier, point actions and node-corner selectors.
 - Icons are embedded locally with no CDN/runtime dependency. Selected symbols are sourced from the ISC-licensed Lucide project; custom symmetry glyphs follow its 24×24 line-icon conventions. Upstream: https://github.com/lucide-icons/lucide (ISC).
 - Verification for this pass: syntax parsing and isolated geometry assertions are run before commit. Browser/device visual QA and edge-drag curvature interaction remain pending.
+
+
+## 2026-12-14 — Mixed BCI and Bézier node stability
+
+- BCI and Bézier are evaluated per node rather than by a ring-wide control-mode switch.
+- A vector may contain active Bézier nodes and unconverted BCI nodes simultaneously. The renderer and pointer hit-testing expose tangent handles only for Bézier nodes and BCI influence handles only for unconverted nodes.
+- Mixed path evaluation preserves BCI corner transitions on nodes without Bézier mode while using cubic segments for active Bézier nodes.
+- Converted BCI split nodes retain their original corner coordinate in `bciOrigin`. Adjacent BCI calculations resolve those stable references, preventing conversion of one corner from changing neighbouring BCI influence direction/distance.
+- Translation, resize, rotation and multi-node scaling carry `bciOrigin` metadata with the converted node.
+- Regression checks: syntax compilation for both editor and geometry module; mixed BCI/Bézier command generation; adjacent BCI influence position/direction preserved after conversion. Browser/touch QA remains pending.
