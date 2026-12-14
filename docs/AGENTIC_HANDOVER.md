@@ -1027,3 +1027,12 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - Interface Settings now presents an explicit visible checkbox labelled “Show workspace rulers”. It controls all four rulers together through the existing ruler preference.
 - Rulers measure the central workspace, not the board boundary. Panel collapse/expand changes the central grid width, so the ruler frame follows the available workspace.
 - This is a temporary desktop-input pass, not a replacement of touch interactions. Live browser and physical mouse/touch QA remain outstanding.
+
+
+## 2026-12-14 — PCB editor startup repair
+
+- Root cause: the four-sided ruler change accidentally replaced the code between `drawRulers()` and `setNavigationMode()`. This removed `scheduleRender()`, resize/observer wiring, and the complete `renderToolOptions()` function, while leaving a dangling `else if` after `drawRulers()`. The JavaScript parser therefore rejected the editor bundle before any controls could initialize.
+- Restored the missing helper and tool-options section from the immediately preceding known-good revision, while retaining the current four-sided ruler renderer and mouse/pointer input changes.
+- Corrected two malformed collapsed-panel CSS selectors in the editor HTML.
+- Verification: `new Function(editorSource)` syntax parse passed; static checks confirm `renderToolOptions`, `scheduleRender`, resize handling, four-sided ruler rendering, pointer input, mouse-wheel handling, and the ruler settings control are present.
+- Not verified: no live browser session or physical mouse/touch QA was available in this repair pass. Do not mark runtime responsiveness as browser-tested until opened and exercised in a browser.
