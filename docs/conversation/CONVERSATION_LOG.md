@@ -350,3 +350,11 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Final conversion rule:** no active Bevel/Curve/Inverted effect = one Bézier anchor with zero incoming/outgoing handle distance. Active Bevel/Curve/Inverted effect = two independent Bézier BCI nodes placed at the actual P1/P2 transition boundaries. Curve and Inverted preserve their rendered curvature as cubic handles; Bevel remains straight.
 - **Input hardening:** edge-hover preview only updates while the pointer is uncaptured, preserving the post-insertion edge highlight during pointer/touch capture.
 - **Verification:** isolated tests assert the default handles are zero-length, active effect modes split into two nodes, split positions equal the corner frame endpoints, and each node carries a shared split identity with independent data. JavaScript syntax parsing passed. Browser/physical QA remains pending.
+
+
+## 2026-12-14 — Repair mixed BCI and Bézier node interaction
+
+- **User report:** Converting one BCI node to Bézier caused other unconverted BCI nodes to become disabled or stop behaving correctly.
+- **Root causes found:** The editor gated BCI visibility and pointer handling with the global `nodeControlSet`; `expandCorners()` also switched the entire ring to Bézier evaluation whenever any node had handles. Converting a corner into two split nodes also changed the neighbour coordinates used by adjacent BCI calculations.
+- **Changes:** Per-node control visibility and hit testing; mixed path evaluation that preserves BCI corner transitions alongside Bézier cubic segments; stable `bciOrigin` neighbour references for converted split nodes; transform propagation for that metadata.
+- **Verification:** JavaScript syntax compilation passed for the editor and geometry module. Isolated tests confirmed mixed cubic/quadratic output and unchanged adjacent BCI influence position/direction after a neighbouring BCI corner is converted. Browser/touch runtime QA has not yet been performed.
