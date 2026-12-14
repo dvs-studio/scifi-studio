@@ -783,3 +783,13 @@ Verification: existing vector geometry suite 16/16; path-corner suite passed; fi
 - Curve and Inverted corner transitions are converted to equivalent cubic Bézier controls; Bevel transitions remain linear. Each split node retains its own BCI metadata.
 - No active corner effect converts to one Bézier anchor with coincident incoming/outgoing handles (both handle distances exactly zero), preserving the default sharp-node behaviour.
 - Pointer hover edge targeting is restricted to the uncaptured-pointer state so it cannot overwrite the selected edge immediately after insertion.
+
+
+## 2026-12-14 — BCI/Bézier control separation and selector icon pass
+
+- Standard/BCI and Bézier tangent controls are mutually exclusive in the Node Edit viewport: Standard shows the BCI influence control; Bézier shows tangent handles. Switching the node control set changes visibility and hit-testing without rewriting stored data.
+- BCI split metadata is preserved independently from the active Bézier tangent mode. Split nodes retain BCI origin, source corner mode, influence distance and weight; conversion no longer writes the Bézier mode into the BCI mode field.
+- Bézier Angled remains a zero-distance/independent-handle mode on a sharp node. Both symmetry modes initialize mirrored non-zero tangent distances from adjacent edge lengths. Symmetry + Distance keeps equal handle lengths; Symmetry Line starts curved with mirrored directions while allowing distance adjustment.
+- Bézier mode buttons: Sharp remains text-labelled; Angled, Symmetry Line + Distance and Symmetry Line are icon-only, with hover titles and accessible names. Selector controls now pair SVG symbols with their text, including Tap/Square/Lasso, Replace/Add/Subtract, Standard/Bézier, point actions and node-corner selectors.
+- Icons are embedded locally with no CDN/runtime dependency. Selected symbols are sourced from the ISC-licensed Lucide project; custom symmetry glyphs follow its 24×24 line-icon conventions. Upstream: https://github.com/lucide-icons/lucide (ISC).
+- Verification for this pass: syntax parsing and isolated geometry assertions are run before commit. Browser/device visual QA and edge-drag curvature interaction remain pending.

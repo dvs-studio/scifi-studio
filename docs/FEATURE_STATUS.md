@@ -254,3 +254,14 @@ These are source-level refinements only. Real browser and physical touchscreen t
 | Active effect split positions | Two nodes are placed at the shared corner renderer's actual P1/P2 transition boundaries | Isolated geometry assertion |
 | Curve / Inverted preservation | Converted to equivalent cubic controls; Bevel remains linear | Isolated geometry assertions |
 | Independent split-node BCI data | Each split node retains its own BCI identity/metadata and can be selected independently | Isolated geometry assertion; browser interaction pending |
+
+
+## BCI/Bézier control separation and selector icon pass — 2026-12-14
+
+| Capability | Current implementation | Verification / remaining QA |
+|---|---|---|
+| BCI/Bézier control visibility | Standard mode shows BCI influence; Bézier mode shows tangent handles. Stored data remains independent. | Source checks and isolated geometry tests; browser interaction QA pending |
+| Symmetry activation | Both symmetry modes initialize mirrored non-zero handles; equal-distance symmetry constrains lengths, symmetry-line mode allows independent lengths. | Isolated geometry assertions; rendered curvature QA pending |
+| Bézier mode selector | Sharp remains labelled; Angled and both symmetry modes use icon-only buttons with hover titles and accessible names. | Markup/source checks; visual tooltip QA pending |
+| Multi-selection selectors | Tap/Square/Lasso and Replace/Add/Subtract use icon + text controls. Point and node selectors also receive icons. | Static markup checks; touch target QA pending |
+| Edge drag curvature | Select-and-drag edge to create curvature is not implemented in this pass. | Pending |
