@@ -793,3 +793,10 @@ Verification: existing vector geometry suite 16/16; path-corner suite passed; fi
 - Bézier mode buttons: Sharp remains text-labelled; Angled, Symmetry Line + Distance and Symmetry Line are icon-only, with hover titles and accessible names. Selector controls now pair SVG symbols with their text, including Tap/Square/Lasso, Replace/Add/Subtract, Standard/Bézier, point actions and node-corner selectors.
 - Icons are embedded locally with no CDN/runtime dependency. Selected symbols are sourced from the ISC-licensed Lucide project; custom symmetry glyphs follow its 24×24 line-icon conventions. Upstream: https://github.com/lucide-icons/lucide (ISC).
 - Verification for this pass: syntax parsing and isolated geometry assertions are run before commit. Browser/device visual QA and edge-drag curvature interaction remain pending.
+
+
+## Mixed BCI/Bézier node implementation
+
+The active editing representation is per node. `bezierMode !== 'sharp'` marks a node as Bézier-active; otherwise it remains a Standard/BCI node. `drawBoardVectorHandles` and edit-pointer hit testing use this per-node predicate, never `state.nodeControlSet` as a ring-wide geometry or interaction gate.
+
+`StudioPathCorners.expandCorners` retains the Standard-only path when no Bézier nodes are active. For mixed paths, it computes entry/exit transitions for each Standard BCI node and cubic edge segments for Bézier nodes. Converted BCI split nodes store `bciOrigin`, and BCI neighbour calculations resolve that original coordinate when a split node is adjacent to an unconverted corner. Keep this metadata synchronized through point translation and shape transforms.
