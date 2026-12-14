@@ -342,3 +342,11 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Implementation:** Active Bevel/Curve/Inverted corner effects force two-node BCI-to-Bézier conversion at transition boundaries, even at default influence distance. The default sharp/no-effect corner retains one zero-distance Bézier anchor. BCI handles remain separate from tangent handles and are available on selected active-effect and split nodes. Split points are not merged when switching node tool sets.
 - **Edge feedback:** Add Point mode previews the selected edge with a bright line and a distinct amber point marker. After insertion, both new edge segments remain highlighted around the new node. Hover preview is available on pointer devices; tap computes the same target on touch. The coordinate readout follows the selected SI unit.
 - **Verification:** JavaScript syntax parsing and isolated conversion assertions passed; static integration checks passed. Live browser, physical mouse/touch and visual contrast QA remain pending.
+
+
+## 2026-12-14T18:24:00Z — BCI transition fidelity and zero-distance default
+
+- **Correction from source-level test:** The first BCI pass correctly split active corner effects, but the default no-effect conversion still produced non-zero tangent lengths, and the split points used a separate pin-distance approximation. Both were corrected before declaring the conversion complete.
+- **Final conversion rule:** no active Bevel/Curve/Inverted effect = one Bézier anchor with zero incoming/outgoing handle distance. Active Bevel/Curve/Inverted effect = two independent Bézier BCI nodes placed at the actual P1/P2 transition boundaries. Curve and Inverted preserve their rendered curvature as cubic handles; Bevel remains straight.
+- **Input hardening:** edge-hover preview only updates while the pointer is uncaptured, preserving the post-insertion edge highlight during pointer/touch capture.
+- **Verification:** isolated tests assert the default handles are zero-length, active effect modes split into two nodes, split positions equal the corner frame endpoints, and each node carries a shared split identity with independent data. JavaScript syntax parsing passed. Browser/physical QA remains pending.

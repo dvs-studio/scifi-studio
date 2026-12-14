@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-14T18:12:00Z**
+**Last updated: 2026-12-14T18:24:00Z**
 **Repository:** dvs-studio/scifi-studio (main)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
@@ -1052,3 +1052,11 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - The orange BCI influence handle remains visible and hit-testable for eligible selected nodes even when a corner effect or Bézier tangents are active. It is also available on both split nodes and remains distinct from blue Bézier tangent handles.
 - Switching node tool sets does not merge split BCI nodes.
 - Add Point mode previews the target edge with a bright line and a separate amber insertion marker on hover. After insertion, both resulting edge segments remain highlighted around the new node. Touch users receive the same feedback on tap.
+
+
+## 2026-12-14 — BCI transition-boundary and zero-handle correction
+
+- Conversion now uses the actual rendered corner transition boundaries (P1/P2 from the shared corner-frame calculation), rather than a separate default BCI-pin distance. This keeps the split points on the true bevel/curve/inverted transition endpoints.
+- Active Bevel, Curve and Inverted effects split into two nodes regardless of whether the influence distance is at its default. Curve and Inverted retain their respective quadratic shape as equivalent cubic tangent controls; Bevel remains a straight segment.
+- With no Bevel/Curve/Inverted effect active, conversion keeps one anchor and explicitly sets both Bézier handle distances to zero. The BCI influence control remains a separate control.
+- Hover-only edge targeting now runs only when no pointer is captured, preventing a touch/mouse click from replacing the post-insertion highlighted edge.

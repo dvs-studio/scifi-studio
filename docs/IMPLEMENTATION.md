@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-14T18:12:00Z**
+**Last updated: 2026-12-14T18:24:00Z**
 **Status:** Vector-node/BCI conversion and workspace-interface corrections are committed on main. Editor/geometry syntax checks pass; vector-geometry suite passes 16 assertions; path-corner and BCI helper regressions pass; static UI integration checks pass. Real desktop/mobile browser QA, physical touchscreen interactions, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
 **Repository:** dvs-studio/scifi-studio
 
@@ -775,3 +775,11 @@ Verification: existing vector geometry suite 16/16; path-corner suite passed; fi
 - BCI influence handles remain independently visible/hit-testable for selected eligible nodes, including active-corner and split-node cases; blue tangent handles remain separate.
 - Add Point mode provides a live edge highlight plus a separate insertion marker. After insertion, the two resulting edge segments remain highlighted. The canvas coordinate readout follows the selected SI display unit.
 - Verification: syntax parsing and isolated BCI conversion assertions; static editor integration checks. Browser/physical input and rendered edge-highlight QA remain outstanding.
+
+
+## 2026-12-14 — BCI geometry fidelity follow-up
+
+- The two BCI split nodes are now placed at the actual corner renderer's P1/P2 transition boundaries. This replaces the earlier approximation based on the separate BCI handle distance.
+- Curve and Inverted corner transitions are converted to equivalent cubic Bézier controls; Bevel transitions remain linear. Each split node retains its own BCI metadata.
+- No active corner effect converts to one Bézier anchor with coincident incoming/outgoing handles (both handle distances exactly zero), preserving the default sharp-node behaviour.
+- Pointer hover edge targeting is restricted to the uncaptured-pointer state so it cannot overwrite the selected edge immediately after insertion.

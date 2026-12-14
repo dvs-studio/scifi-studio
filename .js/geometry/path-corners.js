@@ -71,8 +71,9 @@
     if(!Array.isArray(points)||!points[index]||mode==='sharp')return {converted:false,reason:'inactive'};
     var source=points[index];
     if(source.bciSplitId){source.bciMode=mode;source.bezierMode=mode;return {converted:true,alreadySplit:true,index:index};}
+    var activeCornerEffect=!!source.corner&&['bevel','curve','inverted'].indexOf(source.corner)>=0;
     var existingBezier=(source.handleIn||source.handleOut)&&source.bezierMode!=='sharp';
-    if(existingBezier){
+    if(existingBezier&&!activeCornerEffect){
       if(mode==='angled'){source.bezierMode=mode;source.bciMode=mode;return {converted:true,existing:true,split:false,index:index,nodes:[source]};}
       var neighboursNow=neighbours(points,index,closed),outVector=source.handleOut?unit(source.handleOut.x-source.x,source.handleOut.y-source.y):null,inVector=source.handleIn?unit(source.x-source.handleIn.x,source.y-source.handleIn.y):null;
       var tangent=unit((outVector?outVector.x:0)+(inVector?inVector.x:0),(outVector?outVector.y:0)+(inVector?inVector.y:0));
@@ -84,26 +85,26 @@
       source.handleIn={x:source.x-tangent.x*currentIn,y:source.y-tangent.y*currentIn};source.handleOut={x:source.x+tangent.x*currentOut,y:source.y+tangent.y*currentOut};source.bezierMode=mode;source.bciMode=mode;
       return {converted:true,existing:true,split:false,index:index,nodes:[source]};
     }
-    var data=bciData(points,index,closed);if(!data)return {converted:false,reason:'missing-neighbour'};
-    var distance=data.distance,weight=distance/DEFAULT_BCI_DISTANCE;
-    var activeCornerEffect=!!source.corner&&source.corner!=='sharp'&&['bevel','curve','inverted'].indexOf(source.corner)>=0;
-    if(distance>DEFAULT_BCI_DISTANCE+1e-6||activeCornerEffect){
-      var splitId='bci-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
-      var p1={x:source.x+data.toPrev.x*distance,y:source.y+data.toPrev.y*distance},p2={x:source.x+data.toNext.x*distance,y:source.y+data.toNext.y*distance};
-      var c1={x:p1.x+(source.x-p1.x)*2/3,y:p1.y+(source.y-p1.y)*2/3},c2={x:p2.x+(source.x-p2.x)*2/3,y:p2.y+(source.y-p2.y)*2/3};
-      var origin={x:source.x,y:source.y,cornerPinDistance:distance,bciWeight:weight,corner:source.corner||'sharp'};
-      var first=cloneNode(source),second=cloneNode(source);
-      [first,second].forEach(function(node,side){
-        node.x=side?p2.x:p1.x;node.y=side?p2.y:p1.y;node.corner='sharp';node.nodeType='bci';node.bciNode=true;node.bciSplitId=splitId;node.bciSide=side?'outgoing':'incoming';node.bciRole=node.bciSide;node.bciOrigin=Object.assign({},origin);node.bciMode=mode;node.bezierMode='angled';node.cornerPinDistance=distance;node.bciWeight=weight;delete node.cornerInfluence;
-      });
-      delete first.handleIn;first.handleOut=c1;second.handleIn=c2;delete second.handleOut;
-      points.splice(index,1,first,second);return {converted:true,split:true,index:index,secondIndex:index+1,splitId:splitId,nodes:[first,second],distance:distance};
+    if(!activeCornerEffect){
+      source.bezierMode=mode;source.bciMode=mode;
+      source.handleIn={x:source.x,y:source.y};source.handleOut={x:source.x,y:source.y};
+      return {converted:true,split:false,index:index,nodes:[source],distance:0};
     }
-    var tangent=unit(data.toNext.x-data.toPrev.x,data.toNext.y-data.toPrev.y),inLength=Math.min(distance*.58,data.ab*.42),outLength=Math.min(distance*.58,data.bc*.42),handleIn,handleOut;
-    if(mode==='angled'){handleIn={x:source.x+data.toPrev.x*inLength,y:source.y+data.toPrev.y*inLength};handleOut={x:source.x+data.toNext.x*outLength,y:source.y+data.toNext.y*outLength};}
-    else {if(Math.hypot(tangent.x,tangent.y)<1e-8)tangent=unit(data.toNext.x,data.toNext.y);if(mode==='symmetric'){inLength=distance*.42;outLength=distance*.72;}else inLength=outLength=Math.min(distance*.58,Math.min(data.ab,data.bc)*.42);handleIn={x:source.x-tangent.x*inLength,y:source.y-tangent.y*inLength};handleOut={x:source.x+tangent.x*outLength,y:source.y+tangent.y*outLength};}
-    source.bezierMode=mode;source.bciMode=mode;source.cornerPinDistance=distance;source.bciWeight=weight;source.handleIn=handleIn;source.handleOut=handleOut;
-    return {converted:true,split:false,index:index,nodes:[source],distance:distance};
+    var transition=cornerAt(points,index,closed);if(!transition||transition.skip)return {converted:false,reason:'missing-transition'};
+    var distance=transition.distance,weight=distance/DEFAULT_BCI_DISTANCE,splitId='bci-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
+    var p1={x:transition.P1.x,y:transition.P1.y},p2={x:transition.P2.x,y:transition.P2.y};
+    var origin={x:source.x,y:source.y,cornerPinDistance:distance,bciWeight:weight,corner:source.corner};
+    var first=cloneNode(source),second=cloneNode(source);
+    [first,second].forEach(function(node,side){
+      node.x=side?p2.x:p1.x;node.y=side?p2.y:p1.y;node.corner='sharp';node.nodeType='bci';node.bciNode=true;node.bciSplitId=splitId;node.bciSide=side?'outgoing':'incoming';node.bciRole=node.bciSide;node.bciOrigin=Object.assign({},origin);node.bciCornerMode=source.corner;node.bciMode=mode;node.bezierMode=mode;node.cornerPinDistance=distance;node.bciWeight=weight;delete node.cornerInfluence;delete node.handleIn;delete node.handleOut;
+    });
+    if(source.corner==='curve'||source.corner==='inverted'){
+      var control=source.corner==='inverted'?{x:p1.x+p2.x-source.x,y:p1.y+p2.y-source.y}:{x:source.x,y:source.y};
+      first.handleOut={x:p1.x+(control.x-p1.x)*2/3,y:p1.y+(control.y-p1.y)*2/3};
+      second.handleIn={x:p2.x+(control.x-p2.x)*2/3,y:p2.y+(control.y-p2.y)*2/3};
+    }
+    points.splice(index,1,first,second);
+    return {converted:true,split:true,index:index,secondIndex:index+1,splitId:splitId,nodes:[first,second],distance:distance,cornerMode:source.corner};
   }
   global.StudioPathCorners={expandCorners:expandCorners,frameCorner:frame,DEFAULT_BCI_DISTANCE:DEFAULT_BCI_DISTANCE,cornerControlPoint:function(points,index,closed){return bciData(points,index,closed!==false);},maxInfluenceDistance:function(points,index,closed){var data=bciData(points,index,closed!==false);return data?data.maxDistance:0;},convertCornerToBezier:convertCornerToBezier};
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -244,3 +244,13 @@ These are source-level refinements only. Real browser and physical touchscreen t
 | Default sharp conversion | No-effect/default-distance corner remains one zero-distance Bézier anchor | Isolated conversion assertion |
 | Independent BCI handles | BCI controls remain separate from tangent handles and are accessible on active-effect/split nodes | Static render/hit-test checks; browser interaction pending |
 | Add Point edge feedback | Target edge highlighted separately from insertion marker; both new segments remain highlighted after insertion | Static integration checks; browser/touch QA pending |
+
+
+## BCI transition fidelity — 2026-12-14
+
+| Capability | Current state | Verification |
+|---|---|---|
+| Default no-effect Bézier conversion | Remains one anchor with zero-length incoming/outgoing handles | Isolated geometry assertion |
+| Active effect split positions | Two nodes are placed at the shared corner renderer's actual P1/P2 transition boundaries | Isolated geometry assertion |
+| Curve / Inverted preservation | Converted to equivalent cubic controls; Bevel remains linear | Isolated geometry assertions |
+| Independent split-node BCI data | Each split node retains its own BCI identity/metadata and can be selected independently | Isolated geometry assertion; browser interaction pending |
