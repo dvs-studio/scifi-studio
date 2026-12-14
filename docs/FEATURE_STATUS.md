@@ -265,3 +265,16 @@ These are source-level refinements only. Real browser and physical touchscreen t
 | Bézier mode selector | Sharp remains labelled; Angled and both symmetry modes use icon-only buttons with hover titles and accessible names. | Markup/source checks; visual tooltip QA pending |
 | Multi-selection selectors | Tap/Square/Lasso and Replace/Add/Subtract use icon + text controls. Point and node selectors also receive icons. | Static markup checks; touch target QA pending |
 | Edge drag curvature | Select-and-drag edge to create curvature is not implemented in this pass. | Pending |
+
+
+## Mixed BCI / Bézier regression repair — 2026-12-14
+
+| Capability | Current state | Verification |
+|---|---|---|
+| Per-node control visibility | BCI influence handles remain available on unconverted nodes while converted nodes expose Bézier handles in the same vector | Source regression checks pass; browser/touch QA pending |
+| Per-node pointer hit testing | BCI and Bézier handles are hit-tested according to the individual node's active mode | Source regression checks pass; browser/touch QA pending |
+| Mixed geometry evaluation | BCI corner transitions and Bézier cubic segments coexist in one ring; one Bézier node no longer bypasses all other BCI corners | Isolated geometry regression passes |
+| Neighbour BCI stability | Converted BCI nodes retain `bciOrigin` support coordinates so adjacent BCI influence direction and position remain stable | Before/after geometry assertions pass |
+| Transform metadata | Translation, resize, rotation and multi-node scaling preserve transformed `bciOrigin` data | Source checks pass; interactive transform QA pending |
+
+**Limitations:** No live browser, mouse, or touchscreen session was run. Full project load/save, undo/redo, and interactive mixed-node editing still require runtime QA.
