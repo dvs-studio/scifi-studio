@@ -2,16 +2,17 @@
   'use strict';
   var DEFAULT_BCI_DISTANCE = 0.022;
   function dist(a,b){return Math.hypot(b.x-a.x,b.y-a.y);}
+  function bciReference(point){return point&&point.bciOrigin?{x:point.bciOrigin.x,y:point.bciOrigin.y}:point;}
   function unit(x,y){var n=Math.hypot(x,y);return n>1e-9?{x:x/n,y:y/n}:{x:0,y:0};}
   function neighbours(points,index,closed){
     var count=points?points.length:0;
     if(count<3||index<0||index>=count)return null;
-    var prev=closed?points[(index-1+count)%count]:(index>0?points[index-1]:null);
-    var next=closed?points[(index+1)%count]:(index<count-1?points[index+1]:null);
-    if(!prev||!next)return null;
-    var current=points[index],ab=dist(prev,current),bc=dist(current,next);
+    var prevNode=closed?points[(index-1+count)%count]:(index>0?points[index-1]:null);
+    var nextNode=closed?points[(index+1)%count]:(index<count-1?points[index+1]:null);
+    if(!prevNode||!nextNode)return null;
+    var prev=bciReference(prevNode),next=bciReference(nextNode),current=points[index],ab=dist(prev,current),bc=dist(current,next);
     if(ab<1e-7||bc<1e-7)return null;
-    return {prev:prev,current:current,next:next,ab:ab,bc:bc,toPrev:unit(prev.x-current.x,prev.y-current.y),toNext:unit(next.x-current.x,next.y-current.y)};
+    return {prev:prev,current:current,next:next,prevNode:prevNode,nextNode:nextNode,ab:ab,bc:bc,toPrev:unit(prev.x-current.x,prev.y-current.y),toNext:unit(next.x-current.x,next.y-current.y)};
   }
   function signedArea(points){var area=0;for(var i=0;i<points.length;i++){var a=points[i],b=points[(i+1)%points.length];area+=a.x*b.y-b.x*a.y;}return area*.5;}
   function bciData(points,index,closed){
@@ -49,22 +50,41 @@
     else if(c.mode==='inverted')cmds.push({type:'Q',cx:c.P1.x+c.P2.x-c.B.x,cy:c.P1.y+c.P2.y-c.B.y,x:c.P2.x,y:c.P2.y});
     else cmds.push({type:'L',x:c.P2.x,y:c.P2.y});
   }
+  function isBezierNode(point){return !!(point&&point.bezierMode&&point.bezierMode!=='sharp');}
   function expandCorners(points,closed){
     var cmds=[];if(!points||!points.length)return cmds;
-    if(points.some(function(p){return p&&(p.handleIn||p.handleOut);})){
-      var count=points.length;cmds.push({type:'M',x:points[0].x,y:points[0].y});
-      for(var i=0;i<(closed?count:count-1);i++){
-        var from=points[i],to=points[(i+1)%count];
-        if(from.handleOut||to.handleIn){var h1=from.handleOut||from,h2=to.handleIn||to;cmds.push({type:'C',c1x:h1.x,c1y:h1.y,c2x:h2.x,c2y:h2.y,x:to.x,y:to.y});}
-        else cmds.push({type:'L',x:to.x,y:to.y});
-      }
-      if(closed)cmds.push({type:'Z'});return cmds;
+    var n=points.length,hasBezier=points.some(isBezierNode);
+    if(!hasBezier){
+      if(n===1){cmds.push({type:'M',x:points[0].x,y:points[0].y});return cmds;}
+      if(!closed){cmds.push({type:'M',x:points[0].x,y:points[0].y});for(var j=1;j<n-1;j++)emit(cmds,cornerAt(points,j,false),points[j]);cmds.push({type:'L',x:points[n-1].x,y:points[n-1].y});return cmds;}
+      var c0=cornerAt(points,0,true);if(!c0||c0.skip)cmds.push({type:'M',x:points[0].x,y:points[0].y});else cmds.push({type:'M',x:c0.P2.x,y:c0.P2.y});
+      for(var k=1;k<n;k++)emit(cmds,cornerAt(points,k,true),points[k]);
+      if(!c0||c0.skip)cmds.push({type:'L',x:points[0].x,y:points[0].y});else emit(cmds,c0,points[0]);cmds.push({type:'Z'});return cmds;
     }
-    var n=points.length;if(n===1){cmds.push({type:'M',x:points[0].x,y:points[0].y});return cmds;}
-    if(!closed){cmds.push({type:'M',x:points[0].x,y:points[0].y});for(var j=1;j<n-1;j++)emit(cmds,cornerAt(points,j,false),points[j]);cmds.push({type:'L',x:points[n-1].x,y:points[n-1].y});return cmds;}
-    var c0=cornerAt(points,0,true);if(!c0||c0.skip)cmds.push({type:'M',x:points[0].x,y:points[0].y});else cmds.push({type:'M',x:c0.P2.x,y:c0.P2.y});
-    for(var k=1;k<n;k++)emit(cmds,cornerAt(points,k,true),points[k]);
-    if(!c0||c0.skip)cmds.push({type:'L',x:points[0].x,y:points[0].y});else emit(cmds,c0,points[0]);cmds.push({type:'Z'});return cmds;
+    function transition(index){if(isBezierNode(points[index]))return null;var c=cornerAt(points,index,closed);return c&&!c.skip?c:null;}
+    function entry(index){var c=transition(index);return c?c.P1:points[index];}
+    function exit(index){var c=transition(index);return c?c.P2:points[index];}
+    function appendCorner(index){
+      var c=transition(index);if(!c)return;
+      if(c.mode==='sharp')cmds.push({type:'L',x:c.B.x,y:c.B.y},{type:'L',x:c.P2.x,y:c.P2.y});
+      else if(c.mode==='curve')cmds.push({type:'Q',cx:c.B.x,cy:c.B.y,x:c.P2.x,y:c.P2.y});
+      else if(c.mode==='inverted')cmds.push({type:'Q',cx:c.P1.x+c.P2.x-c.B.x,cy:c.P1.y+c.P2.y-c.B.y,x:c.P2.x,y:c.P2.y});
+      else cmds.push({type:'L',x:c.P2.x,y:c.P2.y});
+    }
+    function appendEdge(fromIndex,toIndex){
+      var from=points[fromIndex],to=points[toIndex],start=exit(fromIndex),end=entry(toIndex);
+      if(isBezierNode(from)||isBezierNode(to)){
+        var c1=isBezierNode(from)&&from.handleOut?from.handleOut:start;
+        var c2=isBezierNode(to)&&to.handleIn?to.handleIn:end;
+        cmds.push({type:'C',c1x:c1.x,c1y:c1.y,c2x:c2.x,c2y:c2.y,x:end.x,y:end.y});
+      }else cmds.push({type:'L',x:end.x,y:end.y});
+      appendCorner(toIndex);
+    }
+    if(n===1){cmds.push({type:'M',x:points[0].x,y:points[0].y});return cmds;}
+    if(!closed){cmds.push({type:'M',x:points[0].x,y:points[0].y});for(var i=1;i<n;i++)appendEdge(i-1,i);return cmds;}
+    cmds.push({type:'M',x:exit(0).x,y:exit(0).y});
+    for(var e=1;e<n;e++)appendEdge(e-1,e);
+    appendEdge(n-1,0);cmds.push({type:'Z'});return cmds;
   }
   function cloneNode(point){var copy=Object.assign({},point);if(point.handleIn)copy.handleIn={x:point.handleIn.x,y:point.handleIn.y};if(point.handleOut)copy.handleOut={x:point.handleOut.x,y:point.handleOut.y};if(point.bciOrigin)copy.bciOrigin=Object.assign({},point.bciOrigin);return copy;}
   function initialSymmetricHandles(points,index,closed){
