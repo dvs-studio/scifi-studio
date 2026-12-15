@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated: 2026-12-11
+**Last updated: 2026-12-15T13:04:36Z**
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -381,3 +381,15 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Verification so far:** editor and smoke-test JavaScript syntax checks passed. GitHub browser workflow result is pending. The affected browser profile and saved project remain unavailable for direct reproduction.
 
 - **Verification update:** GitHub Actions browser smoke run #5 passed against the canvas hardening changes. It exercised HTTP desktop, HTTP mobile and local-file mode; the canvas rendered and painted a centre pixel without reported page or console errors. A second run is checking the corrected explicit timeout handling in the test itself.
+
+
+## 2026-12-15T13:04:36Z — Rebuild active procedural bus generators
+
+- **User direction (summary):** Continue the active generator rebuild locally, keep the later Blue-Noise / Prim / Entropy trio, preserve Nexus Hybrid unchanged, replace retired standalone engines with six additions (four algorithm-inspired and two original), unify controls around density, and document the catalogue and sources.
+- **Active source changes:** The selector now has nine standalone engines: Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus. The retired legacy engines remain private only as dependencies of Nexus Hybrid. Nexus's original physical baseline still returns 48 paths and SHA-256 `5705e0bf0d175bc42b33c1c2fbc415884a618f5243f4023f4dd40d7d49c63e3a`.
+- **Controls and compatibility:** Replaced route-count and algorithm-specific controls with one shared density slider plus seed. Density maps to each standalone engine's native sampling/layout scale; density is disabled for Nexus to retain its prior output. Density persists in existing procedural project settings. Retired/unknown IDs fall back to Blue-Noise Mesh on regeneration; saved paths remain preserved.
+- **Documentation:** Added `docs/PROCEDURAL_BUS_GENERATORS.md`, updated third-party attribution, README, feature status, roadmap, handover and implementation plan. No runtime dependency or upstream application code was added.
+- **Verification:** `node --check .js/geometry/procedural-engines.js`, `node --check .js/apps/pcb-editor.js` and `node .js/geometry/procedural-engines.test.js` pass. Tests cover all ten selector choices in physical, seamless and compact-board configurations; determinism, finite normalized bounds, physical padding, seamless padding independence, density response and exact Nexus baseline compatibility.
+- **Browser smoke test:** Local HTTP desktop Playwright verified engine selection, Blue-Noise density regeneration (50% to 85%, 51 to 82 paths), and Nexus's density-disabled state with its original 48-path output. The only browser console error was the local test server's missing `/favicon.ico` response; no generator/editor JavaScript error appeared.
+- **Not verified:** No mobile/physical-device interaction, generator visual-quality review, seamless 3×3 continuity review or project save/reload was performed in this pass.
+- **Repository state:** Work remains uncommitted on local branch `work/procedural-generator-refresh`; nothing was pushed.

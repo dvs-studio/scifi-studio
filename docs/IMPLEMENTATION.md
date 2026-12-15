@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-14T18:24:00Z**
-**Status:** Vector-node/BCI conversion and workspace-interface corrections are committed on main. Editor/geometry syntax checks pass; vector-geometry suite passes 16 assertions; path-corner and BCI helper regressions pass; static UI integration checks pass. Real desktop/mobile browser QA, physical touchscreen interactions, project round-trip and PNG export remain outstanding. The procedural generator family remains source-implemented and browser-unverified.
+**Last updated: 2026-12-15T13:04:36Z**
+**Status:** Vector-node/BCI conversion and workspace-interface corrections are committed on main. Editor/geometry syntax checks pass; vector-geometry suite passes 16 assertions; path-corner and BCI helper regressions pass; static UI integration checks pass. A local HTTP desktop smoke test exercised procedural engine selection and density; mobile/touch, visual review, project round-trip and PNG export remain outstanding.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -256,13 +256,12 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 ### Present in active source after the 2026-12-06 procedural engine implementation
 
 - Existing straight-line Pen and the Bevel / Curve / Inverted corner presets remain in the editor. Its browser QA is still incomplete.
-- New pure module \`.js/geometry/procedural-engines.js\` exposes eight selector choices (seven base engines plus Nexus Hybrid) through \`StudioProceduralEngines\`.
-- Engine choices: Uniform Matrix, Routed Field, Toroidal Drift, Chrome Conduit, Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt and Nexus Hybrid. Signal Lanes was removed on 2026-12-06.
-- Uniform Matrix is retained as its own regular horizontal/vertical field engine. The recovered grid, walk and texture-mode angled-trace concepts are represented as separate engines; no legacy page/UI/controller has been copied.
-- Three clean-room algorithm families are included: Poisson-disk minimum-distance sampling, randomized Prim spanning-tree corridors and Wave Function Collapse directional-port constraints.
-- The Procedural Bus inspector renders an exclusive engine selector and engine summary, route count, deterministic seed, spacing, branch influence, companion traces, irregularity, regenerate and clear controls.
+- The pure module \`.js/geometry/procedural-engines.js\` exposes nine standalone choices plus Nexus Hybrid through \`StudioProceduralEngines\`.
+- Current standalone engines: Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus. The retired standalone engines remain private only for the unchanged Nexus composition.
+- Four referenced algorithmic approaches extend the retained three: Delaunay triangulation, Hilbert curves, Wilson loop-erased random walks and A* pathfinding. Two original designs add Resonant Weave and Isoline Field Bus. No legacy page/UI/controller or runtime algorithm dependency is copied.
+- The Procedural Bus tool exposes one shared 1–100 density slider and a deterministic seed. Standalone engines convert density into their own sampling/layout scales; Nexus Hybrid disables density so its composition remains unchanged.
 - Switching engines immediately replaces only \`kind:'procedural'\` paths. Hand-drawn Pen paths and the separate object collections (cutters, stamps, components, connectors, labels, etc.) are not deleted by the engine switch.
-- New project snapshots use version 4 and store the selected engine ID and the procedural settings. Legacy snapshots with unknown or removed engine IDs fall back to Routed Field.
+- Project snapshots store the selected engine ID and procedural settings, including density. Retired/unknown engine IDs fall back to Blue-Noise Mesh when generating again; existing saved path records remain loaded.
 - The output is stored as normalized path points in the existing procedural collection and remains read-only in the current vertex editor.
 
 ### Present in the repo as agent guidance
@@ -274,10 +273,10 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 
 ### Still incomplete or unverified
 
-- Literal Node CLI syntax/test commands and real-browser verification have not yet been run for this new delivery.
+- Node syntax checks and the procedural test suite pass. Real-browser verification has not yet been run for this generator update.
 - No browser screenshot/visual inspection or touch test has been performed. Selector switching, mobile layout, project save/reload, export, 3×3 seam appearance and console errors need browser QA.
 - Coordinate-bound and deterministic checks do not prove visually pleasing routing, clearance, non-crossing geometry, manufacturing suitability, electrical connectivity or professional engineering quality.
-- The routed, wave/maze and blue-noise engines need artist testing for density and style. The compact settings are initial controls, not final tuning.
+- All nine standalone engines need artist review for density/style; coordinate-bound and determinism tests do not establish attractive routing, collision avoidance or 3×3 seam continuity.
 - The current Bus-layer cutter is still a raster preview mask, not a fully resolved vector Boolean. The separate Manual Boolean layer is not present in the active app.
 - Touch Pan/Zoom toggles, bottom-right Undo/Redo, full adjustable vector handles, Chamfered Pen, node/edge/range editing, manual contact-pad interaction, gallery PNG contact snapping and the Breadboard PCB vector workflow are approved requirements but are not yet implemented.
 - The Board surface remains the substrate/artwork surface, not a bus-contour target. Infinite/seamless surface is also intended for mechanical design and texturing.
@@ -398,57 +397,32 @@ A file `.js/geometry/path-corners.test.js` is acceptable if it stays a plain Nod
 
 Leave `buildPattern` as the current lane generator. Leave cutter masking as a raster preview. Do not add pad popovers, universal pad toggles, gradient editors, textures, PNG component placement, or MPCB changes. Those are specified below so the following session does not invent a different behaviour.
 
-## 19. Procedural generator selector — implemented source milestone; QA pending
+## 19. Procedural generator selector — refreshed 2026-12-15; browser QA pending
 
-The user expressly authorized this work on 2026-12-06, superseding the earlier instruction that Section 19 wait for Section 18 browser QA. Section 18 itself is still not marked verified.
+The user authorized the original generator work on 2026-12-06 and expanded the active catalogue and controls on 2026-12-15. Section 18's independent browser verification remains outstanding.
 
 ### Engine catalogue
 
-| Selector name | Source / algorithm family | Purpose |
-|---|---|---|
-| Uniform Matrix | Recovered uniformField concept | Even horizontal and vertical field lanes with deterministic lane selection |
-| Routed Field | Recovered \`routedField\` concepts from the archived shared line engine | Occupancy-aware 8-direction channels, diagonal orientation and branching |
-| Toroidal Drift | Recovered seeded random walk and wrap split | Looser continuous route composition and seamless edge continuation |
-| Chrome Conduit | Geometry-only adaptation of the former Texture Mode 45°/90° trace walk | More angular trace motifs without importing the texture editor |
-| Blue-Noise Mesh | Clean-room Poisson-disk sampling | Evenly distributed route seed points and restrained nearest-neighbour links |
-| Prim Maze Circuit | Clean-room randomized Prim spanning tree | Corridor-like, branching circuit networks |
-| Entropy Quilt | Clean-room Wave Function Collapse | Directional tile-port patterns with adjacency propagation |
-| Nexus Hybrid | New composition of all seven remaining base engines | Independent seeded contributions, proximity filtering and a separate artistic result |
+Nine standalone engines are selectable: Blue-Noise Mesh (Poisson-disk sampling), Prim Maze Circuit (randomized Prim), Entropy Quilt (Wave Function Collapse), Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave (original), and Isoline Field Bus (original). Nexus Hybrid remains a separate preserved choice. The retired standalone engines are no longer in the selector; their private legacy implementations remain only to preserve Nexus Hybrid.
 
-### Implementation
+### Implementation and controls
 
-- \`.js/geometry/procedural-engines.js\` is a pure geometry module with a seeded PRNG and no DOM or external runtime dependency.
-- \`.js/apps/pcb-editor.js\` calls the engine registry and maps outputs to \`kind:'procedural', editable:false\` records.
-- \`app/pcb-editor.html\` loads the module before the editor.
-- The inspector's engine dropdown is exclusive. Switching regenerates and replaces the current generated path records, preserving handdrawn paths and the non-path object collections.
-- Controls: number of paths/routes, seed, spacing, branch influence, companion traces and irregularity.
-- Snapshot version 4 stores the selected engine and settings; legacy projects without a known engine use Routed Field.
-- All results remain normalized path points. Physical mode applies separate X and Y padding ratios derived from board dimensions; seamless mode ignores physical padding and uses wrap-aware path splitting rather than mirror wrapping.
-- No original legacy UI/controller files have been copied. Texture Mode contributes only the geometry idea of its angled trace walk; the separate texture editor is not rebuilt or merged.
-
-### Algorithm and skill sources
-
-See \`docs/THIRD_PARTY_SOURCES.md\`. The external algorithm implementations are clean-room adaptations; no external application or JavaScript runtime dependency is bundled. The repository includes MIT-licensed mobile UI and SVG Agent Skills plus the project-specific \`pcb-vector-editing\` skill.
+- \`.js/geometry/procedural-engines.js\` remains pure geometry with no DOM or external runtime dependency.
+- \`.js/apps/pcb-editor.js\` maps each engine's result to read-only \`kind:'procedural'\` records and passes the shared density and seed.
+- \`app/pcb-editor.html\` loads the module before the editor and exposes one 1–100 density slider plus seed. Density maps to each standalone engine's native scale; Nexus disables the slider to preserve output.
+- Engine changes replace generated paths only. Hand-drawn paths and other project collections remain intact.
+- Density is stored in the existing procedural project settings. Unknown/retired IDs fall back to Blue-Noise Mesh on regeneration; saved path records remain loaded.
+- All outputs use normalized coordinates. Physical mode observes independent X/Y padding; seamless mode omits physical padding and applies wrap-aware splitting.
+- Source references and the clean-room/no-dependency boundary are in \`docs/THIRD_PARTY_SOURCES.md\`; full algorithm descriptions are in \`docs/PROCEDURAL_BUS_GENERATORS.md\`.
 
 ### Tests actually run
 
-- Evaluated the engine module in an isolated JavaScript runtime.
-- Ran 24 engine/configuration combinations (8 selector choices × 3 configurations): standard physical, standard seamless and compact physical board with minimum count / high padding.
-- Every combination returned a non-empty result; repeated calls with the same configuration matched; all coordinates were finite and within 0..1.
-- The Nexus Hybrid result advertised contributions from all seven remaining base engines.
-- Parsed the editor source in the isolated JavaScript parser.
-- These checks are not a Node CLI test run or a browser test.
+- \`node --check .js/geometry/procedural-engines.js\`, \`node --check .js/apps/pcb-editor.js\`, and \`node .js/geometry/procedural-engines.test.js\` pass.
+- All ten choices pass three configurations: physical, seamless and compact physical with high padding. Tests cover determinism, non-empty output, finite normalized points, padding rules, density response and path engine identity.
+- Nexus Hybrid still produces 48 paths for its original baseline input and matches SHA-256 \`5705e0bf0d175bc42b33c1c2fbc415884a618f5243f4023f4dd40d7d49c63e3a\`.
+- Local HTTP desktop Playwright smoke testing verified engine selection, density regeneration and the Nexus disabled-density state; the only console error was a missing local \`/favicon.ico\`. Project save/reload, PNG export, route collision quality, 3×3 seam continuity, responsive layout and touch QA remain unverified.
 
-- **Commit chain:** 06e976ec32d627abdb94308ef7420f79af11a61f (initial selector, engine family and agent skills); b74bbbefa5b8cfbd99150b65d2e2f5f2b5e8ce7e (separate Uniform Matrix engine); 02647a28a430f8d7c3dc744c2e3dc816434d1955 (independent X/Y physical padding and expanded tests).
-
-### Not yet run
-
-- \`node --check .js/geometry/procedural-engines.js\`
-- \`node --check .js/apps/pcb-editor.js\`
-- \`node .js/geometry/procedural-engines.test.js\`
-- Real-browser selector interaction, visual quality, project save/reload, PNG export, 3×3 seam review, responsive viewport and touch/console QA.
-
-Artist-led review remains essential. Visual paths are not electrically verified, not DRC-clean, not netlist-validated and not manufacturing-ready.
+Artist-led review remains essential. These are visual paths, not electrically verified, DRC-clean, netlist-validated or manufacturing-ready routes.
 
 
 ## 20. Bus-layer Boolean cutter and procedural-pad implementation — next stage

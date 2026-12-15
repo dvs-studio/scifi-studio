@@ -4,11 +4,18 @@ This file records research references and vendored agent-skill packs. The applic
 
 ## Procedural algorithm references
 
-The three additional procedural choices are clean-room JavaScript implementations of algorithmic ideas described by these sources. No source code or UI from these repositories was copied into the runtime module.
+The selectable generators are clean-room implementations of algorithmic ideas. No source code, tile artwork, or UI was copied into the runtime module, and none of these references is a runtime dependency.
 
 - **Blue-Noise Mesh — Poisson-disk sampling.** Reference: https://github.com/wren-hearn/poisson-disk-sample, MIT License. The engine uses minimum-distance sampling to distribute route seed points, then connects them with deterministic nearest-neighbour links. It does not import the upstream JavaScript library.
 - **Prim Maze Circuit — randomized Prim.** Reference: https://github.com/evoluteur/maze-maker, MIT License. The engine uses randomized frontier growth to form a spanning-tree corridor network, then traces its edges as path geometry. It does not import the upstream maze app or code.
 - **Entropy Quilt — Wave Function Collapse.** Reference: https://github.com/ianhandy/wave-function-collapse, MIT License. The engine collapses weighted directional-port tile domains and propagates adjacency constraints. It does not import the upstream visualizer or tile art.
+- **Delaunay Circuit Mesh — Delaunay triangulation.** Reference: https://github.com/d3/d3-delaunay, ISC License. The project implements the triangulation independently and does not include d3-delaunay.
+- **Hilbert Trace Cascade — Hilbert curve indexing.** Reference: https://github.com/w8r/hilbert, Apache-2.0 License. The project implements the integer curve transform independently and does not include the package.
+- **Wilson Loop-Erased Circuit — Wilson's loop-erased random-walk maze algorithm.** Algorithm exposition: https://weblog.jamisbuck.org/2011/1/20/maze-generation-wilson-s-algorithm. This is cited as an algorithm description, not as a code/license source; the runtime implementation is original.
+- **A-Star Waypoint Bus — A* pathfinding.** Reference: https://github.com/demyanovs/pathfinding-js, MIT License. The project implements a grid search independently and does not include the package.
+- **Resonant Weave and Isoline Field Bus.** Original project designs: phase-shifted harmonic lanes and periodic scalar-field contour extraction, respectively.
+
+The shared density setting controls each standalone engine's native sampling, grid resolution, path count, or contour count. The algorithm-specific meaning of density varies; it does not promise equal route counts. Nexus Hybrid retains its prior composition and does not consume density.
 
 The engine's existing/recovered sources are internal reference material, preserved unchanged under backup/:
 - backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js — routedField and uniformField concepts.

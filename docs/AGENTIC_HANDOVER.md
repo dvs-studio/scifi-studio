@@ -1,15 +1,15 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-14T18:24:00Z**
-**Repository:** dvs-studio/scifi-studio (main)
+**Last updated: 2026-12-15T13:04:36Z**
+**Repository:** dvs-studio/scifi-studio (working branch: \`work/procedural-generator-refresh\`; local, unpushed)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
 
 ## 0. Current work order — read this before writing code
 
-Current active work is the **vector-node/BCI conversion, edge-selection feedback, and infinite measurement ruler/interface pass** authorised on 2026-12-14. This latest work is recorded in the final section of this file and in docs/IMPLEMENTATION.md and docs/FEATURE_STATUS.md.
+Current active work is the **procedural bus generator refresh** authorized after the 2026-12-14 vector-node/BCI pass. The local branch now contains nine standalone engines, a shared density control, project fallback handling, focused tests and updated documentation. Nexus Hybrid's legacy implementation and baseline output remain unchanged. Node tests pass, and a local HTTP desktop smoke test exercised engine selection, density regeneration and Nexus's disabled-density state. Mobile/device interaction, visual route quality and 3×3 seam review remain unverified. No changes have been pushed.
 
-The current source changes are committed to main. Geometry regression tests and static wiring checks have been executed; live-browser rendering and physical touchscreen behaviour remain unverified. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
+The preceding vector-node/BCI and workspace ruler implementation remains recorded below; do not infer browser/touch verification from source-level checks. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
 
 Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read as algorithm references only. Preserve all backup material and do not copy old application UI/controllers.
 
@@ -525,16 +525,18 @@ The Procedural Bus inspector exposes a mutually exclusive engine selector. Chang
 
 The selector entries are:
 
-1. **Uniform Matrix** — recovered regular horizontal/vertical field generator with deterministic lane selection.
-2. **Routed Field** — recovered grid-routed approach: 8-direction channels, node occupancy, diagonal-cell orientation and controlled branching.
-3. **Toroidal Drift** — recovered seeded random-walk and wrap-aware path approach.
-4. **Chrome Conduit** — recovered 45°/90° trace-walk idea from the former Texture Mode source. Only trace geometry is reused conceptually; no texture editor UI, image/PBR logic, 3D viewport, glow or chrome renderer is brought into the PCB app.
-5. **Blue-Noise Mesh** — clean-room Poisson-disk minimum-distance samples connected into a route mesh.
-6. **Prim Maze Circuit** — clean-room randomized Prim spanning-tree corridors traced as paths.
-7. **Entropy Quilt** — clean-room Wave Function Collapse using weighted directional ports and neighbour constraint propagation.
-8. **Nexus Hybrid** — a separate combination engine. It generates contributions from all seven remaining base engines with derived seeds, then filters and selects paths to reduce visual crowding.
+1. **Blue-Noise Mesh** — Poisson-disk sample sites linked as a deterministic minimum-spanning mesh.
+2. **Prim Maze Circuit** — randomized Prim spanning-tree corridors.
+3. **Entropy Quilt** — weighted directional-port tiles with Wave Function Collapse constraint propagation.
+4. **Delaunay Circuit Mesh** — clean-room Delaunay triangulation over seeded, evenly distributed sites.
+5. **Hilbert Trace Cascade** — a recursively ordered Hilbert space-filling route whose order follows density.
+6. **Wilson Loop-Erased Circuit** — Wilson loop-erased random walks generate a spanning-tree corridor network.
+7. **A-Star Waypoint Bus** — weighted A* connects seeded boundary waypoints while preferring unused corridors.
+8. **Resonant Weave** — original phase-shifted harmonic lanes.
+9. **Isoline Field Bus** — original periodic scalar-field contours.
+10. **Nexus Hybrid** — preserved legacy composition. Its code and baseline output remain unchanged.
 
-The removed Signal Lanes implementation must not be reintroduced.
+The retired standalone engines are not in the selector. Their private implementations remain only where Nexus calls them, preserving that engine's fixed-seed composition. The removed Signal Lanes implementation must not be reintroduced.
 ### 19.2 Active source and controls
 
 - Pure engine module: \`.js/geometry/procedural-engines.js\`.
@@ -542,9 +544,10 @@ The removed Signal Lanes implementation must not be reintroduced.
 - UI and script ordering: \`app/pcb-editor.html\`; the engine module must load before the editor controller.
 - Automated assertions: \`.js/geometry/procedural-engines.test.js\`.
 - The selector displays each engine's unique name, category and description.
-- Controls include path count, deterministic seed, route spacing, branch influence, companion traces and path irregularity.
+- A shared 1–100 density slider and deterministic seed are the only generator controls. Density maps to each engine's sampling/layout scale rather than prescribing equal path counts.
+- Density is disabled while Nexus Hybrid is selected because changing its composition would violate the unchanged-engine requirement.
 - Generate explicitly regenerates the selected engine. Clear removes only generated procedural artwork.
-- Project snapshot version 4 stores the selected engine ID and its settings; legacy projects without a known engine default to Routed Field.
+- Project snapshots store the selected engine ID and density in the existing procedural settings object; legacy projects with retired/unknown engine IDs keep their saved path records and use Blue-Noise Mesh on regeneration.
 - Every generated record remains \`kind:'procedural', editable:false\` and uses normalized 0..1 point coordinates. Regeneration does not rewrite the hand-drawn Pen path records.
 - There is no new runtime dependency. The procedural module is pure geometry code and does not import the archived applications.
 
@@ -556,21 +559,27 @@ Internal references, preserved unchanged under \`backup/\`:
 - \`backup/github-original/line-generator.js\`: deterministic seeded random walks and wrap splitting.
 - \`backup/github-original/texture-mode.js\`: chromium trace-walk / angled trace geometry only.
 
-Three external algorithm families were researched and reimplemented independently:
+Algorithm references were researched and their ideas reimplemented independently:
 
 - Poisson-disk sampling: [wren-hearn/poisson-disk-sample](https://github.com/wren-hearn/poisson-disk-sample), MIT.
 - Randomized Prim maze generation: [evoluteur/maze-maker](https://github.com/evoluteur/maze-maker), MIT.
 - Wave Function Collapse: [ianhandy/wave-function-collapse](https://github.com/ianhandy/wave-function-collapse), MIT.
+- Delaunay triangulation: [d3/d3-delaunay](https://github.com/d3/d3-delaunay), ISC.
+- Hilbert curve indexing: [w8r/hilbert](https://github.com/w8r/hilbert), Apache-2.0.
+- Wilson's loop-erased maze algorithm: [Jamis Buck's algorithm exposition](https://weblog.jamisbuck.org/2011/1/20/maze-generation-wilson-s-algorithm); the engine is a clean-room implementation.
+- A* pathfinding: [demyanovs/pathfinding-js](https://github.com/demyanovs/pathfinding-js), MIT; the engine is a clean-room grid search.
+- Resonant Weave and Isoline Field Bus are original designs for this project.
 
-The runtime implementation is a clean-room adaptation of algorithmic ideas, not a copied UI/application or bundled third-party library. See \`docs/THIRD_PARTY_SOURCES.md\` for attribution and scope.
+The runtime implementation is a clean-room adaptation of algorithmic ideas, not a copied UI/application or bundled third-party library. See \`docs/THIRD_PARTY_SOURCES.md\` and \`docs/PROCEDURAL_BUS_GENERATORS.md\` for attribution, engine details and scope.
 
 ### 19.4 Geometry and product boundary
 
-- Identical engine ID, seed, settings and board mode must produce identical output.
+- Identical engine ID, seed, density and board mode must produce identical output.
 - Physical-board mode respects independent horizontal and vertical inner-padding ratios derived from board width and height, and the bounded canvas.
 - Seamless mode uses wrap-aware path splitting and no physical-board padding; it must not mirror the artwork.
-- The eight selector choices are alternative visual-art engines (seven base engines plus Nexus Hybrid). They are not electrical-routing solvers.
-- Nexus Hybrid is its own generator choice, not a separate layer stacked on top of eight live base generators.
+- The nine standalone engines are alternative visual-art engines; Nexus Hybrid is a separate preserved composition. None is an electrical-routing solver.
+- Nexus Hybrid is its own generator choice, not a separate layer stacked on top of the standalone choices.
+- Nexus Hybrid output for the original physical baseline config is unchanged: 48 paths and SHA-256 \`5705e0bf0d175bc42b33c1c2fbc415884a618f5243f4023f4dd40d7d49c63e3a\`.
 - Output is for artistic PCB-inspired composition. It does not provide netlist connectivity, electrical rule checking, circuit simulation, clearance validation, manufacturing checks or certification.
 - The Board surface is the substrate that houses components and artwork; it is not a bus-contour generator target. Infinite/seamless surface mode is also intended for mechanical design and texturing.
 - The standalone Seamless Image Editor remains a separate web app. Its integration is deferred; its implementation is not copied into this repository.
@@ -579,20 +588,18 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 
 ### 19.5 Verification actually performed for this delivery
 
-- Evaluated the actual procedural module in an isolated JavaScript runtime.
-- Exercised all eight selector choices across three configurations: physical mode, seamless mode, and a compact physical board with minimum count / high padding.
-- All 24 engine/configuration combinations produced non-empty, deterministic output with finite normalized coordinates in the 0..1 range.
-- Confirmed the Nexus Hybrid contributor list contains all seven remaining base engine IDs.
-- Parsed the editor controller with the JavaScript parser available in the tool runtime.
-- Confirmed the new editor integration contains the engine selector change handler and persists the generator schema in project version 4.
+- Ran \`node --check\` on the generator and editor, then ran \`.js/geometry/procedural-engines.test.js\`.
+- All ten choices passed three configuration suites covering deterministic repeatability, non-empty paths, finite normalized points, physical padding, and seamless padding independence.
+- Confirmed every standalone engine changes output when density changes; Nexus Hybrid ignores density and matches the original baseline digest exactly.
+- Confirmed the Nexus Hybrid contributor list retains its seven established legacy source IDs.
+- Confirmed editor integration sends density to the generator, uses the shared density control, and retains the project settings/save-load route.
 
 - **Commit chain:** 06e976ec32d627abdb94308ef7420f79af11a61f (initial selector, engine family and agent skills); b74bbbefa5b8cfbd99150b65d2e2f5f2b5e8ce7e (separate Uniform Matrix engine); 02647a28a430f8d7c3dc744c2e3dc816434d1955 (independent X/Y physical padding and expanded tests).
 
 ### 19.6 Not yet verified
 
-- The literal Node CLI checks and the repository's \`.js/geometry/procedural-engines.test.js\` test command have not yet been run in this session.
-- No real browser session or screenshot-based visual review was available. Engine switching, actual canvas output, project save/reload, responsiveness, mobile touch interactions, runtime script loading, console errors and export output remain unverified.
-- The generator quality still needs artist-led visual review, especially route density, collision appearance, branch aesthetics and seam continuity in a 3×3 preview. The coordinate-bound test is not a visual seam test.
+- Local HTTP Playwright smoke testing verified that engine selection populates the canvas, the density slider regenerates Blue-Noise output, and Nexus disables density while keeping the 48-path baseline. The only console error was the local server's missing \`/favicon.ico\` response. Project save/reload, mobile touch, visual route quality, 3×3 seam continuity, and export remain unverified.
+- Generator quality still needs artist-led visual review, especially collision appearance, route aesthetics and seam continuity in a 3×3 preview. Coordinate-bound tests do not prove visual continuity or collision quality.
 - Do not claim electrical or professional engineering validation.
 
 
@@ -781,8 +788,8 @@ This section records the latest user-authorized work and supersedes older statem
 
 ### 26.5 Testing and known limits
 
-- Isolated procedural tests pass for eight selector choices across three configurations. Contact-pad/path collision tests pass. Modified database, gallery, editor, worker, loader and bridge sources parse in the isolated JavaScript runtime. A simulated worker test returns all five statuses.
-- No literal Node CLI run or real browser/device session was performed. IndexedDB migration, permission persistence, file auto-write/merge, cross-window drag/drop, touch, project round-trip and PNG export remain to be tested.
+- The earlier isolated procedural suite covered eight selector choices across three configurations. The newer Node CLI suite and ten-choice catalogue are recorded in Section 19. Contact-pad/path collision tests pass. Modified database, gallery, editor, worker, loader and bridge sources parse in the isolated JavaScript runtime. A simulated worker test returns all five statuses.
+- IndexedDB migration, permission persistence, file auto-write/merge, cross-window drag/drop, touch, project round-trip and PNG export remain to be tested.
 - Online sync is only a client adapter until a secured endpoint is provisioned. Do not claim production community sync is deployed.
 
 

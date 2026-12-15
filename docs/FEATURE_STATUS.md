@@ -1,15 +1,18 @@
 # Feature Status — Sci-Fi Designer Studio
 
-Status labels distinguish source implementation from verified runtime behaviour. Current focus: dual Standard/Bézier node editing, BCI split conversion and workspace interface correction. Source-level regression checks pass, but no real browser/device QA has been performed.
+Status labels distinguish source implementation from verified runtime behaviour. The current generator update passes Node syntax and focused engine tests; real browser/device QA remains outstanding.
 
 ## Procedural engines
 
 | Capability | Current state | Verification |
 |---|---|---|
-| Engine selector | Eight choices: seven base engines plus Nexus Hybrid | Source and isolated engine tests pass |
-| Former Signal Lanes generator | Removed from registry, implementation, hybrid contributors and editor defaults | Static reference scan to be completed after commit |
-| Uniform Matrix | Retained as an independent engine | Engine test passes |
-| Project fallback | New and legacy projects use Routed Field | Source updated; browser round-trip pending |
+| Engine selector | Nine standalone engines plus Nexus Hybrid | Node suite passes physical, seamless, repeatability, bounds and density assertions |
+| Standalone catalogue | Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus | Deterministic output and density response tested |
+| Shared controls | Density slider and seed; density maps to each standalone engine's native scale | Local HTTP desktop smoke verified density regeneration; mobile/device checks pending |
+| Nexus Hybrid | Preserved legacy composition; density is disabled while selected | Baseline: 48 paths and matching SHA-256 digest in Node test |
+| Retired engine IDs | Not selectable; old private implementations remain only for Nexus | Unknown/retired IDs fall back to Blue-Noise Mesh; saved paths are retained |
+| Project persistence | Density saved in existing procedural settings; legacy settings default to 50 | Source inspected; browser save/load round-trip pending |
+| Visual quality/seams | Artwork is not electrically validated; route collisions and seams still need visual review | No artist-led 3×3 seam or collision review yet |
 
 ## Component library
 

@@ -28,9 +28,11 @@ Read AGENTS.md, docs/AGENTIC_HANDOVER.md, docs/IMPLEMENTATION.md, and the chrono
 
 ## Generator contract
 
-- Engine choices are mutually exclusive. Changing the engine replaces generated kind='procedural' records only; it does not stack them.
-- Save the chosen engine ID, seed, count, and settings in the project snapshot.
-- Preserve the existing generator and recovered algorithms as distinct choices. The eight current baseline/research engines feed the separate Nexus Hybrid engine.
+- Engine choices are mutually exclusive. Changing the engine replaces generated kind='procedural' records only; it does not alter hand-drawn paths or the substrate.
+- Standalone choices are Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave, and Isoline Field Bus.
+- Use one shared density control plus seed across standalone engines; density maps to each algorithm's own sampling/layout scale. Nexus Hybrid preserves its prior composition and disables density.
+- Save the chosen engine ID, seed, and density in the project snapshot. Retired/unknown IDs fall back to Blue-Noise Mesh on regeneration without deleting saved generated paths.
+- Nexus Hybrid remains a separate preserved generator. Legacy helpers required for its exact output stay private; retired standalone engines must not return to the selector.
 - External algorithm references are recorded in docs/THIRD_PARTY_SOURCES.md; no external runtime dependency is required.
 - The procedural generator is for visual artwork. Keep professional-minded layout clarity, stable geometry and predictable settings, but clearly state that it does not perform electrical rule checking, circuit simulation, netlist validation, or manufacturing verification.
 

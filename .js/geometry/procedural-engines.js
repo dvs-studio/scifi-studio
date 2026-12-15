@@ -6,14 +6,16 @@
   'use strict';
 
   var ENGINE_LIST = [
-    { id: 'uniform-matrix', name: 'Uniform Matrix', group: 'Recovered', description: 'Recovered regular horizontal and vertical field generator with deterministic lane selection.' },
-    { id: 'routed-field', name: 'Routed Field', group: 'Recovered', description: 'Grid-routed 8-direction channels with occupancy, explicit branches and wrap splitting.' },
-    { id: 'toroidal-drift', name: 'Toroidal Drift', group: 'Recovered', description: 'Seeded random-walk traces with explicit edge continuation and branch opportunities.' },
-    { id: 'chrome-conduit', name: 'Chrome Conduit', group: 'Recovered', description: '45°/90° conduit walks inspired by the former texture-mode trace generator; geometry only.' },
-    { id: 'blue-noise', name: 'Blue-Noise Mesh', group: 'Research', description: 'Poisson-disk point spacing followed by a restrained nearest-neighbour route network.' },
-    { id: 'prim-maze', name: 'Prim Maze Circuit', group: 'Research', description: 'Randomized Prim spanning-tree corridors traced as a connected circuit-like network.' },
-    { id: 'entropy-quilt', name: 'Entropy Quilt', group: 'Research', description: 'Wave Function Collapse with matching directional ports between neighbouring cells.' },
-    { id: 'nexus-hybrid', name: 'Nexus Hybrid', group: 'Hybrid', description: 'A controlled composition of all seven remaining base generators, filtered to reduce visual crowding.' }
+    { id: 'blue-noise', name: 'Blue-Noise Mesh', group: 'Sampling', description: 'Poisson-disk seeds build a minimum-spanning route mesh; density controls seed coverage.' },
+    { id: 'prim-maze', name: 'Prim Maze Circuit', group: 'Maze', description: 'Randomized Prim grows a connected corridor tree whose grid resolution follows density.' },
+    { id: 'entropy-quilt', name: 'Entropy Quilt', group: 'Tile constraints', description: 'Weighted directional ports collapse into a neighbour-matched route lattice.' },
+    { id: 'voronoi-circuit', name: 'Delaunay Circuit Mesh', group: 'Spatial graph', description: 'A clean-room Delaunay triangulation connects evenly distributed route sites.' },
+    { id: 'hilbert-cascade', name: 'Hilbert Trace Cascade', group: 'Space-filling curve', description: 'A Hilbert space-filling path increases recursive coverage as density rises.' },
+    { id: 'wilson-circuit', name: 'Wilson Loop-Erased Circuit', group: 'Maze', description: 'Loop-erased random walks create an unbiased spanning-tree route network.' },
+    { id: 'astar-waypoint', name: 'A-Star Waypoint Bus', group: 'Pathfinding', description: 'Weighted A-star searches connect seeded boundary waypoints while preferring unused corridors.' },
+    { id: 'resonant-weave', name: 'Resonant Weave', group: 'Studio original', description: 'Phase-shifted harmonic lanes form a calm, repeatable woven circuit surface.' },
+    { id: 'isoline-field', name: 'Isoline Field Bus', group: 'Studio original', description: 'Periodic scalar-field contours create flowing, density-layered route families.' },
+    { id: 'nexus-hybrid', name: 'Nexus Hybrid', group: 'Hybrid', description: 'The original fixed-seed composition of legacy base engines; preserved unchanged.' }
   ];
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
@@ -115,7 +117,8 @@
       spacing: clamp(Number(c.spacing) || 0.085, 0.025, 0.22),
       branching: clamp(Number(c.branching) || 35, 0, 100),
       companions: clamp(Math.round(Number(c.companions) || 0), 0, 3),
-      irregularity: clamp(Number(c.irregularity) || 48, 0, 100)
+      irregularity: clamp(Number(c.irregularity) || 48, 0, 100),
+      density: clamp(Number.isFinite(Number(c.density)) ? Number(c.density) : ((count - 1) / 79 * 100), 1, 100)
     };
   }
   function line(a, b) { return [{ x: a.x, y: a.y }, { x: b.x, y: b.y }]; }
@@ -133,7 +136,7 @@
     });
   }
 
-  function uniformMatrix(cfg) {
+  function legacyUniformMatrix(cfg) {
     var random = rng(cfg.seed), out = [], padX = cfg.paddingRatioX, padY = cfg.paddingRatioY;
     var left = cfg.mode === 'physical' ? padX : 0, right = 1 - left;
     var top = cfg.mode === 'physical' ? padY : 0, bottom = 1 - top;
@@ -154,7 +157,7 @@
   }
 
   var DIRS = [[1,0],[1,1],[0,1],[-1,1],[-1,0],[-1,-1],[0,-1],[1,-1]];
-  function routedField(cfg) {
+  function legacyRoutedField(cfg) {
     var random = rng(cfg.seed), out = [], n = clamp(Math.round(5 + 2.4 / cfg.spacing), 7, 24);
     var occupied = Object.create(null), tracks = [];
     function key(x, y) { return (cfg.mode === 'seamless' ? mod(x, n) : x) + ':' + (cfg.mode === 'seamless' ? mod(y, n) : y); }
@@ -277,7 +280,7 @@
     }
     return points;
   }
-  function blueNoise(cfg) {
+  function legacyBlueNoise(cfg) {
     var random = rng(cfg.seed), target = Math.min(90, Math.max(14, cfg.count * 3)), samples = poissonSamples(cfg, random, target), visited = [], remaining = samples.slice(), out = [];
     if (!remaining.length) return out;
     visited.push(remaining.shift());
@@ -300,7 +303,7 @@
     return out;
   }
 
-  function primMaze(cfg) {
+  function legacyPrimMaze(cfg) {
     var random = rng(cfg.seed), out = [], cols = clamp(Math.round(6 + cfg.count * 0.65), 8, 24), rows = clamp(Math.round(cols * cfg.height / cfg.width), 5, 16);
     var total = cols * rows, visited = Object.create(null), edges = [], adj = Object.create(null), frontier = [];
     function id(x, y) { return mod(y, rows) * cols + mod(x, cols); }
@@ -350,7 +353,7 @@
     return out;
   }
 
-  function entropyQuilt(cfg) {
+  function legacyEntropyQuilt(cfg) {
     var random = rng(cfg.seed), cols = clamp(Math.round(5 + cfg.count * 0.85), 8, 22), rows = clamp(Math.round(cols * cfg.height / cfg.width), 5, 15);
     var size = cols * rows, full = [];
     for (var m = 0; m < 16; m++) full.push(m);
@@ -403,7 +406,7 @@
       domains[pick] = [value]; collapsed++;
       if (!propagate(pick)) { failed = true; break; }
     }
-    if (failed || domains.some(function (d) { return !d.length; })) return routedField(cfg);
+    if (failed || domains.some(function (d) { return !d.length; })) return legacyRoutedField(cfg);
     var out = [], seen = Object.create(null);
     for (var y2 = 0; y2 < rows; y2++) for (var x2 = 0; x2 < cols; x2++) {
       var at = cell(x2, y2), mask = domains[at][0], a = { x: cfg.paddingRatioX + ((x2 + 0.5) / cols) * (1 - 2 * cfg.paddingRatioX), y: cfg.paddingRatioY + ((y2 + 0.5) / rows) * (1 - 2 * cfg.paddingRatioY) };
@@ -419,6 +422,500 @@
       });
     }
     return out;
+  }
+
+  function densityRatio(cfg) { return clamp(cfg.density / 100, 0.01, 1); }
+  function gridDimensions(cfg, minimum, maximum) {
+    var ratio = densityRatio(cfg), cols = Math.round(minimum + ratio * (maximum - minimum));
+    var rows = clamp(Math.round(cols * cfg.height / cfg.width), 4, maximum);
+    return { cols: cols, rows: rows };
+  }
+  function latticePoint(x, y, cols, rows, cfg) {
+    var padX = cfg.mode === 'physical' ? cfg.paddingRatioX : 0;
+    var padY = cfg.mode === 'physical' ? cfg.paddingRatioY : 0;
+    return {
+      x: padX + (x / cols) * (1 - 2 * padX),
+      y: padY + (y / rows) * (1 - 2 * padY)
+    };
+  }
+  function edgePath(a, b, cfg, name, engineId) {
+    return makePath([a, b], cfg, name, engineId);
+  }
+  function gridEdgesToPaths(edges, cols, rows, cfg, name, engineId) {
+    var adjacency = new Array(cols * rows), used = Object.create(null), paths = [];
+    for (var i = 0; i < adjacency.length; i++) adjacency[i] = [];
+    function nodeId(x, y) { return cfg.mode === 'seamless' ? mod(y, rows) * cols + mod(x, cols) : y * cols + x; }
+    edges.forEach(function (edge, index) {
+      var a = nodeId(edge.x, edge.y), b = nodeId(edge.x + edge.dx, edge.y + edge.dy);
+      edge.a = a; edge.b = b;
+      adjacency[a].push({ edge: index, sign: 1 });
+      adjacency[b].push({ edge: index, sign: -1 });
+    });
+    function coordinate(node) {
+      return latticePoint(node % cols + 0.5, Math.floor(node / cols) + 0.5, cols, rows, cfg);
+    }
+    function trace(start, incidence) {
+      var point = coordinate(start), points = [point], current = start, link = incidence, guard = 0;
+      while (link && !used[link.edge] && guard++ <= edges.length) {
+        var edge = edges[link.edge], direction = link.sign;
+        used[link.edge] = true;
+        point = {
+          x: point.x + direction * edge.dx * (1 - 2 * (cfg.mode === 'physical' ? cfg.paddingRatioX : 0)) / cols,
+          y: point.y + direction * edge.dy * (1 - 2 * (cfg.mode === 'physical' ? cfg.paddingRatioY : 0)) / rows
+        };
+        points.push(point);
+        current = direction === 1 ? edge.b : edge.a;
+        if (adjacency[current].length !== 2) break;
+        link = adjacency[current][0].edge === link.edge ? adjacency[current][1] : adjacency[current][0];
+      }
+      return points;
+    }
+    function addPath(start, incidence) {
+      paths = paths.concat(makePath(trace(start, incidence), cfg, name + ' ' + (paths.length + 1), engineId));
+    }
+    for (var node = 0; node < adjacency.length; node++) {
+      if (adjacency[node].length === 2) continue;
+      adjacency[node].forEach(function (incidence) {
+        if (!used[incidence.edge]) addPath(node, incidence);
+      });
+    }
+    edges.forEach(function (edge, index) {
+      if (!used[index]) addPath(edge.a, adjacency[edge.a].filter(function (incidence) { return incidence.edge === index; })[0]);
+    });
+    return paths;
+  }
+
+  function blueNoise(cfg) {
+    var random = rng(cfg.seed), density = densityRatio(cfg);
+    var target = 8 + Math.round(density * 88);
+    var samplingConfig = Object.assign({}, cfg, { spacing: clamp(0.19 - density * 0.13, 0.055, 0.19) });
+    var samples = poissonSamples(samplingConfig, random, target), visited = [], remaining = samples.slice(), out = [];
+    if (!remaining.length) return out;
+    visited.push(remaining.shift());
+    while (remaining.length) {
+      var best = Infinity, bi = -1, nearest = null;
+      remaining.forEach(function (point, index) {
+        visited.forEach(function (known) {
+          var dx = point.x - known.x, dy = point.y - known.y;
+          if (cfg.mode === 'seamless') { dx -= Math.round(dx); dy -= Math.round(dy); }
+          var distance = dx * dx + dy * dy;
+          if (distance < best) { best = distance; bi = index; nearest = known; }
+        });
+      });
+      var next = remaining.splice(bi, 1)[0], end = { x: nearest.x + (next.x - nearest.x), y: nearest.y + (next.y - nearest.y) };
+      if (cfg.mode === 'seamless') {
+        end.x = nearest.x + ((next.x - nearest.x) - Math.round(next.x - nearest.x));
+        end.y = nearest.y + ((next.y - nearest.y) - Math.round(next.y - nearest.y));
+      }
+      out = out.concat(edgePath(nearest, end, cfg, 'Blue-Noise Link ' + (out.length + 1), 'blue-noise'));
+      visited.push(next);
+    }
+    return out;
+  }
+
+  function primMaze(cfg) {
+    var random = rng(cfg.seed), size = gridDimensions(cfg, 5, 21), cols = size.cols, rows = size.rows;
+    var total = cols * rows, visited = Object.create(null), edges = [], frontier = [];
+    function id(x, y) { return cfg.mode === 'seamless' ? mod(y, rows) * cols + mod(x, cols) : y * cols + x; }
+    function addFrontier(node) {
+      var x = node % cols, y = Math.floor(node / cols);
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (d) {
+        var nx = x + d[0], ny = y + d[1];
+        if (cfg.mode !== 'seamless' && (nx < 0 || nx >= cols || ny < 0 || ny >= rows)) return;
+        var next = id(nx, ny);
+        if (!visited[next] && next !== node) frontier.push({ a: node, b: next, x: x, y: y, dx: d[0], dy: d[1] });
+      });
+    }
+    var start = Math.floor(random() * total);
+    visited[start] = true;
+    addFrontier(start);
+    while (frontier.length) {
+      var index = Math.floor(random() * frontier.length), edge = frontier.splice(index, 1)[0];
+      if (visited[edge.b]) continue;
+      visited[edge.b] = true;
+      edges.push(edge);
+      addFrontier(edge.b);
+    }
+    return gridEdgesToPaths(edges, cols, rows, cfg, 'Prim Maze Corridor', 'prim-maze');
+  }
+
+  function entropyQuilt(cfg) {
+    var size = gridDimensions(cfg, 5, 19), cols = size.cols, rows = size.rows, count = cols * rows;
+    var density = densityRatio(cfg), full = [];
+    for (var mask = 0; mask < 16; mask++) full.push(mask);
+    var dirs = [
+      { dx: 0, dy: -1, bit: 1, opposite: 4 },
+      { dx: 1, dy: 0, bit: 2, opposite: 8 },
+      { dx: 0, dy: 1, bit: 4, opposite: 1 },
+      { dx: -1, dy: 0, bit: 8, opposite: 2 }
+    ];
+    function cell(x, y) { return cfg.mode === 'seamless' ? mod(y, rows) * cols + mod(x, cols) : y * cols + x; }
+    function inside(x, y) { return cfg.mode === 'seamless' || (x >= 0 && x < cols && y >= 0 && y < rows); }
+    function solve(attempt) {
+      var random = rng((cfg.seed + Math.imul(attempt, 0x9e3779b9)) >>> 0);
+      var weights = full.map(function (value) {
+        var exits = ((value & 1) ? 1 : 0) + ((value & 2) ? 1 : 0) + ((value & 4) ? 1 : 0) + ((value & 8) ? 1 : 0);
+        if (!exits) return 1.8 - density * 0.9;
+        return Math.pow(0.35 + density * 2.8, exits) * (exits === 2 ? 1.5 : 1);
+      });
+      var domains = new Array(count);
+      for (var y = 0; y < rows; y++) for (var x = 0; x < cols; x++) {
+        domains[cell(x, y)] = full.filter(function (value) {
+          if (cfg.mode !== 'physical') return true;
+          return !(y === 0 && (value & 1) || x === cols - 1 && (value & 2) || y === rows - 1 && (value & 4) || x === 0 && (value & 8));
+        });
+      }
+      function weightedPick(options) {
+        var total = 0;
+        options.forEach(function (value) { total += weights[value]; });
+        var choice = random() * total;
+        for (var i = 0; i < options.length; i++) {
+          choice -= weights[options[i]];
+          if (choice <= 0) return options[i];
+        }
+        return options[options.length - 1];
+      }
+      function propagate(queue) {
+        var cursor = 0;
+        while (cursor < queue.length) {
+          var current = queue[cursor++], cx = current % cols, cy = Math.floor(current / cols);
+          for (var di = 0; di < dirs.length; di++) {
+            var dir = dirs[di], nx = cx + dir.dx, ny = cy + dir.dy;
+            if (!inside(nx, ny)) continue;
+            var neighbor = cell(nx, ny), oldDomain = domains[neighbor];
+            var revised = oldDomain.filter(function (candidate) {
+              return domains[current].some(function (source) {
+                return !!(source & dir.bit) === !!(candidate & dir.opposite);
+              });
+            });
+            if (!revised.length) return false;
+            if (revised.length !== oldDomain.length) {
+              domains[neighbor] = revised;
+              queue.push(neighbor);
+            }
+          }
+        }
+        return true;
+      }
+      var collapsed = 0;
+      while (collapsed < count) {
+        var minimum = Infinity, choices = [];
+        for (var index = 0; index < count; index++) {
+          var domain = domains[index];
+          if (domain.length > 1 && domain.length < minimum) { minimum = domain.length; choices = [index]; }
+          else if (domain.length > 1 && domain.length === minimum) choices.push(index);
+        }
+        if (!choices.length) break;
+        var selected = choices[Math.floor(random() * choices.length)];
+        domains[selected] = [weightedPick(domains[selected])];
+        collapsed++;
+        if (!propagate([selected])) return null;
+      }
+      return domains.some(function (domain) { return domain.length !== 1; }) ? null : domains;
+    }
+    var domains = null;
+    for (var attempt = 0; attempt < 32 && !domains; attempt++) domains = solve(attempt);
+    if (!domains) throw new Error('Entropy Quilt could not resolve a consistent tile layout for this seed.');
+    var edges = [];
+    for (var row = 0; row < rows; row++) for (var col = 0; col < cols; col++) {
+      var tile = domains[cell(col, row)][0];
+      if (tile & 2 && (cfg.mode === 'seamless' || col < cols - 1)) edges.push({ x: col, y: row, dx: 1, dy: 0 });
+      if (tile & 4 && (cfg.mode === 'seamless' || row < rows - 1)) edges.push({ x: col, y: row, dx: 0, dy: 1 });
+    }
+    return gridEdgesToPaths(edges, cols, rows, cfg, 'Entropy Port Link', 'entropy-quilt');
+  }
+
+  function circumcircle(a, b, c) {
+    var d = 2 * (a.x * (b.y - c.y) + b.x * (c.y - a.y) + c.x * (a.y - b.y));
+    if (Math.abs(d) < 1e-12) return null;
+    var aa = a.x * a.x + a.y * a.y, bb = b.x * b.x + b.y * b.y, cc = c.x * c.x + c.y * c.y;
+    var x = (aa * (b.y - c.y) + bb * (c.y - a.y) + cc * (a.y - b.y)) / d;
+    var y = (aa * (c.x - b.x) + bb * (a.x - c.x) + cc * (b.x - a.x)) / d;
+    return { x: x, y: y, r2: (x - a.x) * (x - a.x) + (y - a.y) * (y - a.y) };
+  }
+  function delaunayEdges(points) {
+    if (points.length < 3) return [];
+    var all = points.slice(), count = all.length;
+    all.push({ x: -8, y: -4 }, { x: 8, y: -4 }, { x: 0, y: 8 });
+    var triangles = [{ a: count, b: count + 1, c: count + 2 }];
+    for (var pi = 0; pi < count; pi++) {
+      var point = all[pi], bad = [], boundary = Object.create(null);
+      triangles.forEach(function (triangle, index) {
+        var circle = circumcircle(all[triangle.a], all[triangle.b], all[triangle.c]);
+        if (circle && (point.x - circle.x) * (point.x - circle.x) + (point.y - circle.y) * (point.y - circle.y) <= circle.r2 + 1e-10) bad.push(index);
+      });
+      bad.forEach(function (index) {
+        var triangle = triangles[index];
+        [[triangle.a, triangle.b], [triangle.b, triangle.c], [triangle.c, triangle.a]].forEach(function (edge) {
+          var key = Math.min(edge[0], edge[1]) + ':' + Math.max(edge[0], edge[1]);
+          if (boundary[key]) boundary[key].count++;
+          else boundary[key] = { a: edge[0], b: edge[1], count: 1 };
+        });
+      });
+      triangles = triangles.filter(function (_, index) { return bad.indexOf(index) < 0; });
+      Object.keys(boundary).forEach(function (key) {
+        var edge = boundary[key];
+        if (edge.count === 1) triangles.push({ a: edge.a, b: edge.b, c: pi });
+      });
+    }
+    var seen = Object.create(null), result = [];
+    triangles.forEach(function (triangle) {
+      if (triangle.a >= count || triangle.b >= count || triangle.c >= count) return;
+      [[triangle.a, triangle.b], [triangle.b, triangle.c], [triangle.c, triangle.a]].forEach(function (edge) {
+        var lo = Math.min(edge[0], edge[1]), hi = Math.max(edge[0], edge[1]), key = lo + ':' + hi;
+        if (!seen[key]) { seen[key] = true; result.push({ a: points[lo], b: points[hi] }); }
+      });
+    });
+    return result;
+  }
+  function voronoiCircuit(cfg) {
+    var random = rng(cfg.seed), ratio = densityRatio(cfg), sites = [];
+    var siteCount = 8 + Math.round(ratio * 42);
+    for (var i = 0; i < siteCount; i++) {
+      var point = { x: random(), y: random() };
+      if (cfg.mode === 'seamless') {
+        for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) sites.push({ x: point.x + ox, y: point.y + oy });
+      } else {
+        point.x = cfg.paddingRatioX + point.x * (1 - 2 * cfg.paddingRatioX);
+        point.y = cfg.paddingRatioY + point.y * (1 - 2 * cfg.paddingRatioY);
+        sites.push(point);
+      }
+    }
+    var edges = delaunayEdges(sites), paths = [], used = Object.create(null);
+    edges.forEach(function (edge, index) {
+      var midX = (edge.a.x + edge.b.x) / 2, midY = (edge.a.y + edge.b.y) / 2;
+      if (cfg.mode === 'seamless' && (midX < 0 || midX > 1 || midY < 0 || midY > 1)) return;
+      var key = [edge.a.x, edge.a.y, edge.b.x, edge.b.y].map(function (value) { return Math.round(value * 1e6); }).join(':');
+      if (used[key]) return;
+      used[key] = true;
+      paths = paths.concat(edgePath(edge.a, edge.b, cfg, 'Voronoi Dual Route ' + (index + 1), 'voronoi-circuit'));
+    });
+    return paths;
+  }
+
+  function hilbertPoint(distance, order) {
+    var size = 1 << order, x = 0, y = 0, t = distance;
+    for (var scale = 1; scale < size; scale *= 2) {
+      var rx = 1 & (t >> 1), ry = 1 & (t ^ rx);
+      if (!ry) {
+        if (rx) { x = scale - 1 - x; y = scale - 1 - y; }
+        var swap = x; x = y; y = swap;
+      }
+      x += scale * rx;
+      y += scale * ry;
+      t >>= 2;
+    }
+    return { x: (x + 0.5) / size, y: (y + 0.5) / size };
+  }
+  function hilbertCascade(cfg) {
+    var order = 2 + Math.floor((cfg.density - 1) / 25), size = 1 << order, points = [];
+    for (var distance = 0; distance < size * size; distance++) points.push(hilbertPoint(distance, order));
+    return makePath(points, cfg, 'Hilbert Trace Cascade - order ' + order, 'hilbert-cascade');
+  }
+
+  function wilsonCircuit(cfg) {
+    var random = rng(cfg.seed), size = gridDimensions(cfg, 4, 16), cols = size.cols, rows = size.rows;
+    var total = cols * rows, tree = Object.create(null), edges = [], start = Math.floor(random() * total);
+    tree[start] = true;
+    function id(x, y) { return cfg.mode === 'seamless' ? mod(y, rows) * cols + mod(x, cols) : y * cols + x; }
+    function neighbors(node) {
+      var x = node % cols, y = Math.floor(node / cols), list = [];
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (d) {
+        var nx = x + d[0], ny = y + d[1];
+        if (cfg.mode !== 'seamless' && (nx < 0 || nx >= cols || ny < 0 || ny >= rows)) return;
+        var next = id(nx, ny);
+        if (next !== node) list.push({ id: next, x: x, y: y, dx: d[0], dy: d[1] });
+      });
+      return list;
+    }
+    var order = [];
+    for (var node = 0; node < total; node++) if (!tree[node]) order.push(node);
+    order = shuffle(order, random);
+    for (var oi = 0; oi < order.length; oi++) {
+      var origin = order[oi];
+      if (tree[origin]) continue;
+      var walk = [origin], positions = Object.create(null), current = origin, guard = 0;
+      positions[current] = 0;
+      while (!tree[current] && guard++ < total * 80) {
+        var choices = neighbors(current);
+        if (!choices.length) break;
+        var step = choices[Math.floor(random() * choices.length)], next = step.id;
+        if (positions[next] !== undefined) {
+          walk = walk.slice(0, positions[next] + 1);
+          positions = Object.create(null);
+          walk.forEach(function (item, index) { positions[item] = index; });
+        } else {
+          walk.push(next);
+          positions[next] = walk.length - 1;
+        }
+        current = next;
+      }
+      if (!tree[current]) continue;
+      for (var wi = 0; wi < walk.length - 1; wi++) {
+        var a = walk[wi], b = walk[wi + 1], ax = a % cols, ay = Math.floor(a / cols);
+        var dx = b % cols - ax, dy = Math.floor(b / cols) - ay;
+        if (cfg.mode === 'seamless') {
+          if (dx > 1) dx = -1; else if (dx < -1) dx = 1;
+          if (dy > 1) dy = -1; else if (dy < -1) dy = 1;
+        }
+        edges.push({ x: ax, y: ay, dx: dx, dy: dy });
+        tree[a] = true;
+      }
+      walk.forEach(function (item) { tree[item] = true; });
+    }
+    return gridEdgesToPaths(edges, cols, rows, cfg, 'Wilson Loop Route', 'wilson-circuit');
+  }
+
+  function aStarRoute(start, goal, cols, rows, blocked, occupied, cfg) {
+    var total = cols * rows, startId = start.y * cols + start.x, goalId = goal.y * cols + goal.x;
+    var open = [startId], inOpen = Object.create(null), came = Object.create(null), g = Object.create(null), f = Object.create(null), closed = Object.create(null);
+    function heuristic(id) {
+      var x = id % cols, y = Math.floor(id / cols), dx = Math.abs(x - goal.x), dy = Math.abs(y - goal.y);
+      if (cfg.mode === 'seamless') { dx = Math.min(dx, cols - dx); dy = Math.min(dy, rows - dy); }
+      return dx + dy;
+    }
+    g[startId] = 0; f[startId] = heuristic(startId); inOpen[startId] = true;
+    while (open.length) {
+      open.sort(function (a, b) { return f[a] - f[b]; });
+      var current = open.shift(); delete inOpen[current];
+      if (current === goalId) {
+        var path = [current];
+        while (came[path[0]] !== undefined) path.unshift(came[path[0]]);
+        return path;
+      }
+      closed[current] = true;
+      var x = current % cols, y = Math.floor(current / cols);
+      [[1,0],[-1,0],[0,1],[0,-1]].forEach(function (d) {
+        var nx = x + d[0], ny = y + d[1];
+        if (cfg.mode === 'seamless') { nx = mod(nx, cols); ny = mod(ny, rows); }
+        if (nx < 0 || nx >= cols || ny < 0 || ny >= rows) return;
+        var next = ny * cols + nx;
+        if (blocked[next] && next !== goalId || closed[next]) return;
+        var tentative = g[current] + 1 + (occupied[next] ? 4 : 0);
+        if (g[next] === undefined || tentative < g[next]) {
+          came[next] = current; g[next] = tentative; f[next] = tentative + heuristic(next);
+          if (!inOpen[next]) { open.push(next); inOpen[next] = true; }
+        }
+      });
+    }
+    return [];
+  }
+  function astarWaypoint(cfg) {
+    var random = rng(cfg.seed), size = gridDimensions(cfg, 8, 24), cols = size.cols, rows = size.rows;
+    var total = cols * rows, blocked = Object.create(null), occupied = Object.create(null), routes = [];
+    for (var i = 0; i < total; i++) blocked[i] = random() < 0.12;
+    function boundaryPoint(side) {
+      if (side === 0) return { x: Math.floor(random() * cols), y: 0 };
+      if (side === 1) return { x: cols - 1, y: Math.floor(random() * rows) };
+      if (side === 2) return { x: Math.floor(random() * cols), y: rows - 1 };
+      return { x: 0, y: Math.floor(random() * rows) };
+    }
+    var routeCount = 1 + Math.floor(densityRatio(cfg) * 7);
+    for (var route = 0; route < routeCount; route++) {
+      var side = Math.floor(random() * 4), start = boundaryPoint(side), goal = boundaryPoint((side + 2) % 4);
+      var path = aStarRoute(start, goal, cols, rows, blocked, occupied, cfg);
+      if (!path.length) path = aStarRoute(start, goal, cols, rows, Object.create(null), occupied, cfg);
+      if (path.length < 2) continue;
+      var points = path.map(function (cell, index) {
+        var x = cell % cols, y = Math.floor(cell / cols);
+        if (cfg.mode === 'seamless' && index) {
+          var dx = x - (path[index - 1] % cols), dy = y - Math.floor(path[index - 1] / cols);
+          if (dx > 1) x -= cols; else if (dx < -1) x += cols;
+          if (dy > 1) y -= rows; else if (dy < -1) y += rows;
+          return latticePoint(x + 0.5, y + 0.5, cols, rows, cfg);
+        }
+        return latticePoint(x + 0.5, y + 0.5, cols, rows, cfg);
+      });
+      path.forEach(function (cell) { occupied[cell] = true; blocked[cell] = false; });
+      routes = routes.concat(makePath(points, cfg, 'A-Star Waypoint ' + (route + 1), 'astar-waypoint'));
+    }
+    return routes;
+  }
+
+  function resonantWeave(cfg) {
+    var random = rng(cfg.seed), density = densityRatio(cfg);
+    var lanes = 2 + Math.floor(density * 17), pointsPerLane = 36, out = [];
+    for (var lane = 0; lane < lanes; lane++) {
+      var phase = random() * Math.PI * 2, cycles = 1 + Math.floor(random() * (2 + density * 5));
+      var amplitude = Math.min(0.025, 0.006 + density * 0.014), points = [];
+      for (var i = 0; i <= pointsPerLane; i++) {
+        var x = i / pointsPerLane, baseY = (lane + 1) / (lanes + 1);
+        var y = baseY + Math.sin(x * Math.PI * 2 * cycles + phase) * amplitude;
+        points.push({ x: x, y: y });
+      }
+      out = out.concat(makePath(points, cfg, 'Resonant Weave Lane ' + (lane + 1), 'resonant-weave'));
+    }
+    return out;
+  }
+
+  function stitchSegments(segments, cfg, name, engineId) {
+    var adjacency = Object.create(null), vertices = Object.create(null), edgeVertices = [], used = Object.create(null), paths = [];
+    function key(point) { return Math.round(point.x * 1e7) + ':' + Math.round(point.y * 1e7); }
+    segments.forEach(function (segment, index) {
+      var a = key(segment.a), b = key(segment.b);
+      vertices[a] = segment.a; vertices[b] = segment.b;
+      edgeVertices[index] = [a, b];
+      (adjacency[a] || (adjacency[a] = [])).push({ index: index, other: b });
+      (adjacency[b] || (adjacency[b] = [])).push({ index: index, other: a });
+    });
+    function trace(start, firstEdge) {
+      var points = [vertices[start]], at = start, edge = firstEdge, guard = 0;
+      while (edge && !used[edge.index] && guard++ < segments.length + 2) {
+        used[edge.index] = true;
+        at = edge.other;
+        points.push(vertices[at]);
+        var nextEdges = adjacency[at] || [];
+        edge = nextEdges.length === 2 ? nextEdges.filter(function (candidate) { return !used[candidate.index]; })[0] : null;
+      }
+      return points;
+    }
+    Object.keys(adjacency).forEach(function (vertex) {
+      if (adjacency[vertex].length === 2) return;
+      adjacency[vertex].forEach(function (edge) {
+        if (!used[edge.index]) paths = paths.concat(makePath(trace(vertex, edge), cfg, name + ' ' + (paths.length + 1), engineId));
+      });
+    });
+    segments.forEach(function (_, index) {
+      if (!used[index]) {
+        var first = edgeVertices[index][0];
+        paths = paths.concat(makePath(trace(first, adjacency[first].filter(function (edge) { return edge.index === index; })[0]), cfg, name + ' ' + (paths.length + 1), engineId));
+      }
+    });
+    return paths;
+  }
+  function isolineField(cfg) {
+    var random = rng(cfg.seed), cols = 48, rows = Math.max(32, Math.round(cols * cfg.height / cfg.width));
+    var phases = [random() * Math.PI * 2, random() * Math.PI * 2, random() * Math.PI * 2];
+    function randomSeedFrom(value) { var r = rng(value); return r(); }
+    var ax = 2 + Math.floor(randomSeedFrom(cfg.seed) * 3), ay = 2 + Math.floor(randomSeedFrom(cfg.seed + 7) * 3);
+    function field(x, y) {
+      return Math.sin(2 * Math.PI * ax * x + phases[0]) + Math.cos(2 * Math.PI * ay * y + phases[1]) + 0.4 * Math.sin(2 * Math.PI * (x + y) + phases[2]);
+    }
+    var values = [];
+    for (var y = 0; y <= rows; y++) for (var x = 0; x <= cols; x++) values.push(field(x / cols, y / rows));
+    var density = densityRatio(cfg), levels = 2 + Math.floor(density * 10), segments = [];
+    for (var levelIndex = 0; levelIndex < levels; levelIndex++) {
+      var level = -1.7 + 3.4 * (levelIndex + 0.5) / levels;
+      for (var cy = 0; cy < rows; cy++) for (var cx = 0; cx < cols; cx++) {
+        var corners = [
+          { x: cx / cols, y: cy / rows, v: values[cy * (cols + 1) + cx] },
+          { x: (cx + 1) / cols, y: cy / rows, v: values[cy * (cols + 1) + cx + 1] },
+          { x: (cx + 1) / cols, y: (cy + 1) / rows, v: values[(cy + 1) * (cols + 1) + cx + 1] },
+          { x: cx / cols, y: (cy + 1) / rows, v: values[(cy + 1) * (cols + 1) + cx] }
+        ];
+        var crossings = [];
+        for (var side = 0; side < 4; side++) {
+          var a = corners[side], b = corners[(side + 1) % 4];
+          if ((a.v < level) === (b.v < level)) continue;
+          var t = (level - a.v) / (b.v - a.v);
+          crossings.push({ x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t });
+        }
+        if (crossings.length >= 2) {
+          for (var pair = 0; pair + 1 < crossings.length; pair += 2) segments.push({ a: crossings[pair], b: crossings[pair + 1] });
+        }
+      }
+    }
+    return stitchSegments(segments, cfg, 'Isoline Route', 'isoline-field');
   }
 
   function pathDistance(a, b) {
@@ -461,23 +958,36 @@
   }
 
   function generateBase(id, cfg) {
-    if (id === 'uniform-matrix') return uniformMatrix(cfg);
-    if (id === 'routed-field') return routedField(cfg);
+    if (id === 'uniform-matrix') return legacyUniformMatrix(cfg);
+    if (id === 'routed-field') return legacyRoutedField(cfg);
     if (id === 'toroidal-drift') return walkEngine(cfg, 'toroidal-drift');
     if (id === 'chrome-conduit') return walkEngine(cfg, 'chrome-conduit');
+    if (id === 'blue-noise') return legacyBlueNoise(cfg);
+    if (id === 'prim-maze') return legacyPrimMaze(cfg);
+    if (id === 'entropy-quilt') return legacyEntropyQuilt(cfg);
+    return legacyRoutedField(cfg);
+  }
+  function generateEngine(id, cfg) {
     if (id === 'blue-noise') return blueNoise(cfg);
     if (id === 'prim-maze') return primMaze(cfg);
     if (id === 'entropy-quilt') return entropyQuilt(cfg);
-    return routedField(cfg);
+    if (id === 'voronoi-circuit') return voronoiCircuit(cfg);
+    if (id === 'hilbert-cascade') return hilbertCascade(cfg);
+    if (id === 'wilson-circuit') return wilsonCircuit(cfg);
+    if (id === 'astar-waypoint') return astarWaypoint(cfg);
+    if (id === 'resonant-weave') return resonantWeave(cfg);
+    if (id === 'isoline-field') return isolineField(cfg);
+    if (id === 'nexus-hybrid') return nexusHybrid(cfg);
+    return blueNoise(cfg);
   }
   function generate(engineId, input) {
-    var cfg = normalizeConfig(input), id = ENGINE_LIST.some(function (e) { return e.id === engineId; }) ? engineId : 'routed-field';
-    var paths = id === 'nexus-hybrid' ? nexusHybrid(cfg) : generateBase(id, cfg);
+    var cfg = normalizeConfig(input), id = ENGINE_LIST.some(function (e) { return e.id === engineId; }) ? engineId : 'blue-noise';
+    var paths = generateEngine(id, cfg);
     return { engineId: id, engineName: ENGINE_LIST.filter(function (e) { return e.id === id; })[0].name, seed: cfg.seed, paths: paths, contributors: paths.contributors || [id] };
   }
   function describe(id) {
     for (var i = 0; i < ENGINE_LIST.length; i++) if (ENGINE_LIST[i].id === id) return ENGINE_LIST[i];
-    return ENGINE_LIST.filter(function (e) { return e.id === 'routed-field'; })[0];
+    return ENGINE_LIST[0];
   }
   root.StudioProceduralEngines = { list: function () { return ENGINE_LIST.slice(); }, describe: describe, generate: generate };
 })(typeof globalThis !== 'undefined' ? globalThis : this);

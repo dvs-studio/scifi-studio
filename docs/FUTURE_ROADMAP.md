@@ -1,23 +1,21 @@
 # Roadmap — Sci-Fi Designer Studio
 
-## Current milestone: component library and procedural cleanup
+## Current workstream: procedural generator refresh (2026-12-15)
 
-The approved work is being integrated directly on `main`, keeping the current static/local-first architecture and the shared IndexedDB instance.
+This work is local on branch `work/procedural-generator-refresh`; it has not been pushed.
 
-Completed in source for this milestone:
-- Removed the seeded Signal Lanes implementation; retained Uniform Matrix and the other procedural engines. Nexus Hybrid now composes seven remaining base engines.
-- Added IndexedDB schema version 4, persistent-storage request, portable JSON library import/export, connected-file support, revision snapshots, recycle/history recovery and conflict tracking.
-- Added the public/private library boundary and client-side online sync adapter.
-- Added gallery component descriptions/tooltips, image-relative contact-pad authoring, vector rectangle/square footprint metadata and a cross-app placement handoff.
-- Added board placement/drag-drop, image/pad transforms, nearest-contact snapping, manual-path overlap checks and WebWorker missing-reference detection.
-- Added a manual testing-package workflow with default seven-day artifact retention.
+Completed in source:
+- Kept three standalone engines (Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt), added four algorithm-inspired engines and two original engines, and removed retired standalone options.
+- Kept Nexus Hybrid's legacy implementation and verified its original baseline output digest.
+- Replaced engine-specific controls with one shared density slider and seed; Nexus disables density to preserve its output.
+- Added dedicated procedural generator documentation and updated the active README, handover, implementation plan, feature status, sources and conversation log.
+- Node syntax checks and the focused procedural engine suite pass.
 
-Important limits:
-- The app does not ship a hosted community-library backend. Online sync requires a secured API endpoint implementing the contract in `docs/LIBRARY_SYNC_PROTOCOL.md`.
-- Direct file editing depends on browser File System Access API support and permission; JSON import/export remains the fallback.
-- The current vector footprint editor supports rectangle/square primitives; arbitrary Bézier authoring is future work.
-- Snap targets are nearest contact pads; electrical compatibility and DRC are not implemented.
-- Browser/device QA has not yet been completed for this milestone.
+Pending: project round-trip, mobile/device checks, and artist-led collision and 3×3 seam review. A local HTTP desktop smoke test exercised engine selection and density regeneration. These generators are decorative artwork, not electrical routing or DRC tools.
+
+## Earlier completed work: component library and procedural baseline
+
+The existing static/local-first architecture and shared IndexedDB instance remain the foundation. The component-library, gallery, contact-pad, worker, and online-sync work is recorded in the older dated conversation entries and implementation status documents.
 
 ## Next steps
 
