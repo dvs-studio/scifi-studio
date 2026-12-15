@@ -414,3 +414,13 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Added regression assertions for straight-through pin suppression, lossless untouched split-pair restoration, refusal to discard edited cubic geometry, and crossing detection.
 - Verification is pending automated execution and browser QA. The pointer/handle behaviour must still be exercised on desktop and touchscreen before claiming full runtime completion.
 
+
+
+2026-12-15 — User clarification, research and implementation
+
+- User clarified that the node systems coexist in stored data, but the viewport must show only the active node mode: BCI/Standard shows only an angle-valid BCI influence pin; Bézier shows only tangent handles. The prior simultaneous-visible-handle proposal is superseded.
+- Research checked the W3C SVG 2 path definitions, Farin & Hansford's exact quadratic-to-cubic degree-elevation derivation, and Pomax's Bézier primer. The reverse conversion is only accepted when the recovered quadratic controls agree within tolerance and the BCI transition endpoints still match.
+- Fixed the invalid straight-through BCI pin fallback; introduced per-node `controlMode` and persistent `nodeId`; made split-pair restoration conservative so incompatible edited cubic data is retained rather than discarded; added adaptive self-crossing checks for BCI/tangent drags.
+- User explicitly approved updating Nexus Hybrid, superseding the earlier instruction to preserve it unchanged. It now composes the nine modern engines and responds to density.
+- Added deterministic graph-edge weighting for Blue-Noise, Prim and Entropy; independent light/standard/heavy stroke styling and seeded variation; independent start/end pad styles, user-enabled random style set and probability. Logical terminal pads are restricted to degree-one graph endpoints, not junctions, closed loops or wrap fragments.
+- Added geometry regression steps to GitHub Actions. Isolated V8 test suites passed; Actions run #27 is in progress. Touchscreen, saved-project round-trip and live visual/export QA remain pending.

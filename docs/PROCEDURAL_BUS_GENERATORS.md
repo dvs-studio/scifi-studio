@@ -20,9 +20,9 @@ The shared density setting ranges from 1 to 100. It changes each standalone engi
 | **Resonant Weave** | Original design: seeded, phase-shifted harmonic lanes. Density increases lane count and harmonic variation. |
 | **Isoline Field Bus** | Original design: seeded periodic scalar fields are converted to contours using marching squares and stitched into paths. Density increases the number of contour levels. |
 
-### Nexus Hybrid (preserved)
+### Nexus Hybrid (refreshed)
 
-Nexus Hybrid remains the separate legacy composition. Its code continues to call its original private engine implementations and its density control is disabled in the editor. Its original physical baseline input (160 × 100, padding 6, count 12, seed 48271, spacing 0.085, branching 35, companions 1, irregularity 48) still produces 48 paths with SHA-256 `5705e0bf0d175bc42b33c1c2fbc415884a618f5243f4023f4dd40d7d49c63e3a`. The legacy helper code needed for this output is not exposed as standalone selectable engines.
+Nexus Hybrid now composes the nine modern standalone engines: Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus. It uses deterministic per-contributor sub-seeds, preserves contributor identity on each route, and responds to the shared density slider with a bounded target route budget. A seeded route-proximity/crossing filter limits excessive overlap while ensuring at least one route from each contributor. The old 48-path digest is historical only; it is no longer the expected output.
 
 ## Sources and implementation boundary
 
@@ -58,7 +58,7 @@ The current editor has separate object selection, Tap/Square/Lasso region select
 Recommended contract:
 
 1. **Selection is identity-based and separate from representation.** Give editable nodes stable IDs. Keep target vector/ring, selected node IDs, selection shape, and selection operation as separate state. Retain the current procedural-path read-only guard. Do not rely on mutable array offsets as identity after split/merge or insertion.
-2. **Keep both control models available.** A selected node can display the orange BCI influence handle alongside blue Bézier in/out tangent handles. The Standard/BCI versus Bézier selector chooses which representation is active for the next edit; it does not hide/delete the alternate data or clear selection. Handle visibility, edit mode, and geometry conversion must not be conflated.
+2. **Keep both control models available.** A selected node displays only its active mode's controls. Standard/BCI mode shows the orange influence pin only when the corner has a valid non-collinear angle; Bézier mode shows only its blue tangent handles. Both representations remain stored, and switching modes must preserve inactive data, stable node identity and selection.
 3. **Make conversion explicit and bidirectional.** Preserve BCI anchor, corner mode, P1/P2, influence distance/weight, original node ID, and split-pair provenance when producing Bézier nodes. Preserve the editable cubic controls and source BCI snapshot when reversing. Untouched conversions round-trip without drift; any approximation after edits must be measured and surfaced.
 4. **Use exact conversion where possible.** For quadratic endpoints P0/P3 and control Q, exact degree elevation to cubic is C1 = P0 + 2/3(Q-P0), C2 = P3 + 2/3(Q-P3). For cubic controls C1/C2, quadratic reconstruction candidates are Q1 = P0 + 3/2(C1-P0) and Q2 = P3 + 3/2(C2-P3). They must agree within tolerance for exact cubic-to-quadratic reduction. If not, calculate a bounded approximation error; if above threshold, retain the cubic and explain why it cannot be represented as one BCI corner.
 5. **Convert split corners carefully.** Rejoin a two-node BCI split only when both nodes share the split ID, expected incoming/outgoing roles, adjacency and valid provenance. If the user inserted a node between them or edited controls incompatibly, never silently merge or discard geometry. Offer a lossless restore of the stored source state or a checked approximation.
@@ -67,7 +67,7 @@ Recommended contract:
 
 ### Refine existing algorithms only
 
-The next agent should continue development on the three retained standalone algorithms—**Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt**—not introduce more algorithms or selector entries. Keep Nexus Hybrid unchanged.
+Refine the three retained standalone algorithms—**Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt**—without adding algorithm families. Nexus Hybrid is also approved for update as a deterministic composition of all nine modern engines; its density control is active.
 
 - Tune each existing density mapping to provide meaningfully sparser and denser results across the shared slider, retaining each engine's distinctive topology and composition.
 - Define and test a monotonic engine-specific density metric: Blue-Noise sample/route site target and sampling radius; Prim grid resolution and resulting corridor network; Entropy grid resolution plus connected-port occupancy. Do not falsely equate density percentages to equal path counts across engines.
@@ -90,3 +90,13 @@ Add these as separate concepts; do not overload a single "weight" value:
 The repository-source review for this handoff covered \`.js/geometry/path-corners.js\`, \`.js/geometry/path-corners.test.js\`, and the node selection/pointer handling in \`.js/apps/pcb-editor.js\`. The conversion equations above follow Bézier degree-elevation/reduction constraints; they imply an exact reverse conversion is not always possible after arbitrary cubic-handle edits. A lossless stored source representation plus a tolerance-checked reverse conversion is safer than mutating nodes in place and hoping to invert the transformation.
 
 Further reading for the implementing agent: [W3C SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html) for path segment semantics and [Pomax's Primer on Bézier Curves](https://pomax.github.io/bezierinfo/) for Bézier construction/conversion mathematics. Web retrieval was unavailable in this pass, so these URLs are pointers rather than newly verified citations; verify them and add any additional sources actually consulted. Do not copy upstream implementations.
+
+
+## 2026-12-15 — Implemented procedural refinement
+
+- Seeded logical edge weights are separate from stroke thickness. They influence Blue-Noise link ranking, Prim frontier selection and Entropy Quilt tile choice.
+- Density metrics are exposed per engine: Blue-Noise sample target and sampling radius; Prim grid columns/rows/cells; Entropy grid columns/rows/cells; Nexus density tier and route budget.
+- Tests cover deterministic output, normalized bounds, physical padding, seamless padding independence, monotonic sparse/mid/dense metrics, proper crossings for the three refined engines, all nine Nexus contributors, and terminal/junction semantics.
+- Stroke scale is light 0.72, standard 1.00, heavy 1.35. Optional deterministic variation multiplies by 0.82–1.18.
+- Start and end pads are independent: off, outline circle, filled circle or square. Optional seeded style selection uses a user-enabled style set and probability from 0 to 1. Logical endpoint IDs use stable normalized coordinates. Only true degree-one endpoints receive pads; graph junctions, closed loops and seam-created fragments do not.
+- Generated route metadata is copied into project records; the common path renderer draws stroke and pad appearance for viewport and PNG export. Visual parity and saved-project round-trip remain to be verified in a live browser.

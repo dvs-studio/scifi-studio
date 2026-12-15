@@ -1,8 +1,8 @@
 # Feature Status — Sci-Fi Designer Studio
 
-**Last updated: 2026-12-15T13:32:39Z**
+**Last updated: 2026-12-15**
 
-Status labels distinguish source implementation from verified runtime behaviour. The generator refresh is pushed on main and passes Node/focused desktop smoke checks; the follow-on items below are handoff requirements and are not implemented.
+Status labels distinguish source implementation from verified runtime behaviour. The current source includes the Nexus refresh, mode-specific BCI/Bézier node controls, seeded route weighting, visual stroke controls and logical endpoint pads. Geometry regression suites pass in isolated V8 checks; GitHub Actions browser verification is in progress. Physical touchscreen and saved-project visual QA remain outstanding.
 
 ## Procedural engines
 
@@ -11,25 +11,25 @@ Status labels distinguish source implementation from verified runtime behaviour.
 | Engine selector | Nine standalone engines plus Nexus Hybrid | Node suite passes physical, seamless, repeatability, bounds and density assertions |
 | Standalone catalogue | Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus | Deterministic output and density response tested |
 | Shared controls | Density slider and seed; density maps to each standalone engine's native scale | Local HTTP desktop smoke verified density regeneration; mobile/device checks pending |
-| Nexus Hybrid | Preserved legacy composition; density is disabled while selected | Baseline: 48 paths and matching SHA-256 digest in Node test |
+| Nexus Hybrid | Density-responsive composition of all nine modern engines; each route retains contributor identity | Isolated V8 deterministic generation check; Actions run pending |
 | Retired engine IDs | Not selectable; old private implementations remain only for Nexus | Unknown/retired IDs fall back to Blue-Noise Mesh; saved paths are retained |
-| Project persistence | Density saved in existing procedural settings; legacy settings default to 50 | Source inspected; browser save/load round-trip pending |
-| Visual quality/seams | Artwork is not electrically validated; route collisions and seams still need visual review | No artist-led 3×3 seam or collision review yet |
+| Project persistence | Density, edge weighting, stroke, pad styles/probability and per-node mode/IDs stored in existing project records | Source inspected; browser save/load round-trip pending |
+| Visual quality/seams | Route geometry has sparse/mid/dense crossing tests; artist-led visual quality and 3×3 seam review still required | Automated proper-crossing checks pass; visual review pending |
 
-## Next AI handoff: vectors and procedural detail
+## Current implementation status: vectors and procedural detail
 
 | Capability | Requested next behavior | Current status |
 |---|---|---|
 | Node selection | Stable node identity; separate vector/ring scope, Tap/Square/Lasso, and Replace/Add/Subtract; never select procedural read-only paths | Existing basic selector exists; stable-identity/reversible conversion work pending |
-| BCI + Bézier handles | Show the orange BCI influence handle and blue tangent handles together; selector changes active edit representation without hiding or deleting alternate geometry | Existing controls are representation-gated; requested coexistence pending |
-| Bidirectional conversion | Convert both ways; exact quadratic-to-cubic elevation; tolerance-check reverse conversion; preserve source representation and BCI split provenance; no silent lossy merge | BCI-to-Bézier exists in part; robust reverse conversion and round-trip contract pending |
-| Existing engine refinement | Tune only Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt for sparse-to-dense coverage; no new engines; do not modify Nexus Hybrid | Pending |
-| Dedicated edge-weight randomizer | Seeded stable per-logical-edge graph weights, distinct from appearance | Not implemented |
-| Stroke thickness | Lighter/standard/heavier option; optional deterministic per-edge variation; consistent preview/export | Not implemented |
-| Endpoint pads | Separate start/end pad style and deterministic randomization; logical terminals only, not seam fragments; distinguish from cutter/component pads | Not implemented |
-| Test coverage | Selector interactions, reversible edit/undo, sparse/dense progression, randomization reproducibility, endpoint semantics, seamless and export parity | Pending |
+| BCI + Bézier handles | Only the active node mode is visible: BCI pin in BCI mode (only for valid angles), Bézier tangents in Bézier mode; inactive data remains stored | Source regression passes; live browser/touch QA pending |
+| Bidirectional conversion | Exact quadratic-to-cubic elevation; reverse reduction only when control candidates and transition endpoints meet tolerance; preserve source and split provenance | Untouched split round-trip and incompatible-edit refusal tests pass; live interaction QA pending |
+| Engine refinement | Refine Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt; update Nexus Hybrid to compose all nine modern engines | Density metrics and deterministic composition checks pass in isolated V8; Actions pending |
+| Dedicated edge-weight randomizer | Seeded stable graph weights influence Blue-Noise ranking, Prim frontier choice and Entropy tile choice; distinct from appearance | Determinism and bounded-output checks pass in isolated V8 |
+| Stroke thickness | Light 0.72 / standard 1.00 / heavy 1.35; optional stable 0.82–1.18 variation; shared viewport/PNG renderer | Source checks and deterministic range tests pass; visual parity pending |
+| Endpoint pads | Independent start/end styles, seeded enabled-style selection and 0–1 probability; only degree-one terminals, never junctions or wrap fragments | Endpoint/junction/seam metadata tests pass; visual QA pending |
+| Test coverage | Node modes, conversion safety, sparse/dense progression, route crossings, deterministic weights/pads and endpoint semantics | Isolated regression suites pass; GitHub Actions run #27 pending; browser save/reload and touchscreen QA pending |
 
-Detailed next-agent criteria and mathematical notes are in `docs/PROCEDURAL_BUS_GENERATORS.md` and `docs/AGENTIC_HANDOVER.md` §19.7.
+Detailed implementation criteria and mathematical notes are in `docs/PROCEDURAL_BUS_GENERATORS.md` and `docs/AGENTIC_HANDOVER.md` §§19.8–19.9.
 
 ## Component library
 
@@ -280,7 +280,7 @@ These are source-level refinements only. Real browser and physical touchscreen t
 
 | Capability | Current implementation | Verification / remaining QA |
 |---|---|---|
-| BCI/Bézier control visibility | Current source mode-gates visible/active handles; next target shows BCI influence and Bézier tangents together while the selector only changes active edit representation | Current source checked; coexistence is a next-agent requirement |
+| BCI/Bézier control visibility | Current source shows only the selected node's active control mode; inactive representation remains stored and can be restored safely | Source regression passes; live browser/touch QA pending |
 | Symmetry activation | Both symmetry modes initialize mirrored non-zero handles; equal-distance symmetry constrains lengths, symmetry-line mode allows independent lengths. | Isolated geometry assertions; rendered curvature QA pending |
 | Bézier mode selector | Sharp remains labelled; Angled and both symmetry modes use icon-only buttons with hover titles and accessible names. | Markup/source checks; visual tooltip QA pending |
 | Multi-selection selectors | Tap/Square/Lasso and Replace/Add/Subtract use icon + text controls. Point and node selectors also receive icons. | Static markup checks; touch target QA pending |
@@ -332,3 +332,12 @@ Clean-profile browser smoke: passed in Chromium for HTTP desktop, HTTP mobile an
 ### Vector node safety clarification (2026-12-15)
 - Mode-specific handle visibility is the approved behaviour: BCI pin only in BCI mode and only for a valid non-collinear corner; Bézier tangents only in Bézier mode.
 - Conservative restoration of untouched BCI split pairs and self-intersection guards are in source. Automated and live browser verification are pending.
+
+
+## 2026-12-15 — Updated implementation status
+
+- Per-node `controlMode` and stable `nodeId` are persisted; BCI/Standard and Bézier handles are mutually exclusive in the viewport. The BCI pin is omitted for collinear/degenerate corners.
+- Untouched split BCI/Bézier pairs restore without drift. Edited cubic pairs are reduced only when exact quadratic candidates agree within 0.0005 normalized units and the reconstructed BCI frame matches the current transition endpoints; incompatible cubic edits are retained.
+- Handle and BCI influence drags reject newly introduced proper self-crossings using adaptive flattening. This is a conservative interactive guard, not a certified robust-geometry proof for every tangency or overlap.
+- Nexus Hybrid composes all nine modern engines and uses density. Graph-edge weighting, independent stroke appearance, seeded endpoint style selection and probability are implemented in source.
+- Source-level geometry checks pass; Actions run #27 is in progress. Browser/device QA, saved-project round-trip and actual PNG appearance parity remain outstanding.

@@ -259,7 +259,7 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 - The pure module \`.js/geometry/procedural-engines.js\` exposes nine standalone choices plus Nexus Hybrid through \`StudioProceduralEngines\`.
 - Current standalone engines: Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus. The retired standalone engines remain private only for the unchanged Nexus composition.
 - Four referenced algorithmic approaches extend the retained three: Delaunay triangulation, Hilbert curves, Wilson loop-erased random walks and A* pathfinding. Two original designs add Resonant Weave and Isoline Field Bus. No legacy page/UI/controller or runtime algorithm dependency is copied.
-- The Procedural Bus tool exposes one shared 1–100 density slider and a deterministic seed. Standalone engines convert density into their own sampling/layout scales; Nexus Hybrid disables density so its composition remains unchanged.
+- The Procedural Bus tool exposes one shared 1–100 density slider and a deterministic seed. Standalone engines convert density into their own sampling/layout scales; Nexus Hybrid now uses density to control its route budget while composing the nine modern engines.
 - Switching engines immediately replaces only \`kind:'procedural'\` paths. Hand-drawn Pen paths and the separate object collections (cutters, stamps, components, connectors, labels, etc.) are not deleted by the engine switch.
 - Project snapshots store the selected engine ID and procedural settings, including density. Retired/unknown engine IDs fall back to Blue-Noise Mesh when generating again; existing saved path records remain loaded.
 - The output is stored as normalized path points in the existing procedural collection and remains read-only in the current vertex editor.
@@ -424,18 +424,18 @@ Nine standalone engines are selectable: Blue-Noise Mesh (Poisson-disk sampling),
 
 Artist-led review remains essential. These are visual paths, not electrically verified, DRC-clean, netlist-validated or manufacturing-ready routes.
 
-### 19.1 Next AI handoff — do not add more algorithms
+### 19.1 Original AI handoff — superseded by the 2026-12-15 user clarification
 
 The next requested milestone is documented in full in \`docs/PROCEDURAL_BUS_GENERATORS.md\` and authoritative handover Section 19.7. Its bounded scope is:
 
-- Improve only Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt so the shared density range produces useful sparse through dense results. Do not add engines; do not modify Nexus Hybrid.
-- Improve node selection/control behavior so BCI and Bézier handles coexist visibly, the selector switches the active editing representation without deleting the other, and conversions work both directions.
+- Refine Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt for sparse-to-dense output, and update Nexus Hybrid as a deterministic composition of all nine modern engines.
+- Make node controls mode-exclusive: BCI mode shows only a valid BCI influence pin; Bézier mode shows only tangent handles. Preserve both data representations and safely switch without losing geometry.
 - Use exact quadratic-to-cubic degree elevation and tolerance-checked cubic-to-quadratic reduction. Preserve split provenance and alternate source geometry; never silently lose edits when a split pair cannot safely merge.
 - Add a dedicated deterministic graph-edge weight randomizer, a separate lighter/standard/heavier visual stroke-weight option, and deterministic endpoint contact-pad options with explicit randomization. Edge costs, visual thickness and pad styles are distinct settings.
 - Exclude seam-created fragments from endpoint-pad placement; keep procedural endpoint pads separate from cutter pads and component/Connector Item pads.
 - Add tests for selection/round-trip/edit compatibility, monotonic sparse/dense metrics, deterministic edge/stroke/pad randomization, endpoint semantics, physical/seamless geometry and canvas/export parity.
 
-The equation/source research and references are in the generator guide. A web retrieval attempt failed in this documentation session, so references there are pointers for the next agent to verify rather than newly confirmed live sources.
+The equation/source research and references are in the generator guide. Research was checked against the W3C SVG 2 path specification, Farin & Hansford's degree-elevation notes, and Pomax's Bézier primer; the current formulas and conservative reverse-conversion rule are documented in the agent handover.
 
 
 ## 20. Bus-layer Boolean cutter and procedural-pad implementation — next stage
@@ -810,3 +810,13 @@ The PCB editor must paint the base canvas before running initial procedural gene
 - Added regression assertions for straight-through pin suppression, lossless untouched split-pair restoration, refusal to discard edited cubic geometry, and crossing detection.
 - Verification is pending automated execution and browser QA. The pointer/handle behaviour must still be exercised on desktop and touchscreen before claiming full runtime completion.
 
+
+
+2026-12-15 — Nexus Hybrid, mode-specific vector editing and procedural route styling
+
+- Updated Nexus Hybrid to compose the nine modern engines, with a density-responsive route budget and per-path contributor identity.
+- Added seeded logical-edge weighting to Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt. Added engine-specific monotonic density metrics and crossing/endpoint tests.
+- Added independent light/standard/heavy stroke scale, optional deterministic variation, independent start/end pad styles, user-selected random style set and seeded pad probability. Pads are restricted to graph leaves, never junctions or seamless wrap fragments.
+- Added persistent per-node IDs and `controlMode`; BCI and Bézier controls are mutually exclusive in the viewport while alternate data remains stored. Invalid straight-through BCI pins are suppressed. Untouched BCI split pairs restore exactly; edited cubic-to-quadratic restoration is tolerance-checked and refuses incompatible lossy merges.
+- Added adaptive curve flattening/self-intersection checks for BCI influence and Bézier handle drags. Added Node geometry regression steps to the browser-smoke workflow.
+- Source syntax and isolated geometry regression suites pass. GitHub Actions geometry/browser verification is being monitored; physical touchscreen, saved-project round-trip and visual export QA remain outstanding.

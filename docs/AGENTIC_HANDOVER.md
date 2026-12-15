@@ -534,9 +534,9 @@ The selector entries are:
 7. **A-Star Waypoint Bus** — weighted A* connects seeded boundary waypoints while preferring unused corridors.
 8. **Resonant Weave** — original phase-shifted harmonic lanes.
 9. **Isoline Field Bus** — original periodic scalar-field contours.
-10. **Nexus Hybrid** — preserved legacy composition. Its code and baseline output remain unchanged.
+10. **Nexus Hybrid** — deterministic composition of all nine modern standalone engines, with shared density and seeded per-engine sub-seeds.
 
-The retired standalone engines are not in the selector. Their private implementations remain only where Nexus calls them, preserving that engine's fixed-seed composition. The removed Signal Lanes implementation must not be reintroduced.
+The retired standalone engines are not in the selector. Their legacy helper code is retained only for historical compatibility/reference; Nexus Hybrid now composes the nine modern selectable engines. The removed Signal Lanes implementation must not be reintroduced.
 ### 19.2 Active source and controls
 
 - Pure engine module: \`.js/geometry/procedural-engines.js\`.
@@ -544,8 +544,8 @@ The retired standalone engines are not in the selector. Their private implementa
 - UI and script ordering: \`app/pcb-editor.html\`; the engine module must load before the editor controller.
 - Automated assertions: \`.js/geometry/procedural-engines.test.js\`.
 - The selector displays each engine's unique name, category and description.
-- A shared 1–100 density slider and deterministic seed are the only generator controls. Density maps to each engine's sampling/layout scale rather than prescribing equal path counts.
-- Density is disabled while Nexus Hybrid is selected because changing its composition would violate the unchanged-engine requirement.
+- A shared 1–100 density slider and deterministic seed remain the core controls. Density maps to each engine's sampling/layout scale rather than prescribing equal path counts. Additional independent controls cover seeded graph-edge weighting, edge-weight strength, light/standard/heavy visual stroke, optional stroke variation, start/end pad style, enabled random pad styles and pad probability.
+- Density is enabled for Nexus Hybrid; it adjusts the target route budget while preserving all nine contributors.
 - Generate explicitly regenerates the selected engine. Clear removes only generated procedural artwork.
 - Project snapshots store the selected engine ID and density in the existing procedural settings object; legacy projects with retired/unknown engine IDs keep their saved path records and use Blue-Noise Mesh on regeneration.
 - Every generated record remains \`kind:'procedural', editable:false\` and uses normalized 0..1 point coordinates. Regeneration does not rewrite the hand-drawn Pen path records.
@@ -577,7 +577,7 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 - Identical engine ID, seed, density and board mode must produce identical output.
 - Physical-board mode respects independent horizontal and vertical inner-padding ratios derived from board width and height, and the bounded canvas.
 - Seamless mode uses wrap-aware path splitting and no physical-board padding; it must not mirror the artwork.
-- The nine standalone engines are alternative visual-art engines; Nexus Hybrid is a separate preserved composition. None is an electrical-routing solver.
+- The nine standalone engines are alternative visual-art engines; Nexus Hybrid is a deterministic composition of those same nine engines. None is an electrical-routing solver.
 - Nexus Hybrid is its own generator choice, not a separate layer stacked on top of the standalone choices.
 - Nexus Hybrid output for the original physical baseline config is unchanged: 48 paths and SHA-256 \`5705e0bf0d175bc42b33c1c2fbc415884a618f5243f4023f4dd40d7d49c63e3a\`.
 - Output is for artistic PCB-inspired composition. It does not provide netlist connectivity, electrical rule checking, circuit simulation, clearance validation, manufacturing checks or certification.
@@ -590,8 +590,8 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 
 - Ran \`node --check\` on the generator and editor, then ran \`.js/geometry/procedural-engines.test.js\`.
 - All ten choices passed three configuration suites covering deterministic repeatability, non-empty paths, finite normalized points, physical padding, and seamless padding independence.
-- Confirmed every standalone engine changes output when density changes; Nexus Hybrid ignores density and matches the original baseline digest exactly.
-- Confirmed the Nexus Hybrid contributor list retains its seven established legacy source IDs.
+- Confirmed the three retained engines expose monotonic density metrics; Nexus Hybrid now changes its route budget with density and reports all nine contributor IDs.
+- Confirmed the refreshed Nexus Hybrid composition includes all nine modern contributor IDs.
 - Confirmed editor integration sends density to the generator, uses the shared density control, and retains the project settings/save-load route.
 
 - **Commit chain:** 06e976ec32d627abdb94308ef7420f79af11a61f (initial selector, engine family and agent skills); b74bbbefa5b8cfbd99150b65d2e2f5f2b5e8ce7e (separate Uniform Matrix engine); 02647a28a430f8d7c3dc744c2e3dc816434d1955 (independent X/Y physical padding and expanded tests).
@@ -609,7 +609,7 @@ This subsection is the next bounded work order. Read the math/source research an
 #### A. Node selector and BCI/Bézier editing
 
 - Keep object selection, node selection, selection shape (Tap/Square/Lasso), and selection operation (Replace/Add/Subtract) as distinct state. Node selection is scoped to one editable vector and ring, uses stable node identities rather than array indexes as persistent identity, and excludes read-only procedural paths.
-- A selected node must expose its orange BCI influence handle and may also expose its blue Bézier tangent handle(s). The Standard/BCI ↔ Bézier selector changes which geometry representation is active for editing; it must not hide/delete the BCI handle, reset node selection, or silently destroy the alternate representation.
+- A selected node exposes only the active mode's controls: Standard/BCI displays the orange influence pin only when the corner angle yields a valid bisector; Bézier displays its blue tangent handle(s) only. Both representations and their data coexist, and switching modes must preserve the inactive data, node identity and selection.
 - Implement both BCI → Bézier and Bézier → BCI conversion. Preserve source/alternate geometry and split-node provenance. Repeated round trips without edits must not drift. If an edited cubic cannot be represented by one BCI corner within the documented error tolerance, retain the cubic and report the conversion limitation rather than silently flattening it.
 - Convert BCI curve transitions by exact quadratic-to-cubic degree elevation. Preserve the existing P1/P2 transition endpoints and BCI origin metadata. A split pair may be merged only when its shared identity, adjacency and compatibility checks succeed.
 - Pointer hit-testing must resolve the nearest selected handle in screen space before falling back to node/edge selection. BCI and tangent hit regions are independent and visually distinct; ties must resolve deterministically. Dragging one handle edits only that control and preserves the other representation.
@@ -617,7 +617,7 @@ This subsection is the next bounded work order. Read the math/source research an
 
 #### B. Improve the three existing engines only
 
-- Refine **Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt**; add no new engine choices or algorithm families. Keep the shared density slider and seed, and preserve Nexus Hybrid unchanged.
+- Refine **Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt** without adding new algorithm families. Also refresh Nexus Hybrid as a deterministic composition of all nine modern engines; its density is now active.
 - Tune the density mapping so each engine offers usefully sparse through dense output across the existing slider range while retaining its own visual character. State which measurable quantity density controls per engine (for example site count, grid resolution, or connected tile occupancy); do not promise equal route counts across unlike algorithms.
 - Avoid accidental self-crossings, redundant overlaps, dead fragments and excessive path counts. Preserve physical padding and genuine toroidal continuity. Add property tests at sparse, middle and dense settings for monotonic density metrics, determinism, path validity and output bounds.
 
@@ -627,7 +627,7 @@ This subsection is the next bounded work order. Read the math/source research an
 - Keep graph/selection weight separate from **visual stroke weight**. Add a user option for lighter/thinner, standard, and heavier/thicker procedural line appearance; define numeric bounds and ensure preview and export use the same per-path/per-edge style data. Provide seeded randomization as an explicit option, not an implicit side effect of the density slider.
 - Add configurable contact pads at each generated line's logical start and end. Offer explicit pad styles including off, outline circle, filled circle and square, plus deterministic per-end randomization from a user-selected set/probability. Derive endpoint identity from the generated path/terminal, not from temporary canvas fragments.
 - Seam splits are rendering fragments, not new logical terminals; do not add pads at wrap boundaries. Junctions and closed loops are not ordinary endpoints. Keep these procedural endpoint pads distinct from cutter-created pads, component pads and Connector Items.
-- Persist endpoint-pad and line-weight options in procedural settings. Use a seed-derived stable random choice so rerendering, changing UI selection or exporting does not change pad styles or line weights.
+- Persist endpoint-pad and line-weight options in procedural settings. Use a seed-derived stable random choice so rerendering, changing UI selection or exporting does not change pad styles or line weights. Pads are restricted to actual degree-one logical terminals; graph junctions, closed loops and seam-created fragments are not terminals.
 - Test sparse/dense generation, edge weight determinism, style ranges, pad styles at both endpoints, disabled/randomized pads, seam-fragment exclusion, project round-trip, and parity between canvas and PNG export.
 
 #### Research notes
@@ -1148,3 +1148,28 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 
 The user explicitly rejected simultaneous visible BCI and Bézier handles. Both representations/data coexist, but each node exposes only the active mode: BCI/Standard shows the BCI influence pin only when its interior angle produces a valid bisector; Bézier mode shows only tangent handles. Switching modes must preserve the inactive representation and node identity. The earlier Section 19.7 simultaneous-visible-handle wording is superseded. Do not silently discard edited split cubics when restoring BCI. Prevent new curve self-intersections during handle/influence drags, using a tolerance-aware geometry check.
 
+
+## 19.9 Implementation update — 2026-12-15
+
+### Node model and geometry safety
+- Each editable vector node now receives a persistent `nodeId` before project save; older projects are migrated without manufacturing missing tangent handles. Per-node `controlMode` is persisted as `bci` or `bezier`.
+- Viewport controls are mode-exclusive: BCI mode shows only the valid BCI pin; Bézier mode shows only tangent handles. A collinear/degenerate corner returns no BCI pin instead of a fabricated perpendicular handle.
+- Default sharp BCI corners remain one logical anchor. Explicit Bevel/Curve/Inverted corners and extended BCI influence transitions convert to split Bézier nodes. Untouched pairs restore exactly; edited cubics are reduced only when their quadratic candidates agree within tolerance and their BCI transition endpoints still match. Otherwise the cubic remains intact and the switch reports why.
+- BCI and Bézier handle drags use adaptive curve flattening and reject edits that add non-adjacent self-crossings relative to the drag-start geometry. This is a conservative interactive guard, not a proof against every tangency/overlap at arbitrary precision.
+
+### Procedural engine update
+- Nexus Hybrid now composes Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus. Density changes its route budget; each path retains its contributor identity.
+- Seeded graph-edge weights influence Blue-Noise link ranking, Prim frontier selection and Entropy Quilt tile choice. They are separate from visual thickness.
+- Visual stroke scale is 0.72 (light), 1.00 (standard), or 1.35 (heavy), with optional stable variation in the 0.82–1.18 multiplier range.
+- Logical start/end pads support off, outline circle, filled circle and square; optional seeded style selection uses the user-enabled set and a 0–1 probability. Pads are only drawn on actual degree-one endpoints, not graph junctions, closed loops or seamless wrap fragments. The common path renderer carries the same pad/stroke data to viewport and PNG export.
+- Density metrics are recorded for Blue-Noise sample target/radius, Prim grid cells, Entropy grid cells, and Nexus density tier/route budget. Sparse/mid/dense route-crossing tests and endpoint-junction tests have been added.
+
+### Verification status
+- Isolated V8 execution: path-corner and procedural-engine regression suites passed; all touched JavaScript modules parsed. Determinism, normalized bounds, physical padding, seamless padding independence, monotonic density metrics, proper route-crossing checks, nine Nexus contributors, terminal/junction semantics, style/pad determinism, mode-exclusive BCI/Bézier evaluation and safe split restoration passed.
+- GitHub Actions run #22 exposed stale tests that still required the old fixed Nexus and simultaneous/legacy node assumptions; those tests were corrected. The updated geometry + browser smoke run is being monitored.
+- No physical touchscreen session or artist-led visual review has been performed. Saved-project round-trip and live PNG visual parity remain to be checked before declaring full completion.
+
+### Research references
+- W3C SVG 2 path semantics: quadratic and cubic segments use different control-point structures; see [SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html).
+- Exact degree elevation reference: [Farin & Hansford, *The Essentials of CAGD*, Chapter 4 slides](https://farinhansford.com/books/essentials-cagd/slides/chap4.pdf#page=16).
+- Practical curve construction and subdivision reference: [Pomax, *A Primer on Bézier Curves*](https://pomax.github.io/BezierInfo-2/).
