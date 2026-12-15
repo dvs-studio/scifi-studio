@@ -404,3 +404,13 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Documentation:** Added the bounded next-agent work order and acceptance criteria to `docs/AGENTIC_HANDOVER.md`, `docs/IMPLEMENTATION.md`, `docs/FEATURE_STATUS.md`, `docs/FUTURE_ROADMAP.md`, `docs/PROCEDURAL_BUS_GENERATORS.md`, `docs/THIRD_PARTY_SOURCES.md`, `.agents/skills/pcb-vector-editing/SKILL.md`, and README.
 - **Research limit:** Local code/math research was completed. External reference retrieval for W3C SVG 2 Paths and Pomax's Bézier primer failed because network DNS was unavailable; these are marked as follow-up pointers for the next agent to verify, not as sources newly checked during this pass.
 - **Implementation status:** Documentation/handoff only. No generator or editor code was modified for this follow-on request. The generator refresh remains pushed on `main` at `f2c416c`.
+
+2026-12-15 — User clarification and vector safety correction
+
+- User clarified the node-mode presentation: BCI and Bézier data coexist, but the selected node exposes only the active system's controls. BCI/Standard mode shows only its angle-valid influence pin; Bézier mode shows only tangent handles. The prior simultaneous-handle recommendation is superseded.
+- Source review found the BCI handle helper fell back to the anchor when its angle-bisector was undefined, causing a misleading pin on straight-through corners. BCI pin calculation now rejects collinear/degenerate corners instead of manufacturing a perpendicular pin.
+- Added per-node `controlMode` handling so rendering and geometry evaluation can distinguish stored Bézier controls from the active BCI representation. Added conservative restoration for untouched BCI split pairs; edited split cubic geometry is retained and refuses a destructive merge.
+- Added adaptive curve flattening and self-intersection counting. BCI influence and Bézier handle drags are rejected if they introduce additional self-crossings compared with the drag-start geometry.
+- Added regression assertions for straight-through pin suppression, lossless untouched split-pair restoration, refusal to discard edited cubic geometry, and crossing detection.
+- Verification is pending automated execution and browser QA. The pointer/handle behaviour must still be exercised on desktop and touchscreen before claiming full runtime completion.
+

@@ -1143,3 +1143,8 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - Runtime verification is pending the newly triggered GitHub Actions browser workflow; the user's affected browser profile and saved project have not been available for direct reproduction.
 
 - **Browser verification:** GitHub Actions browser smoke run #5 passed after the startup/render hardening. Chromium confirmed painted canvas output for HTTP desktop, HTTP mobile and local-file mode, with no reported page or console errors. A follow-up run with the smoke test's explicit timeout argument corrected is in progress.
+
+## 19.8 User clarification — mode-specific node controls and crossing safety
+
+The user explicitly rejected simultaneous visible BCI and Bézier handles. Both representations/data coexist, but each node exposes only the active mode: BCI/Standard shows the BCI influence pin only when its interior angle produces a valid bisector; Bézier mode shows only tangent handles. Switching modes must preserve the inactive representation and node identity. The earlier Section 19.7 simultaneous-visible-handle wording is superseded. Do not silently discard edited split cubics when restoring BCI. Prevent new curve self-intersections during handle/influence drags, using a tolerance-aware geometry check.
+

@@ -56,3 +56,20 @@ assert(normalResult.split===false&&normal.length===3&&normal[1].handleIn&&normal
 var acute=[{x:0,y:0},{x:1,y:0},{x:.8,y:.3}],obtuse=[{x:0,y:0},{x:1,y:0},{x:.2,y:.8}],straight=[{x:0,y:0},{x:1,y:0},{x:2,y:0}];
 [acute,obtuse,straight].forEach(function(points){var control=api.cornerControlPoint(points,1,false);assert(control&&Number.isFinite(control.x)&&Number.isFinite(control.y),'BCI control remains finite for acute, obtuse and straight nodes');});
 console.log('path-corners tests passed');
+
+
+/* Regression: invalid straight-through BCI pins stay hidden; split BCI/Bézier state is losslessly reversible until edited. */
+var straightThrough=[{x:0,y:0},{x:.5,y:0},{x:1,y:0}];
+assert(api.cornerControlPoint(straightThrough,1,false)===null,'collinear straight-through nodes must not expose a BCI pin');
+var reversible=[{x:0,y:0,nodeId:'a'},{x:.5,y:0,nodeId:'b',corner:'curve',cornerPinDistance:.02,bciWeight:1},{x:.5,y:.5,nodeId:'c'}];
+var toBezier=api.convertCornerToBezier(reversible,1,'angled',false);
+assert(toBezier.converted&&toBezier.split,'active BCI curve converts to a Bézier split pair');
+var back=api.restoreCornerFromBezier(reversible,toBezier.index,false);
+assert(back.restored&&reversible.length===3&&reversible[1].nodeId==='b'&&reversible[1].corner==='curve','untouched split pair restores original BCI node and identity');
+var edited=[{x:0,y:0},{x:.5,y:0,corner:'curve',cornerPinDistance:.02},{x:.5,y:.5}];
+var editConversion=api.convertCornerToBezier(edited,1,'angled',false);edited[editConversion.index].handleOut.x+=.01;
+var refused=api.restoreCornerFromBezier(edited,editConversion.index,false);
+assert(!refused.restored&&edited.length===4,'edited split cubic is preserved rather than silently discarded');
+var crossing=[{x:0,y:0},{x:1,y:1},{x:0,y:1},{x:1,y:0}];
+assert(api.selfIntersectionCount(crossing,true)>0,'self-intersection detector identifies crossing polygon edges');
+console.log('path-corners safety regressions passed');

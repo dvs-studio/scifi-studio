@@ -328,3 +328,7 @@ Clean-profile browser smoke: passed in Chromium for HTTP desktop, HTTP mobile an
 | Browser smoke | Wait for renderer ready/error state, check painted pixel and pixel budget in HTTP desktop/mobile and file mode | GitHub Actions run #5 passed; corrected-timeout rerun #6 pending |
 
 **Open limitation:** This does not yet reproduce the user's existing browser storage/profile or any large saved project. A clean-profile smoke test cannot establish that project data is healthy.
+
+### Vector node safety clarification (2026-12-15)
+- Mode-specific handle visibility is the approved behaviour: BCI pin only in BCI mode and only for a valid non-collinear corner; Bézier tangents only in Bézier mode.
+- Conservative restoration of untouched BCI split pairs and self-intersection guards are in source. Automated and live browser verification are pending.

@@ -800,3 +800,13 @@ The active editing representation is per node. `bezierMode !== 'sharp'` marks a 
 The PCB editor must paint the base canvas before running initial procedural generation. Initial generation is deferred until the first animation frame so the board surface can become visible independently of the procedural layer. The viewport canvas uses an effective-DPR calculation capped to a six-megapixel backing store to limit memory spikes on high-density screens.
 
 `render()` must recover a missing 2D context, catch drawing exceptions, reset the backing canvas to clear stale drawing state, leave a visible fallback surface and write `data-render-state` diagnostics (`ready` / `error`) to `#board-canvas`. Canvas context restoration triggers a redraw. If the procedural offscreen canvas cannot provide a 2D context, procedural paths are drawn directly instead of failing the entire render.
+
+2026-12-15 — User clarification and vector safety correction
+
+- User clarified the node-mode presentation: BCI and Bézier data coexist, but the selected node exposes only the active system's controls. BCI/Standard mode shows only its angle-valid influence pin; Bézier mode shows only tangent handles. The prior simultaneous-handle recommendation is superseded.
+- Source review found the BCI handle helper fell back to the anchor when its angle-bisector was undefined, causing a misleading pin on straight-through corners. BCI pin calculation now rejects collinear/degenerate corners instead of manufacturing a perpendicular pin.
+- Added per-node `controlMode` handling so rendering and geometry evaluation can distinguish stored Bézier controls from the active BCI representation. Added conservative restoration for untouched BCI split pairs; edited split cubic geometry is retained and refuses a destructive merge.
+- Added adaptive curve flattening and self-intersection counting. BCI influence and Bézier handle drags are rejected if they introduce additional self-crossings compared with the drag-start geometry.
+- Added regression assertions for straight-through pin suppression, lossless untouched split-pair restoration, refusal to discard edited cubic geometry, and crossing detection.
+- Verification is pending automated execution and browser QA. The pointer/handle behaviour must still be exercised on desktop and touchscreen before claiming full runtime completion.
+
