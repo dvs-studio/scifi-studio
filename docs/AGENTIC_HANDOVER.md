@@ -1099,3 +1099,5 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - The procedural offscreen layer now falls back to direct path drawing if its 2D context is unavailable, rather than aborting the whole canvas render.
 - Browser smoke checks now wait for the renderer's explicit ready/error state, validate the painted pixel and enforce the backing-pixel budget in HTTP desktop/mobile and file mode.
 - Runtime verification is pending the newly triggered GitHub Actions browser workflow; the user's affected browser profile and saved project have not been available for direct reproduction.
+
+- **Browser verification:** GitHub Actions browser smoke run #5 passed after the startup/render hardening. Chromium confirmed painted canvas output for HTTP desktop, HTTP mobile and local-file mode, with no reported page or console errors. A follow-up run with the smoke test's explicit timeout argument corrected is in progress.
