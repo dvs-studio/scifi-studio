@@ -371,3 +371,11 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 
 
 - **Follow-up result:** the expanded Playwright smoke test passed for HTTP desktop, HTTP mobile and `file://` mode. No uncaught page errors or console errors were reported, and the canvas dimensions and painted centre pixel were valid. The issue is not reproduced in a clean browser profile.
+
+
+## 2026-12-15 — Investigate and harden canvas startup freeze
+
+- **User report:** editor interface appears, but the canvas does not load and the app recently freezes.
+- **Investigation:** clean-profile browser smoke tests had passed, but they did not exercise the user's saved browser profile or large project data. The startup path synchronously generated procedural paths before the first full render, and rendering assumed both the primary and offscreen 2D contexts remained available. Backing canvas size also scaled directly with display DPR without a total pixel budget.
+- **Changes:** initial base-canvas render now occurs before default procedural generation (deferred to the next animation frame); viewport backing resolution is capped at six megapixels; render failures are caught and produce a visible fallback canvas plus `data-render-state` diagnostics; missing offscreen context uses direct procedural rendering; context restoration triggers redraw. Browser smoke test checks explicit renderer readiness, painted pixel and pixel budget for HTTP desktop/mobile and local-file mode.
+- **Verification so far:** editor and smoke-test JavaScript syntax checks passed. GitHub browser workflow result is pending. The affected browser profile and saved project remain unavailable for direct reproduction.
