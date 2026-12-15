@@ -805,3 +805,10 @@ The active editing representation is per node. `bezierMode !== 'sharp'` marks a 
 ## Browser startup smoke coverage
 
 `tests/browser-startup.cjs` runs a real Chromium session against the static application shell. It captures uncaught page errors and console errors, checks the canvas dimensions, and samples the canvas centre pixel to verify the initial board actually painted. The workflow `.github/workflows/pcb-editor-browser-smoke.yml` runs this check on relevant pushes for desktop and mobile viewports; local-file mode is included and passed in the expanded test. This supplements (but does not replace) physical device QA and user-profile-specific reproduction.
+
+
+## Canvas startup and rendering resilience
+
+The PCB editor must paint the base canvas before running initial procedural generation. Initial generation is deferred until the first animation frame so the board surface can become visible independently of the procedural layer. The viewport canvas uses an effective-DPR calculation capped to a six-megapixel backing store to limit memory spikes on high-density screens.
+
+`render()` must recover a missing 2D context, catch drawing exceptions, reset the backing canvas to clear stale drawing state, leave a visible fallback surface and write `data-render-state` diagnostics (`ready` / `error`) to `#board-canvas`. Canvas context restoration triggers a redraw. If the procedural offscreen canvas cannot provide a 2D context, procedural paths are drawn directly instead of failing the entire render.
