@@ -15,10 +15,14 @@
     { id: 'astar-waypoint', name: 'A-Star Waypoint Bus', group: 'Pathfinding', description: 'Weighted A-star searches connect seeded boundary waypoints while preferring unused corridors.' },
     { id: 'resonant-weave', name: 'Resonant Weave', group: 'Studio original', description: 'Phase-shifted harmonic lanes form a calm, repeatable woven circuit surface.' },
     { id: 'isoline-field', name: 'Isoline Field Bus', group: 'Studio original', description: 'Periodic scalar-field contours create flowing, density-layered route families.' },
-    { id: 'nexus-hybrid', name: 'Nexus Hybrid', group: 'Hybrid', description: 'The original fixed-seed composition of legacy base engines; preserved unchanged.' }
+    { id: 'nexus-hybrid', name: 'Nexus Hybrid', group: 'Hybrid', description: 'A deterministic composition of all nine modern route engines, balanced by density and filtered for excessive proximity.' }
   ];
 
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+  function stableHash(value){var text=String(value),hash=2166136261;for(var i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619);}return hash>>>0;}
+  function stableUnit(value){return stableHash(value)/4294967296;}
+  function endpointPad(style,cfg,routeId,terminal){var allowed=(cfg.padStyleSet||['outline-circle','filled-circle','square']).filter(function(v){return ['outline-circle','filled-circle','square'].indexOf(v)>=0;});if(cfg.padRandomize&&allowed.length){return allowed[Math.floor(stableUnit(cfg.seed+'|'+routeId+'|'+terminal)*allowed.length)];}return style||'off';}
+  function logicalEdgeWeight(cfg,engineId,a,b){var left=Math.round(a.x*1e6)+','+Math.round(a.y*1e6),right=Math.round(b.x*1e6)+','+Math.round(b.y*1e6);var key=left<right?left+'|'+right:right+'|'+left;return cfg.edgeWeightRandomization?stableUnit(cfg.seed+'|'+engineId+'|'+key):.5;}
   function mod(v, n) { return ((v % n) + n) % n; }
   function rng(seed) {
     var a = (Number(seed) >>> 0) || 1;
@@ -96,12 +100,11 @@
     })];
   }
   function makePath(points, cfg, name, engineId) {
-    var runs = wrapOrBound(points, cfg), out = [];
-    runs.forEach(function (run) {
-      var clean = cleanPoints(run, cfg);
-      if (clean) out.push({ points: clean, name: name, engineId: engineId });
-    });
-    return out;
+    var runs=wrapOrBound(points,cfg),out=[],closed=points.length>2&&Math.hypot(points[0].x-points[points.length-1].x,points[0].y-points[points.length-1].y)<1e-7;
+    var routeKey=(points||[]).map(function(v){return Math.round(v.x*1e6)+','+Math.round(v.y*1e6);}).join(';'),routeId='route-'+stableHash(cfg.seed+'|'+engineId+'|'+name+'|'+routeKey).toString(36);
+    var baseScale=cfg.strokeWeight==='light'?.72:cfg.strokeWeight==='heavy'?1.35:1,variation=cfg.strokeVariation?.82+stableUnit(cfg.seed+'|'+routeId+'|stroke')*.36:1;
+    var edgeWeights=[];for(var ei=1;ei<points.length;ei++)edgeWeights.push(logicalEdgeWeight(cfg,engineId,points[ei-1],points[ei]));var graphWeight=edgeWeights.length?edgeWeights.reduce(function(a,b){return a+b;},0)/edgeWeights.length:.5;
+    runs.forEach(function(run,runIndex){var clean=cleanPoints(run,cfg);if(!clean)return;var isStart=runIndex===0&&!closed,isEnd=runIndex===runs.length-1&&!closed;out.push({points:clean,name:name,engineId:engineId,logicalPathId:routeId,logicalEdgeWeights:edgeWeights.slice(),graphWeight:graphWeight,strokeScale:baseScale*variation,terminalStart:isStart,terminalEnd:isEnd,startTerminalId:isStart?routeId+':start':null,endTerminalId:isEnd?routeId+':end':null,startPad:isStart?endpointPad(cfg.startPad,cfg,routeId,'start'):'off',endPad:isEnd?endpointPad(cfg.endPad,cfg,routeId,'end'):'off'});});return out;
   }
   function normalizeConfig(input) {
     var c = input || {};
@@ -118,7 +121,9 @@
       branching: clamp(Number(c.branching) || 35, 0, 100),
       companions: clamp(Math.round(Number(c.companions) || 0), 0, 3),
       irregularity: clamp(Number(c.irregularity) || 48, 0, 100),
-      density: clamp(Number.isFinite(Number(c.density)) ? Number(c.density) : ((count - 1) / 79 * 100), 1, 100)
+      density: clamp(Number.isFinite(Number(c.density)) ? Number(c.density) : ((count - 1) / 79 * 100), 1, 100),
+      edgeWeightRandomization:c.edgeWeightRandomization===true,edgeWeightStrength:clamp(Number(c.edgeWeightStrength)||.35,0,1),strokeWeight:['light','standard','heavy'].indexOf(c.strokeWeight)>=0?c.strokeWeight:'standard',strokeVariation:c.strokeVariation===true,
+      startPad:['off','outline-circle','filled-circle','square'].indexOf(c.startPad)>=0?c.startPad:'off',endPad:['off','outline-circle','filled-circle','square'].indexOf(c.endPad)>=0?c.endPad:'off',padRandomize:c.padRandomize===true,padStyleSet:Array.isArray(c.padStyleSet)?c.padStyleSet.filter(function(v){return ['outline-circle','filled-circle','square'].indexOf(v)>=0;}):['outline-circle','filled-circle','square']
     };
   }
   function line(a, b) { return [{ x: a.x, y: a.y }, { x: b.x, y: b.y }]; }
@@ -499,6 +504,7 @@
           var dx = point.x - known.x, dy = point.y - known.y;
           if (cfg.mode === 'seamless') { dx -= Math.round(dx); dy -= Math.round(dy); }
           var distance = dx * dx + dy * dy;
+          if(cfg.edgeWeightRandomization){var weight=logicalEdgeWeight(cfg,'blue-noise',point,known);distance*=1+(weight-.5)*cfg.edgeWeightStrength*1.2;}
           if (distance < best) { best = distance; bi = index; nearest = known; }
         });
       });
@@ -530,7 +536,7 @@
     visited[start] = true;
     addFrontier(start);
     while (frontier.length) {
-      var index = Math.floor(random() * frontier.length), edge = frontier.splice(index, 1)[0];
+      var index;if(cfg.edgeWeightRandomization){var totalWeight=0,weights=frontier.map(function(edge){var w=1+(logicalEdgeWeight(cfg,'prim-maze',coord(edge.a),coord(edge.b))-.5)*cfg.edgeWeightStrength*1.5;totalWeight+=Math.max(.05,w);return Math.max(.05,w);});var pick=random()*totalWeight;index=0;for(;index<weights.length-1;index++){pick-=weights[index];if(pick<=0)break;}}else index=Math.floor(random()*frontier.length);var edge = frontier.splice(index, 1)[0];
       if (visited[edge.b]) continue;
       visited[edge.b] = true;
       edges.push(edge);
@@ -565,12 +571,11 @@
           return !(y === 0 && (value & 1) || x === cols - 1 && (value & 2) || y === rows - 1 && (value & 4) || x === 0 && (value & 8));
         });
       }
-      function weightedPick(options) {
-        var total = 0;
-        options.forEach(function (value) { total += weights[value]; });
+      function weightedPick(options,cellIndex) {
+        var weighted=options.map(function(value){var factor=cfg.edgeWeightRandomization?1+(stableUnit(cfg.seed+'|entropy-quilt|cell:'+cellIndex+'|mask:'+value)-.5)*cfg.edgeWeightStrength*1.5:1;return weights[value]*Math.max(.05,factor);}),total=weighted.reduce(function(a,b){return a+b;},0);
         var choice = random() * total;
         for (var i = 0; i < options.length; i++) {
-          choice -= weights[options[i]];
+          choice -= weighted[i];
           if (choice <= 0) return options[i];
         }
         return options[options.length - 1];
@@ -607,7 +612,7 @@
         }
         if (!choices.length) break;
         var selected = choices[Math.floor(random() * choices.length)];
-        domains[selected] = [weightedPick(domains[selected])];
+        domains[selected] = [weightedPick(domains[selected],selected)];
         collapsed++;
         if (!propagate([selected])) return null;
       }
@@ -928,34 +933,11 @@
     }
     return best;
   }
-  function nexusHybrid(cfg) {
-    var ids = ['uniform-matrix','routed-field','toroidal-drift','chrome-conduit','blue-noise','prim-maze','entropy-quilt'];
-    var all = [], contributors = [];
-    ids.forEach(function (id, index) {
-      var sub = Object.assign({}, cfg, { count: Math.max(2, Math.ceil(cfg.count / 3)), seed: (cfg.seed + (index + 1) * 7919) >>> 0, companions: Math.min(1, cfg.companions) });
-      var made = generateBase(id, sub);
-      contributors.push(id);
-      made.forEach(function (p) { p.hybridSource = id; all.push(p); });
-    });
-    var chosen = [], minGap = Math.max(0.004, cfg.spacing * 0.12);
-    ids.forEach(function (id) {
-      var candidate = all.find(function (p) { return p.hybridSource === id && p.points.length >= 2; });
-      if (candidate) chosen.push(candidate);
-    });
-    all.sort(function (a, b) {
-      var scoreA = polylineLength(a.points) + (a.points.length - 2) * 0.012;
-      var scoreB = polylineLength(b.points) + (b.points.length - 2) * 0.012;
-      return scoreB - scoreA;
-    });
-    all.forEach(function (candidate) {
-      if (chosen.indexOf(candidate) >= 0 || chosen.length >= cfg.count * 5) return;
-      var tooClose = chosen.some(function (p) { return pathDistance(candidate, p) < minGap; });
-      if (!tooClose) chosen.push(candidate);
-    });
-    chosen.forEach(function (p) { delete p.hybridSource; });
-    chosen.contributors = contributors;
-    return chosen;
+  function pathsTooClose(a,b,gap){
+    if(pathDistance(a,b)<gap){var shared=a.points.some(function(p){return b.points.some(function(q){return Math.hypot(p.x-q.x,p.y-q.y)<1e-5;});});if(!shared)return true;}
+    for(var i=1;i<a.points.length;i++)for(var j=1;j<b.points.length;j++){var p=a.points[i-1],q=a.points[i],r=b.points[j-1],s=b.points[j];var cross=function(u,v,w){return (v.x-u.x)*(w.y-u.y)-(v.y-u.y)*(w.x-u.x);};if(cross(p,q,r)*cross(p,q,s)<-1e-12&&cross(r,s,p)*cross(r,s,q)<-1e-12)return true;}return false;
   }
+  function nexusHybrid(cfg){var ids=['blue-noise','prim-maze','entropy-quilt','voronoi-circuit','hilbert-cascade','wilson-circuit','astar-waypoint','resonant-weave','isoline-field'],all=[],contributors=ids.slice();ids.forEach(function(id,index){var offset=(index%3-1)*7,sub=Object.assign({},cfg,{seed:(cfg.seed+Math.imul(index+1,0x45d9f3b))>>>0,density:clamp(cfg.density+offset,1,100),count:clamp(Math.round(cfg.count*1.35),2,80)});generateEngine(id,sub).forEach(function(path){path.hybridSource=id;path.name=id+' · '+path.name;all.push(path);});});var chosen=[],limit=clamp(Math.round(12+cfg.density*.9),12,100),minGap=Math.max(.002,cfg.spacing*.045);ids.forEach(function(id){var options=all.filter(function(path){return path.hybridSource===id;}).sort(function(a,b){return polylineLength(b.points)-polylineLength(a.points);});if(options.length){var candidate=options.find(function(path){return !chosen.some(function(existing){return pathsTooClose(path,existing,minGap);});});if(candidate)chosen.push(candidate);}});all.sort(function(a,b){return polylineLength(b.points)-polylineLength(a.points);});all.forEach(function(candidate){if(chosen.length>=limit||chosen.indexOf(candidate)>=0)return;if(!chosen.some(function(existing){return pathsTooClose(candidate,existing,minGap);}))chosen.push(candidate);});chosen.forEach(function(path){path.engineId='nexus-hybrid';delete path.hybridSource;});chosen.contributors=contributors;return chosen;}
 
   function generateBase(id, cfg) {
     if (id === 'uniform-matrix') return legacyUniformMatrix(cfg);
@@ -980,11 +962,8 @@
     if (id === 'nexus-hybrid') return nexusHybrid(cfg);
     return blueNoise(cfg);
   }
-  function generate(engineId, input) {
-    var cfg = normalizeConfig(input), id = ENGINE_LIST.some(function (e) { return e.id === engineId; }) ? engineId : 'blue-noise';
-    var paths = generateEngine(id, cfg);
-    return { engineId: id, engineName: ENGINE_LIST.filter(function (e) { return e.id === id; })[0].name, seed: cfg.seed, paths: paths, contributors: paths.contributors || [id] };
-  }
+  function densityMetrics(id,cfg,paths){var ratio=densityRatio(cfg);if(id==='blue-noise')return {sampleTarget:8+Math.round(ratio*88),samplingRadius:clamp(.19-ratio*.13,.055,.19)};if(id==='prim-maze'){var p=gridDimensions(cfg,5,21);return {gridColumns:p.cols,gridRows:p.rows,gridCells:p.cols*p.rows};}if(id==='entropy-quilt'){var q=gridDimensions(cfg,5,19);return {gridColumns:q.cols,gridRows:q.rows,gridCells:q.cols*q.rows,connectedRouteCount:paths.length};}if(id==='nexus-hybrid')return {densityTier:cfg.density,targetPathCount:clamp(Math.round(12+cfg.density*.9),12,100),contributors:9};return {densityTier:cfg.density,pathCount:paths.length};}
+  function generate(engineId, input) {var cfg=normalizeConfig(input),id=ENGINE_LIST.some(function(e){return e.id===engineId;})?engineId:'blue-noise',paths=generateEngine(id,cfg);return {engineId:id,engineName:ENGINE_LIST.filter(function(e){return e.id===id;})[0].name,seed:cfg.seed,paths:paths,contributors:paths.contributors||[id],metrics:densityMetrics(id,cfg,paths)};}
   function describe(id) {
     for (var i = 0; i < ENGINE_LIST.length; i++) if (ENGINE_LIST[i].id === id) return ENGINE_LIST[i];
     return ENGINE_LIST[0];

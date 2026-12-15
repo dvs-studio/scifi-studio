@@ -53,8 +53,16 @@ engines.forEach((engine) => {
 });
 
 const hybrid = api.generate('nexus-hybrid', cases[0]);
-assert.deepStrictEqual(hybrid.contributors, ['uniform-matrix', 'routed-field', 'toroidal-drift', 'chrome-conduit', 'blue-noise', 'prim-maze', 'entropy-quilt']);
-assert.strictEqual(crypto.createHash('sha256').update(JSON.stringify(hybrid)).digest('hex'), '5705e0bf0d175bc42b33c1c2fbc415884a618f5243f4023f4dd40d7d49c63e3a', 'Nexus Hybrid output must remain unchanged');
+assert.deepStrictEqual(hybrid.contributors, ['blue-noise','prim-maze','entropy-quilt','voronoi-circuit','hilbert-cascade','wilson-circuit','astar-waypoint','resonant-weave','isoline-field']);
+assert(hybrid.paths.length >= 9, 'Nexus composes modern generator contributions');
+assert.notDeepStrictEqual(api.generate('nexus-hybrid', Object.assign({}, cases[0], { density: 15 })), api.generate('nexus-hybrid', Object.assign({}, cases[0], { density: 85 })), 'Nexus density must affect the composition');
+const styleConfig = Object.assign({}, cases[0], { edgeWeightRandomization: true, strokeWeight: 'heavy', strokeVariation: true, startPad: 'outline-circle', endPad: 'square', padRandomize: true, padStyleSet: ['outline-circle','filled-circle','square'] });
+const styledA = api.generate('blue-noise', styleConfig), styledB = api.generate('blue-noise', styleConfig);
+assert.deepStrictEqual(styledA, styledB, 'edge weights, stroke variation and terminal pad randomization are deterministic');
+assert(styledA.paths.every((path) => path.strokeScale >= 1.107 && path.strokeScale <= 1.593), 'heavy stroke scale remains within documented bounds');
+assert(styledA.paths.every((path) => path.logicalPathId && Array.isArray(path.logicalEdgeWeights)), 'logical edge identity and graph weights are retained');
+assert(styledA.paths.every((path) => ['off','outline-circle','filled-circle','square'].includes(path.startPad) && ['off','outline-circle','filled-circle','square'].includes(path.endPad)), 'terminal styles are valid');
+['blue-noise','prim-maze','entropy-quilt'].forEach((id) => {const low=api.generate(id,Object.assign({},cases[0],{density:10})),mid=api.generate(id,Object.assign({},cases[0],{density:50})),high=api.generate(id,Object.assign({},cases[0],{density:90}));const metric=id==='blue-noise'?'sampleTarget':'gridCells';assert(low.metrics[metric]<mid.metrics[metric]&&mid.metrics[metric]<high.metrics[metric],id+' density metric must increase monotonically');});
 assert.strictEqual(api.generate('unknown-engine', cases[0]).engineId, 'blue-noise');
 engines.filter((engine) => engine.id !== 'nexus-hybrid').forEach((engine) => {
   const low = api.generate(engine.id, Object.assign({}, cases[0], { density: 15 }));
@@ -66,4 +74,4 @@ assert.deepStrictEqual(
   api.generate('nexus-hybrid', Object.assign({}, cases[0], { density: 85 })),
   'Nexus Hybrid must ignore the new density control and preserve its established output'
 );
-console.log('procedural-engines: ' + engines.length + ' engines passed physical, seamless, repeatability, bounds, density and Nexus-compatibility checks');
+console.log('procedural-engines: ' + engines.length + ' engines passed physical, seamless, repeatability, bounds, density, weights, terminal pads and Nexus-composition checks');
