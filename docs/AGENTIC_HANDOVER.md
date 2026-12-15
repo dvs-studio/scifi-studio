@@ -1,15 +1,15 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-15T13:32:39Z**
-**Repository:** dvs-studio/scifi-studio (main; latest generator refresh pushed as \`f2c416c\`)
+**Last updated: 2026-12-15**
+**Repository:** dvs-studio/scifi-studio (main; current implementation update 2026-12-15)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
 
 ## 0. Current work order — read this before writing code
 
-Current handoff for the next AI agent is documented in **Section 19.7** and \`docs/PROCEDURAL_BUS_GENERATORS.md\`: improve the node selector/editor for simultaneous BCI and Bézier handles with reversible conversion; tune only the three retained standalone algorithms for genuinely sparse-to-dense results; add deterministic edge/stroke weighting and procedural-line endpoint pads. Do not add generator algorithms. Nexus Hybrid stays untouched. This is a specification/handoff, not implementation approval for unrelated features.
+Current approved work is recorded in Sections 19.8–19.9 and `docs/PROCEDURAL_BUS_GENERATORS.md`: mode-specific BCI/Bézier controls with preserved alternate data, safe conversion, self-crossing guards, refinement of Blue-Noise Mesh / Prim Maze Circuit / Entropy Quilt, a density-responsive Nexus Hybrid built from the nine modern engines, deterministic graph-edge weighting, independent visual stroke settings, and logical endpoint pads. The user's latest instruction supersedes the older simultaneous-handle and unchanged-Nexus proposals.
 
-The nine-engine catalogue and shared density slider are on \`main\` at \`f2c416c\`. Node tests pass, and a local HTTP desktop smoke test exercised engine selection and density regeneration. Mobile/device interaction, visual route quality and 3×3 seam review remain unverified. The preceding vector-node/BCI and workspace ruler implementation remains recorded below; do not infer browser/touch verification from source-level checks. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
+The nine-engine catalogue and shared density slider remain on `main`. Nexus Hybrid now responds to density and composes all nine modern engines. The Procedural inspector includes seeded graph weighting, separate stroke thickness/variation, and logical start/end pads. Geometry regression tests and the GitHub Actions browser smoke workflow passed on run #27. Physical touchscreen QA, visual artist review, 3×3 seam review, saved-project round-trip and live PNG appearance QA remain outstanding. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
 
 Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read as algorithm references only. Preserve all backup material and do not copy old application UI/controllers.
 
@@ -598,7 +598,7 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 
 ### 19.6 Not yet verified
 
-- Local HTTP Playwright smoke testing verified that engine selection populates the canvas, the density slider regenerates Blue-Noise output, and Nexus disables density while keeping the 48-path baseline. The only console error was the local server's missing \`/favicon.ico\` response. Project save/reload, mobile touch, visual route quality, 3×3 seam continuity, and export remain unverified.
+- Historical local HTTP Playwright smoke testing verified the earlier engine selector. The refreshed Nexus now has an active density control and a nine-engine composition; the updated Actions run is recorded in Section 19.9. The only console error was the local server's missing \`/favicon.ico\` response. Project save/reload, mobile touch, visual route quality, 3×3 seam continuity, and export remain unverified.
 - Generator quality still needs artist-led visual review, especially collision appearance, route aesthetics and seam continuity in a 3×3 preview. Coordinate-bound tests do not prove visual continuity or collision quality.
 - Do not claim electrical or professional engineering validation.
 
@@ -634,7 +634,7 @@ This subsection is the next bounded work order. Read the math/source research an
 
 - Source audit was performed against \`.js/geometry/path-corners.js\`, \`.js/apps/pcb-editor.js\`, and \`.js/geometry/path-corners.test.js\`. The current code computes BCI transition points P1/P2, converts active quadratic corner transitions to cubic controls, and creates a split-node pair; reverse merge/conversion and stable split identities across serialization are not a complete editing contract yet.
 - Exact quadratic-to-cubic degree elevation for quadratic control Q and endpoints P0/P3 is C1 = P0 + 2/3(Q-P0), C2 = P3 + 2/3(Q-P3). A cubic is exactly reducible to a quadratic only if both recovered Q candidates, P0 + 3/2(C1-P0) and P3 + 3/2(C2-P3), agree within numerical tolerance. Otherwise conversion is approximation and must have an explicit error budget or retain the cubic.
-- External reading pointers: [W3C SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html) and [Pomax's Primer on Bézier Curves](https://pomax.github.io/bezierinfo/). Live web retrieval was unavailable during this documentation pass; the next agent should verify these references and cite any additional source actually consulted. No code has been copied from these sources.
+- External reading pointers: [W3C SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html) and [Pomax's Primer on Bézier Curves](https://pomax.github.io/bezierinfo/). These references were verified during the 2026-12-15 research pass; see Section 19.9 for the source links and the reverse-conversion constraints. No code has been copied from these sources.
 
 
 ## 20. Bus-layer Boolean cutters and procedural cut pads — next geometry phase

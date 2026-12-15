@@ -257,7 +257,7 @@ Include AI-Generation-Prompt.md, Material-Map-Instructions.md, Project-Summary.j
 
 - Existing straight-line Pen and the Bevel / Curve / Inverted corner presets remain in the editor. Its browser QA is still incomplete.
 - The pure module \`.js/geometry/procedural-engines.js\` exposes nine standalone choices plus Nexus Hybrid through \`StudioProceduralEngines\`.
-- Current standalone engines: Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus. The retired standalone engines remain private only for the unchanged Nexus composition.
+- Current standalone engines: Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus. The retired standalone engines are not used by the refreshed Nexus composition.
 - Four referenced algorithmic approaches extend the retained three: Delaunay triangulation, Hilbert curves, Wilson loop-erased random walks and A* pathfinding. Two original designs add Resonant Weave and Isoline Field Bus. No legacy page/UI/controller or runtime algorithm dependency is copied.
 - The Procedural Bus tool exposes one shared 1–100 density slider and a deterministic seed. Standalone engines convert density into their own sampling/layout scales; Nexus Hybrid now uses density to control its route budget while composing the nine modern engines.
 - Switching engines immediately replaces only \`kind:'procedural'\` paths. Hand-drawn Pen paths and the separate object collections (cutters, stamps, components, connectors, labels, etc.) are not deleted by the engine switch.

@@ -2,17 +2,17 @@
 
 **Last updated: 2026-12-15**
 
-Status labels distinguish source implementation from verified runtime behaviour. The current source includes the Nexus refresh, mode-specific BCI/Bézier node controls, seeded route weighting, visual stroke controls and logical endpoint pads. Geometry regression suites pass in isolated V8 checks; GitHub Actions browser verification is in progress. Physical touchscreen and saved-project visual QA remain outstanding.
+Status labels distinguish source implementation from verified runtime behaviour. The current source includes the Nexus refresh, mode-specific BCI/Bézier node controls, seeded route weighting, visual stroke controls and logical endpoint pads. Geometry regression suites and GitHub Actions browser smoke run #27 passed. Physical touchscreen and saved-project visual QA remain outstanding. Physical touchscreen and saved-project visual QA remain outstanding.
 
 ## Procedural engines
 
 | Capability | Current state | Verification |
 |---|---|---|
-| Engine selector | Nine standalone engines plus Nexus Hybrid | Node suite passes physical, seamless, repeatability, bounds and density assertions |
+| Engine selector | Nine standalone engines plus Nexus Hybrid | Geometry suite and Actions run #27 pass physical, seamless, repeatability, bounds and density assertions |
 | Standalone catalogue | Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt, Delaunay Circuit Mesh, Hilbert Trace Cascade, Wilson Loop-Erased Circuit, A-Star Waypoint Bus, Resonant Weave and Isoline Field Bus | Deterministic output and density response tested |
 | Shared controls | Density slider and seed; density maps to each standalone engine's native scale | Local HTTP desktop smoke verified density regeneration; mobile/device checks pending |
-| Nexus Hybrid | Density-responsive composition of all nine modern engines; each route retains contributor identity | Isolated V8 deterministic generation check; Actions run pending |
-| Retired engine IDs | Not selectable; old private implementations remain only for Nexus | Unknown/retired IDs fall back to Blue-Noise Mesh; saved paths are retained |
+| Nexus Hybrid | Density-responsive composition of all nine modern engines; each route retains contributor identity | Geometry suite and Actions run #27 passed |
+| Retired engine IDs | Not selectable; retired helper implementations are not used by refreshed Nexus | Unknown/retired IDs fall back to Blue-Noise Mesh; saved paths are retained |
 | Project persistence | Density, edge weighting, stroke, pad styles/probability and per-node mode/IDs stored in existing project records | Source inspected; browser save/load round-trip pending |
 | Visual quality/seams | Route geometry has sparse/mid/dense crossing tests; artist-led visual quality and 3×3 seam review still required | Automated proper-crossing checks pass; visual review pending |
 
@@ -20,14 +20,14 @@ Status labels distinguish source implementation from verified runtime behaviour.
 
 | Capability | Requested next behavior | Current status |
 |---|---|---|
-| Node selection | Stable node identity; separate vector/ring scope, Tap/Square/Lasso, and Replace/Add/Subtract; never select procedural read-only paths | Existing basic selector exists; stable-identity/reversible conversion work pending |
+| Node selection | Stable node identity; separate vector/ring scope, Tap/Square/Lasso, and Replace/Add/Subtract; never select procedural read-only paths | Stable node IDs and per-node mode persist; selection still uses vector-scoped indices internally, so full ID-based selection state remains a follow-up |
 | BCI + Bézier handles | Only the active node mode is visible: BCI pin in BCI mode (only for valid angles), Bézier tangents in Bézier mode; inactive data remains stored | Source regression passes; live browser/touch QA pending |
 | Bidirectional conversion | Exact quadratic-to-cubic elevation; reverse reduction only when control candidates and transition endpoints meet tolerance; preserve source and split provenance | Untouched split round-trip and incompatible-edit refusal tests pass; live interaction QA pending |
-| Engine refinement | Refine Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt; update Nexus Hybrid to compose all nine modern engines | Density metrics and deterministic composition checks pass in isolated V8; Actions pending |
+| Engine refinement | Refine Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt; update Nexus Hybrid to compose all nine modern engines | Density metrics and deterministic composition checks pass in Actions run #27 |
 | Dedicated edge-weight randomizer | Seeded stable graph weights influence Blue-Noise ranking, Prim frontier choice and Entropy tile choice; distinct from appearance | Determinism and bounded-output checks pass in isolated V8 |
 | Stroke thickness | Light 0.72 / standard 1.00 / heavy 1.35; optional stable 0.82–1.18 variation; shared viewport/PNG renderer | Source checks and deterministic range tests pass; visual parity pending |
 | Endpoint pads | Independent start/end styles, seeded enabled-style selection and 0–1 probability; only degree-one terminals, never junctions or wrap fragments | Endpoint/junction/seam metadata tests pass; visual QA pending |
-| Test coverage | Node modes, conversion safety, sparse/dense progression, route crossings, deterministic weights/pads and endpoint semantics | Isolated regression suites pass; GitHub Actions run #27 pending; browser save/reload and touchscreen QA pending |
+| Test coverage | Node modes, conversion safety, sparse/dense progression, route crossings, deterministic weights/pads and endpoint semantics | Geometry regression suites and GitHub Actions run #27 pass; browser save/reload and touchscreen QA pending |
 
 Detailed implementation criteria and mathematical notes are in `docs/PROCEDURAL_BUS_GENERATORS.md` and `docs/AGENTIC_HANDOVER.md` §§19.8–19.9.
 
@@ -280,7 +280,7 @@ These are source-level refinements only. Real browser and physical touchscreen t
 
 | Capability | Current implementation | Verification / remaining QA |
 |---|---|---|
-| BCI/Bézier control visibility | Current source shows only the selected node's active control mode; inactive representation remains stored and can be restored safely | Source regression passes; live browser/touch QA pending |
+| BCI/Bézier control visibility | Current source shows only the selected node's active control mode; inactive representation remains stored and can be restored safely | Geometry regression and Actions #27 pass; live browser/touch QA pending |
 | Symmetry activation | Both symmetry modes initialize mirrored non-zero handles; equal-distance symmetry constrains lengths, symmetry-line mode allows independent lengths. | Isolated geometry assertions; rendered curvature QA pending |
 | Bézier mode selector | Sharp remains labelled; Angled and both symmetry modes use icon-only buttons with hover titles and accessible names. | Markup/source checks; visual tooltip QA pending |
 | Multi-selection selectors | Tap/Square/Lasso and Replace/Add/Subtract use icon + text controls. Point and node selectors also receive icons. | Static markup checks; touch target QA pending |

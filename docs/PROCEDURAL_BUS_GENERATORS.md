@@ -44,16 +44,16 @@ See `docs/THIRD_PARTY_SOURCES.md` for the project-wide attribution policy and in
 - The selected engine and shared density are stored in the project's existing `procedural.settings` object.
 - Saved generated paths are preserved when a project contains a retired engine ID. If the user regenerates, retired or unknown IDs use Blue-Noise Mesh.
 - Engine changes replace generated `kind: 'procedural'` paths only; other path and object collections remain separate.
-- `node --check .js/geometry/procedural-engines.js`, `node --check .js/apps/pcb-editor.js`, and `node .js/geometry/procedural-engines.test.js` pass. Tests cover determinism, output bounds, physical padding, seamless padding independence, density response and the unchanged Nexus baseline.
-- A local HTTP desktop smoke test exercised engine selection, Blue-Noise regeneration from the density slider and Nexus's disabled-density state. Project save/reload, mobile/device interaction, route collision quality and visual continuity in a 3×3 seamless preview still need review. The only browser console error was the local test server's missing \`/favicon.ico\`; no generator/editor JavaScript error appeared. Passing normalized-coordinate and determinism assertions does not establish visual quality or continuity.
+- `node --check .js/geometry/procedural-engines.js`, `node --check .js/apps/pcb-editor.js`, and `node .js/geometry/procedural-engines.test.js` pass. Tests cover determinism, output bounds, physical padding, seamless padding independence, monotonic density metrics, route crossings, graph-edge weighting, endpoint semantics and the refreshed Nexus composition.
+- GitHub Actions run #27 passed the geometry regression tests and the HTTP desktop/mobile plus local-file startup smoke checks. Project save/reload, mobile touch gestures, visual route quality and 3×3 seamless preview still need review. Project save/reload, mobile/device interaction, route collision quality and visual continuity in a 3×3 seamless preview still need review. The only browser console error was the local test server's missing \`/favicon.ico\`; no generator/editor JavaScript error appeared. Passing normalized-coordinate and determinism assertions does not establish visual quality or continuity.
 
 ## Next-agent implementation brief
 
 This section captures the next requested work. It is not a claim that the features are implemented. The selector refers to both the **engine selector** and the **node editor's selection/control selectors**; keep those distinct in code and UI.
 
-### Node selection and simultaneous BCI/Bézier controls
+### Node selection and mode-specific BCI/Bézier controls
 
-The current editor has separate object selection, Tap/Square/Lasso region selection, Replace/Add/Subtract operations, and a Standard/Bézier node-control preference. Node selection is scoped to one vector/ring. The corner helper uses one logical BCI node with an influence distance and a P1/P2 transition frame; active Bevel/Curve/Inverted conversion creates two BCI-origin split nodes. The current selector primarily changes which handles are targeted/rendered; it is not a complete reversible conversion and editing model.
+The editor has separate object selection, Tap/Square/Lasso region selection, Replace/Add/Subtract operations, and per-node BCI/Bézier control mode. Node IDs are persisted, and selection remains scoped to one vector/ring. The corner helper retains BCI influence distance and P1/P2 transition metadata; active Bevel/Curve/Inverted conversion creates two BCI-origin split nodes. Untouched pairs restore exactly; edited cubic pairs are reduced only when their quadratic candidates and BCI transition endpoints satisfy tolerance. Incompatible edits remain Bézier and are not silently discarded.
 
 Recommended contract:
 
@@ -89,7 +89,7 @@ Add these as separate concepts; do not overload a single "weight" value:
 
 The repository-source review for this handoff covered \`.js/geometry/path-corners.js\`, \`.js/geometry/path-corners.test.js\`, and the node selection/pointer handling in \`.js/apps/pcb-editor.js\`. The conversion equations above follow Bézier degree-elevation/reduction constraints; they imply an exact reverse conversion is not always possible after arbitrary cubic-handle edits. A lossless stored source representation plus a tolerance-checked reverse conversion is safer than mutating nodes in place and hoping to invert the transformation.
 
-Further reading for the implementing agent: [W3C SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html) for path segment semantics and [Pomax's Primer on Bézier Curves](https://pomax.github.io/bezierinfo/) for Bézier construction/conversion mathematics. Web retrieval was unavailable in this pass, so these URLs are pointers rather than newly verified citations; verify them and add any additional sources actually consulted. Do not copy upstream implementations.
+Research verified on 2026-12-15: [W3C SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html) defines quadratic and cubic path segment/control-point semantics; [Farin & Hansford, *The Essentials of CAGD*, Chapter 4](https://farinhansford.com/books/essentials-cagd/slides/chap4.pdf#page=16) derives exact quadratic-to-cubic degree elevation; [Pomax's Primer on Bézier Curves](https://pomax.github.io/BezierInfo-2/) provides practical curve construction and subdivision background. Do not copy upstream implementations.
 
 
 ## 2026-12-15 — Implemented procedural refinement
