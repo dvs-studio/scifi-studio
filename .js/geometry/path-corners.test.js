@@ -79,4 +79,12 @@ var refused=api.restoreCornerFromBezier(edited,editConversion.index,false);
 assert(!refused.restored&&edited.length===4,'edited split cubic is preserved rather than silently discarded');
 var crossing=[{x:0,y:0},{x:1,y:1},{x:0,y:1},{x:1,y:0}];
 assert(api.selfIntersectionCount(crossing,true)>0,'self-intersection detector identifies crossing polygon edges');
+
+var mixedHandles=[{x:0,y:0},{x:.5,y:0,nodeId:'mixed',corner:'curve',bezierMode:'angled',controlMode:'bci',handleIn:{x:.42,y:-.03},handleOut:{x:.58,y:.04},cornerPinDistance:.02},{x:.5,y:.5}];
+var savedIn={x:mixedHandles[1].handleIn.x,y:mixedHandles[1].handleIn.y},savedOut={x:mixedHandles[1].handleOut.x,y:mixedHandles[1].handleOut.y};
+var mixedConversion=api.convertCornerToBezier(mixedHandles,1,'angled',false);
+assert(mixedConversion.split&&mixedHandles[mixedConversion.index].handleIn&&mixedHandles[mixedConversion.secondIndex].handleOut,'existing inactive Bézier outer handles are carried to the split pair');
+var mixedRestore=api.restoreCornerFromBezier(mixedHandles,mixedConversion.index,false);
+assert(mixedRestore.restored&&Math.hypot(mixedHandles[mixedRestore.index].handleIn.x-savedIn.x,mixedHandles[mixedRestore.index].handleIn.y-savedIn.y)<1e-8&&Math.hypot(mixedHandles[mixedRestore.index].handleOut.x-savedOut.x,mixedHandles[mixedRestore.index].handleOut.y-savedOut.y)<1e-8,'BCI round-trip preserves the alternate Bézier handles exactly');
+
 console.log('path-corners safety regressions passed');

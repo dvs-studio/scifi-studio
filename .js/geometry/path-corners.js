@@ -133,8 +133,11 @@
     source.corner=effectiveCornerMode;
     var origin={x:source.x,y:source.y,cornerPinDistance:distance,bciWeight:weight,corner:effectiveCornerMode};
     var sourceSnapshot=cloneNode(source),first=cloneNode(source),second=cloneNode(source);sourceSnapshot.nodeId=sourceSnapshot.nodeId||('node-'+splitId+'-source');
+    var originalHandleIn=source.handleIn?cloneNode(source.handleIn):null,originalHandleOut=source.handleOut?cloneNode(source.handleOut):null;
     [first,second].forEach(function(node,side){
       node.sourceNodeId=sourceSnapshot.nodeId;node.nodeId=sourceSnapshot.nodeId+':'+(side?'outgoing':'incoming');node.x=side?p2.x:p1.x;node.y=side?p2.y:p1.y;node.corner='sharp';node.nodeType='bci';node.bciNode=true;node.bciSplitId=splitId;node.bciSide=side?'outgoing':'incoming';node.bciRole=node.bciSide;node.bciOrigin=Object.assign({},origin);node.bciCornerMode=source.corner;node.bciMode=source.bciMode||source.corner||'sharp';node.bezierMode=mode;node.controlMode='bezier';node.cornerPinDistance=distance;node.bciWeight=weight;node.bciSourceNode=cloneNode(sourceSnapshot);delete node.cornerInfluence;delete node.handleIn;delete node.handleOut;
+      if(side===0&&originalHandleIn)node.handleIn={x:originalHandleIn.x+(p1.x-source.x),y:originalHandleIn.y+(p1.y-source.y)};
+      if(side===1&&originalHandleOut)node.handleOut={x:originalHandleOut.x+(p2.x-source.x),y:originalHandleOut.y+(p2.y-source.y)};
     });
     if(source.corner==='curve'||source.corner==='inverted'){
       var control=source.corner==='inverted'?{x:p1.x+p2.x-source.x,y:p1.y+p2.y-source.y}:{x:source.x,y:source.y};
