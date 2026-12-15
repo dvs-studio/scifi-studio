@@ -15,7 +15,7 @@ const path = require('path');
       const response = await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
       if (!response || !response.ok()) throw new Error('HTTP shell failed at ' + viewport.width + 'px');
       await page.waitForSelector('#board-canvas', { timeout: 15000 });
-      await page.waitForFunction(() => { const el = document.querySelector('#board-canvas'); return el && (el.dataset.renderState === 'ready' || el.dataset.renderState === 'error'); }, { timeout: 10000 });
+      await page.waitForFunction(() => { const el = document.querySelector('#board-canvas'); return el && (el.dataset.renderState === 'ready' || el.dataset.renderState === 'error'); }, null, { timeout: 10000 });
       await page.waitForTimeout(300);
       const canvas = await page.locator('#board-canvas').evaluate(el => {
         const rect = el.getBoundingClientRect();
