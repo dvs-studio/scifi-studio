@@ -55,7 +55,8 @@ assert(Math.hypot(splitNodes[0].x-splitNodes[1].x,splitNodes[0].y-splitNodes[1].
 var normal=[{x:0,y:0},{x:.5,y:0},{x:.5,y:.5}],normalResult=api.convertCornerToBezier(normal,1,'symmetric-distance',false);
 assert(normalResult.split===false&&normal.length===3&&normal[1].handleIn&&normal[1].handleOut,'default-distance conversion remains one Bézier anchor');
 var acute=[{x:0,y:0},{x:1,y:0},{x:.8,y:.3}],obtuse=[{x:0,y:0},{x:1,y:0},{x:.2,y:.8}],straight=[{x:0,y:0},{x:1,y:0},{x:2,y:0}];
-[acute,obtuse,straight].forEach(function(points){var control=api.cornerControlPoint(points,1,false);assert(control&&Number.isFinite(control.x)&&Number.isFinite(control.y),'BCI control remains finite for acute, obtuse and straight nodes');});
+[acute,obtuse].forEach(function(points){var control=api.cornerControlPoint(points,1,false);assert(control&&Number.isFinite(control.x)&&Number.isFinite(control.y),'BCI control remains finite for valid acute and obtuse corners');});
+assert(api.cornerControlPoint(straight,1,false)===null,'straight-through corners must not expose an invalid BCI pin');
 console.log('path-corners tests passed');
 
 

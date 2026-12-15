@@ -103,7 +103,7 @@
     var source=points[index];
     if(source.bciSplitId){source.bezierMode=mode;source.controlMode='bezier';return {converted:true,alreadySplit:true,index:index};}
     if(source.bezierRepresentation&&Array.isArray(source.bezierRepresentation)&&source.bezierRepresentation.length===2){var restoredPair=source.bezierRepresentation.map(cloneNode);restoredPair.forEach(function(node){node.controlMode='bezier';node.bciSourceNode=cloneNode(source);delete node.bciSourceNode.bezierRepresentation;});points.splice(index,1,restoredPair[0],restoredPair[1]);return {converted:true,split:true,index:index,secondIndex:index+1,splitId:restoredPair[0].bciSplitId,nodes:restoredPair,restored:true};}
-    var activeCornerEffect=!!source.corner&&['bevel','curve','inverted'].indexOf(source.corner)>=0;
+    var effectiveCornerMode=source.corner||source.mode||'bevel',transition=cornerAt(points,index,closed),activeCornerEffect=['bevel','curve','inverted'].indexOf(effectiveCornerMode)>=0&&(!!source.corner||!!source.mode||Number(source.cornerPinDistance)>DEFAULT_BCI_DISTANCE+1e-8);
     var existingBezier=(source.handleIn||source.handleOut)&&source.bezierMode!=='sharp';
     if(existingBezier&&!activeCornerEffect){
       if(mode==='angled'){source.bezierMode=mode;source.controlMode='bezier';return {converted:true,existing:true,split:false,index:index,nodes:[source]};}
@@ -127,10 +127,11 @@
       source.handleOut=initialHandles?initialHandles.handleOut:{x:source.x,y:source.y};
       return {converted:true,split:false,index:index,nodes:[source],distance:initialHandles?initialHandles.length:0};
     }
-    var transition=cornerAt(points,index,closed);if(!transition||transition.skip)return {converted:false,reason:'missing-transition'};
+    if(!transition||transition.skip)return {converted:false,reason:'missing-transition'};
     var distance=transition.distance,weight=distance/DEFAULT_BCI_DISTANCE,splitId='bci-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
     var p1={x:transition.P1.x,y:transition.P1.y},p2={x:transition.P2.x,y:transition.P2.y};
-    var origin={x:source.x,y:source.y,cornerPinDistance:distance,bciWeight:weight,corner:source.corner};
+    source.corner=effectiveCornerMode;
+    var origin={x:source.x,y:source.y,cornerPinDistance:distance,bciWeight:weight,corner:effectiveCornerMode};
     var sourceSnapshot=cloneNode(source),first=cloneNode(source),second=cloneNode(source);sourceSnapshot.nodeId=sourceSnapshot.nodeId||('node-'+splitId+'-source');
     [first,second].forEach(function(node,side){
       node.sourceNodeId=sourceSnapshot.nodeId;node.nodeId=sourceSnapshot.nodeId+':'+(side?'outgoing':'incoming');node.x=side?p2.x:p1.x;node.y=side?p2.y:p1.y;node.corner='sharp';node.nodeType='bci';node.bciNode=true;node.bciSplitId=splitId;node.bciSide=side?'outgoing':'incoming';node.bciRole=node.bciSide;node.bciOrigin=Object.assign({},origin);node.bciCornerMode=source.corner;node.bciMode=source.bciMode||source.corner||'sharp';node.bezierMode=mode;node.controlMode='bezier';node.cornerPinDistance=distance;node.bciWeight=weight;node.bciSourceNode=cloneNode(sourceSnapshot);delete node.cornerInfluence;delete node.handleIn;delete node.handleOut;
@@ -139,7 +140,7 @@
       var control=source.corner==='inverted'?{x:p1.x+p2.x-source.x,y:p1.y+p2.y-source.y}:{x:source.x,y:source.y};
       first.handleOut={x:p1.x+(control.x-p1.x)*2/3,y:p1.y+(control.y-p1.y)*2/3};
       second.handleIn={x:p2.x+(control.x-p2.x)*2/3,y:p2.y+(control.y-p2.y)*2/3};
-    }
+    }else if(source.corner==='bevel'){first.handleOut={x:p1.x,y:p1.y};second.handleIn={x:p2.x,y:p2.y};}
     points.splice(index,1,first,second);
     if(mode==='symmetric-distance'||mode==='symmetric'){
       [first,second].forEach(function(node){var nodeIndex=points.indexOf(node),handles=initialSymmetricHandles(points,nodeIndex,closed);if(handles){node.handleIn=handles.handleIn;node.handleOut=handles.handleOut;}});
