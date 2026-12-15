@@ -1,15 +1,15 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-15T13:04:36Z**
-**Repository:** dvs-studio/scifi-studio (working branch: \`work/procedural-generator-refresh\`; local, unpushed)
+**Last updated: 2026-12-15T13:32:39Z**
+**Repository:** dvs-studio/scifi-studio (main; latest generator refresh pushed as \`f2c416c\`)
 **Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
 
 
 ## 0. Current work order — read this before writing code
 
-Current active work is the **procedural bus generator refresh** authorized after the 2026-12-14 vector-node/BCI pass. The local branch now contains nine standalone engines, a shared density control, project fallback handling, focused tests and updated documentation. Nexus Hybrid's legacy implementation and baseline output remain unchanged. Node tests pass, and a local HTTP desktop smoke test exercised engine selection, density regeneration and Nexus's disabled-density state. Mobile/device interaction, visual route quality and 3×3 seam review remain unverified. No changes have been pushed.
+Current handoff for the next AI agent is documented in **Section 19.7** and \`docs/PROCEDURAL_BUS_GENERATORS.md\`: improve the node selector/editor for simultaneous BCI and Bézier handles with reversible conversion; tune only the three retained standalone algorithms for genuinely sparse-to-dense results; add deterministic edge/stroke weighting and procedural-line endpoint pads. Do not add generator algorithms. Nexus Hybrid stays untouched. This is a specification/handoff, not implementation approval for unrelated features.
 
-The preceding vector-node/BCI and workspace ruler implementation remains recorded below; do not infer browser/touch verification from source-level checks. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
+The nine-engine catalogue and shared density slider are on \`main\` at \`f2c416c\`. Node tests pass, and a local HTTP desktop smoke test exercised engine selection and density regeneration. Mobile/device interaction, visual route quality and 3×3 seam review remain unverified. The preceding vector-node/BCI and workspace ruler implementation remains recorded below; do not infer browser/touch verification from source-level checks. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
 
 Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read as algorithm references only. Preserve all backup material and do not copy old application UI/controllers.
 
@@ -602,6 +602,40 @@ The runtime implementation is a clean-room adaptation of algorithmic ideas, not 
 - Generator quality still needs artist-led visual review, especially collision appearance, route aesthetics and seam continuity in a 3×3 preview. Coordinate-bound tests do not prove visual continuity or collision quality.
 - Do not claim electrical or professional engineering validation.
 
+### 19.7 Next AI handoff — reversible vector-node modes and procedural refinement
+
+This subsection is the next bounded work order. Read the math/source research and acceptance criteria in \`docs/PROCEDURAL_BUS_GENERATORS.md\`. The current request is to prepare this handoff; do not claim these additions already exist.
+
+#### A. Node selector and BCI/Bézier editing
+
+- Keep object selection, node selection, selection shape (Tap/Square/Lasso), and selection operation (Replace/Add/Subtract) as distinct state. Node selection is scoped to one editable vector and ring, uses stable node identities rather than array indexes as persistent identity, and excludes read-only procedural paths.
+- A selected node must expose its orange BCI influence handle and may also expose its blue Bézier tangent handle(s). The Standard/BCI ↔ Bézier selector changes which geometry representation is active for editing; it must not hide/delete the BCI handle, reset node selection, or silently destroy the alternate representation.
+- Implement both BCI → Bézier and Bézier → BCI conversion. Preserve source/alternate geometry and split-node provenance. Repeated round trips without edits must not drift. If an edited cubic cannot be represented by one BCI corner within the documented error tolerance, retain the cubic and report the conversion limitation rather than silently flattening it.
+- Convert BCI curve transitions by exact quadratic-to-cubic degree elevation. Preserve the existing P1/P2 transition endpoints and BCI origin metadata. A split pair may be merged only when its shared identity, adjacency and compatibility checks succeed.
+- Pointer hit-testing must resolve the nearest selected handle in screen space before falling back to node/edge selection. BCI and tangent hit regions are independent and visually distinct; ties must resolve deterministically. Dragging one handle edits only that control and preserves the other representation.
+- Make conversion and multi-node mode changes one undoable history transaction. Persist stable node IDs, alternate geometry, BCI split provenance and the selected mode in projects. Migrate old projects without inventing handle data.
+
+#### B. Improve the three existing engines only
+
+- Refine **Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt**; add no new engine choices or algorithm families. Keep the shared density slider and seed, and preserve Nexus Hybrid unchanged.
+- Tune the density mapping so each engine offers usefully sparse through dense output across the existing slider range while retaining its own visual character. State which measurable quantity density controls per engine (for example site count, grid resolution, or connected tile occupancy); do not promise equal route counts across unlike algorithms.
+- Avoid accidental self-crossings, redundant overlaps, dead fragments and excessive path counts. Preserve physical padding and genuine toroidal continuity. Add property tests at sparse, middle and dense settings for monotonic density metrics, determinism, path validity and output bounds.
+
+#### C. Deterministic edge/stroke weighting and endpoint pads
+
+- Add a dedicated deterministic edge-weight randomizer to the procedural graph-generation stage. It assigns a stable weight to logical graph edges and can influence edge selection/retention. Key randomness from project seed, engine ID and stable edge identity so unrelated route edits do not reshuffle every edge.
+- Keep graph/selection weight separate from **visual stroke weight**. Add a user option for lighter/thinner, standard, and heavier/thicker procedural line appearance; define numeric bounds and ensure preview and export use the same per-path/per-edge style data. Provide seeded randomization as an explicit option, not an implicit side effect of the density slider.
+- Add configurable contact pads at each generated line's logical start and end. Offer explicit pad styles including off, outline circle, filled circle and square, plus deterministic per-end randomization from a user-selected set/probability. Derive endpoint identity from the generated path/terminal, not from temporary canvas fragments.
+- Seam splits are rendering fragments, not new logical terminals; do not add pads at wrap boundaries. Junctions and closed loops are not ordinary endpoints. Keep these procedural endpoint pads distinct from cutter-created pads, component pads and Connector Items.
+- Persist endpoint-pad and line-weight options in procedural settings. Use a seed-derived stable random choice so rerendering, changing UI selection or exporting does not change pad styles or line weights.
+- Test sparse/dense generation, edge weight determinism, style ranges, pad styles at both endpoints, disabled/randomized pads, seam-fragment exclusion, project round-trip, and parity between canvas and PNG export.
+
+#### Research notes
+
+- Source audit was performed against \`.js/geometry/path-corners.js\`, \`.js/apps/pcb-editor.js\`, and \`.js/geometry/path-corners.test.js\`. The current code computes BCI transition points P1/P2, converts active quadratic corner transitions to cubic controls, and creates a split-node pair; reverse merge/conversion and stable split identities across serialization are not a complete editing contract yet.
+- Exact quadratic-to-cubic degree elevation for quadratic control Q and endpoints P0/P3 is C1 = P0 + 2/3(Q-P0), C2 = P3 + 2/3(Q-P3). A cubic is exactly reducible to a quadratic only if both recovered Q candidates, P0 + 3/2(C1-P0) and P3 + 3/2(C2-P3), agree within numerical tolerance. Otherwise conversion is approximation and must have an explicit error budget or retain the cubic.
+- External reading pointers: [W3C SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html) and [Pomax's Primer on Bézier Curves](https://pomax.github.io/bezierinfo/). Live web retrieval was unavailable during this documentation pass; the next agent should verify these references and cite any additional source actually consulted. No code has been copied from these sources.
+
 
 ## 20. Bus-layer Boolean cutters and procedural cut pads — next geometry phase
 
@@ -1077,6 +1111,7 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - Bézier mode buttons: Sharp remains text-labelled; Angled, Symmetry Line + Distance and Symmetry Line are icon-only, with hover titles and accessible names. Selector controls now pair SVG symbols with their text, including Tap/Square/Lasso, Replace/Add/Subtract, Standard/Bézier, point actions and node-corner selectors.
 - Icons are embedded locally with no CDN/runtime dependency. Selected symbols are sourced from the ISC-licensed Lucide project; custom symmetry glyphs follow its 24×24 line-icon conventions. Upstream: https://github.com/lucide-icons/lucide (ISC).
 - Verification for this pass: syntax parsing and isolated geometry assertions are run before commit. Browser/device visual QA and edge-drag curvature interaction remain pending.
+- **Historical state note:** The mutually exclusive handle presentation above describes the 2026-12-14 implementation. The newer target is simultaneous BCI/tangent handle visibility plus non-destructive bidirectional conversion, specified in Section 19.7.
 
 
 ## 2026-12-14 — Mixed BCI and Bézier node stability

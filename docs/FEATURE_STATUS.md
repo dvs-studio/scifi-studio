@@ -1,6 +1,8 @@
 # Feature Status — Sci-Fi Designer Studio
 
-Status labels distinguish source implementation from verified runtime behaviour. The current generator update passes Node syntax and focused engine tests; real browser/device QA remains outstanding.
+**Last updated: 2026-12-15T13:32:39Z**
+
+Status labels distinguish source implementation from verified runtime behaviour. The generator refresh is pushed on main and passes Node/focused desktop smoke checks; the follow-on items below are handoff requirements and are not implemented.
 
 ## Procedural engines
 
@@ -13,6 +15,21 @@ Status labels distinguish source implementation from verified runtime behaviour.
 | Retired engine IDs | Not selectable; old private implementations remain only for Nexus | Unknown/retired IDs fall back to Blue-Noise Mesh; saved paths are retained |
 | Project persistence | Density saved in existing procedural settings; legacy settings default to 50 | Source inspected; browser save/load round-trip pending |
 | Visual quality/seams | Artwork is not electrically validated; route collisions and seams still need visual review | No artist-led 3×3 seam or collision review yet |
+
+## Next AI handoff: vectors and procedural detail
+
+| Capability | Requested next behavior | Current status |
+|---|---|---|
+| Node selection | Stable node identity; separate vector/ring scope, Tap/Square/Lasso, and Replace/Add/Subtract; never select procedural read-only paths | Existing basic selector exists; stable-identity/reversible conversion work pending |
+| BCI + Bézier handles | Show the orange BCI influence handle and blue tangent handles together; selector changes active edit representation without hiding or deleting alternate geometry | Existing controls are representation-gated; requested coexistence pending |
+| Bidirectional conversion | Convert both ways; exact quadratic-to-cubic elevation; tolerance-check reverse conversion; preserve source representation and BCI split provenance; no silent lossy merge | BCI-to-Bézier exists in part; robust reverse conversion and round-trip contract pending |
+| Existing engine refinement | Tune only Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt for sparse-to-dense coverage; no new engines; do not modify Nexus Hybrid | Pending |
+| Dedicated edge-weight randomizer | Seeded stable per-logical-edge graph weights, distinct from appearance | Not implemented |
+| Stroke thickness | Lighter/standard/heavier option; optional deterministic per-edge variation; consistent preview/export | Not implemented |
+| Endpoint pads | Separate start/end pad style and deterministic randomization; logical terminals only, not seam fragments; distinguish from cutter/component pads | Not implemented |
+| Test coverage | Selector interactions, reversible edit/undo, sparse/dense progression, randomization reproducibility, endpoint semantics, seamless and export parity | Pending |
+
+Detailed next-agent criteria and mathematical notes are in `docs/PROCEDURAL_BUS_GENERATORS.md` and `docs/AGENTIC_HANDOVER.md` §19.7.
 
 ## Component library
 
@@ -263,7 +280,7 @@ These are source-level refinements only. Real browser and physical touchscreen t
 
 | Capability | Current implementation | Verification / remaining QA |
 |---|---|---|
-| BCI/Bézier control visibility | Standard mode shows BCI influence; Bézier mode shows tangent handles. Stored data remains independent. | Source checks and isolated geometry tests; browser interaction QA pending |
+| BCI/Bézier control visibility | Current source mode-gates visible/active handles; next target shows BCI influence and Bézier tangents together while the selector only changes active edit representation | Current source checked; coexistence is a next-agent requirement |
 | Symmetry activation | Both symmetry modes initialize mirrored non-zero handles; equal-distance symmetry constrains lengths, symmetry-line mode allows independent lengths. | Isolated geometry assertions; rendered curvature QA pending |
 | Bézier mode selector | Sharp remains labelled; Angled and both symmetry modes use icon-only buttons with hover titles and accessible names. | Markup/source checks; visual tooltip QA pending |
 | Multi-selection selectors | Tap/Square/Lasso and Replace/Add/Subtract use icon + text controls. Point and node selectors also receive icons. | Static markup checks; touch target QA pending |

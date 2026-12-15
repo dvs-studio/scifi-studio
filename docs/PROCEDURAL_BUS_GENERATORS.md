@@ -1,6 +1,6 @@
 # Procedural Bus Generators
 
-**Last updated: 2026-12-15T13:04:36Z**
+**Last updated: 2026-12-15T13:32:39Z**
 
 This catalogue documents the selectable generators in `app/pcb-editor.html` and their pure geometry implementation in `.js/geometry/procedural-engines.js`. They create normalized decorative paths for the procedural bus layer; they do not produce electrically validated routes.
 
@@ -46,3 +46,47 @@ See `docs/THIRD_PARTY_SOURCES.md` for the project-wide attribution policy and in
 - Engine changes replace generated `kind: 'procedural'` paths only; other path and object collections remain separate.
 - `node --check .js/geometry/procedural-engines.js`, `node --check .js/apps/pcb-editor.js`, and `node .js/geometry/procedural-engines.test.js` pass. Tests cover determinism, output bounds, physical padding, seamless padding independence, density response and the unchanged Nexus baseline.
 - A local HTTP desktop smoke test exercised engine selection, Blue-Noise regeneration from the density slider and Nexus's disabled-density state. Project save/reload, mobile/device interaction, route collision quality and visual continuity in a 3×3 seamless preview still need review. The only browser console error was the local test server's missing \`/favicon.ico\`; no generator/editor JavaScript error appeared. Passing normalized-coordinate and determinism assertions does not establish visual quality or continuity.
+
+## Next-agent implementation brief
+
+This section captures the next requested work. It is not a claim that the features are implemented. The selector refers to both the **engine selector** and the **node editor's selection/control selectors**; keep those distinct in code and UI.
+
+### Node selection and simultaneous BCI/Bézier controls
+
+The current editor has separate object selection, Tap/Square/Lasso region selection, Replace/Add/Subtract operations, and a Standard/Bézier node-control preference. Node selection is scoped to one vector/ring. The corner helper uses one logical BCI node with an influence distance and a P1/P2 transition frame; active Bevel/Curve/Inverted conversion creates two BCI-origin split nodes. The current selector primarily changes which handles are targeted/rendered; it is not a complete reversible conversion and editing model.
+
+Recommended contract:
+
+1. **Selection is identity-based and separate from representation.** Give editable nodes stable IDs. Keep target vector/ring, selected node IDs, selection shape, and selection operation as separate state. Retain the current procedural-path read-only guard. Do not rely on mutable array offsets as identity after split/merge or insertion.
+2. **Keep both control models available.** A selected node can display the orange BCI influence handle alongside blue Bézier in/out tangent handles. The Standard/BCI versus Bézier selector chooses which representation is active for the next edit; it does not hide/delete the alternate data or clear selection. Handle visibility, edit mode, and geometry conversion must not be conflated.
+3. **Make conversion explicit and bidirectional.** Preserve BCI anchor, corner mode, P1/P2, influence distance/weight, original node ID, and split-pair provenance when producing Bézier nodes. Preserve the editable cubic controls and source BCI snapshot when reversing. Untouched conversions round-trip without drift; any approximation after edits must be measured and surfaced.
+4. **Use exact conversion where possible.** For quadratic endpoints P0/P3 and control Q, exact degree elevation to cubic is C1 = P0 + 2/3(Q-P0), C2 = P3 + 2/3(Q-P3). For cubic controls C1/C2, quadratic reconstruction candidates are Q1 = P0 + 3/2(C1-P0) and Q2 = P3 + 3/2(C2-P3). They must agree within tolerance for exact cubic-to-quadratic reduction. If not, calculate a bounded approximation error; if above threshold, retain the cubic and explain why it cannot be represented as one BCI corner.
+5. **Convert split corners carefully.** Rejoin a two-node BCI split only when both nodes share the split ID, expected incoming/outgoing roles, adjacency and valid provenance. If the user inserted a node between them or edited controls incompatibly, never silently merge or discard geometry. Offer a lossless restore of the stored source state or a checked approximation.
+6. **Prioritize pointer targets consistently.** In screen pixels, test active BCI and Bézier handles before the anchor/segment; keep their hit regions distinct, with deterministic tie-breaking (nearest distance, then explicit active mode). BCI drag changes influence only; tangent drag changes the chosen tangent only. The inactive representation remains intact.
+7. **Make edits atomic.** Conversion, reverse conversion and multi-node mode changes each form a single undoable history transaction. Persist stable IDs, alternate representation, conversion provenance, and node mode in project snapshots. Loading older projects initializes absent metadata safely without converting their geometry.
+
+### Refine existing algorithms only
+
+The next agent should continue development on the three retained standalone algorithms—**Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt**—not introduce more algorithms or selector entries. Keep Nexus Hybrid unchanged.
+
+- Tune each existing density mapping to provide meaningfully sparser and denser results across the shared slider, retaining each engine's distinctive topology and composition.
+- Define and test a monotonic engine-specific density metric: Blue-Noise sample/route site target and sampling radius; Prim grid resolution and resulting corridor network; Entropy grid resolution plus connected-port occupancy. Do not falsely equate density percentages to equal path counts across engines.
+- At sparse, midpoint and dense values, test non-empty output, expected metric progression, determinism, physical margins, seamless continuity and valid path geometry. Also inspect route crossings, disconnected stubs, redundant overlaps, path-count/runtime growth and visual legibility.
+- No added engine is authorized by this handoff. New algorithm proposals belong in a separate request.
+
+### Edge weighting, stroke-weight styling and endpoint pads
+
+Add these as separate concepts; do not overload a single "weight" value:
+
+- **Graph edge weight:** a dedicated seeded randomizer assigns costs/probabilities to logical edges and influences which candidate edges survive or are selected. Randomness should be a stable function of project seed, engine ID and stable edge ID, not a shared sequential PRNG whose draw order changes when an unrelated edge is added.
+- **Visual stroke weight:** an independent appearance setting controls lighter/thinner, standard, or heavier/thicker traces (with bounded numeric values). Optional seeded per-route/per-edge variation is explicit and repeatable. Keep normalized topology coordinates unchanged. Render/export consume the same style resolver.
+- **Endpoint contact pads:** support independently configured logical start/end pads on each open generated route. Offer off, outline circle, filled circle and square styles; allow seeded random selection among an explicit enabled-style set and optional probabilities. Deterministic identity must be based on path and terminal IDs.
+- Add pads only at actual logical terminals, not every polyline fragment created by seamless edge splitting. Do not treat junctions or closed-loop seams as terminal ends. Keep these pads separate from cutter-generated pads, component pads and Connector Items; do not place component-terminal behavior in the bus generator.
+- Persist density, edge-weight randomization settings, line-weight settings, and endpoint-pad settings in the existing procedural project settings. Density changes route coverage; it must not silently randomize line thickness or pad choice.
+- Test that identical seed/settings reproduce edge choices, styles and pads; endpoint toggles and styles affect both ends independently; visual weights stay in range; wrap-split fragments add no terminals; and canvas/PNG exports match.
+
+### Research basis and references
+
+The repository-source review for this handoff covered \`.js/geometry/path-corners.js\`, \`.js/geometry/path-corners.test.js\`, and the node selection/pointer handling in \`.js/apps/pcb-editor.js\`. The conversion equations above follow Bézier degree-elevation/reduction constraints; they imply an exact reverse conversion is not always possible after arbitrary cubic-handle edits. A lossless stored source representation plus a tolerance-checked reverse conversion is safer than mutating nodes in place and hoping to invert the transformation.
+
+Further reading for the implementing agent: [W3C SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html) for path segment semantics and [Pomax's Primer on Bézier Curves](https://pomax.github.io/bezierinfo/) for Bézier construction/conversion mathematics. Web retrieval was unavailable in this pass, so these URLs are pointers rather than newly verified citations; verify them and add any additional sources actually consulted. Do not copy upstream implementations.

@@ -33,6 +33,11 @@ Read AGENTS.md, docs/AGENTIC_HANDOVER.md, docs/IMPLEMENTATION.md, and the chrono
 - Use one shared density control plus seed across standalone engines; density maps to each algorithm's own sampling/layout scale. Nexus Hybrid preserves its prior composition and disables density.
 - Save the chosen engine ID, seed, and density in the project snapshot. Retired/unknown IDs fall back to Blue-Noise Mesh on regeneration without deleting saved generated paths.
 - Nexus Hybrid remains a separate preserved generator. Legacy helpers required for its exact output stay private; retired standalone engines must not return to the selector.
+- The next generator task refines only Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt for sparse-to-dense coverage; add no engine choices and do not alter Nexus Hybrid.
+- Add a dedicated deterministic graph-edge weight randomizer; keep graph cost separate from visual line stroke weight. Provide explicit lighter/standard/heavier appearance and seeded optional variation.
+- Add independently configurable, optionally deterministic-randomized start/end contact-pad styles for logical procedural route terminals. Do not create pads at seamless wrap fragments or conflate these with cutter pads, component pads or Connector Items.
+- Node control selection and geometry conversion are separate: BCI influence and Bézier tangent handles should coexist; switching the active editing representation must not delete or hide the alternate data.
+- Support BCI ↔ Bézier conversion. Preserve source geometry and split provenance; use exact degree elevation where possible and tolerance-check reverse reduction. Never silently flatten or merge incompatible edited geometry.
 - External algorithm references are recorded in docs/THIRD_PARTY_SOURCES.md; no external runtime dependency is required.
 - The procedural generator is for visual artwork. Keep professional-minded layout clarity, stable geometry and predictable settings, but clearly state that it does not perform electrical rule checking, circuit simulation, netlist validation, or manufacturing verification.
 

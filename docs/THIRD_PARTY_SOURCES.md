@@ -17,6 +17,15 @@ The selectable generators are clean-room implementations of algorithmic ideas. N
 
 The shared density setting controls each standalone engine's native sampling, grid resolution, path count, or contour count. The algorithm-specific meaning of density varies; it does not promise equal route counts. Nexus Hybrid retains its prior composition and does not consume density.
 
+## Vector curve conversion research pointers
+
+The next vector-editing handoff is documented in `docs/PROCEDURAL_BUS_GENERATORS.md`. Recommended references for the implementing agent:
+
+- [W3C SVG 2 Paths](https://www.w3.org/TR/SVG2/paths.html) — path segment semantics and cubic command representation.
+- [Pomax's Primer on Bézier Curves](https://pomax.github.io/bezierinfo/) — curve construction, degree elevation and reduction.
+
+The conversion equations in the handoff are derived directly from Bézier polynomial equivalence. A quadratic segment can be elevated exactly to cubic form; arbitrary cubic handles generally cannot be reduced exactly to one quadratic/BCI corner. Preserve the editable cubic or report a tolerance-bounded approximation rather than silently discarding geometry. No upstream code is required. Network retrieval was unavailable during the 2026-12-15 documentation session, so the next agent should verify the references and add any sources actually consulted.
+
 The engine's existing/recovered sources are internal reference material, preserved unchanged under backup/:
 - backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js — routedField and uniformField concepts.
 - backup/github-original/line-generator.js — seeded random walks and wrap splitting.

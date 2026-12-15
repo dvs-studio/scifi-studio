@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated: 2026-12-15T13:04:36Z**
+**Last updated: 2026-12-15T13:32:39Z**
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -392,4 +392,15 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Verification:** `node --check .js/geometry/procedural-engines.js`, `node --check .js/apps/pcb-editor.js` and `node .js/geometry/procedural-engines.test.js` pass. Tests cover all ten selector choices in physical, seamless and compact-board configurations; determinism, finite normalized bounds, physical padding, seamless padding independence, density response and exact Nexus baseline compatibility.
 - **Browser smoke test:** Local HTTP desktop Playwright verified engine selection, Blue-Noise density regeneration (50% to 85%, 51 to 82 paths), and Nexus's density-disabled state with its original 48-path output. The only browser console error was the local test server's missing `/favicon.ico` response; no generator/editor JavaScript error appeared.
 - **Not verified:** No mobile/physical-device interaction, generator visual-quality review, seamless 3×3 continuity review or project save/reload was performed in this pass.
-- **Repository state:** Work remains uncommitted on local branch `work/procedural-generator-refresh`; nothing was pushed.
+- **Repository state:** Generator refresh was pushed to `main` as `f2c416c`; local `main` is synchronized.
+
+
+## 2026-12-15T13:32:39Z — Prepare vector and procedural refinement handoff
+
+- **User direction (summary):** Prepare Markdown instructions for the next AI to improve the node selector and BCI/Bézier editing with both handles available and bidirectional conversion; refine the retained existing algorithms for sparse/dense output without adding algorithms; add a dedicated procedural edge-weight randomizer, a visual thicker/lighter option, and configurable/randomized contact pads at both ends of procedural lines.
+- **Repository research:** Reviewed the current node selection/gesture logic in `.js/apps/pcb-editor.js`, the BCI transition and one-way split conversion implementation in `.js/geometry/path-corners.js`, and `.js/geometry/path-corners.test.js`. The current `nodeControlSet` is an editing preference, selection scope and Replace/Add/Subtract remain separate, BCI split pairs carry partial provenance, and arbitrary reverse conversion is not yet a safe complete inverse.
+- **Technical recommendation:** Use a stable identity-based node selection model; keep BCI and Bézier controls/data side-by-side; make the selector change active editing representation rather than destroy geometry; preserve BCI source/split metadata; use exact quadratic-to-cubic degree elevation and tolerance-check any cubic-to-quadratic reduction. Retain the cubic and explain when reverse conversion would exceed the allowed approximation error.
+- **Procedural follow-on:** Scope changes to Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt only, with measurable sparse-to-dense response. Add no engines and do not alter Nexus Hybrid. Separate deterministic graph-edge cost randomization from visual stroke thickness. Add logical start/end contact-pad settings with stable seeded randomization; never create endpoint pads at artificial seamless split fragments.
+- **Documentation:** Added the bounded next-agent work order and acceptance criteria to `docs/AGENTIC_HANDOVER.md`, `docs/IMPLEMENTATION.md`, `docs/FEATURE_STATUS.md`, `docs/FUTURE_ROADMAP.md`, `docs/PROCEDURAL_BUS_GENERATORS.md`, `docs/THIRD_PARTY_SOURCES.md`, `.agents/skills/pcb-vector-editing/SKILL.md`, and README.
+- **Research limit:** Local code/math research was completed. External reference retrieval for W3C SVG 2 Paths and Pomax's Bézier primer failed because network DNS was unavailable; these are marked as follow-up pointers for the next agent to verify, not as sources newly checked during this pass.
+- **Implementation status:** Documentation/handoff only. No generator or editor code was modified for this follow-on request. The generator refresh remains pushed on `main` at `f2c416c`.

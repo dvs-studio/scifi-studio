@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-15T13:04:36Z**
-**Status:** Vector-node/BCI conversion and workspace-interface corrections are committed on main. Editor/geometry syntax checks pass; vector-geometry suite passes 16 assertions; path-corner and BCI helper regressions pass; static UI integration checks pass. A local HTTP desktop smoke test exercised procedural engine selection and density; mobile/touch, visual review, project round-trip and PNG export remain outstanding.
+**Last updated: 2026-12-15T13:32:39Z**
+**Status:** Procedural generator refresh is pushed to main as `f2c416c`; Node generator tests and a local HTTP desktop smoke test pass. The newly requested reversible BCI/Bézier node workflow, refinement of the retained three engines, edge/stroke weighting and procedural endpoint pads are requirements for the next AI agent, not yet implemented. Mobile/touch, visual review, project round-trip and PNG export remain outstanding.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -424,6 +424,19 @@ Nine standalone engines are selectable: Blue-Noise Mesh (Poisson-disk sampling),
 
 Artist-led review remains essential. These are visual paths, not electrically verified, DRC-clean, netlist-validated or manufacturing-ready routes.
 
+### 19.1 Next AI handoff — do not add more algorithms
+
+The next requested milestone is documented in full in \`docs/PROCEDURAL_BUS_GENERATORS.md\` and authoritative handover Section 19.7. Its bounded scope is:
+
+- Improve only Blue-Noise Mesh, Prim Maze Circuit and Entropy Quilt so the shared density range produces useful sparse through dense results. Do not add engines; do not modify Nexus Hybrid.
+- Improve node selection/control behavior so BCI and Bézier handles coexist visibly, the selector switches the active editing representation without deleting the other, and conversions work both directions.
+- Use exact quadratic-to-cubic degree elevation and tolerance-checked cubic-to-quadratic reduction. Preserve split provenance and alternate source geometry; never silently lose edits when a split pair cannot safely merge.
+- Add a dedicated deterministic graph-edge weight randomizer, a separate lighter/standard/heavier visual stroke-weight option, and deterministic endpoint contact-pad options with explicit randomization. Edge costs, visual thickness and pad styles are distinct settings.
+- Exclude seam-created fragments from endpoint-pad placement; keep procedural endpoint pads separate from cutter pads and component/Connector Item pads.
+- Add tests for selection/round-trip/edit compatibility, monotonic sparse/dense metrics, deterministic edge/stroke/pad randomization, endpoint semantics, physical/seamless geometry and canvas/export parity.
+
+The equation/source research and references are in the generator guide. A web retrieval attempt failed in this documentation session, so references there are pointers for the next agent to verify rather than newly confirmed live sources.
+
 
 ## 20. Bus-layer Boolean cutter and procedural-pad implementation — next stage
 
@@ -767,6 +780,7 @@ Verification: existing vector geometry suite 16/16; path-corner suite passed; fi
 - Bézier mode buttons: Sharp remains text-labelled; Angled, Symmetry Line + Distance and Symmetry Line are icon-only, with hover titles and accessible names. Selector controls now pair SVG symbols with their text, including Tap/Square/Lasso, Replace/Add/Subtract, Standard/Bézier, point actions and node-corner selectors.
 - Icons are embedded locally with no CDN/runtime dependency. Selected symbols are sourced from the ISC-licensed Lucide project; custom symmetry glyphs follow its 24×24 line-icon conventions. Upstream: https://github.com/lucide-icons/lucide (ISC).
 - Verification for this pass: syntax parsing and isolated geometry assertions are run before commit. Browser/device visual QA and edge-drag curvature interaction remain pending.
+- **Historical state note:** This records the current mode-gated presentation. The requested next state is simultaneous BCI/tangent handles and reversible conversion; see Section 19.1 and `docs/PROCEDURAL_BUS_GENERATORS.md`.
 
 
 ## Mixed BCI/Bézier node implementation

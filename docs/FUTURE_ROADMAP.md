@@ -1,17 +1,18 @@
 # Roadmap — Sci-Fi Designer Studio
 
-## Current workstream: procedural generator refresh (2026-12-15)
+**Last updated: 2026-12-15T13:32:39Z**
 
-This work is local on branch `work/procedural-generator-refresh`; it has not been pushed.
+## Current handoff: reversible vector nodes and procedural refinement (2026-12-15)
 
-Completed in source:
-- Kept three standalone engines (Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt), added four algorithm-inspired engines and two original engines, and removed retired standalone options.
-- Kept Nexus Hybrid's legacy implementation and verified its original baseline output digest.
-- Replaced engine-specific controls with one shared density slider and seed; Nexus disables density to preserve its output.
-- Added dedicated procedural generator documentation and updated the active README, handover, implementation plan, feature status, sources and conversation log.
-- Node syntax checks and the focused procedural engine suite pass.
+The nine-engine generator refresh was pushed to `main` as `f2c416c`. The next AI agent should use Sections 19.7 in `docs/AGENTIC_HANDOVER.md` and `docs/PROCEDURAL_BUS_GENERATORS.md` as its implementation brief.
 
-Pending: project round-trip, mobile/device checks, and artist-led collision and 3×3 seam review. A local HTTP desktop smoke test exercised engine selection and density regeneration. These generators are decorative artwork, not electrical routing or DRC tools.
+Next requested work:
+- Improve the three retained standalone algorithms (Blue-Noise Mesh, Prim Maze Circuit, Entropy Quilt) for useful sparse and dense outcomes; add no algorithms and leave Nexus Hybrid unchanged.
+- Upgrade node selection/control architecture so BCI and Bézier handles can coexist, switching representation does not erase the other, and conversion is bidirectional and guarded against geometry loss.
+- Add deterministic graph-edge weighting, independent visual stroke-thickness controls, and independently configurable/randomized contact pads at logical route endpoints.
+- Test undo/redo, round-trip conversion, stable randomized output, endpoint semantics, physical/seamless constraints and canvas/export parity.
+
+The detailed source audit, conversion equations, research pointers and acceptance tests are in the generator guide. No live external research fetch succeeded during documentation preparation; the next agent should verify the cited references before relying on them.
 
 ## Earlier completed work: component library and procedural baseline
 
