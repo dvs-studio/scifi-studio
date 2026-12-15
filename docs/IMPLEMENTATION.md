@@ -800,3 +800,8 @@ Verification: existing vector geometry suite 16/16; path-corner suite passed; fi
 The active editing representation is per node. `bezierMode !== 'sharp'` marks a node as Bézier-active; otherwise it remains a Standard/BCI node. `drawBoardVectorHandles` and edit-pointer hit testing use this per-node predicate, never `state.nodeControlSet` as a ring-wide geometry or interaction gate.
 
 `StudioPathCorners.expandCorners` retains the Standard-only path when no Bézier nodes are active. For mixed paths, it computes entry/exit transitions for each Standard BCI node and cubic edge segments for Bézier nodes. Converted BCI split nodes store `bciOrigin`, and BCI neighbour calculations resolve that original coordinate when a split node is adjacent to an unconverted corner. Keep this metadata synchronized through point translation and shape transforms.
+
+
+## Browser startup smoke coverage
+
+`tests/browser-startup.cjs` runs a real Chromium session against the static application shell. It captures uncaught page errors and console errors, checks the canvas dimensions, and samples the canvas centre pixel to verify the initial board actually painted. The workflow `.github/workflows/pcb-editor-browser-smoke.yml` runs this check on relevant pushes for desktop and mobile viewports; local-file mode is included in the expanded follow-up test. This supplements (but does not replace) physical device QA and user-profile-specific reproduction.
