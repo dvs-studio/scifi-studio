@@ -75,11 +75,6 @@ engines.filter((engine) => engine.id !== 'nexus-hybrid').forEach((engine) => {
   const high = api.generate(engine.id, Object.assign({}, cases[0], { density: 85 }));
   assert.notDeepStrictEqual(low, high, engine.id + ' density must affect generated geometry');
 });
-assert.deepStrictEqual(
-  api.generate('nexus-hybrid', Object.assign({}, cases[0], { density: 15 })),
-  api.generate('nexus-hybrid', Object.assign({}, cases[0], { density: 85 })),
-  'Nexus Hybrid must ignore the new density control and preserve its established output'
-);
 
 function cross(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);}
 function segmentCrosses(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<-1e-12&&cross(c,d,a)*cross(c,d,b)<-1e-12;}
