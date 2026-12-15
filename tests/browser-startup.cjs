@@ -1,5 +1,6 @@
 'use strict';
 const { chromium } = require('playwright');
+const path = require('path');
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
@@ -31,6 +32,23 @@ const { chromium } = require('playwright');
       }
       await page.close();
     }
+    const filePage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
+    filePage.on('pageerror', error => failures.push('file mode page error: ' + error.stack));
+    filePage.on('console', message => { if (message.type() === 'error') failures.push('file mode console error: ' + message.text()); });
+    await filePage.goto('file://' + path.resolve('index.html'), { waitUntil: 'domcontentloaded' });
+    await filePage.waitForSelector('#app-mount iframe', { timeout: 15000 });
+    const fileCanvas = filePage.frameLocator('#app-mount iframe').locator('#board-canvas');
+    await fileCanvas.waitFor({ state: 'visible', timeout: 15000 });
+    await filePage.waitForTimeout(1200);
+    const filePaint = await fileCanvas.evaluate(el => {
+      const rect = el.getBoundingClientRect();
+      const pixel = Array.from(el.getContext('2d').getImageData(Math.floor(el.width / 2), Math.floor(el.height / 2), 1, 1).data);
+      return { width: el.width, height: el.height, cssWidth: rect.width, cssHeight: rect.height, pixel };
+    });
+    if (filePaint.width < 100 || filePaint.height < 100 || filePaint.cssWidth < 100 || filePaint.cssHeight < 100 || filePaint.pixel[3] < 200) {
+      failures.push('file mode canvas did not paint: ' + JSON.stringify(filePaint));
+    }
+    await filePage.close();
   } finally {
     await browser.close();
   }
@@ -38,5 +56,5 @@ const { chromium } = require('playwright');
     console.error(failures.join('\\n'));
     process.exit(1);
   }
-  console.log('PCB editor startup smoke test passed at desktop and mobile viewports.');
+  console.log('PCB editor startup smoke test passed at desktop, mobile and local-file mode.');
 })().catch(error => { console.error(error); process.exit(1); });
