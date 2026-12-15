@@ -15,15 +15,18 @@ const path = require('path');
       const response = await page.goto('http://127.0.0.1:4173/', { waitUntil: 'domcontentloaded' });
       if (!response || !response.ok()) throw new Error('HTTP shell failed at ' + viewport.width + 'px');
       await page.waitForSelector('#board-canvas', { timeout: 15000 });
-      await page.waitForTimeout(1200);
+      await page.waitForFunction(() => { const el = document.querySelector('#board-canvas'); return el && (el.dataset.renderState === 'ready' || el.dataset.renderState === 'error'); }, { timeout: 10000 });
+      await page.waitForTimeout(300);
       const canvas = await page.locator('#board-canvas').evaluate(el => {
         const rect = el.getBoundingClientRect();
         const context = el.getContext('2d');
         const x = Math.max(0, Math.min(el.width - 1, Math.floor(el.width / 2)));
         const y = Math.max(0, Math.min(el.height - 1, Math.floor(el.height / 2)));
         const pixel = context && el.width && el.height ? Array.from(context.getImageData(x, y, 1, 1).data) : [];
-        return { width: el.width, height: el.height, cssWidth: rect.width, cssHeight: rect.height, pixel };
+        return { width: el.width, height: el.height, cssWidth: rect.width, cssHeight: rect.height, pixel, renderState: el.dataset.renderState, renderError: el.dataset.renderError || '', renderDpr: Number(el.dataset.renderDpr || 0) };
       });
+      if (canvas.renderState !== 'ready') failures.push(viewport.width + 'px canvas renderer did not reach ready state: ' + JSON.stringify(canvas));
+      if (canvas.width * canvas.height > 6 * 1024 * 1024) failures.push(viewport.width + 'px canvas exceeded the backing-pixel budget: ' + JSON.stringify(canvas));
       if (canvas.width < 100 || canvas.height < 100 || canvas.cssWidth < 100 || canvas.cssHeight < 100) {
         failures.push(viewport.width + 'px canvas has invalid dimensions: ' + JSON.stringify(canvas));
       }
@@ -39,13 +42,13 @@ const path = require('path');
     await filePage.waitForSelector('#app-mount iframe', { timeout: 15000 });
     const fileCanvas = filePage.frameLocator('#app-mount iframe').locator('#board-canvas');
     await fileCanvas.waitFor({ state: 'visible', timeout: 15000 });
-    await filePage.waitForTimeout(1200);
+    await filePage.waitForTimeout(500);
     const filePaint = await fileCanvas.evaluate(el => {
       const rect = el.getBoundingClientRect();
       const pixel = Array.from(el.getContext('2d').getImageData(Math.floor(el.width / 2), Math.floor(el.height / 2), 1, 1).data);
-      return { width: el.width, height: el.height, cssWidth: rect.width, cssHeight: rect.height, pixel };
+      return { width: el.width, height: el.height, cssWidth: rect.width, cssHeight: rect.height, pixel, renderState: el.dataset.renderState, renderError: el.dataset.renderError || '' };
     });
-    if (filePaint.width < 100 || filePaint.height < 100 || filePaint.cssWidth < 100 || filePaint.cssHeight < 100 || filePaint.pixel[3] < 200) {
+    if (filePaint.renderState !== 'ready' || filePaint.width * filePaint.height > 6 * 1024 * 1024 || filePaint.width < 100 || filePaint.height < 100 || filePaint.cssWidth < 100 || filePaint.cssHeight < 100 || filePaint.pixel[3] < 200) {
       failures.push('file mode canvas did not paint: ' + JSON.stringify(filePaint));
     }
     await filePage.close();
