@@ -295,3 +295,16 @@ These are source-level refinements only. Real browser and physical touchscreen t
 
 
 Clean-profile browser smoke: passed in Chromium for HTTP desktop, HTTP mobile and local-file mode. No uncaught page errors or console errors; the canvas had valid dimensions and a painted centre pixel.
+
+
+## Canvas startup freeze hardening — 2026-12-15
+
+| Area | Change | Verification |
+|---|---|---|
+| First paint ordering | Paint the board canvas before default procedural generation | Source check passed; browser workflow pending |
+| Backing memory | Limit viewport canvas to six megapixels using an effective DPR | Source check passed; browser workflow pending |
+| Renderer failure handling | Reacquire 2D context, catch drawing errors, reset and paint a fallback surface, and expose render state/error diagnostics | Source check passed; browser workflow pending |
+| Offscreen procedural context | Fall back to direct procedural path drawing if offscreen 2D context is unavailable | Source check passed; browser workflow pending |
+| Browser smoke | Wait for renderer ready/error state, check painted pixel and pixel budget in HTTP desktop/mobile and file mode | Test syntax passed; workflow pending |
+
+**Open limitation:** This does not yet reproduce the user's existing browser storage/profile or any large saved project. A clean-profile smoke test cannot establish that project data is healthy.
