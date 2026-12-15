@@ -33,7 +33,7 @@
   }
   function frame(prev,B,next){
     var ab=dist(prev,B),bc=dist(B,next);if(ab<1e-4||bc<1e-4)return {skip:true,B:B};
-    var mode=B.corner||B.mode||'bevel',d=mode==='chamfer'?Math.min(.48*Math.min(ab,bc),.12):Math.min(.35*Math.min(ab,bc),.08);
+    var mode=B.corner||B.mode||'sharp',d=mode==='chamfer'?Math.min(.48*Math.min(ab,bc),.12):Math.min(.35*Math.min(ab,bc),.08);
     if(Number(B.cornerPinDistance)>0)d=Number(B.cornerPinDistance);
     else {var influence=Number(B.cornerInfluence);if(Number.isFinite(influence))d*=Math.max(.15,Math.min(2.5,influence));}
     d=Math.min(d,.45*Math.min(ab,bc));
@@ -103,7 +103,7 @@
     var source=points[index];
     if(source.bciSplitId){source.bezierMode=mode;source.controlMode='bezier';return {converted:true,alreadySplit:true,index:index};}
     if(source.bezierRepresentation&&Array.isArray(source.bezierRepresentation)&&source.bezierRepresentation.length===2){var restoredPair=source.bezierRepresentation.map(cloneNode);restoredPair.forEach(function(node){node.controlMode='bezier';node.bciSourceNode=cloneNode(source);delete node.bciSourceNode.bezierRepresentation;});points.splice(index,1,restoredPair[0],restoredPair[1]);return {converted:true,split:true,index:index,secondIndex:index+1,splitId:restoredPair[0].bciSplitId,nodes:restoredPair,restored:true};}
-    var effectiveCornerMode=source.corner||source.mode||'bevel',transition=cornerAt(points,index,closed),activeCornerEffect=['bevel','curve','inverted'].indexOf(effectiveCornerMode)>=0&&(!!source.corner||!!source.mode||Number(source.cornerPinDistance)>DEFAULT_BCI_DISTANCE+1e-8);
+    var extendedInfluence=Number(source.cornerPinDistance)>DEFAULT_BCI_DISTANCE+1e-8,effectiveCornerMode=source.corner||source.mode||(extendedInfluence?'bevel':'sharp'),transition=cornerAt(points,index,closed),activeCornerEffect=['bevel','curve','inverted'].indexOf(effectiveCornerMode)>=0&&(!!source.corner||!!source.mode||extendedInfluence);
     var existingBezier=(source.handleIn||source.handleOut)&&source.bezierMode!=='sharp';
     if(existingBezier&&!activeCornerEffect){
       if(mode==='angled'){source.bezierMode=mode;source.controlMode='bezier';return {converted:true,existing:true,split:false,index:index,nodes:[source]};}
