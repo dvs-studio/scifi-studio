@@ -62,6 +62,10 @@ console.log('path-corners tests passed');
 /* Regression: invalid straight-through BCI pins stay hidden; split BCI/Bézier state is losslessly reversible until edited. */
 var straightThrough=[{x:0,y:0},{x:.5,y:0},{x:1,y:0}];
 assert(api.cornerControlPoint(straightThrough,1,false)===null,'collinear straight-through nodes must not expose a BCI pin');
+var modePoints=[{x:0,y:0},{x:.5,y:0,corner:'curve',bezierMode:'angled',controlMode:'bci',handleIn:{x:.4,y:0},handleOut:{x:.6,y:0}},{x:.5,y:.5}];
+assert(api.expandCorners(modePoints,false).some(function(command){return command.type==='Q';})&&!api.expandCorners(modePoints,false).some(function(command){return command.type==='C';}),'BCI mode evaluates the BCI curve while retaining hidden Bézier handles');
+modePoints[1].controlMode='bezier';
+assert(api.expandCorners(modePoints,false).some(function(command){return command.type==='C';}),'Bézier mode evaluates tangent handles without displaying BCI geometry');
 var reversible=[{x:0,y:0,nodeId:'a'},{x:.5,y:0,nodeId:'b',corner:'curve',cornerPinDistance:.02,bciWeight:1},{x:.5,y:.5,nodeId:'c'}];
 var toBezier=api.convertCornerToBezier(reversible,1,'angled',false);
 assert(toBezier.converted&&toBezier.split,'active BCI curve converts to a Bézier split pair');

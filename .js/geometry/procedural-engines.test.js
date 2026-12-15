@@ -78,4 +78,12 @@ assert.deepStrictEqual(
   api.generate('nexus-hybrid', Object.assign({}, cases[0], { density: 85 })),
   'Nexus Hybrid must ignore the new density control and preserve its established output'
 );
+
+function cross(a,b,c){return (b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x);}
+function segmentCrosses(a,b,c,d){return cross(a,b,c)*cross(a,b,d)<-1e-12&&cross(c,d,a)*cross(c,d,b)<-1e-12;}
+function routeCrossings(paths){let count=0;for(let i=0;i<paths.length;i++)for(let j=i;j<paths.length;j++){const a=paths[i].points,b=paths[j].points;for(let x=1;x<a.length;x++)for(let y=1;y<b.length;y++){if(i===j&&Math.abs(x-y)<=1)continue;if(i===j&&x===1&&y===b.length-1&&Math.hypot(a[0].x-a[a.length-1].x,a[0].y-a[a.length-1].y)<1e-8)continue;if(segmentCrosses(a[x-1],a[x],b[y-1],b[y]))count++;}}return count;}
+['blue-noise','prim-maze','entropy-quilt'].forEach((id)=>[10,50,90].forEach((density)=>{const generated=api.generate(id,Object.assign({},cases[0],{density}));assert(routeCrossings(generated.paths)===0,id+' should avoid proper route crossings at density '+density);assert(generated.paths.length>0,id+' should remain non-empty at density '+density);}));
+const wrapped=api.generate('blue-noise',Object.assign({},cases[1],{startPad:'outline-circle',endPad:'square'}));
+const logical=Object.create(null);wrapped.paths.forEach((path)=>{const group=logical[path.logicalPathId]||(logical[path.logicalPathId]={starts:0,ends:0});if(path.terminalStart)group.starts++;if(path.terminalEnd)group.ends++;assert(group.starts<=1&&group.ends<=1,'seam fragments must not duplicate logical terminal flags');});
+
 console.log('procedural-engines: ' + engines.length + ' engines passed physical, seamless, repeatability, bounds, density, weights, terminal pads and Nexus-composition checks');
