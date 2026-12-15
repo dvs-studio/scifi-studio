@@ -55,13 +55,17 @@ engines.forEach((engine) => {
 const hybrid = api.generate('nexus-hybrid', cases[0]);
 assert.deepStrictEqual(hybrid.contributors, ['blue-noise','prim-maze','entropy-quilt','voronoi-circuit','hilbert-cascade','wilson-circuit','astar-waypoint','resonant-weave','isoline-field']);
 assert(hybrid.paths.length >= 9, 'Nexus composes modern generator contributions');
+assert.deepStrictEqual(Array.from(new Set(hybrid.paths.map((path) => path.hybridSource))).sort(), hybrid.contributors.slice().sort(), 'Nexus output retains all nine contributor identities');
 assert.notDeepStrictEqual(api.generate('nexus-hybrid', Object.assign({}, cases[0], { density: 15 })), api.generate('nexus-hybrid', Object.assign({}, cases[0], { density: 85 })), 'Nexus density must affect the composition');
 const styleConfig = Object.assign({}, cases[0], { edgeWeightRandomization: true, strokeWeight: 'heavy', strokeVariation: true, startPad: 'outline-circle', endPad: 'square', padRandomize: true, padStyleSet: ['outline-circle','filled-circle','square'] });
 const styledA = api.generate('blue-noise', styleConfig), styledB = api.generate('blue-noise', styleConfig);
+['prim-maze','entropy-quilt'].forEach((id) => assert.deepStrictEqual(api.generate(id, styleConfig), api.generate(id, styleConfig), id + ' edge weighting must be deterministic and executable'));
 assert.deepStrictEqual(styledA, styledB, 'edge weights, stroke variation and terminal pad randomization are deterministic');
 assert(styledA.paths.every((path) => path.strokeScale >= 1.107 && path.strokeScale <= 1.593), 'heavy stroke scale remains within documented bounds');
 assert(styledA.paths.every((path) => path.logicalPathId && Array.isArray(path.logicalEdgeWeights)), 'logical edge identity and graph weights are retained');
 assert(styledA.paths.every((path) => ['off','outline-circle','filled-circle','square'].includes(path.startPad) && ['off','outline-circle','filled-circle','square'].includes(path.endPad)), 'terminal styles are valid');
+assert(styledA.paths.every((path) => path.terminalStart || path.startPad === 'off'), 'start pads are only attached to logical starts');
+assert(styledA.paths.every((path) => path.terminalEnd || path.endPad === 'off'), 'end pads are only attached to logical ends');
 ['blue-noise','prim-maze','entropy-quilt'].forEach((id) => {const low=api.generate(id,Object.assign({},cases[0],{density:10})),mid=api.generate(id,Object.assign({},cases[0],{density:50})),high=api.generate(id,Object.assign({},cases[0],{density:90}));const metric=id==='blue-noise'?'sampleTarget':'gridCells';assert(low.metrics[metric]<mid.metrics[metric]&&mid.metrics[metric]<high.metrics[metric],id+' density metric must increase monotonically');});
 assert.strictEqual(api.generate('unknown-engine', cases[0]).engineId, 'blue-noise');
 engines.filter((engine) => engine.id !== 'nexus-hybrid').forEach((engine) => {
