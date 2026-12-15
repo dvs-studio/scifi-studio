@@ -21,7 +21,7 @@
   function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
   function stableHash(value){var text=String(value),hash=2166136261;for(var i=0;i<text.length;i++){hash^=text.charCodeAt(i);hash=Math.imul(hash,16777619);}return hash>>>0;}
   function stableUnit(value){return stableHash(value)/4294967296;}
-  function endpointPad(style,cfg,routeId,terminal){if(!style||style==='off')return 'off';var allowed=(cfg.padStyleSet||['outline-circle','filled-circle','square']).filter(function(v){return ['outline-circle','filled-circle','square'].indexOf(v)>=0;});if(cfg.padRandomize&&allowed.length){return allowed[Math.floor(stableUnit(cfg.seed+'|'+routeId+'|'+terminal)*allowed.length)];}return style||'off';}
+  function endpointPad(style,cfg,routeId,terminal){if(!style||style==='off')return 'off';var chance=stableUnit(cfg.seed+'|'+routeId+'|'+terminal+'|chance');if(cfg.padRandomize&&chance>cfg.padProbability)return 'off';var allowed=(cfg.padStyleSet||['outline-circle','filled-circle','square']).filter(function(v){return ['outline-circle','filled-circle','square'].indexOf(v)>=0;});if(cfg.padRandomize&&allowed.length){return allowed[Math.floor(stableUnit(cfg.seed+'|'+routeId+'|'+terminal)*allowed.length)];}return style||'off';}
   function logicalEdgeWeight(cfg,engineId,a,b){var left=Math.round(a.x*1e6)+','+Math.round(a.y*1e6),right=Math.round(b.x*1e6)+','+Math.round(b.y*1e6);var key=left<right?left+'|'+right:right+'|'+left;return cfg.edgeWeightRandomization?stableUnit(cfg.seed+'|'+engineId+'|'+key):.5;}
   function mod(v, n) { return ((v % n) + n) % n; }
   function rng(seed) {
@@ -106,6 +106,7 @@
     var edgeWeights=[];for(var ei=1;ei<points.length;ei++)edgeWeights.push(logicalEdgeWeight(cfg,engineId,points[ei-1],points[ei]));var graphWeight=edgeWeights.length?edgeWeights.reduce(function(a,b){return a+b;},0)/edgeWeights.length:.5;
     runs.forEach(function(run,runIndex){var clean=cleanPoints(run,cfg);if(!clean)return;var isStart=runIndex===0&&!closed,isEnd=runIndex===runs.length-1&&!closed;out.push({points:clean,name:name,engineId:engineId,logicalPathId:routeId,logicalEdgeWeights:edgeWeights.slice(),graphWeight:graphWeight,strokeScale:baseScale*variation,terminalStart:isStart,terminalEnd:isEnd,startTerminalId:isStart?routeId+':start':null,endTerminalId:isEnd?routeId+':end':null,startPad:isStart?endpointPad(cfg.startPad,cfg,routeId,'start'):'off',endPad:isEnd?endpointPad(cfg.endPad,cfg,routeId,'end'):'off'});});return out;
   }
+  function restrictTerminals(paths,startAllowed,endAllowed){paths.forEach(function(path){if(!startAllowed){path.terminalStart=false;path.startPad='off';path.startTerminalId=null;}if(!endAllowed){path.terminalEnd=false;path.endPad='off';path.endTerminalId=null;}});return paths;}
   function normalizeConfig(input) {
     var c = input || {};
     var mode = c.mode === 'seamless' ? 'seamless' : 'physical';
@@ -123,7 +124,7 @@
       irregularity: clamp(Number(c.irregularity) || 48, 0, 100),
       density: clamp(Number.isFinite(Number(c.density)) ? Number(c.density) : ((count - 1) / 79 * 100), 1, 100),
       edgeWeightRandomization:c.edgeWeightRandomization===true,edgeWeightStrength:clamp(Number.isFinite(Number(c.edgeWeightStrength))?Number(c.edgeWeightStrength):.35,0,1),strokeWeight:['light','standard','heavy'].indexOf(c.strokeWeight)>=0?c.strokeWeight:'standard',strokeVariation:c.strokeVariation===true,
-      startPad:['off','outline-circle','filled-circle','square'].indexOf(c.startPad)>=0?c.startPad:'off',endPad:['off','outline-circle','filled-circle','square'].indexOf(c.endPad)>=0?c.endPad:'off',padRandomize:c.padRandomize===true,padStyleSet:Array.isArray(c.padStyleSet)?c.padStyleSet.filter(function(v){return ['outline-circle','filled-circle','square'].indexOf(v)>=0;}):['outline-circle','filled-circle','square']
+      startPad:['off','outline-circle','filled-circle','square'].indexOf(c.startPad)>=0?c.startPad:'off',endPad:['off','outline-circle','filled-circle','square'].indexOf(c.endPad)>=0?c.endPad:'off',padRandomize:c.padRandomize===true,padProbability:clamp(Number.isFinite(Number(c.padProbability))?Number(c.padProbability):.75,0,1),padStyleSet:Array.isArray(c.padStyleSet)?c.padStyleSet.filter(function(v){return ['outline-circle','filled-circle','square'].indexOf(v)>=0;}):['outline-circle','filled-circle','square']
     };
   }
   function line(a, b) { return [{ x: a.x, y: a.y }, { x: b.x, y: b.y }]; }
@@ -473,10 +474,11 @@
         if (adjacency[current].length !== 2) break;
         link = adjacency[current][0].edge === link.edge ? adjacency[current][1] : adjacency[current][0];
       }
-      return points;
+      points.startNode=start;points.endNode=current;return points;
     }
     function addPath(start, incidence) {
-      paths = paths.concat(makePath(trace(start, incidence), cfg, name + ' ' + (paths.length + 1), engineId));
+      var traced=trace(start,incidence),startLeaf=adjacency[traced.startNode].length===1,endLeaf=adjacency[traced.endNode].length===1;
+      paths=paths.concat(restrictTerminals(makePath(traced,cfg,name+' '+(paths.length+1),engineId),startLeaf,endLeaf));
     }
     for (var node = 0; node < adjacency.length; node++) {
       if (adjacency[node].length === 2) continue;
@@ -490,34 +492,7 @@
     return paths;
   }
 
-  function blueNoise(cfg) {
-    var random = rng(cfg.seed), density = densityRatio(cfg);
-    var target = 8 + Math.round(density * 88);
-    var samplingConfig = Object.assign({}, cfg, { spacing: clamp(0.19 - density * 0.13, 0.055, 0.19) });
-    var samples = poissonSamples(samplingConfig, random, target), visited = [], remaining = samples.slice(), out = [];
-    if (!remaining.length) return out;
-    visited.push(remaining.shift());
-    while (remaining.length) {
-      var best = Infinity, bi = -1, nearest = null;
-      remaining.forEach(function (point, index) {
-        visited.forEach(function (known) {
-          var dx = point.x - known.x, dy = point.y - known.y;
-          if (cfg.mode === 'seamless') { dx -= Math.round(dx); dy -= Math.round(dy); }
-          var distance = dx * dx + dy * dy;
-          if(cfg.edgeWeightRandomization){var weight=logicalEdgeWeight(cfg,'blue-noise',point,known);distance*=1+(weight-.5)*cfg.edgeWeightStrength*1.2;}
-          if (distance < best) { best = distance; bi = index; nearest = known; }
-        });
-      });
-      var next = remaining.splice(bi, 1)[0], end = { x: nearest.x + (next.x - nearest.x), y: nearest.y + (next.y - nearest.y) };
-      if (cfg.mode === 'seamless') {
-        end.x = nearest.x + ((next.x - nearest.x) - Math.round(next.x - nearest.x));
-        end.y = nearest.y + ((next.y - nearest.y) - Math.round(next.y - nearest.y));
-      }
-      out = out.concat(edgePath(nearest, end, cfg, 'Blue-Noise Link ' + (out.length + 1), 'blue-noise'));
-      visited.push(next);
-    }
-    return out;
-  }
+  function blueNoise(cfg){var random=rng(cfg.seed),density=densityRatio(cfg),target=8+Math.round(density*88),samplingConfig=Object.assign({},cfg,{spacing:clamp(.19-density*.13,.055,.19)}),samples=poissonSamples(samplingConfig,random,target),visited=[],remaining=samples.slice(),edges=[],degree=Object.create(null),out=[];if(!remaining.length)return out;function nodeKey(p){return Math.round(p.x*1e6)+':'+Math.round(p.y*1e6);}visited.push(remaining.shift());while(remaining.length){var best=Infinity,bi=-1,nearest=null;remaining.forEach(function(point,index){visited.forEach(function(known){var dx=point.x-known.x,dy=point.y-known.y;if(cfg.mode==='seamless'){dx-=Math.round(dx);dy-=Math.round(dy);}var distance=dx*dx+dy*dy;if(cfg.edgeWeightRandomization){var weight=logicalEdgeWeight(cfg,'blue-noise',point,known);distance*=1+(weight-.5)*cfg.edgeWeightStrength*1.2;}if(distance<best){best=distance;bi=index;nearest=known;}});});var next=remaining.splice(bi,1)[0],end={x:nearest.x+(next.x-nearest.x),y:nearest.y+(next.y-nearest.y)};if(cfg.mode==='seamless'){end.x=nearest.x+((next.x-nearest.x)-Math.round(next.x-nearest.x));end.y=nearest.y+((next.y-nearest.y)-Math.round(next.y-nearest.y));}edges.push({a:nearest,b:next,paths:edgePath(nearest,end,cfg,'Blue-Noise Link '+(edges.length+1),'blue-noise')});degree[nodeKey(nearest)]=(degree[nodeKey(nearest)]||0)+1;degree[nodeKey(next)]=(degree[nodeKey(next)]||0)+1;visited.push(next);}edges.forEach(function(edge){var startLeaf=degree[nodeKey(edge.a)]===1,endLeaf=degree[nodeKey(edge.b)]===1;out=out.concat(restrictTerminals(edge.paths,startLeaf,endLeaf));});return out;}
 
   function primMaze(cfg) {
     var random = rng(cfg.seed), size = gridDimensions(cfg, 5, 21), cols = size.cols, rows = size.rows;
@@ -673,30 +648,7 @@
     });
     return result;
   }
-  function voronoiCircuit(cfg) {
-    var random = rng(cfg.seed), ratio = densityRatio(cfg), sites = [];
-    var siteCount = 8 + Math.round(ratio * 42);
-    for (var i = 0; i < siteCount; i++) {
-      var point = { x: random(), y: random() };
-      if (cfg.mode === 'seamless') {
-        for (var oy = -1; oy <= 1; oy++) for (var ox = -1; ox <= 1; ox++) sites.push({ x: point.x + ox, y: point.y + oy });
-      } else {
-        point.x = cfg.paddingRatioX + point.x * (1 - 2 * cfg.paddingRatioX);
-        point.y = cfg.paddingRatioY + point.y * (1 - 2 * cfg.paddingRatioY);
-        sites.push(point);
-      }
-    }
-    var edges = delaunayEdges(sites), paths = [], used = Object.create(null);
-    edges.forEach(function (edge, index) {
-      var midX = (edge.a.x + edge.b.x) / 2, midY = (edge.a.y + edge.b.y) / 2;
-      if (cfg.mode === 'seamless' && (midX < 0 || midX > 1 || midY < 0 || midY > 1)) return;
-      var key = [edge.a.x, edge.a.y, edge.b.x, edge.b.y].map(function (value) { return Math.round(value * 1e6); }).join(':');
-      if (used[key]) return;
-      used[key] = true;
-      paths = paths.concat(edgePath(edge.a, edge.b, cfg, 'Voronoi Dual Route ' + (index + 1), 'voronoi-circuit'));
-    });
-    return paths;
-  }
+  function voronoiCircuit(cfg){var random=rng(cfg.seed),ratio=densityRatio(cfg),sites=[],siteCount=8+Math.round(ratio*42);for(var i=0;i<siteCount;i++){var point={x:random(),y:random()};if(cfg.mode==='seamless'){for(var oy=-1;oy<=1;oy++)for(var ox=-1;ox<=1;ox++)sites.push({x:point.x+ox,y:point.y+oy});}else{point.x=cfg.paddingRatioX+point.x*(1-2*cfg.paddingRatioX);point.y=cfg.paddingRatioY+point.y*(1-2*cfg.paddingRatioY);sites.push(point);}}var edges=delaunayEdges(sites),eligible=[],used=Object.create(null),degree=Object.create(null),paths=[];function nodeKey(p){return (cfg.mode==='seamless'?Math.round(mod(p.x,1)*1e6):Math.round(p.x*1e6))+':'+(cfg.mode==='seamless'?Math.round(mod(p.y,1)*1e6):Math.round(p.y*1e6));}edges.forEach(function(edge,index){var mx=(edge.a.x+edge.b.x)/2,my=(edge.a.y+edge.b.y)/2;if(cfg.mode==='seamless'&&(mx<0||mx>1||my<0||my>1))return;var key=[edge.a.x,edge.a.y,edge.b.x,edge.b.y].map(function(v){return Math.round(v*1e6);}).join(':');if(used[key])return;used[key]=true;eligible.push({edge:edge,index:index});degree[nodeKey(edge.a)]=(degree[nodeKey(edge.a)]||0)+1;degree[nodeKey(edge.b)]=(degree[nodeKey(edge.b)]||0)+1;});eligible.forEach(function(item){var edge=item.edge,made=edgePath(edge.a,edge.b,cfg,'Voronoi Dual Route '+(item.index+1),'voronoi-circuit');paths=paths.concat(restrictTerminals(made,degree[nodeKey(edge.a)]===1,degree[nodeKey(edge.b)]===1));});return paths;}
 
   function hilbertPoint(distance, order) {
     var size = 1 << order, x = 0, y = 0, t = distance;
@@ -872,18 +824,19 @@
         var nextEdges = adjacency[at] || [];
         edge = nextEdges.length === 2 ? nextEdges.filter(function (candidate) { return !used[candidate.index]; })[0] : null;
       }
-      return points;
+      points.startVertex=start;points.endVertex=at;return points;
     }
+    function addStitched(start,edge){var traced=trace(start,edge),startLeaf=(adjacency[traced.startVertex]||[]).length===1,endLeaf=(adjacency[traced.endVertex]||[]).length===1;paths=paths.concat(restrictTerminals(makePath(traced,cfg,name+' '+(paths.length+1),engineId),startLeaf,endLeaf));}
     Object.keys(adjacency).forEach(function (vertex) {
       if (adjacency[vertex].length === 2) return;
       adjacency[vertex].forEach(function (edge) {
-        if (!used[edge.index]) paths = paths.concat(makePath(trace(vertex, edge), cfg, name + ' ' + (paths.length + 1), engineId));
+        if (!used[edge.index]) addStitched(vertex,edge);
       });
     });
     segments.forEach(function (_, index) {
       if (!used[index]) {
         var first = edgeVertices[index][0];
-        paths = paths.concat(makePath(trace(first, adjacency[first].filter(function (edge) { return edge.index === index; })[0]), cfg, name + ' ' + (paths.length + 1), engineId));
+        addStitched(first,adjacency[first].filter(function (edge) { return edge.index === index; })[0]);
       }
     });
     return paths;
