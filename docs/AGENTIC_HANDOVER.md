@@ -1080,3 +1080,12 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - Converted BCI split nodes retain their original corner coordinate in `bciOrigin`. Adjacent BCI calculations resolve those stable references, preventing conversion of one corner from changing neighbouring BCI influence direction/distance.
 - Translation, resize, rotation and multi-node scaling carry `bciOrigin` metadata with the converted node.
 - Regression checks: syntax compilation for both editor and geometry module; mixed BCI/Bézier command generation; adjacent BCI influence position/direction preserved after conversion. Browser/touch QA remains pending.
+
+
+## 2026-12-15 — PCB canvas startup investigation
+
+- Added a Playwright browser smoke test and GitHub Actions workflow to catch shell-visible / canvas-blank regressions.
+- The first clean-profile HTTP browser run passed at desktop (1365×768) and mobile (390×844): no uncaught page errors or console errors, the canvas acquired a non-zero backing/CSS size, and the centre pixel was painted by the initial board render.
+- The initial workflow attempt failed before running the application because Playwright did not support the `ubuntu-latest` runner image (Ubuntu 26.04 at that time). The workflow was corrected to `ubuntu-24.04`; the subsequent HTTP browser run passed.
+- A follow-up test now also covers `file://` launch mode. Its workflow run is pending/in progress at the time of this note.
+- No source-level canvas regression has yet been reproduced in a clean browser profile. This does not rule out a user-profile-specific issue, stale browser cache, persisted local data, or a device-only rendering problem. Do not claim the user's reported freeze is conclusively fixed until the expanded smoke test and a reproduction with the affected browser state have been checked.
