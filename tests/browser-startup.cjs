@@ -33,6 +33,25 @@ const path = require('path');
       if (canvas.pixel.length !== 4 || canvas.pixel[3] < 200) {
         failures.push(viewport.width + 'px canvas did not paint its initial board: ' + JSON.stringify(canvas));
       }
+      if (viewport.width === 1365) {
+        await page.locator('[data-tool="procedural"]').click();
+        await page.locator('#tool-engine').waitFor({ state: 'visible', timeout: 5000 });
+        await page.locator('#tool-engine').selectOption('nexus-hybrid');
+        if (await page.locator('#trace-density').isDisabled()) failures.push('Nexus Hybrid density control should remain enabled');
+        await page.locator('#trace-density').fill('85');
+        await page.locator('#tool-edge-weighting').selectOption('on');
+        await page.locator('#tool-proc-edge-strength').fill('0.4');
+        await page.locator('#tool-proc-stroke-weight').selectOption('heavy');
+        await page.locator('#tool-proc-stroke-variation').check();
+        await page.locator('#tool-proc-start-pad').selectOption('outline-circle');
+        await page.locator('#tool-proc-end-pad').selectOption('square');
+        await page.locator('#tool-proc-pad-randomize').check();
+        await page.locator('#tool-proc-pad-probability').fill('0.75');
+        await page.locator('[data-tool-action="generate"]').click();
+        await page.waitForTimeout(300);
+        const generatedState = await page.locator('#board-canvas').evaluate(el => ({ state: el.dataset.renderState, error: el.dataset.renderError || '' }));
+        if (generatedState.state !== 'ready') failures.push('Nexus Hybrid with weighted routes and terminal styling failed to render: ' + JSON.stringify(generatedState));
+      }
       await page.close();
     }
     const filePage = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 1 });
