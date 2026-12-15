@@ -278,3 +278,17 @@ These are source-level refinements only. Real browser and physical touchscreen t
 | Transform metadata | Translation, resize, rotation and multi-node scaling preserve transformed `bciOrigin` data | Source checks pass; interactive transform QA pending |
 
 **Limitations:** No live browser, mouse, or touchscreen session was run. Full project load/save, undo/redo, and interactive mixed-node editing still require runtime QA.
+
+
+## 2026-12-15 — Startup/freezing investigation
+
+| Check | Result |
+|---|---|
+| JavaScript syntax for editor and geometry helpers | Passed |
+| Default procedural pattern generation | 13 paths / 192 nodes generated in an isolated run in approximately 1 ms |
+| HTTP browser startup at 1365×768 | Passed; no page/console errors; canvas painted |
+| HTTP browser startup at 390×844 | Passed; no page/console errors; canvas painted |
+| Local-file startup | Added to browser smoke suite; awaiting workflow result |
+| User's exact browser profile / stored database | Not reproduced or inspected |
+
+**Current assessment:** No clean-profile HTTP startup failure was reproduced. The browser test runner itself initially failed because the default Ubuntu 26.04 image was unsupported by the pinned Playwright version; switching the job to Ubuntu 24.04 resolved the test-environment issue. Keep the reported freeze open until file mode and affected-device/profile reproduction are verified.
