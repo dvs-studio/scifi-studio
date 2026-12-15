@@ -88,4 +88,8 @@ function routeCrossings(paths){let count=0;for(let i=0;i<paths.length;i++)for(le
 const wrapped=api.generate('blue-noise',Object.assign({},cases[1],{startPad:'outline-circle',endPad:'square'}));
 const logical=Object.create(null);wrapped.paths.forEach((path)=>{const group=logical[path.logicalPathId]||(logical[path.logicalPathId]={starts:0,ends:0});if(path.terminalStart)group.starts++;if(path.terminalEnd)group.ends++;assert(group.starts<=1&&group.ends<=1,'seam fragments must not duplicate logical terminal flags');});
 
+
+function endpointCounts(paths){const counts=Object.create(null);paths.forEach((path)=>{const a=path.points[0],b=path.points[path.points.length-1],ka=Math.round(a.x*1e6)+','+Math.round(a.y*1e6),kb=Math.round(b.x*1e6)+','+Math.round(b.y*1e6);counts[ka]=(counts[ka]||0)+1;counts[kb]=(counts[kb]||0)+1;});return counts;}
+['blue-noise','prim-maze','entropy-quilt','voronoi-circuit'].forEach((id)=>{const generated=api.generate(id,Object.assign({},cases[0],{startPad:'outline-circle',endPad:'square'})),counts=endpointCounts(generated.paths);generated.paths.forEach((path)=>{const a=path.points[0],b=path.points[path.points.length-1],ka=Math.round(a.x*1e6)+','+Math.round(a.y*1e6),kb=Math.round(b.x*1e6)+','+Math.round(b.y*1e6);if(counts[ka]>1)assert(!path.terminalStart&&path.startPad==='off',id+' must not place a start pad on a graph junction');if(counts[kb]>1)assert(!path.terminalEnd&&path.endPad==='off',id+' must not place an end pad on a graph junction');});});
+
 console.log('procedural-engines: ' + engines.length + ' engines passed physical, seamless, repeatability, bounds, density, weights, terminal pads and Nexus-composition checks');
