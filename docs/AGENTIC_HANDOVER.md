@@ -1087,5 +1087,5 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - Added a Playwright browser smoke test and GitHub Actions workflow to catch shell-visible / canvas-blank regressions.
 - The first clean-profile HTTP browser run passed at desktop (1365×768) and mobile (390×844): no uncaught page errors or console errors, the canvas acquired a non-zero backing/CSS size, and the centre pixel was painted by the initial board render.
 - The initial workflow attempt failed before running the application because Playwright did not support the `ubuntu-latest` runner image (Ubuntu 26.04 at that time). The workflow was corrected to `ubuntu-24.04`; the subsequent HTTP browser run passed.
-- A follow-up test now also covers `file://` launch mode. Its workflow run is pending/in progress at the time of this note.
+- The expanded `file://` launch-mode test also passed. Both HTTP and local-file startup workflows completed successfully.
 - No source-level canvas regression has yet been reproduced in a clean browser profile. This does not rule out a user-profile-specific issue, stale browser cache, persisted local data, or a device-only rendering problem. Do not claim the user's reported freeze is conclusively fixed until the expanded smoke test and a reproduction with the affected browser state have been checked.
