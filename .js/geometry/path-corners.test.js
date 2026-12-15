@@ -6,7 +6,8 @@ var sandbox = { console: console };
 sandbox.window = sandbox;
 sandbox.globalThis = sandbox;
 vm.runInNewContext(fs.readFileSync(path.join(__dirname, 'path-corners.js'), 'utf8'), sandbox, { filename: 'path-corners.js' });
-var expand = sandbox.StudioPathCorners.expandCorners;
+var api = sandbox.StudioPathCorners;
+var expand = api.expandCorners;
 function assert(cond, msg) { if (!cond) { console.error('FAIL', msg); process.exit(1); } }
 function nums(cmds) { return JSON.stringify(cmds); }
 

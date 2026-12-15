@@ -27,6 +27,13 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Run geometry regression tests
+        run: |
+          node --check .js/geometry/path-corners.js
+          node --check .js/geometry/procedural-engines.js
+          node --check .js/apps/pcb-editor.js
+          node .js/geometry/path-corners.test.js
+          node .js/geometry/procedural-engines.test.js
       - name: Install browser test runner
         run: |
           npm init -y
