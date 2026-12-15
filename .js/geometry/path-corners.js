@@ -131,9 +131,9 @@
     var distance=transition.distance,weight=distance/DEFAULT_BCI_DISTANCE,splitId='bci-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,7);
     var p1={x:transition.P1.x,y:transition.P1.y},p2={x:transition.P2.x,y:transition.P2.y};
     var origin={x:source.x,y:source.y,cornerPinDistance:distance,bciWeight:weight,corner:source.corner};
-    var sourceSnapshot=cloneNode(source),first=cloneNode(source),second=cloneNode(source);
+    var sourceSnapshot=cloneNode(source),first=cloneNode(source),second=cloneNode(source);sourceSnapshot.nodeId=sourceSnapshot.nodeId||('node-'+splitId+'-source');
     [first,second].forEach(function(node,side){
-      node.x=side?p2.x:p1.x;node.y=side?p2.y:p1.y;node.corner='sharp';node.nodeType='bci';node.bciNode=true;node.bciSplitId=splitId;node.bciSide=side?'outgoing':'incoming';node.bciRole=node.bciSide;node.bciOrigin=Object.assign({},origin);node.bciCornerMode=source.corner;node.bciMode=source.bciMode||source.corner||'sharp';node.bezierMode=mode;node.controlMode='bezier';node.cornerPinDistance=distance;node.bciWeight=weight;node.bciSourceNode=cloneNode(sourceSnapshot);delete node.cornerInfluence;delete node.handleIn;delete node.handleOut;
+      node.sourceNodeId=sourceSnapshot.nodeId;node.nodeId=sourceSnapshot.nodeId+':'+(side?'outgoing':'incoming');node.x=side?p2.x:p1.x;node.y=side?p2.y:p1.y;node.corner='sharp';node.nodeType='bci';node.bciNode=true;node.bciSplitId=splitId;node.bciSide=side?'outgoing':'incoming';node.bciRole=node.bciSide;node.bciOrigin=Object.assign({},origin);node.bciCornerMode=source.corner;node.bciMode=source.bciMode||source.corner||'sharp';node.bezierMode=mode;node.controlMode='bezier';node.cornerPinDistance=distance;node.bciWeight=weight;node.bciSourceNode=cloneNode(sourceSnapshot);delete node.cornerInfluence;delete node.handleIn;delete node.handleOut;
     });
     if(source.corner==='curve'||source.corner==='inverted'){
       var control=source.corner==='inverted'?{x:p1.x+p2.x-source.x,y:p1.y+p2.y-source.y}:{x:source.x,y:source.y};
@@ -150,21 +150,28 @@
   }
   function restoreCornerFromBezier(points,index,closed){
     if(!Array.isArray(points)||!points[index])return {restored:false,reason:'missing-node'};
-    var point=points[index];
-    if(!point.bciSplitId){point.controlMode='bci';return {restored:true,split:false,index:index};}
+    var point=points[index];if(!point.bciSplitId){point.controlMode='bci';return {restored:true,split:false,index:index};}
     var pairIndex=-1,first=null,second=null;
     if(point.bciSide==='incoming'&&points[index+1]&&points[index+1].bciSplitId===point.bciSplitId){pairIndex=index;first=point;second=points[index+1];}
     else if(point.bciSide==='outgoing'&&points[index-1]&&points[index-1].bciSplitId===point.bciSplitId){pairIndex=index-1;first=points[index-1];second=point;}
     if(pairIndex<0||!first||!second||first.bciSide!=='incoming'||second.bciSide!=='outgoing')return {restored:false,reason:'split-pair-not-adjacent'};
     var source=first.bciSourceNode||second.bciSourceNode;if(!source)return {restored:false,reason:'missing-bci-source'};
-    var backup=source.bezierRepresentation||[],savedFirst=backup[0],savedSecond=backup[1];
+    var backup=source.bezierRepresentation||[],savedFirst=backup[0],savedSecond=backup[1],tolerance=.0005;
     function samePoint(a,b){return !!a&&!!b&&Math.hypot(a.x-b.x,a.y-b.y)<1e-7;}
     function sameHandle(a,b){return (!a&&!b)||(samePoint(a,b));}
     var untouched=savedFirst&&savedSecond&&samePoint(first,savedFirst)&&samePoint(second,savedSecond)&&sameHandle(first.handleIn,savedFirst.handleIn)&&sameHandle(first.handleOut,savedFirst.handleOut)&&sameHandle(second.handleIn,savedSecond.handleIn)&&sameHandle(second.handleOut,savedSecond.handleOut);
-    if(!untouched)return {restored:false,reason:'edited-bezier-preserved',message:'This split Bézier corner has been edited. Its cubic geometry was preserved; undo or restore the original controls before switching this split back to BCI.'};
-    var restored=cloneNode(source);restored.controlMode='bci';delete restored.bezierRepresentation;
-    points.splice(pairIndex,2,restored);
-    return {restored:true,split:true,index:pairIndex,node:restored};
+    var restored=cloneNode(source);
+    if(!untouched){
+      if(['curve','inverted'].indexOf(source.corner)<0||!first.handleOut||!second.handleIn||!sameHandle(first.handleIn,savedFirst&&savedFirst.handleIn)||!sameHandle(second.handleOut,savedSecond&&savedSecond.handleOut))return {restored:false,reason:'edited-bezier-preserved',message:'The edited cubic is not a compatible single BCI corner; its Bézier geometry was preserved.'};
+      var q1={x:first.x+1.5*(first.handleOut.x-first.x),y:first.y+1.5*(first.handleOut.y-first.y)},q2={x:second.x+1.5*(second.handleIn.x-second.x),y:second.y+1.5*(second.handleIn.y-second.y)};
+      if(Math.hypot(q1.x-q2.x,q1.y-q2.y)>tolerance)return {restored:false,reason:'cubic-not-quadratic',message:'The edited cubic cannot be reduced to one quadratic BCI corner within the 0.0005 normalized-unit tolerance; the Bézier geometry was preserved.'};
+      var q={x:(q1.x+q2.x)/2,y:(q1.y+q2.y)/2};
+      if(source.corner==='curve'){restored.x=q.x;restored.y=q.y;}else{restored.x=first.x+second.x-q.x;restored.y=first.y+second.y-q.y;}
+      var candidate=points.slice();candidate.splice(pairIndex,2,restored);var frameNow=cornerAt(candidate,pairIndex,closed!==false);
+      if(!frameNow||frameNow.skip||Math.hypot(frameNow.P1.x-first.x,frameNow.P1.y-first.y)>tolerance||Math.hypot(frameNow.P2.x-second.x,frameNow.P2.y-second.y)>tolerance)return {restored:false,reason:'bci-frame-mismatch',message:'The reduced quadratic does not preserve the current BCI transition endpoints; the Bézier geometry was preserved.'};
+    }
+    restored.controlMode='bci';delete restored.bezierRepresentation;points.splice(pairIndex,2,restored);
+    return {restored:true,split:true,index:pairIndex,node:restored,exact:untouched};
   }
   function flattenCommands(commands,tolerance){
     var result=[],current=null,subStart=null,tol=tolerance||0.001;
