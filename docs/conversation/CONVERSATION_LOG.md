@@ -368,3 +368,6 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Added a Playwright smoke workflow that checks uncaught browser errors, canvas dimensions and an actual painted centre pixel at desktop and mobile sizes. First clean-profile HTTP run passed at both sizes.
 - The first browser workflow attempt failed at dependency installation because Playwright did not support the Ubuntu 26.04 `ubuntu-latest` runner; corrected to `ubuntu-24.04` and reran successfully.
 - Expanded the suite to include `file://` mode. No source-level canvas bug has yet been isolated, so the user's exact browser state/device issue remains open pending this run and a reproduction using affected profile data.
+
+
+- **Follow-up result:** the expanded Playwright smoke test passed for HTTP desktop, HTTP mobile and `file://` mode. No uncaught page errors or console errors were reported, and the canvas dimensions and painted centre pixel were valid. The issue is not reproduced in a clean browser profile.
