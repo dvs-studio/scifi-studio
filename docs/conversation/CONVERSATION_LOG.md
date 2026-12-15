@@ -358,3 +358,13 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Root causes found:** The editor gated BCI visibility and pointer handling with the global `nodeControlSet`; `expandCorners()` also switched the entire ring to Bézier evaluation whenever any node had handles. Converting a corner into two split nodes also changed the neighbour coordinates used by adjacent BCI calculations.
 - **Changes:** Per-node control visibility and hit testing; mixed path evaluation that preserves BCI corner transitions alongside Bézier cubic segments; stable `bciOrigin` neighbour references for converted split nodes; transform propagation for that metadata.
 - **Verification:** JavaScript syntax compilation passed for the editor and geometry module. Isolated tests confirmed mixed cubic/quadratic output and unchanged adjacent BCI influence position/direction after a neighbouring BCI corner is converted. Browser/touch runtime QA has not yet been performed.
+
+
+## 2026-12-15 — Investigate blank PCB canvas / browser freezing
+
+- User reported that the interface loaded but the canvas remained blank and the application had recently frozen.
+- Inspected the latest `main` startup chain: `index.html` → `.js/app-loader.js` → `app/pcb-editor.html` → ordered database/geometry/editor scripts. The expected root, canvas, stage and helper scripts are present in the HTML.
+- Parsed the active editor and all geometry helper scripts successfully. Isolated procedural generation produced 13 paths / 192 nodes in about 1 ms; expanding those paths generated 358 path commands without hanging.
+- Added a Playwright smoke workflow that checks uncaught browser errors, canvas dimensions and an actual painted centre pixel at desktop and mobile sizes. First clean-profile HTTP run passed at both sizes.
+- The first browser workflow attempt failed at dependency installation because Playwright did not support the Ubuntu 26.04 `ubuntu-latest` runner; corrected to `ubuntu-24.04` and reran successfully.
+- Expanded the suite to include `file://` mode. No source-level canvas bug has yet been isolated, so the user's exact browser state/device issue remains open pending this run and a reproduction using affected profile data.
