@@ -1,7 +1,7 @@
 (function(global){
 'use strict';
 var root=document.getElementById('board-studio');if(!root)return;
-var canvas=root.querySelector('#board-canvas'),ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage'),rulerCanvases={top:root.querySelector('#workspace-ruler-top'),bottom:root.querySelector('#workspace-ruler-bottom'),left:root.querySelector('#workspace-ruler-left'),right:root.querySelector('#workspace-ruler-right')},rulerContexts={top:rulerCanvases.top&&rulerCanvases.top.getContext('2d'),bottom:rulerCanvases.bottom&&rulerCanvases.bottom.getContext('2d'),left:rulerCanvases.left&&rulerCanvases.left.getContext('2d'),right:rulerCanvases.right&&rulerCanvases.right.getContext('2d')};
+var canvas=root.querySelector('#board-canvas');if(!canvas){console.error('PCB editor startup: #board-canvas is missing.');return;}var ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage'),rulerCanvases={top:root.querySelector('#workspace-ruler-top'),bottom:root.querySelector('#workspace-ruler-bottom'),left:root.querySelector('#workspace-ruler-left'),right:root.querySelector('#workspace-ruler-right')},rulerContexts={top:rulerCanvases.top&&rulerCanvases.top.getContext('2d'),bottom:rulerCanvases.bottom&&rulerCanvases.bottom.getContext('2d'),left:rulerCanvases.left&&rulerCanvases.left.getContext('2d'),right:rulerCanvases.right&&rulerCanvases.right.getContext('2d')};
 var aborter=new AbortController(),observer=null,nextId=1;
 var procedureCanvas=document.createElement('canvas'),procedureContext=procedureCanvas.getContext('2d'),renderFrame=0;
 var componentAssets=[],componentAssetMap=Object.create(null),componentImages=Object.create(null),contactPadsByAsset=Object.create(null),componentSelectionId='',componentWorker=null;
@@ -124,12 +124,13 @@ function objectTitle(type,obj){
 function buildPattern(){
  var engineApi=global.StudioProceduralEngines;
  if(!engineApi){announce('Procedural engine module is unavailable.');return;}
- var result=engineApi.generate(state.proceduralEngine,{
+ var result;
+ try{result=engineApi.generate(state.proceduralEngine,{
   mode:state.mode,width:state.width,height:state.height,padding:state.padding,
   seed:state.seed,count:state.count,spacing:state.proceduralSettings.spacing,
   branching:state.proceduralSettings.branching,companions:state.proceduralSettings.companions,
   irregularity:state.proceduralSettings.irregularity
- });
+ });}catch(error){console.error('Procedural pattern generation failed:',error);announce('Procedural pattern generation failed: '+error.message);return;}
  var generated=(result&&result.paths)||[];
  var preserved=state.paths.filter(function(p){return p.kind!=='procedural';});
  var records=generated.map(function(item,index){
@@ -267,8 +268,10 @@ function drawPath(target,path,box,isSelected,overrideColor){
  target.restore();
 }
 function drawProceduralLayer(box){
- if(procedureCanvas.width!==canvas.width||procedureCanvas.height!==canvas.height){procedureCanvas.width=canvas.width;procedureCanvas.height=canvas.height;}
- var off=procedureCanvas,oc=procedureContext;oc.clearRect(0,0,off.width,off.height);
+ var off=procedureCanvas,oc=procedureContext;
+ if(!oc){state.paths.filter(function(p){return p.kind==='procedural'&&state.layers.procedural;}).forEach(function(p){drawPath(ctx,p,box,p.id===state.selectedId&&state.selectedType==='path');});return;}
+ if(off.width!==canvas.width||off.height!==canvas.height){off.width=canvas.width;off.height=canvas.height;}
+ oc.clearRect(0,0,off.width,off.height);
  state.paths.filter(function(p){return p.kind==='procedural'&&state.layers.procedural;}).forEach(function(p){drawPath(oc,p,box,p.id===state.selectedId&&state.selectedType==='path');});
  if(state.layers.cutters&&state.cutters.length){
   oc.save();oc.globalCompositeOperation='destination-out';
@@ -325,19 +328,28 @@ function drawSelectionFeedback(target,box){
 }
 function render(){
  if(!canvas||!canvas.isConnected)return;
- Object.keys(rulerCanvases).forEach(function(side){if(rulerCanvases[side])rulerCanvases[side].hidden=!state.ruler;});
- var rect=canvas.getBoundingClientRect(),coarse=global.matchMedia&&global.matchMedia('(pointer:coarse)').matches,dpr=Math.min(global.devicePixelRatio||1,state.interacting?1:(coarse?1.25:2)),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));
- if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
- ctx.clearRect(0,0,w,h);stage.classList.toggle('seamless',state.mode==='seamless');var box=geometry();drawCanvasSurface(box);if(state.mode==='seamless'&&state.grid)drawGrid(ctx,null);
- drawBoard(box);drawHoleCutters(box);drawTransformHandles(box);ctx.save();applyBoardClip(box);drawProceduralLayer(box);
- if(state.layers.handdrawn)state.paths.filter(function(p){return p.kind==='handdrawn';}).forEach(function(p){drawPath(ctx,p,box,p.id===state.selectedId&&state.selectedType==='path');});
- drawCutters(box);drawSimpleObjects(box);ctx.restore();drawBoardVectorHandles(box);
- drawSelectionFeedback(ctx,box);
- if(state.wrapGuides&&state.mode==='seamless'){ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(120,217,186,.5)';ctx.strokeRect(box.x,box.y,box.w,box.h);ctx.restore();}
- if(state.drawingBoardShape){var temp=global.StudioVectorGeometry.primitive(state.drawingBoardShape.type,{x1:state.drawingBoardShape.start.x,y1:state.drawingBoardShape.start.y,x2:state.drawingBoardShape.end.x,y2:state.drawingBoardShape.end.y},{sides:state.boardPolygonSides});ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#f0b86e';ctx.lineWidth=2*(global.devicePixelRatio||1);ctx.beginPath();traceVectorShape(ctx,temp,box);ctx.stroke();ctx.restore();}
- if(state.drawingHoleCutter){var holePreview=global.StudioVectorGeometry.primitive(state.drawingHoleCutter.type,{x1:state.drawingHoleCutter.start.x,y1:state.drawingHoleCutter.start.y,x2:state.drawingHoleCutter.end.x,y2:state.drawingHoleCutter.end.y},{sides:state.boardPolygonSides});ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#df8078';ctx.beginPath();traceVectorShape(ctx,holePreview,box);ctx.stroke();ctx.restore();}
- if(state.pen&&state.pen.points.length){var preview=state.pen.points.slice();if(state.pen.cursor&&Math.hypot(state.pen.cursor.x-preview[preview.length-1].x,state.pen.cursor.y-preview[preview.length-1].y)>.001)preview.push({x:state.pen.cursor.x,y:state.pen.cursor.y,corner:'bevel'});if(preview.length>=2)drawPath(ctx,{kind:'handdrawn',points:preview,width:state.busWidth,color:state.colors.accent},box,false);ctx.save();preview.forEach(function(point,index){var marker=toPixel(point,box);ctx.beginPath();ctx.arc(marker.x,marker.y,(index===preview.length-1?6:4)*(global.devicePixelRatio||1),0,Math.PI*2);ctx.fillStyle=index===preview.length-1?'#f0b86e':'#e5fff1';ctx.fill();ctx.strokeStyle='#24463e';ctx.lineWidth=1.5*(global.devicePixelRatio||1);ctx.stroke();});ctx.restore();}
- drawRulers(box);
+ try{
+  if(!ctx)ctx=canvas.getContext('2d');
+  if(!ctx)throw new Error('The browser could not create a 2D canvas context.');
+  Object.keys(rulerCanvases).forEach(function(side){if(rulerCanvases[side])rulerCanvases[side].hidden=!state.ruler;});
+  var rect=canvas.getBoundingClientRect(),coarse=global.matchMedia&&global.matchMedia('(pointer:coarse)').matches,requestedDpr=Math.min(global.devicePixelRatio||1,state.interacting?1:(coarse?1.25:2)),area=Math.max(1,rect.width*rect.height),pixelBudget=6*1024*1024,dpr=Math.min(requestedDpr,Math.sqrt(pixelBudget/area)),w=Math.max(1,Math.floor(rect.width*dpr)),h=Math.max(1,Math.floor(rect.height*dpr));
+  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+  if(!procedureContext)procedureContext=procedureCanvas.getContext('2d');
+  ctx.clearRect(0,0,w,h);stage.classList.toggle('seamless',state.mode==='seamless');var box=geometry();drawCanvasSurface(box);if(state.mode==='seamless'&&state.grid)drawGrid(ctx,null);
+  drawBoard(box);drawHoleCutters(box);drawTransformHandles(box);ctx.save();applyBoardClip(box);drawProceduralLayer(box);
+  if(state.layers.handdrawn)state.paths.filter(function(p){return p.kind==='handdrawn';}).forEach(function(p){drawPath(ctx,p,box,p.id===state.selectedId&&state.selectedType==='path');});
+  drawCutters(box);drawSimpleObjects(box);ctx.restore();drawBoardVectorHandles(box);
+  drawSelectionFeedback(ctx,box);
+  if(state.wrapGuides&&state.mode==='seamless'){ctx.save();ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(120,217,186,.5)';ctx.strokeRect(box.x,box.y,box.w,box.h);ctx.restore();}
+  if(state.drawingBoardShape){var temp=global.StudioVectorGeometry.primitive(state.drawingBoardShape.type,{x1:state.drawingBoardShape.start.x,y1:state.drawingBoardShape.start.y,x2:state.drawingBoardShape.end.x,y2:state.drawingBoardShape.end.y},{sides:state.boardPolygonSides});ctx.save();ctx.setLineDash([5,4]);ctx.strokeStyle='#f0b86e';ctx.lineWidth=2*dpr;ctx.beginPath();traceVectorShape(ctx,temp,box);ctx.stroke();ctx.restore();}
+  if(state.drawingHoleCutter){var holePreview=global.StudioVectorGeometry.primitive(state.drawingHoleCutter.type,{x1:state.drawingHoleCutter.start.x,y1:state.drawingHoleCutter.start.y,x2:state.drawingHoleCutter.end.x,y2:state.drawingHoleCutter.end.y},{sides:state.boardPolygonSides});ctx.save();ctx.setLineDash([4,4]);ctx.strokeStyle='#df8078';ctx.beginPath();traceVectorShape(ctx,holePreview,box);ctx.stroke();ctx.restore();}
+  if(state.pen&&state.pen.points.length){var preview=state.pen.points.slice();if(state.pen.cursor&&Math.hypot(state.pen.cursor.x-preview[preview.length-1].x, state.pen.cursor.y-preview[preview.length-1].y)>.001)preview.push({x:state.pen.cursor.x,y:state.pen.cursor.y,corner:'bevel'});if(preview.length>=2)drawPath(ctx,{kind:'handdrawn',points:preview,width:state.busWidth,color:state.colors.accent},box,false);ctx.save();preview.forEach(function(point,index){var marker=toPixel(point,box);ctx.beginPath();ctx.arc(marker.x,marker.y,(index===preview.length-1?6:4)*dpr,0,Math.PI*2);ctx.fillStyle=index===preview.length-1?'#f0b86e':'#e5fff1';ctx.fill();ctx.strokeStyle='#24463e';ctx.lineWidth=1.5*dpr;ctx.stroke();});ctx.restore();}
+  drawRulers(box);canvas.dataset.renderState='ready';canvas.dataset.renderWidth=String(w);canvas.dataset.renderHeight=String(h);canvas.dataset.renderDpr=String(dpr);
+ }catch(error){
+  canvas.dataset.renderState='error';canvas.dataset.renderError=String(error&&error.message||error);console.error('PCB canvas render failed:',error);
+  try{var width=Math.max(1,canvas.width),height=Math.max(1,canvas.height);canvas.width=width;canvas.height=height;ctx=canvas.getContext('2d');if(ctx){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle=state.colors.canvas||'#202d30';ctx.fillRect(0,0,width,height);ctx.strokeStyle=state.colors.canvasBorder||'#78918b';ctx.strokeRect(1,1,width-2,height-2);}}catch(fallbackError){console.error('PCB canvas fallback paint failed:',fallbackError);}
+  announce('Canvas rendering encountered an error. The workspace is still open; see browser console for details.');
+ }
 }
 function rulerUnitInfo(){var units={um:{factor:1000,label:'µm'},mm:{factor:1,label:'mm'},cm:{factor:.1,label:'cm'},m:{factor:.001,label:'m'}};return units[state.uiSettings.rulerUnit]||units.mm;}
 function niceRulerStep(target){var power=Math.pow(10,Math.floor(Math.log10(Math.max(target,1e-9)))),scaled=target/power,base=scaled<=1?1:scaled<=2?2:scaled<=5?5:10;return base*power;}
@@ -1008,8 +1020,10 @@ function commitPenInternal(){
 function commitPen(){withHistory(commitPenInternal);}
 function cleanup(){aborter.abort();if(observer)observer.disconnect();if(componentWorker){componentWorker.terminate();componentWorker=null;}global.__sfdCleanup=null;}
 global.__sfdCleanup=cleanup;global.addEventListener('studio:appwillchange',cleanup,{once:true});
+canvas.addEventListener('contextlost',function(event){if(event&&event.preventDefault)event.preventDefault();announce('Canvas context was interrupted. Waiting for browser recovery…');});
+canvas.addEventListener('contextrestored',function(){ctx=canvas.getContext('2d');procedureContext=procedureCanvas.getContext('2d');render();announce('Canvas rendering recovered.');});
 loadUISettings();syncUISettingsFields();
 activateLayer('board');
 root.querySelectorAll('.layer-eye').forEach(function(eye){var key=eye.closest('.layer-row').getAttribute('data-layer');eye.classList.toggle('off',!state.layers[key]);});
-setTool('select');buildPattern();reflectControls();pushHistory();loadProjectList();refreshComponentLibrary();global.addEventListener('focus',refreshComponentLibrary,{signal:aborter.signal});global.addEventListener('online',refreshComponentLibrary,{signal:aborter.signal});render();
+setTool('select');reflectControls();pushHistory();loadProjectList();refreshComponentLibrary();global.addEventListener('focus',refreshComponentLibrary,{signal:aborter.signal});global.addEventListener('online',refreshComponentLibrary,{signal:aborter.signal});render();global.requestAnimationFrame(function(){if(aborter.signal.aborted)return;try{buildPattern();pushHistory();}catch(error){console.error('PCB procedural startup failed:',error);announce('Canvas is ready, but the initial procedural pattern could not be generated: '+error.message);}});
 })(window);
