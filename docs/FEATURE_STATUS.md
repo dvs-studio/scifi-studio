@@ -288,7 +288,10 @@ These are source-level refinements only. Real browser and physical touchscreen t
 | Default procedural pattern generation | 13 paths / 192 nodes generated in an isolated run in approximately 1 ms |
 | HTTP browser startup at 1365×768 | Passed; no page/console errors; canvas painted |
 | HTTP browser startup at 390×844 | Passed; no page/console errors; canvas painted |
-| Local-file startup | Added to browser smoke suite; awaiting workflow result |
+| Local-file startup | Passed in browser smoke workflow |
 | User's exact browser profile / stored database | Not reproduced or inspected |
 
 **Current assessment:** No clean-profile HTTP startup failure was reproduced. The browser test runner itself initially failed because the default Ubuntu 26.04 image was unsupported by the pinned Playwright version; switching the job to Ubuntu 24.04 resolved the test-environment issue. Keep the reported freeze open until file mode and affected-device/profile reproduction are verified.
+
+
+Clean-profile browser smoke: passed in Chromium for HTTP desktop, HTTP mobile and local-file mode. No uncaught page errors or console errors; the canvas had valid dimensions and a painted centre pixel.
