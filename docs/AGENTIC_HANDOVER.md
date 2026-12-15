@@ -1089,3 +1089,13 @@ Current geometry checks: 15 vector-geometry assertions passed; 5 additional BCI/
 - The initial workflow attempt failed before running the application because Playwright did not support the `ubuntu-latest` runner image (Ubuntu 26.04 at that time). The workflow was corrected to `ubuntu-24.04`; the subsequent HTTP browser run passed.
 - The expanded `file://` launch-mode test also passed. Both HTTP and local-file startup workflows completed successfully.
 - No source-level canvas regression has yet been reproduced in a clean browser profile. This does not rule out a user-profile-specific issue, stale browser cache, persisted local data, or a device-only rendering problem. Do not claim the user's reported freeze is conclusively fixed until the expanded smoke test and a reproduction with the affected browser state have been checked.
+
+
+## 2026-12-15 — Canvas startup freeze hardening
+
+- The first canvas paint now happens before the default procedural pattern is generated, so an expensive generator cannot prevent the board surface from appearing.
+- Canvas backing resolution is capped at six megapixels per viewport canvas to reduce memory spikes on high-DPI displays.
+- Rendering reacquires a missing 2D context, catches draw failures, resets the backing canvas before painting a visible fallback surface, and records a diagnostic state on the canvas element. Context restoration triggers a redraw.
+- The procedural offscreen layer now falls back to direct path drawing if its 2D context is unavailable, rather than aborting the whole canvas render.
+- Browser smoke checks now wait for the renderer's explicit ready/error state, validate the painted pixel and enforce the backing-pixel budget in HTTP desktop/mobile and file mode.
+- Runtime verification is pending the newly triggered GitHub Actions browser workflow; the user's affected browser profile and saved project have not been available for direct reproduction.
