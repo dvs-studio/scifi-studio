@@ -70,7 +70,7 @@ assert(api.expandCorners(modePoints,false).some(function(command){return command
 var reversible=[{x:0,y:0,nodeId:'a'},{x:.5,y:0,nodeId:'b',corner:'curve',cornerPinDistance:.02,bciWeight:1},{x:.5,y:.5,nodeId:'c'}];
 var toBezier=api.convertCornerToBezier(reversible,1,'angled',false);
 assert(toBezier.converted&&toBezier.split,'active BCI curve converts to a Bézier split pair');
-assert(rev[toBezier.index].nodeId!==rev[toBezier.secondIndex].nodeId&&rev[toBezier.index].sourceNodeId==='b','split nodes receive stable distinct identities and retain their source identity');
+assert(reversible[toBezier.index].nodeId!==reversible[toBezier.secondIndex].nodeId&&reversible[toBezier.index].sourceNodeId==='b','split nodes receive stable distinct identities and retain their source identity');
 var back=api.restoreCornerFromBezier(reversible,toBezier.index,false);
 assert(back.restored&&reversible.length===3&&reversible[1].nodeId==='b'&&reversible[1].corner==='curve','untouched split pair restores original BCI node and identity');
 var edited=[{x:0,y:0},{x:.5,y:0,corner:'curve',cornerPinDistance:.02},{x:.5,y:.5}];
