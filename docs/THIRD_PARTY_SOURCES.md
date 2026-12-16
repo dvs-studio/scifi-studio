@@ -26,6 +26,10 @@ The next vector-editing handoff is documented in `docs/PROCEDURAL_BUS_GENERATORS
 
 The conversion equations in the handoff are derived directly from Bézier polynomial equivalence. A quadratic segment can be elevated exactly to cubic form; arbitrary cubic handles generally cannot be reduced exactly to one quadratic/BCI corner. Preserve the editable cubic or report a tolerance-bounded approximation rather than silently discarding geometry. No upstream code is required. Network retrieval was unavailable during the 2026-12-15 documentation session, so the next agent should verify the references and add any sources actually consulted.
 
+## CorelDRAW Boolean and node-type comparison — 2026-12-16
+
+An attempt to retrieve CorelDRAW's official node-type documentation failed because DNS lookup was unavailable. The application therefore does **not** claim to reproduce CorelDRAW's proprietary Boolean or node-conversion algorithm. The current implementation follows the general sharp-versus-smooth node model: Boolean intersections remain Standard/sharp by default, sampled smooth contours receive tangent handles fitted from adjacent segments, and users can explicitly change a node's type. This is a geometric approximation over the existing sampled polygon Boolean engine, not verified CorelDRAW parity. Consult vendor documentation and compare outputs before describing it as equivalent.
+
 The engine's existing/recovered sources are internal reference material, preserved unchanged under backup/:
 - backup/assistant-original/Sci-Fi_Designer_Development_01-extracted/shared/line-engine.js — routedField and uniformField concepts.
 - backup/github-original/line-generator.js — seeded random walks and wrap splitting.

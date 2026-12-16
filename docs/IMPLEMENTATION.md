@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-15T13:32:39Z**
-**Status:** Procedural generator refresh is pushed to main as `f2c416c`; Node generator tests and a local HTTP desktop smoke test pass. The newly requested reversible BCI/Bézier node workflow, refinement of the retained three engines, edge/stroke weighting and procedural endpoint pads are requirements for the next AI agent, not yet implemented. Mobile/touch, visual review, project round-trip and PNG export remain outstanding.
+**Last updated: 2026-12-16T13:03:43Z**
+**Status:** Procedural generator refresh is pushed to main as `f2c416c`. Per-node Standard/Bézier identity, the <100° BCI-pin rule, effective canvas-scale pointer mapping and Boolean smooth-contour handle fitting are implemented locally and tested. Sparse/dense refinement of the retained three engines, edge/stroke weighting and procedural endpoint pads remain queued. Physical-device touch, project round-trip and PNG export remain outstanding.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
@@ -793,6 +793,18 @@ The active editing representation is per node. `bezierMode !== 'sharp'` marks a 
 ## Browser startup smoke coverage
 
 `tests/browser-startup.cjs` runs a real Chromium session against the static application shell. It captures uncaught page errors and console errors, checks the canvas dimensions, and samples the canvas centre pixel to verify the initial board actually painted. The workflow `.github/workflows/pcb-editor-browser-smoke.yml` runs this check on relevant pushes for desktop and mobile viewports; local-file mode is included and passed in the expanded test. This supplements (but does not replace) physical device QA and user-profile-specific reproduction.
+
+
+## 2026-12-16 — Node selector and pointer input repair
+
+- Fixed node selection reading an undeclared `ring` variable; selection now derives the active object ring before resolving the selected node's type.
+- Pointer coordinate conversion, pan deltas, wheel anchors, handle hit tests and BCI hit tests now use the canvas's current backing-store-to-CSS scale. This preserves input alignment when the six-megapixel budget or touch rendering quality cap lowers the effective scale below `window.devicePixelRatio`.
+- Added explicit per-node `nodeType` identity. Standard and Bézier nodes coexist in one path; the selected node's active representation controls its handle display. Standard BCI pins are visible and draggable only for internal nodes whose calculated angle is strictly less than 100°. Selecting Bézier initializes symmetric tangent handles or preserves the existing BCI split conversion; switching to Standard retains the Bézier data inactive.
+- Circle/ellipse primitives remain four cubic anchors with four incoming/outgoing handle pairs and store explicit Bézier identity. Boolean output keeps sharp intersections Standard and reconstructs tangent handles on smooth sampled contours using neighbouring points. The existing polygon Boolean algorithm still flattens curves before processing; reconstructed handles are an approximation.
+- Extended `path-corners.test.js` for <100°, exactly 100°, >100°, Bézier exclusion and per-node mode round trips. Extended `vector-geometry.test.js` for sharp Boolean node identity and reconstructed Bézier handles on smooth Boolean contours. Extended the browser startup workflow with high-DPI mouse rectangle creation, touch node selection and type-toggle checks.
+- Verification completed locally: changed JS syntax checks passed; `path-corners.test.js` passed; `vector-geometry.test.js` and `selection-sets.test.js` passed in the isolated VM harness; `git diff --check` passed. Chromium manual interaction checks selected a vertex with simulated touch, toggled Standard/Bézier, dragged a node with simulated mouse, dragged a Bézier handle with simulated touch, and repeated selection at `devicePixelRatio=4` with a 2× canvas backing scale. Canvas remained in `ready` state. No physical touchscreen was available.
+- Research limitation: official CorelDRAW documentation fetch failed due unavailable DNS. Do not claim exact vendor algorithm parity; details are recorded in `docs/THIRD_PARTY_SOURCES.md`.
+- Remaining validation: run the committed browser startup workflow in CI and test on a real touch device. Do not add more generator algorithms or modify Nexus Hybrid during the queued procedural refinement.
 
 
 ## Canvas startup and rendering resilience
