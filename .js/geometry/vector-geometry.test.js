@@ -16,7 +16,7 @@ var curved={points:[{x:0,y:0,corner:'curve'},{x:1,y:0,corner:'sharp'},{x:1,y:1,c
 assert(api.flattenPath(curved.points,8).length>4,'Boolean preparation must flatten Bézier corners into vector points');
 var corners=root.StudioPathCorners;if(!corners)throw new Error('path-corners helper missing');
 var merged=api.combine([a,b],'union');assert(merged.length===1&&merged[0].every(function(p){return p.corner==='sharp';}),'Boolean results must bake into editable sharp vector nodes');
-assert(merged[0].every(function(p,index){var angle=corners.cornerAngleDegrees(merged[0],index,true);return angle===null||(angle>=150&&angle<=210)||p.nodeType==='standard';}),'sharp Boolean intersections remain Standard while straight contour samples may be refit');
+assert(merged[0].every(function(p,index){var prev=merged[0][(index-1+merged[0].length)%merged[0].length],next=merged[0][(index+1)%merged[0].length],ax=prev.x-p.x,ay=prev.y-p.y,bx=next.x-p.x,by=next.y-p.y,angle=Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/(Math.hypot(ax,ay)*Math.hypot(bx,by)))))*180/Math.PI;return angle<150||angle>210||p.nodeType==='bezier';}),'sharp Boolean intersections remain Standard while straight contour samples may be refit');
 var curvedCommands=corners.expandCorners(curved.points,true);assert(curvedCommands.some(function(c){return c.type==='Q';}),'Bézier tool mode must produce curve commands');
 var bevelFrame=corners.frameCorner({x:0,y:0},{x:1,y:0,corner:'bevel'},{x:1,y:1}),chamferFrame=corners.frameCorner({x:0,y:0},{x:1,y:0,corner:'chamfer'},{x:1,y:1});assert(Math.hypot(chamferFrame.P1.x-1,chamferFrame.P1.y)>Math.hypot(bevelFrame.P1.x-1,bevelFrame.P1.y),'Chamfer mode must have a distinct larger bevel influence');
 var circle=api.primitive('circle',{x1:0,y1:0,x2:1,y2:1});

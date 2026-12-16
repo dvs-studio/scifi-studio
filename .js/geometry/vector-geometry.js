@@ -20,11 +20,13 @@ var rings=[],guard=0;while(segments.length&&guard++<10000){var first=segments.sh
 return rings.filter(function(r){return Math.abs(ringArea(r))>1e-8;});}
 function flattenPath(ring,steps){ring=cleanRing(ring);var api=global.StudioPathCorners;if(!api||!api.expandCorners||ring.length<3)return ring;var commands=api.expandCorners(ring,true),out=[],current=null,segments=Math.max(4,Math.min(64,steps||16));commands.forEach(function(command){if(command.type==='M'){current=point(command.x,command.y,'sharp');out.push(current);}else if(command.type==='L'){current=point(command.x,command.y,'sharp');out.push(current);}else if(command.type==='Q'&&current){var start=current,control=point(command.cx,command.cy),end=point(command.x,command.y);for(var i=1;i<=segments;i++){var t=i/segments,u=1-t;out.push(point(u*u*start.x+2*u*t*control.x+t*t*end.x,u*u*start.y+2*u*t*control.y+t*t*end.y,'sharp'));}current=end;}else if(command.type==='C'&&current){var start=current,c1=point(command.c1x,command.c1y),c2=point(command.c2x,command.c2y),end=point(command.x,command.y);for(var ci=1;ci<=segments;ci++){var ct=ci/segments,cu=1-ct;out.push(point(cu*cu*cu*start.x+3*cu*cu*ct*c1.x+3*cu*ct*ct*c2.x+ct*ct*ct*end.x,cu*cu*cu*start.y+3*cu*cu*ct*c1.y+3*cu*ct*ct*c2.y+ct*ct*ct*end.y,'sharp'));}current=end;}});return cleanRing(out);}
 function restoreBooleanCurves(ring){
- var api=global.StudioPathCorners;if(!api||!api.cornerAngleDegrees)return ring;
+ var api=global.StudioPathCorners;if(!api)return ring;
  ring.forEach(function(current,index){
-  current.nodeType='standard';var angle=api.cornerAngleDegrees(ring,index,true);
-  if(angle===null||angle<150||angle>210)return;
-  var prev=ring[(index-1+ring.length)%ring.length],next=ring[(index+1)%ring.length],dx=next.x-prev.x,dy=next.y-prev.y,tangentLength=Math.hypot(dx,dy);
+  current.nodeType='standard';var prev=ring[(index-1+ring.length)%ring.length],next=ring[(index+1)%ring.length],ax=prev.x-current.x,ay=prev.y-current.y,bx=next.x-current.x,by=next.y-current.y,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
+  if(la<1e-8||lb<1e-8)return;
+  var angle=Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/(la*lb))))*180/Math.PI;
+  if(angle<150||angle>210)return;
+  var dx=next.x-prev.x,dy=next.y-prev.y,tangentLength=Math.hypot(dx,dy);
   if(tangentLength<1e-8)return;
   var tangent={x:dx/tangentLength,y:dy/tangentLength},incoming=Math.hypot(current.x-prev.x,current.y-prev.y)/3,outgoing=Math.hypot(next.x-current.x,next.y-current.y)/3;
   current.nodeType='bezier';current.bezierMode='symmetric';current.handleIn={x:current.x-tangent.x*incoming,y:current.y-tangent.y*incoming};current.handleOut={x:current.x+tangent.x*outgoing,y:current.y+tangent.y*outgoing};

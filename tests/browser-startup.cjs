@@ -7,7 +7,8 @@ const path = require('path');
   const failures = [];
   try {
     for (const viewport of [{ width: 1365, height: 768 }, { width: 390, height: 844 }]) {
-      const page = await browser.newPage({ viewport, deviceScaleFactor: 1 });
+      const deviceScaleFactor = viewport.width === 1365 ? 4 : 1;
+      const page = await browser.newPage({ viewport, deviceScaleFactor });
       page.on('pageerror', error => failures.push(viewport.width + 'px page error: ' + error.stack));
       page.on('console', message => {
         if (message.type() === 'error') failures.push(viewport.width + 'px console error: ' + message.text());
@@ -33,6 +34,9 @@ const path = require('path');
       if (canvas.pixel.length !== 4 || canvas.pixel[3] < 200) {
         failures.push(viewport.width + 'px canvas did not paint its initial board: ' + JSON.stringify(canvas));
       }
+      if (deviceScaleFactor > 1 && canvas.renderDpr >= deviceScaleFactor) {
+        failures.push(viewport.width + 'px high-DPI canvas did not exercise a capped backing scale: ' + JSON.stringify(canvas));
+      }
       if (viewport.width === 1365) {
         await page.locator('[data-tool="procedural"]').click();
         await page.locator('#tool-engine').waitFor({ state: 'visible', timeout: 5000 });
@@ -51,6 +55,20 @@ const path = require('path');
         await page.waitForTimeout(300);
         const generatedState = await page.locator('#board-canvas').evaluate(el => ({ state: el.dataset.renderState, error: el.dataset.renderError || '' }));
         if (generatedState.state !== 'ready') failures.push('Nexus Hybrid with weighted routes and terminal styling failed to render: ' + JSON.stringify(generatedState));
+        const editorCanvas = page.locator('#board-canvas');
+        const bounds = await editorCanvas.boundingBox();
+        const start = { x: bounds.x + bounds.width * 0.28, y: bounds.y + bounds.height * 0.30 };
+        const end = { x: bounds.x + bounds.width * 0.47, y: bounds.y + bounds.height * 0.52 };
+        await page.locator('[data-tool="board-rect"]').click();
+        await page.mouse.move(start.x, start.y);
+        await page.mouse.down();
+        await page.mouse.move(end.x, end.y);
+        await page.mouse.up();
+        await page.locator('[data-tool="edit"]').click();
+        await page.mouse.click(start.x, start.y);
+        if (!(await page.locator('#selection-info').innerText()).includes('vertex selected')) {
+          failures.push('4x-DPR mouse input did not select the vertex at its rendered canvas position');
+        }
       }
       await page.close();
     }

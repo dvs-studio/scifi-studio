@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-16T13:03:43Z**
-**Status:** Procedural generator refresh is pushed to main as `f2c416c`. Per-node Standard/Bézier identity, the <100° BCI-pin rule, effective canvas-scale pointer mapping and Boolean smooth-contour handle fitting are implemented locally and tested. Sparse/dense refinement of the retained three engines, edge/stroke weighting and procedural endpoint pads remain queued. Physical-device touch, project round-trip and PNG export remain outstanding.
+**Last updated: 2026-12-16T19:10:00Z**
+**Status:** Current `main` includes mode-specific BCI/Bézier controls, safe split restoration, self-crossing guards, density-responsive Nexus Hybrid, seeded edge weighting, stroke styling and endpoint pads. This update adds accurate input mapping when canvas backing resolution is capped and smooth-contour Bézier reconstruction after Boolean operations. Geometry and syntax checks pass; Chromium confirmed the canvas remains ready at devicePixelRatio 4 with a 2× backing scale. The browser smoke test now checks high-DPI drawing/selection and will run in CI after push. Physical-device touch, project round-trip and visual/export QA remain outstanding.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition

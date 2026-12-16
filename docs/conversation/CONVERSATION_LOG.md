@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated: 2026-12-15T13:32:39Z**
+**Last updated: 2026-12-16T19:10:00Z**
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -424,3 +424,12 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - User explicitly approved updating Nexus Hybrid, superseding the earlier instruction to preserve it unchanged. It now composes the nine modern engines and responds to density.
 - Added deterministic graph-edge weighting for Blue-Noise, Prim and Entropy; independent light/standard/heavy stroke styling and seeded variation; independent start/end pad styles, user-enabled random style set and probability. Logical terminal pads are restricted to degree-one graph endpoints, not junctions, closed loops or wrap fragments.
 - Added geometry regression steps to GitHub Actions. Isolated V8 test suites passed; Actions run #27 is in progress. Touchscreen, saved-project round-trip and live visual/export QA remain pending.
+
+
+## 2026-12-16T19:05:51Z — Rebase and publish vector editing repair
+
+- **User:** “Push the changes so I can test it out, remember to update the conversation MD file with both of our conversation so I can say least test out the software.”
+- **Assistant:** The first push attempt was rejected because `origin/main` had advanced by 24 commits. Rebased the local repair onto the updated `main`, preserving the newer procedural controls and node-editing safeguards. During resolution, retained the newer upstream behavior and reapplied the capped-canvas coordinate mapping fix rather than replacing those newer changes.
+- **Changes for this publish:** Map pointer, node/handle hit-test, wheel-zoom, and pan coordinates using the canvas's actual backing-store/CSS dimensions. This corrects offset when rendering is capped below `devicePixelRatio`. Keep the Boolean curve reconstruction and related docs/tests from the local repair.
+- **Verification:** JavaScript syntax checks, path-corner regressions, and isolated vector-geometry/selection-set suites pass. Chromium loaded the local app with `devicePixelRatio=4`; the renderer remained ready at a 2× backing scale. The browser-startup CI test now sets desktop DPR to 4, draws a base rectangle and selects its corner to cover the capped-scale coordinate mapping. The complete Playwright script could not run locally because the `playwright` Node package is not installed; the CI workflow will exercise it after push. Chromium reported only the existing missing-favicon 404, with no editor JavaScript errors.
+- **Publish status:** Rebased changes are being committed and pushed to `main`; the resulting commit and workflow run will be recorded after remote verification.
