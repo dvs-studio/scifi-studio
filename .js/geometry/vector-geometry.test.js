@@ -31,8 +31,14 @@ assert(cloned.length===4&&cloned.every(function(p){return p.nodeType==='bezier'&
 var modeSwitch=api.primitive('ellipse',{x1:0,y1:0,x2:1,y2:.5}),beforeIn={x:modeSwitch.points[0].handleIn.x,y:modeSwitch.points[0].handleIn.y},beforeOut={x:modeSwitch.points[0].handleOut.x,y:modeSwitch.points[0].handleOut.y};
 root.StudioPathCorners.convertCornerToBezier(modeSwitch.points,0,'angled',true);
 assert(modeSwitch.points.length===4&&modeSwitch.points[0].handleIn.x===beforeIn.x&&modeSwitch.points[0].handleOut.x===beforeOut.x,'switching an existing ellipse node mode preserves its four-node curve');
-var mixedBoolean=api.combine([circle,rect(.1,.4,.9,.6)],'intersect'),booleanNodes=mixedBoolean.reduce(function(all,ring){return all.concat(ring);},[]);
-assert(booleanNodes.some(function(p){return p.nodeType==='bezier'&&p.handleIn&&p.handleOut;}),'Boolean output restores Bézier handles along smooth source contours');
-assert(booleanNodes.some(function(p){return p.nodeType==='standard';}),'Boolean intersections retain sharp Standard nodes by default');
-root.StudioVectorGeometryTests={passed:true,checks:16};
+var outer=rect(-.5,-.5,1.5,1),fullOval=api.combine([oval,outer],'intersect'),fullOvalRing=fullOval[0]||[];
+assert(fullOval.length===1&&fullOvalRing.length<=8,'a complete Booleaned ellipse should collapse to a small number of cubic anchors');
+assert(fullOvalRing.length>=4&&fullOvalRing.every(function(p){return p.nodeType==='bezier'&&p.handleIn&&p.handleOut;}),'a complete Booleaned ellipse retains four editable cubic Bézier anchors');
+assert(fullOvalRing.every(function(p){return Number.isFinite(p.booleanFitError||0)&&(p.booleanFitError||0)<=.0012+1e-8;}),'full-ellipse cubic fitting remains within the documented normalized tolerance');
+var clippedOval=api.combine([circle,rect(-.2,.4,1.2,.6)],'intersect'),clippedNodes=clippedOval.reduce(function(all,ring){return all.concat(ring);},[]);
+assert(clippedOval.length===1&&clippedNodes.length<24,'clipping an ellipse should simplify sampled runs without retaining a dense polygon');
+assert(clippedNodes.some(function(p){return p.nodeType==='standard'&&(p.booleanCurveIn||p.booleanCurveOut);}),'Boolean intersection anchors keep their Standard/BCI identity while carrying adjacent curve handles');
+assert(clippedNodes.some(function(p){return p.nodeType==='bezier'&&(p.handleIn||p.handleOut);}),'clipped smooth contour runs remain cubic Bézier segments');
+assert(corners.expandCorners(clippedOval[0],true).some(function(command){return command.type==='C';}),'the clipped Boolean result renders the fitted contour as cubic commands');
+root.StudioVectorGeometryTests={passed:true,checks:22};
 })(typeof globalThis!=='undefined'?globalThis:this);
