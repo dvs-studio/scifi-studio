@@ -698,7 +698,7 @@ function refreshSelectionActions(){
  if(del)del.disabled=!hasObjects&&!hasNodes;
  root.querySelectorAll('[data-boolean-layer]').forEach(function(button){
   var expected=button.getAttribute('data-boolean-layer')==='board'?'boardShape':'holeCutter';
-  button.disabled=state.activeLayer!==(expected==='boardShape'?'board':'holeCutters')||state.multiSelection.length!==2||!state.multiSelection.every(function(item){return item.type===expected;});
+  var count=state.multiSelection.length,operation=button.getAttribute('data-board-boolean')||button.value||button.textContent.toLowerCase();var merge=operation.indexOf('merge')>=0||operation.indexOf('union')>=0;button.disabled=state.activeLayer!==(expected==='boardShape'?'board':'holeCutters')||count<(merge?2:2)||(!merge&&count!==2)||!state.multiSelection.every(function(item){return item.type===expected;});
  });
 }
 function flyoutButton(action,value,label,active,extra){return '<button type="button" class="flyout-button'+(active?' active':'')+'" data-flyout-action="'+action+'" data-value="'+value+'" aria-pressed="'+(active?'true':'false')+'" '+(extra||'')+'>'+label+'</button>';}
@@ -861,20 +861,20 @@ function removeNode(){
 }
 function applyBoardBoolean(operation){
  var expected=state.activeLayer==='holeCutters'?'holeCutter':state.activeLayer==='board'?'boardShape':null;
- if(!expected||state.multiSelection.length!==2||!state.multiSelection.every(function(item){return item.type===expected;})){
-  announce('Select exactly two shapes in the active '+(expected==='holeCutter'?'Hole Cutters':'Board')+' layer.');return;
- }
+ var valid=expected&&state.multiSelection.length>=(operation==='union'?2:2)&&(operation==='union'||state.multiSelection.length===2)&&state.multiSelection.every(function(item){return item.type===expected;});
+ if(!valid){announce(operation==='union'?'Select two or more shapes in the active Board layer to merge.':'Select exactly two compatible shapes for this Boolean operation.');return;}
  var collection=expected==='boardShape'?state.boardShapes:state.holeCutters;
- var ids=state.multiSelection.map(function(item){return item.id;}),base=collection.find(function(shape){return shape.id===ids[0];}),other=collection.find(function(shape){return shape.id===ids[1];});
- if(!base||!other){announce('One of the selected shapes is no longer available.');return;}
+ var ids=state.multiSelection.map(function(item){return item.id;}),sources=ids.map(function(id){return collection.find(function(shape){return shape.id===id;});});
+ if(sources.some(function(shape){return !shape;})){announce('One of the selected shapes is no longer available.');return;}
  try{
-  var rings=global.StudioVectorGeometry.combine([base,other],operation);
+  var rings=global.StudioVectorGeometry.combine(sources,operation);
   if(!rings.length){announce('The Boolean result is empty; source shapes were preserved.');return;}
-  var merged={id:uid(expected==='boardShape'?'board-shape':'hole-cutter'),kind:expected,type:'boolean',name:'Boolean '+operation,closed:true,points:rings[0],rings:rings,booleanOperation:operation};
-  if(expected==='boardShape')state.boardShapes=collection.filter(function(shape){return shape.id!==base.id&&shape.id!==other.id;}).concat([merged]);
-  else state.holeCutters=collection.filter(function(shape){return shape.id!==base.id&&shape.id!==other.id;}).concat([merged]);
-  state.multiSelection=[];selectObject(expected,merged,-1);updateSelectionInfo();renderToolFlyout();announce('Boolean '+operation+' baked into editable '+(expected==='boardShape'?'PCB base':'hole cutter')+' geometry.');
- }catch(error){announce('Boolean operation failed: '+error.message);}
+  var merged={id:uid(expected==='boardShape'?'board-shape':'hole-cutter'),kind:expected,type:'boolean',name:'Boolean '+operation,closed:true,points:rings[0],rings:rings,booleanOperation:operation,booleanSourceIds:ids.slice()};
+  var removed=Object.create(null);ids.forEach(function(id){removed[id]=true;});
+  if(expected==='boardShape')state.boardShapes=collection.filter(function(shape){return !removed[shape.id];}).concat([merged]);
+  else state.holeCutters=collection.filter(function(shape){return !removed[shape.id];}).concat([merged]);
+  state.multiSelection=[];selectObject(expected,merged,-1);updateSelectionInfo();renderToolFlyout();announce('Boolean '+operation+' baked from '+sources.length+' source shapes into editable '+(expected==='boardShape'?'Board':'Hole Cutter')+' geometry.');
+ }catch(error){announce('Boolean operation failed; source shapes were preserved: '+error.message);}
 }
 function action(name){
  if(name==='new'){state.navigationMode='edit';state.history=[];state.historyIndex=-1;if(state.pen)cancelPen('Unfinished pen stroke discarded.');state.backgroundTextureData=null;state.baseTextureData=null;state.backgroundTextureImage=null;state.baseTextureImage=null;state.name='Untitled circuit study';state.projectId=null;state.paths=[];state.holes=[];state.components=[];state.cutters=[];state.stamps=[];state.connectors=[];state.scatter=[];state.labels=[];state.boardShapes=[];state.holeCutters=[];state.drawingBoardShape=null;state.drawingHoleCutter=null;state.boardShapes=[];state.holeCutters=[];state.drawingBoardShape=null;state.drawingHoleCutter=null;state.mode='physical';state.width=160;state.height=100;state.padding=6;state.seed=48271;state.count=12;state.proceduralEngine='blue-noise';state.proceduralSettings={density:50,spacing:.085,branching:35,companions:1,irregularity:48,edgeWeightRandomization:false,edgeWeightStrength:.35,strokeWeight:'standard',strokeVariation:false,startPad:'off',endPad:'off',padRandomize:false,padProbability:.75,padStyleSet:['outline-circle','filled-circle','square']};state.zoom=1;state.panX=0;state.panY=0;clearSelection();buildPattern();reflectControls();loadProjectList();pushHistory();return;}
