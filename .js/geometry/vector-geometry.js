@@ -19,19 +19,89 @@ var key=function(e){return [e.a.x.toFixed(7),e.a.y.toFixed(7),e.b.x.toFixed(7),e
 var rings=[],guard=0;while(segments.length&&guard++<10000){var first=segments.shift(),ring=[first.a,first.b],end=first.b;while(segments.length){var idx=-1;for(var q=0;q<segments.length;q++){if(Math.hypot(segments[q].a.x-end.x,segments[q].a.y-end.y)<1e-6){idx=q;break;}}if(idx<0)break;var next=segments.splice(idx,1)[0];end=next.b;if(Math.hypot(end.x-ring[0].x,end.y-ring[0].y)<1e-6)break;ring.push(end);}if(ring.length>=3&&Math.hypot(end.x-ring[0].x,end.y-ring[0].y)<1e-5)rings.push(cleanRing(ring));}
 return rings.filter(function(r){return Math.abs(ringArea(r))>1e-8;});}
 function flattenPath(ring,steps){ring=cleanRing(ring);var api=global.StudioPathCorners;if(!api||!api.expandCorners||ring.length<3)return ring;var commands=api.expandCorners(ring,true),out=[],current=null,segments=Math.max(4,Math.min(64,steps||16));commands.forEach(function(command){if(command.type==='M'){current=point(command.x,command.y,'sharp');out.push(current);}else if(command.type==='L'){current=point(command.x,command.y,'sharp');out.push(current);}else if(command.type==='Q'&&current){var start=current,control=point(command.cx,command.cy),end=point(command.x,command.y);for(var i=1;i<=segments;i++){var t=i/segments,u=1-t;out.push(point(u*u*start.x+2*u*t*control.x+t*t*end.x,u*u*start.y+2*u*t*control.y+t*t*end.y,'sharp'));}current=end;}else if(command.type==='C'&&current){var start=current,c1=point(command.c1x,command.c1y),c2=point(command.c2x,command.c2y),end=point(command.x,command.y);for(var ci=1;ci<=segments;ci++){var ct=ci/segments,cu=1-ct;out.push(point(cu*cu*cu*start.x+3*cu*cu*ct*c1.x+3*cu*ct*ct*c2.x+ct*ct*ct*end.x,cu*cu*cu*start.y+3*cu*cu*ct*c1.y+3*cu*ct*ct*c2.y+ct*ct*ct*end.y,'sharp'));}current=end;}});return cleanRing(out);}
-function restoreBooleanCurves(ring){
- var api=global.StudioPathCorners;if(!api)return ring;
- ring.forEach(function(current,index){
-  current.nodeType='standard';var prev=ring[(index-1+ring.length)%ring.length],next=ring[(index+1)%ring.length],ax=prev.x-current.x,ay=prev.y-current.y,bx=next.x-current.x,by=next.y-current.y,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
-  if(la<1e-8||lb<1e-8)return;
+function cubicPoint(p0,p1,p2,p3,t){
+ var u=1-t,u2=u*u,t2=t*t;
+ return {x:u2*u*p0.x+3*u2*t*p1.x+3*u*t2*p2.x+t2*t*p3.x,y:u2*u*p0.y+3*u2*t*p1.y+3*u*t2*p2.y+t2*t*p3.y};
+}
+function normalizedDirection(a,b){var x=b.x-a.x,y=b.y-a.y,length=Math.hypot(x,y);return length>1e-10?{x:x/length,y:y/length}:null;}
+function fitCubicOnce(samples){
+ if(!samples||samples.length<3)return null;
+ var lengths=[0],total=0;
+ for(var i=1;i<samples.length;i++){total+=Math.hypot(samples[i].x-samples[i-1].x,samples[i].y-samples[i-1].y);lengths.push(total);}
+ if(total<1e-9)return null;
+ var tValues=lengths.map(function(v){return v/total;}),t0=normalizedDirection(samples[0],samples[1]),t1=normalizedDirection(samples[samples.length-2],samples[samples.length-1]);
+ if(!t0||!t1)return null;
+ var a00=0,a01=0,a11=0,b0=0,b1=0;
+ for(var j=1;j<samples.length-1;j++){
+  var t=tValues[j],u=1-t,c0=3*u*u*t,c1=-3*u*t*t,p0=samples[0],p3=samples[samples.length-1];
+  var baseX=(u*u*u+3*u*u*t)*p0.x+(3*u*t*t+t*t*t)*p3.x,baseY=(u*u*u+3*u*u*t)*p0.y+(3*u*t*t+t*t*t)*p3.y;
+  var vx=samples[j].x-baseX,vy=samples[j].y-baseY,ax=c0*t0.x,ay=c0*t0.y,bx=c1*t1.x,by=c1*t1.y;
+  a00+=ax*ax+ay*ay;a01+=ax*bx+ay*by;a11+=bx*bx+by*by;b0+=ax*vx+ay*vy;b1+=bx*vx+by*vy;
+ }
+ var determinant=a00*a11-a01*a01,alpha,beta,chord=Math.hypot(samples[samples.length-1].x-samples[0].x,samples[samples.length-1].y-samples[0].y);
+ if(Math.abs(determinant)>1e-12){alpha=(b0*a11-b1*a01)/determinant;beta=(a00*b1-a01*b0)/determinant;}
+ else{alpha=chord/3;beta=chord/3;}
+ alpha=clamp(Number.isFinite(alpha)?alpha:chord/3,0,chord*1.5);
+ beta=clamp(Number.isFinite(beta)?beta:chord/3,0,chord*1.5);
+ var p0=samples[0],p3=samples[samples.length-1],p1={x:p0.x+t0.x*alpha,y:p0.y+t0.y*alpha},p2={x:p3.x-t1.x*beta,y:p3.y-t1.y*beta},maxError=0,maxIndex=-1;
+ for(var k=1;k<samples.length-1;k++){var predicted=cubicPoint(p0,p1,p2,p3,tValues[k]),error=Math.hypot(predicted.x-samples[k].x,predicted.y-samples[k].y);if(error>maxError){maxError=error;maxIndex=k;}}
+ return {p0:p0,p1:p1,p2:p2,p3:p3,error:maxError,splitIndex:maxIndex};
+}
+function fitCubicRun(samples,tolerance,depth){
+ var fit=fitCubicOnce(samples);
+ if(fit&&fit.error<=tolerance)return {segments:[fit],fallback:[]};
+ if(depth<8&&fit&&fit.splitIndex>1&&fit.splitIndex<samples.length-2){
+  var left=fitCubicRun(samples.slice(0,fit.splitIndex+1),tolerance,depth+1),right=fitCubicRun(samples.slice(fit.splitIndex),tolerance,depth+1);
+  return {segments:left.segments.concat(right.segments),fallback:left.fallback.concat(right.fallback)};
+ }
+ return {segments:[],fallback:samples.slice()};
+}
+function ringCornerIndices(ring){
+ var corners=[],n=ring.length;
+ for(var i=0;i<n;i++){
+  var previous=ring[(i-1+n)%n],current=ring[i],next=ring[(i+1)%n],ax=previous.x-current.x,ay=previous.y-current.y,bx=next.x-current.x,by=next.y-current.y,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
+  if(la<1e-8||lb<1e-8)continue;
   var angle=Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/(la*lb))))*180/Math.PI;
-  if(angle<150||angle>210)return;
-  var dx=next.x-prev.x,dy=next.y-prev.y,tangentLength=Math.hypot(dx,dy);
-  if(tangentLength<1e-8)return;
-  var tangent={x:dx/tangentLength,y:dy/tangentLength},incoming=Math.hypot(current.x-prev.x,current.y-prev.y)/3,outgoing=Math.hypot(next.x-current.x,next.y-current.y)/3;
-  current.nodeType='bezier';current.bezierMode='symmetric';current.handleIn={x:current.x-tangent.x*incoming,y:current.y-tangent.y*incoming};current.handleOut={x:current.x+tangent.x*outgoing,y:current.y+tangent.y*outgoing};
+  if(angle<158||angle>202)corners.push(i);
+ }
+ return corners;
+}
+function restoreBooleanCurves(ring,tolerance){
+ if(!ring||ring.length<4)return ring||[];
+ tolerance=Number.isFinite(tolerance)?tolerance:.0012;
+ var n=ring.length,corners=ringCornerIndices(ring),runs=[];
+ if(corners.length>=2){
+  for(var c=0;c<corners.length;c++){
+   var start=corners[c],end=corners[(c+1)%corners.length],indices=[start],index=start,guard=0;
+   while(index!==end&&guard++<=n){index=(index+1)%n;indices.push(index);}
+   if(indices.length>=3)runs.push(indices);
+  }
+ }else{
+  var partitions=[0,Math.round(n*.25),Math.round(n*.5),Math.round(n*.75),n];
+  for(var q=0;q<4;q++){
+   var runIndices=[];for(var ix=partitions[q];ix<=partitions[q+1];ix++)runIndices.push(ix%n);
+   if(runIndices.length>=3)runs.push(runIndices);
+  }
+ }
+ var nodeMap=Object.create(null),fallbackMap=Object.create(null);
+ function ensureNode(index){if(!nodeMap[index]){nodeMap[index]=Object.assign({},ring[index]);delete nodeMap[index].handleIn;delete nodeMap[index].handleOut;nodeMap[index].nodeType='standard';nodeMap[index].controlMode='bci';nodeMap[index].bezierMode='sharp';if(!nodeMap[index].nodeId)nodeMap[index].nodeId='bool-node-'+index;}return nodeMap[index];}
+ function addFallback(indices){indices.forEach(function(index){if(fallbackMap[index])return;fallbackMap[index]=true;ensureNode(index);});}
+ runs.forEach(function(indices){
+  var samples=indices.map(function(index){return ring[index];}),fit=fitCubicRun(samples,tolerance,0);
+  addFallback(fit.fallback.map(function(point){return ring.indexOf(point);}).filter(function(index){return index>=0;}));
+  fit.segments.forEach(function(segment){
+   var startIndex=ring.indexOf(segment.p0),endIndex=ring.indexOf(segment.p3);
+   if(startIndex<0||endIndex<0)return;
+   var start=ensureNode(startIndex),end=ensureNode(endIndex);
+   start.nodeType='bezier';start.controlMode='bezier';start.bezierMode='angled';start.handleOut={x:segment.p1.x,y:segment.p1.y};
+   end.nodeType='bezier';end.controlMode='bezier';end.bezierMode='angled';end.handleIn={x:segment.p2.x,y:segment.p2.y};
+   start.booleanFitError=Math.max(start.booleanFitError||0,segment.error);end.booleanFitError=Math.max(end.booleanFitError||0,segment.error);
+  });
  });
- return ring;
+ if(!Object.keys(nodeMap).length)return ring;
+ // Keep every hard intersection and every failed-fit sample; collapse only samples represented by validated cubic runs.
+ var result=[];for(var i=0;i<n;i++)if(nodeMap[i])result.push(nodeMap[i]);
+ return result.length>=3?result:ring;
 }
 function combine(shapes,operation){if(!shapes||shapes.length<2)throw new Error('Select a base shape and another shape first.');var rings=(shapes[0].rings||[shapes[0].points]).map(function(r){return flattenPath(r,16);});for(var i=1;i<shapes.length;i++){var next=(shapes[i].rings||[shapes[i].points]).map(function(r){return flattenPath(r,16);}),updated=[];rings.forEach(function(a){next.forEach(function(b){updated=updated.concat(booleanRings(a,b,operation));});});rings=updated;}return rings.map(restoreBooleanCurves);}
 function cloneShape(shape){var rings=(shape.rings||[shape.points]).map(cleanRing);return {id:shape.id||uid('shape'),type:shape.type||'custom',closed:true,points:rings[0]||[],rings:rings,name:shape.name||'Shape'};}
