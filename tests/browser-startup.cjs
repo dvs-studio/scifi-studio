@@ -66,6 +66,8 @@ async function touchDrag(page,start,end){
    if(!dbStatus||typeof dbStatus!=='object')failures.push(viewport.width+'px database bridge returned no storage status');
    const bounds=await canvas.boundingBox(),start={x:bounds.x+bounds.width*.28,y:bounds.y+bounds.height*.30},end={x:bounds.x+bounds.width*.47,y:bounds.y+bounds.height*.52};
    await app.locator('[data-tool="board-rect"]').click();await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y);await page.mouse.up();
+   const createdInfo=await app.locator('#selection-info').innerText(),createdStatus=await app.locator('#status-message').innerText().catch(()=>''),activeTool=await app.locator('#canvas-tool-label').innerText().catch(()=>'');
+   if(!createdInfo.includes('PCB base shape'))failures.push(viewport.width+'px rectangle creation did not complete: selection='+createdInfo+'; status='+createdStatus+'; canvas tool='+activeTool);
    await app.locator('[data-tool="edit"]').click();
    if(mobile){await page.touchscreen.tap(start.x,start.y);const info=await app.locator('#selection-info').innerText();if(!info.includes('vertex selected'))failures.push('Android-style touch input did not select a Board node: '+info);}
    else{await page.mouse.click(start.x,start.y);const info=await app.locator('#selection-info').innerText();if(!info.includes('vertex selected'))failures.push('4x-DPR mouse input did not select a Board node: '+info);}
