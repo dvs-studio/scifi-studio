@@ -1,7 +1,7 @@
 name: PCB Editor Browser Smoke Test
 
 on:
-  push:
+  pull_request:
     branches: [main]
     paths:
       - '.js/**'
