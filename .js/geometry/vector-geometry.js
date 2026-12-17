@@ -62,8 +62,9 @@ function ringCornerIndices(ring){
  for(var i=0;i<n;i++){
   var previous=ring[(i-1+n)%n],current=ring[i],next=ring[(i+1)%n],ax=previous.x-current.x,ay=previous.y-current.y,bx=next.x-current.x,by=next.y-current.y,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
   if(la<1e-8||lb<1e-8)continue;
-  if(current.booleanIntersection){corners.push(i);continue;}
   var angle=Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/(la*lb))))*180/Math.PI;
+  // A tagged split point is only a hard corner when its incoming/outgoing
+  // tangents actually form a corner. Collinear overlap splits can be refit.
   if(angle<158||angle>202)corners.push(i);
  }
  return corners;
