@@ -65,9 +65,14 @@ async function touchDrag(page,start,end){
    const dbStatus=await app.locator('body').evaluate(()=>Promise.race([window.StudioDB.getStorageStatus(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('database bridge timed out')),5000))]));
    if(!dbStatus||typeof dbStatus!=='object')failures.push(viewport.width+'px database bridge returned no storage status');
    const bounds=await canvas.boundingBox(),start={x:bounds.x+bounds.width*.28,y:bounds.y+bounds.height*.30},end={x:bounds.x+bounds.width*.47,y:bounds.y+bounds.height*.52};
-   await app.locator('[data-tool="board-rect"]').click();await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y);await page.mouse.up();
+   await canvas.evaluate(el=>{window.__sfdPointerTrace=[];['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,event=>window.__sfdPointerTrace.push({type,pointerType:event.pointerType,button:event.button,x:event.clientX,y:event.clientY,target:event.target&&event.target.id}),true));});
+   await app.locator('[data-tool="board-rect"]').click();
+   const toolAfterClick=await app.locator('#canvas-tool-label').innerText().catch(()=>'');
+   const startTarget=await canvas.evaluate((el,p)=>{const rect=el.getBoundingClientRect();return document.elementFromPoint(p.x-rect.left,p.y-rect.top)?.id||document.elementFromPoint(p.x-rect.left,p.y-rect.top)?.tagName;},{x:start.x,y:start.y});
+   await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:5});await page.mouse.up();
    const createdInfo=await app.locator('#selection-info').innerText(),createdStatus=await app.locator('#status-message').innerText().catch(()=>''),activeTool=await app.locator('#canvas-tool-label').innerText().catch(()=>'');
-   if(!createdInfo.includes('PCB base shape'))failures.push(viewport.width+'px rectangle creation did not complete: selection='+createdInfo+'; status='+createdStatus+'; canvas tool='+activeTool);
+   const pointerTrace=await canvas.evaluate(()=>window.__sfdPointerTrace||[]);
+   if(!createdInfo.includes('PCB base shape'))failures.push(viewport.width+'px rectangle creation did not complete: selection='+createdInfo+'; status='+createdStatus+'; canvas tool='+activeTool+'; toolAfterClick='+toolAfterClick+'; hitTarget='+startTarget+'; pointerTrace='+JSON.stringify(pointerTrace));
    await app.locator('[data-tool="edit"]').click();
    if(mobile){await page.touchscreen.tap(start.x,start.y);const info=await app.locator('#selection-info').innerText();if(!info.includes('vertex selected'))failures.push('Android-style touch input did not select a Board node: '+info);}
    else{await page.mouse.click(start.x,start.y);const info=await app.locator('#selection-info').innerText();if(!info.includes('vertex selected'))failures.push('4x-DPR mouse input did not select a Board node: '+info);}
