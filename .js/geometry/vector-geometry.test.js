@@ -33,7 +33,7 @@ var modeSwitch=api.primitive('ellipse',{x1:0,y1:0,x2:1,y2:.5}),beforeIn={x:modeS
 root.StudioPathCorners.convertCornerToBezier(modeSwitch.points,0,'angled',true);
 assert(modeSwitch.points.length===4&&modeSwitch.points[0].handleIn.x===beforeIn.x&&modeSwitch.points[0].handleOut.x===beforeOut.x,'switching an existing ellipse node mode preserves its four-node curve');
 var outer=rect(-.5,-.5,1.5,1),fullOval=api.combine([oval,outer],'intersect'),fullOvalRing=fullOval[0]||[];
-assert(fullOval.length===1&&fullOvalRing.length<=8,'a complete Booleaned ellipse should collapse to a small number of cubic anchors');
+assert(fullOval.length===1&&fullOvalRing.length<=8,'a complete Booleaned ellipse should collapse to a small number of cubic anchors: '+JSON.stringify(fullOvalRing.map(function(p,i){return {i:i,x:p.x,y:p.y,type:p.nodeType,in:p.handleIn,out:p.handleOut,fit:p.booleanFitError};})));
 assert(fullOvalRing.length>=4&&fullOvalRing.every(function(p){return p.nodeType==='bezier'&&p.handleIn&&p.handleOut;}),'a complete Booleaned ellipse retains four editable cubic Bézier anchors');
 assert(fullOvalRing.every(function(p){return Number.isFinite(p.booleanFitError||0)&&(p.booleanFitError||0)<=.0012+1e-8;}),'full-ellipse cubic fitting remains within the documented normalized tolerance');
 var clippedOval=api.combine([circle,rect(-.2,.4,1.2,.6)],'intersect'),clippedNodes=clippedOval.reduce(function(all,ring){return all.concat(ring);},[]);
