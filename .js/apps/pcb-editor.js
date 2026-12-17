@@ -87,12 +87,17 @@ function applyObjectTapSelection(hit){
 }
 function applyNodeTapSelection(hit,vertex,ringIndex){
  if(!hit||!objectSelectable(hit.type,hit.object)||['boardShape','holeCutter','path'].indexOf(hit.type)<0||hit.object.kind==='procedural'){announce('Choose an editable vector and a vertex.');return false;}
- if(state.selectedId!==hit.object.id||state.selectedType!==hit.type||state.selectedRingIndex!==ringIndex)state.nodeSelection=[];
- state.selectedType=hit.type;state.selectedId=hit.object.id;state.selectedRingIndex=ringIndex||0;state.multiSelection=[];
+ var rings=hit.object.rings,ring=Array.isArray(rings)&&rings[ringIndex]?rings[ringIndex]:(!rings&&Array.isArray(hit.object.points)?hit.object.points:null);
+ if(!ring||!Number.isInteger(vertex)||vertex<0||vertex>=ring.length){announce('That node is no longer available.');return false;}
  ring.forEach(function(point){if(!point.nodeId)point.nodeId=uid('node');});
+ if(state.selectedId!==hit.object.id||state.selectedType!==hit.type||state.selectedRingIndex!==(ringIndex||0))state.nodeSelection=[];
+ state.selectedType=hit.type;state.selectedId=hit.object.id;state.selectedRingIndex=ringIndex||0;state.multiSelection=[];
+ var node=ring[vertex];
  state.nodeSelection=global.StudioSelectionSets.applyNodeSelection(state.nodeSelection,vertex,state.selectionMode);
- state.selectedVertex=state.nodeSelection.length?(state.nodeSelection.indexOf(vertex)>=0?vertex:state.nodeSelection[state.nodeSelection.length-1]):-1;state.nodeControlSet=nodeUsesBezier(ring[vertex])?'bezier':'standard';
- var now=Date.now(),candidate=state.nodeDoubleTapCandidate,canSwitch=state.uiSettings.doubleTapNodeMode===true&&state.selectionShape==='tap'&&state.selectionMode==='replace'&&candidate&&candidate.objectId===hit.object.id&&candidate.type===hit.type&&candidate.ringIndex===(ringIndex||0)&&candidate.vertex===vertex&&now-candidate.at<=450;if(state.uiSettings.doubleTapNodeMode===true&&state.selectionShape==='tap'&&state.selectionMode==='replace'){if(canSwitch){state.nodeControlSet=state.nodeControlSet==='standard'?'bezier':'standard';state.nodeDoubleTapCandidate=null;announce(state.nodeControlSet==='bezier'?'Bézier node tools active (double-tap).':'Standard node tools active (double-tap).');}else state.nodeDoubleTapCandidate={objectId:hit.object.id,type:hit.type,ringIndex:ringIndex||0,vertex:vertex,at:now};}else state.nodeDoubleTapCandidate=null;state.nodeSelectionConfirmed=false;updateSelectionInfo();renderToolFlyout();renderToolOptions();render();return state.nodeSelection.indexOf(vertex)>=0;
+ state.selectedVertex=state.nodeSelection.length?(state.nodeSelection.indexOf(vertex)>=0?vertex:state.nodeSelection[state.nodeSelection.length-1]):-1;
+ state.nodeControlSet=nodeUsesBezier(node)?'bezier':'standard';
+ state.nodeDoubleTapCandidate=null;
+ state.nodeSelectionConfirmed=false;updateSelectionInfo();renderToolFlyout();renderToolOptions();render();return state.nodeSelection.indexOf(vertex)>=0;
 }
 function finishSelectionGesture(){
  var g=state.selectionGesture;if(!g)return;state.selectionGesture=null;var region=getSelectionRegion(g),matches=[];
@@ -259,7 +264,7 @@ function drawHoleCutters(box){
  if(!state.exporting&&(state.tool==='hole-cutter'||state.selectedType==='holeCutter')){ctx.save();state.holeCutters.forEach(function(shape){ctx.beginPath();traceVectorShape(ctx,shape,box);ctx.setLineDash([5,4]);ctx.lineWidth=1.5*(global.devicePixelRatio||1);ctx.strokeStyle=shape.id===state.selectedId?'#f0b86e':'#df8078';ctx.stroke();});ctx.restore();}
 }
 function nodeUsesBezier(point){return !!(point&&point.controlMode!=='bci'&&point.bezierMode&&point.bezierMode!=='sharp');}
-function cornerEligible(path,index){if(!path||['handdrawn','boardShape','holeCutter'].indexOf(path.kind)<0||!path.points||path.points.length<3)return false;return path.closed===true||(index>0&&index<path.points.length-1);}
+function cornerEligible(path,index){if(!path||['handdrawn','boardShape','holeCutter'].indexOf(path.kind)<0||!path.points||path.points.length<3)return false;if(path.closed!==true&&(index<=0||index>=path.points.length-1))return false;var data=global.StudioPathCorners&&global.StudioPathCorners.bciData?global.StudioPathCorners.bciData(path.points,index,path.closed===true):null;return !!(data&&Number(data.angle)>=100);}
 function drawPath(target,path,box,isSelected,overrideColor){
  if(!path.points||path.points.length<2)return;
  var api=global.StudioPathCorners;if(!api||typeof api.expandCorners!=='function')throw new Error('StudioPathCorners helper did not load before the editor.');
