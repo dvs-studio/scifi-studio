@@ -39,8 +39,9 @@ function fitCubicOnce(samples){
   var vx=samples[j].x-baseX,vy=samples[j].y-baseY,ax=c0*t0.x,ay=c0*t0.y,bx=c1*t1.x,by=c1*t1.y;
   a00+=ax*ax+ay*ay;a01+=ax*bx+ay*by;a11+=bx*bx+by*by;b0+=ax*vx+ay*vy;b1+=bx*vx+by*vy;
  }
- var determinant=a00*a11-a01*a01,alpha,beta,chord=Math.hypot(samples[samples.length-1].x-samples[0].x,samples[samples.length-1].y-samples[0].y);
- if(Math.abs(determinant)>1e-12){alpha=(b0*a11-b1*a01)/determinant;beta=(a00*b1-a01*b0)/determinant;}
+ var determinant=a00*a11-a01*a01,alpha,beta,chord=Math.hypot(samples[samples.length-1].x-samples[0].x,samples[samples.length-1].y-samples[0].y),tangentCross=t0.x*t1.y-t0.y*t1.x,tangentDot=t0.x*t1.x+t0.y*t1.y;
+ if(Math.abs(tangentCross)<1e-7&&tangentDot>0){alpha=chord/3;beta=chord/3;}
+ else if(Math.abs(determinant)>Math.max(1e-12,a00*a11*1e-8)){alpha=(b0*a11-b1*a01)/determinant;beta=(a00*b1-a01*b0)/determinant;}
  else{alpha=chord/3;beta=chord/3;}
  alpha=clamp(Number.isFinite(alpha)?alpha:chord/3,0,chord*1.5);
  beta=clamp(Number.isFinite(beta)?beta:chord/3,0,chord*1.5);
