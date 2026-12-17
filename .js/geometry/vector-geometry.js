@@ -109,7 +109,26 @@ function restoreBooleanCurves(ring,tolerance){
  var result=[];for(var i=0;i<n;i++)if(nodeMap[i])result.push(nodeMap[i]);
  return result.length>=3?result:ring;
 }
-function combine(shapes,operation){if(!shapes||shapes.length<2)throw new Error('Select a base shape and another shape first.');var rings=(shapes[0].rings||[shapes[0].points]).map(function(r){return flattenPath(r,16);});for(var i=1;i<shapes.length;i++){var next=(shapes[i].rings||[shapes[i].points]).map(function(r){return flattenPath(r,16);}),updated=[];rings.forEach(function(a){next.forEach(function(b){updated=updated.concat(booleanRings(a,b,operation));});});rings=updated;}return rings.map(function(ring){return restoreBooleanCurves(ring);});}
+function shapeRings(shape){return (shape.rings||[shape.points||[]]).filter(function(ring){return Array.isArray(ring)&&ring.length>=3;});}
+function shapeContainedBy(innerShape,outerShape){
+ var innerRings=shapeRings(innerShape),outerRings=shapeRings(outerShape);
+ if(innerRings.length!==1||outerRings.length!==1)return false;
+ return innerRings[0].every(function(point){return inside(point,outerRings[0]);});
+}
+function combine(shapes,operation){
+ if(!shapes||shapes.length<2)throw new Error('Select a base shape and another shape first.');
+ if(shapes.length===2&&operation==='intersect'){
+  if(shapeContainedBy(shapes[0],shapes[1]))return shapeRings(shapes[0]).map(cleanRing);
+  if(shapeContainedBy(shapes[1],shapes[0]))return shapeRings(shapes[1]).map(cleanRing);
+ }
+ var rings=shapeRings(shapes[0]).map(function(r){return flattenPath(r,16);});
+ for(var i=1;i<shapes.length;i++){
+  var next=shapeRings(shapes[i]).map(function(r){return flattenPath(r,16);}),updated=[];
+  rings.forEach(function(a){next.forEach(function(b){updated=updated.concat(booleanRings(a,b,operation));});});
+  rings=updated;
+ }
+ return rings.map(function(ring){return restoreBooleanCurves(ring);});
+}
 function cloneShape(shape){var rings=(shape.rings||[shape.points]).map(cleanRing);return {id:shape.id||uid('shape'),type:shape.type||'custom',closed:true,points:rings[0]||[],rings:rings,name:shape.name||'Shape'};}
 global.StudioVectorGeometry={uid:uid,point:point,primitive:primitive,cleanRing:cleanRing,ringArea:ringArea,inside:inside,booleanRings:booleanRings,flattenPath:flattenPath,combine:combine,cloneShape:cloneShape};
 })(typeof window!=='undefined'?window:globalThis);
