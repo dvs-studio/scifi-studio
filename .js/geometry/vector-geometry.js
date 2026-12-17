@@ -85,7 +85,7 @@ function restoreBooleanCurves(ring,tolerance){
   }
  }
  var nodeMap=Object.create(null),fallbackMap=Object.create(null);
- function ensureNode(index){if(!nodeMap[index]){nodeMap[index]=Object.assign({},ring[index]);delete nodeMap[index].handleIn;delete nodeMap[index].handleOut;nodeMap[index].nodeType='standard';nodeMap[index].controlMode='bci';nodeMap[index].bezierMode='sharp';if(!nodeMap[index].nodeId)nodeMap[index].nodeId='bool-node-'+index;}return nodeMap[index];}
+ function ensureNode(index){if(!nodeMap[index]){nodeMap[index]=Object.assign({},ring[index]);delete nodeMap[index].handleIn;delete nodeMap[index].handleOut;nodeMap[index].nodeType='standard';nodeMap[index].controlMode='bci';nodeMap[index].bezierMode='sharp';nodeMap[index].corner='sharp';nodeMap[index].cornerPinDistance=0;nodeMap[index].bciWeight=1;nodeMap[index].bciMode='sharp';if(!nodeMap[index].nodeId)nodeMap[index].nodeId='bool-node-'+index;}return nodeMap[index];}
  function addFallback(indices){indices.forEach(function(index){if(fallbackMap[index])return;fallbackMap[index]=true;ensureNode(index);});}
  runs.forEach(function(indices){
   var samples=indices.map(function(index){return ring[index];}),fit=fitCubicRun(samples,tolerance,0);
@@ -93,9 +93,11 @@ function restoreBooleanCurves(ring,tolerance){
   fit.segments.forEach(function(segment){
    var startIndex=ring.indexOf(segment.p0),endIndex=ring.indexOf(segment.p3);
    if(startIndex<0||endIndex<0)return;
-   var start=ensureNode(startIndex),end=ensureNode(endIndex);
-   start.nodeType='bezier';start.controlMode='bezier';start.bezierMode='angled';start.handleOut={x:segment.p1.x,y:segment.p1.y};
-   end.nodeType='bezier';end.controlMode='bezier';end.bezierMode='angled';end.handleIn={x:segment.p2.x,y:segment.p2.y};
+   var start=ensureNode(startIndex),end=ensureNode(endIndex),startIsCorner=corners.indexOf(startIndex)>=0,endIsCorner=corners.indexOf(endIndex)>=0;
+   if(startIsCorner){start.booleanCurveOut=true;start.handleOut={x:segment.p1.x,y:segment.p1.y};}
+   else{start.nodeType='bezier';start.controlMode='bezier';start.bezierMode='angled';start.handleOut={x:segment.p1.x,y:segment.p1.y};}
+   if(endIsCorner){end.booleanCurveIn=true;end.handleIn={x:segment.p2.x,y:segment.p2.y};}
+   else{end.nodeType='bezier';end.controlMode='bezier';end.bezierMode='angled';end.handleIn={x:segment.p2.x,y:segment.p2.y};}
    start.booleanFitError=Math.max(start.booleanFitError||0,segment.error);end.booleanFitError=Math.max(end.booleanFitError||0,segment.error);
   });
  });
