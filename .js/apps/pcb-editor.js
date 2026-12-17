@@ -651,7 +651,15 @@ canvas.addEventListener('pointerdown',function(e){
  if((state.tool==='select'||state.tool==='edit')&&state.selectionShape!=='tap'){state.selectionGesture={shape:state.selectionShape,start:p,end:p,points:[p]};render();return;}
  if(['board-rect','board-circle','board-polygon'].indexOf(state.tool)>=0){state.drawingBoardShape={type:state.tool==='board-rect'?'rectangle':state.tool==='board-circle'?'circle':'polygon',lockAspect:state.boardShapeAspectLock,start:p,end:p};render();return;}
  if(state.tool==='hole-cutter'){state.drawingHoleCutter={type:state.holeCutterShape==='square'?'rectangle':state.holeCutterShape,lockAspect:state.holeCutterShape==='square'||state.holeCutterAspectLock,start:p,end:p};render();return;}
- if(['board-pen','board-bezier','board-bevel','board-chamfer'].indexOf(state.tool)>=0){var corner=state.tool==='board-chamfer'?'chamfer':'sharp';if(!state.pen){state.pen={target:'board',points:[{x:p.x,y:p.y,corner:corner,bezierMode:'sharp',cornerPinDistance:0,bciWeight:1,bciMode:'sharp'}],closed:false,cursor:p};announce('Breadboard outline: click to add joints; close on the first joint, double-click or press Enter.');}else if(state.pen.points.length>=3&&Math.hypot(p.x-state.pen.points[0].x,p.y-state.pen.points[0].y)<=.025){state.pen.closed=true;commitPen();}else if(e.detail>=2){state.pen.closed=true;commitPen();}else{state.pen.points.push({x:p.x,y:p.y,corner:corner,bezierMode:'sharp',cornerPinDistance:0,bciWeight:1,bciMode:'sharp'});state.pen.cursor=p;render();}return;}
+ if(['board-pen','board-bezier','board-bevel','board-chamfer'].indexOf(state.tool)>=0){
+  var penTool=state.tool,isBezierPen=penTool==='board-bezier',corner=penTool==='board-chamfer'?'chamfer':penTool==='board-bevel'?'bevel':'sharp';
+  function boardPenNode(point){return {x:point.x,y:point.y,corner:corner,nodeType:isBezierPen?'bezier':'standard',controlMode:isBezierPen?'bezier':'bci',bezierMode:isBezierPen?'symmetric-distance':'sharp',cornerPinDistance:0,bciWeight:1,bciMode:corner};}
+  if(!state.pen){state.pen={target:'board',tool:penTool,points:[boardPenNode(p)],closed:false,cursor:p};announce(penTool==='board-bezier'?'Bézier Board outline: tap to add anchors; handles are generated from adjacent nodes. Close on the first anchor, double-tap or press Enter.':penTool==='board-bevel'?'Bevel Board outline: tap to add bevel-corner anchors.':'Board outline: tap to add joints; close on the first joint, double-tap or press Enter.');}
+  else if(state.pen.points.length>=3&&Math.hypot(p.x-state.pen.points[0].x,p.y-state.pen.points[0].y)<=.025){state.pen.closed=true;commitPen();}
+  else if(e.detail>=2){state.pen.closed=true;commitPen();}
+  else{state.pen.points.push(boardPenNode(p));state.pen.cursor=p;render();}
+  return;
+ }
  var active=selected(),activeRing=active&&active.object.rings&&active.object.rings[state.selectedRingIndex],activePath=active&&['path','boardShape','holeCutter'].indexOf(active.type)>=0?(active.object.rings?Object.assign({},active.object,{points:activeRing||active.object.points}):active.object):null;
  if(state.tool==='bus'){
   if(!state.pen){
@@ -1071,12 +1079,29 @@ function cancelPen(message){
  if(state.pen.existing){state.pen.existing.points=state.pen.originalPoints;state.pen.existing.closed=state.pen.originalClosed;if(state.paths.indexOf(state.pen.existing)<0)state.paths.push(state.pen.existing);}
  state.pen=null;commitHistory();render();if(message)announce(message);
 }
+function buildBoardBezierPenPoints(points){
+ var result=points.map(function(point){return Object.assign({},point);}),count=result.length;
+ for(var i=0;i<count;i++){
+  var current=result[i],previous=result[(i-1+count)%count],next=result[(i+1)%count],dx=next.x-previous.x,dy=next.y-previous.y,length=Math.hypot(dx,dy);
+  if(length<1e-8){current.handleIn={x:current.x,y:current.y};current.handleOut={x:current.x,y:current.y};continue;}
+  var tangent={x:dx/length,y:dy/length},inLength=Math.min(Math.hypot(current.x-previous.x),Math.hypot(next.x-current.x))*.25;
+  current.nodeType='bezier';current.controlMode='bezier';current.bezierMode='symmetric-distance';
+  current.handleIn={x:current.x-tangent.x*inLength,y:current.y-tangent.y*inLength};
+  current.handleOut={x:current.x+tangent.x*inLength,y:current.y+tangent.y*inLength};
+ }
+ return result;
+}
 function commitPenInternal(){
  if(!state.pen)return;
  var pen=state.pen,points=pen.points.slice(),length=0;for(var i=1;i<points.length;i++)length+=Math.hypot(points[i].x-points[i-1].x,points[i].y-points[i-1].y);
  if(pen.closed&&points.length>2)length+=Math.hypot(points[0].x-points[points.length-1].x,points[0].y-points[points.length-1].y);
  state.pen=null;if(length<=.015){if(pen.existing){pen.existing.points=pen.originalPoints;pen.existing.closed=pen.originalClosed;if(state.paths.indexOf(pen.existing)<0)state.paths.push(pen.existing);}render();announce('Stroke too short; no path was created.');return;}
- if(pen.target==='board'){if(!pen.closed||points.length<3){render();announce('A Breadboard base must be closed and contain at least three nodes.');return;}var boardPoints=points.map(function(p){var copy=cloneVectorNode(p);copy.corner=copy.corner||'sharp';copy.bezierMode=copy.bezierMode||'sharp';copy.cornerPinDistance=Number(copy.cornerPinDistance)||0;copy.bciWeight=Number.isFinite(Number(copy.bciWeight))?Number(copy.bciWeight):1;copy.bciMode=copy.bciMode||'sharp';return copy;}),boardShape={id:uid('board-shape'),kind:'boardShape',type:'path',name:'Board outline '+(state.boardShapes.length+1),closed:true,points:boardPoints,rings:[boardPoints]};state.boardShapes.push(boardShape);selectObject('boardShape',boardShape,-1);announce('Closed Breadboard vector outline created.');return;}
+ if(pen.target==='board'){
+  if(!pen.closed||points.length<3){render();announce('A Breadboard base must be closed and contain at least three nodes.');return;}
+  if(pen.tool==='board-bezier')points=buildBoardBezierPenPoints(points);
+  var boardPoints=points.map(function(p){var copy=cloneVectorNode(p);copy.corner=copy.corner||'sharp';copy.bezierMode=copy.bezierMode||'sharp';copy.cornerPinDistance=Number(copy.cornerPinDistance)||0;copy.bciWeight=Number.isFinite(Number(copy.bciWeight))?Number(copy.bciWeight):1;copy.bciMode=copy.bciMode||'sharp';if(!copy.nodeType)copy.nodeType=copy.controlMode==='bezier'?'bezier':'standard';if(!copy.controlMode)copy.controlMode=copy.nodeType==='bezier'?'bezier':'bci';if(!copy.nodeId)copy.nodeId=uid('node');return copy;});
+  var boardShape={id:uid('board-shape'),kind:'boardShape',type:'path',name:'Board outline '+(state.boardShapes.length+1),closed:true,tool:pen.tool||'board-pen',points:boardPoints,rings:[boardPoints]};state.boardShapes.push(boardShape);selectObject('boardShape',boardShape,-1);announce(pen.tool==='board-bezier'?'Closed Bézier Board outline created with editable cubic anchors.':pen.tool==='board-bevel'?'Closed Board outline created with bevel corners.':pen.tool==='board-chamfer'?'Closed Board outline created with chamfer corners.':'Closed Board outline created.');return;
+ }
  var count=state.paths.filter(function(path){return path.kind==='handdrawn';}).length,path=pen.existing||{id:uid('hand-bus'),kind:'handdrawn',name:'Pen '+(count+1),width:state.busWidth,color:state.colors.bus};
  path.kind='handdrawn';path.points=points.map(function(point){return Object.assign({},point,{x:point.x,y:point.y,corner:point.corner||point.mode||'sharp',bezierMode:point.bezierMode||'sharp',cornerPinDistance:Number(point.cornerPinDistance)||0,bciWeight:Number.isFinite(Number(point.bciWeight))?Number(point.bciWeight):1,bciMode:point.bciMode||'sharp'});});path.closed=!!pen.closed;
  var validation=validateManualPath(path);
