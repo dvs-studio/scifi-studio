@@ -843,3 +843,12 @@ The PCB editor must paint the base canvas before running initial procedural gene
 - Still required before completion: touch-first selection from the workspace, persistent edge hit/activation and insertion preview, BCI edge dragging, explicit BCI→Bézier conversion UI and mutually exclusive active control shelf, MRS in both Select and Node Edit, Bézier Sharp removal, double-tap pen completion guard, selection colour refinement, and Boolean Bézier curve fitting. The curve-fitting acceptance algorithm is recorded in the conversation log.
 - Verification remains pending: JavaScript syntax, geometry regression suites, desktop/mobile browser interaction, and actual touch-device QA. Do not claim these source edits are fully verified until those runs complete.
 
+
+## 2026-12-17 — Android touch node-selection recovery (verification pending)
+
+- Node Edit activation is now asserted whenever its tool button is tapped, including when Node Edit is already the active tool. The pointer handler no longer blocks selection based on the separate nodeEditMode flag; selecting the Node Edit tool is sufficient.
+- Added a dedicated touch nearest-node hit test in canvas pixel coordinates (32 CSS-pixel radius), returning exact geometry ring and vertex identity before the general object/edge hit result. This prevents Android touch taps from depending on the narrow vector-edge hit region.
+- Touch pointerdown is accepted independently of the mouse button field. Ring selection has a safe active-ring/first-ring fallback.
+- Added mobile touch-emulation coverage to tests/browser-startup.cjs. Updated the browser smoke workflow to run on pull requests and the isolated repair branch, while preserving main push checks.
+- **Not yet verified:** no GitHub Actions run has been returned for the latest commits. The new Playwright touch scenario and actual Android-device interaction remain untested. Do not merge to main or claim the Android issue fixed until those checks pass.
+
