@@ -1,17 +1,22 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-15**
-**Repository:** dvs-studio/scifi-studio (main; current implementation update 2026-12-15)
-**Purpose:** This document is the current product and engineering source of truth. Read it, docs/IMPLEMENTATION.md, and docs/conversation/CONVERSATION_LOG.md before changing the active application.
-
+**Last updated: 2026-12-17**
+**Repository:** dvs-studio/scifi-studio (main; active line)
+**Purpose:** This document is the current product and engineering source of truth. Read this document, `docs/IMPLEMENTATION.md`, and `docs/conversation/CONVERSATION_LOG.md` before changing the active application.
 
 ## 0. Current work order — read this before writing code
 
-Current approved work is recorded in Sections 19.8–19.9 and `docs/PROCEDURAL_BUS_GENERATORS.md`: mode-specific BCI/Bézier controls with preserved alternate data, safe conversion, self-crossing guards, refinement of Blue-Noise Mesh / Prim Maze Circuit / Entropy Quilt, a density-responsive Nexus Hybrid built from the nine modern engines, deterministic graph-edge weighting, independent visual stroke settings, and logical endpoint pads. The user's latest instruction supersedes the older simultaneous-handle and unchanged-Nexus proposals.
+- Work directly on `main`. Do not resume `repair/board-vector-touch-first` or create a parallel repair branch unless the user explicitly asks.
+- Draft PR #1 is closed as superseded, not merged. Its useful touch-selection, BCI pin, and Boolean changes are present in the newer main implementation; do not merge its old branch over current main.
+- Latest verified baseline: `abc378b`. Geometry regressions, desktop + Android-style mobile Playwright browser smoke, package build, and source-archive extraction all passed. A passing Playwright touch emulation is not a physical Android device test.
+- Board-first scope: safe node tap and touch hit testing; workspace-origin marquee; Select/Node Edit Move/Resize/Rotate controls; Boolean actions within Select; Board Merge 2+; BCI/Bezier identity and conversion; edge hover/selection and BCI-edge drag; distinct Board Pen/Bézier/Bevel/Chamfer behavior; bounded Boolean curve reconstruction.
+- Preserve Hole Cutter as a separate layer and do not expand its feature scope until Board authoring is accepted.
+- Keep BCI and Bézier metadata coexistence and explicit active-control selection. Do not destructively convert or erase the alternate representation.
+- Always provide a packaged source artefact from the latest main commit after substantial updates. State the exact commit and distinguish CI checks from physical-device/manual QA.
 
-The nine-engine catalogue and shared density slider remain on `main`. Nexus Hybrid now responds to density and composes all nine modern engines. The Procedural inspector includes seeded graph weighting, separate stroke thickness/variation, and logical start/end pads. Geometry regression tests and the GitHub Actions browser smoke workflow passed on run #27. Physical touchscreen QA, visual artist review, 3×3 seam review, saved-project round-trip and live PNG appearance QA remain outstanding. Preserve the working Bus Pen and keep the Board and Hole Cutter Boolean collections independent.
+## 0.1 Latest Board repair status
 
-Do not port `backup/**/pcb-editor.js`, its markup, or its bezier handles. Historical line algorithms may be read as algorithm references only. Preserve all backup material and do not copy old application UI/controllers.
+The canvas flyout is now in the workspace layout rather than overlaying the canvas; legacy absolute offsets have been removed. Selection status reports the active single object. Touch Node Edit uses a dedicated node hit test, and the workspace frame can capture a ruler-origin selection gesture. The Boolean fitter preserves untouched source cubics for contained intersections and fits clipped samples with a bounded error target; straight runs are simplified, and true hard intersections remain Standard/BCI nodes with adjacent curve handles. Current manual QA should focus on touch drag continuity, edge drag, MRS transforms, Board Pen completion, Boolean multi-selection ordering, saved-project persistence, and export fidelity.
 
 ## 1. Important correction: build the product the user described
 
