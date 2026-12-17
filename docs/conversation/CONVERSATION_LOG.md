@@ -444,3 +444,16 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Additional integrated changes: BCI influence pins now require a genuine corner below 100 degrees. Board Merge accepts two or more selected Board shapes; Intersect/Subtract still require exactly two. This merge extension is Board-only; Hole Cutter behaviour remains unchanged.
 - Verification: ordered local geometry regression suites and JavaScript syntax checks passed. The sandbox browser could not launch because its Chromium environment is blocked, and no physical Android test is claimed. GitHub Actions browser/package runs are used to verify the committed main version.
 - Testing package: the package workflow now runs automatically on relevant main pushes and creates sci-fi-designer-testing.zip, intended to be served from the project root with index.html as the entry point.
+
+## 2026-12-17 — Board-first repair reconciled on main
+
+- The user reiterated that development and testing must stay on the repository's normal `main` branch and requested a downloadable source package after substantial work. All new changes in this pass were committed directly to `main`.
+- Live history check found draft PR #1 (`repair/board-vector-touch-first`) was 30 commits behind current main and divergent. Its useful deltas were reconciled into the current implementation; the PR was closed as superseded, not merged, to avoid replaying stale code over newer main.
+- Corrected the Board selection status so a single active object is not reported as “Nothing selected”; retained safe Node Edit ring/vertex selection, touch hit testing and Node Edit activation; kept the BCI influence pin corner threshold under 100 degrees.
+- Removed the tool flyout's obsolete absolute positioning so the contextual controls no longer obscure the canvas. Kept workspace-ruler-origin Square/Lasso selection support.
+- Added Select and Node Edit transform controls, relocated Board Boolean actions into the Select flyout, and enabled multi-shape Board Merge while keeping Intersect/Subtract two-shape operations.
+- Implemented distinct Board Bézier Pen handles and Bevel/Chamfer node data; added selectable edge feedback and BCI-edge drag behavior which moves both adjacent BCI anchors without rewriting dormant Bézier handles.
+- Reworked Boolean contour restoration: preserve source cubic curves for fully-contained intersections; fit clipped sampled runs with bounded cubic approximation; keep true hard intersection corners Standard/BCI and refit collinear split points.
+- Automated verification: commit `abc378b` passed the geometry regression suite, desktop and Android-style mobile Playwright smoke test (canvas render, database bridge, rectangle creation, node tap selection and ruler-origin marquee), Package Testing Build, and source archive extraction. These checks do not replace physical Android testing.
+- Remaining manual QA: physical Android tap/drag feel, edge selection and drag, MRS transforms, Board Pen double-tap closure, multi-shape Boolean UX/order, project save/reopen, and export/visual fidelity.
+- A main-branch testing artifact `sci-fi-designer-testing.zip` was produced from commit `abc378b` for direct local-server testing.
