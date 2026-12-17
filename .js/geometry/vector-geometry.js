@@ -109,7 +109,7 @@ function restoreBooleanCurves(ring,tolerance){
  var result=[];for(var i=0;i<n;i++)if(nodeMap[i])result.push(nodeMap[i]);
  return result.length>=3?result:ring;
 }
-function combine(shapes,operation){if(!shapes||shapes.length<2)throw new Error('Select a base shape and another shape first.');var rings=(shapes[0].rings||[shapes[0].points]).map(function(r){return flattenPath(r,16);});for(var i=1;i<shapes.length;i++){var next=(shapes[i].rings||[shapes[i].points]).map(function(r){return flattenPath(r,16);}),updated=[];rings.forEach(function(a){next.forEach(function(b){updated=updated.concat(booleanRings(a,b,operation));});});rings=updated;}return rings.map(restoreBooleanCurves);}
+function combine(shapes,operation){if(!shapes||shapes.length<2)throw new Error('Select a base shape and another shape first.');var rings=(shapes[0].rings||[shapes[0].points]).map(function(r){return flattenPath(r,16);});for(var i=1;i<shapes.length;i++){var next=(shapes[i].rings||[shapes[i].points]).map(function(r){return flattenPath(r,16);}),updated=[];rings.forEach(function(a){next.forEach(function(b){updated=updated.concat(booleanRings(a,b,operation));});});rings=updated;}return rings.map(function(ring){return restoreBooleanCurves(ring);});}
 function cloneShape(shape){var rings=(shape.rings||[shape.points]).map(cleanRing);return {id:shape.id||uid('shape'),type:shape.type||'custom',closed:true,points:rings[0]||[],rings:rings,name:shape.name||'Shape'};}
 global.StudioVectorGeometry={uid:uid,point:point,primitive:primitive,cleanRing:cleanRing,ringArea:ringArea,inside:inside,booleanRings:booleanRings,flattenPath:flattenPath,combine:combine,cloneShape:cloneShape};
 })(typeof window!=='undefined'?window:globalThis);
