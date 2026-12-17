@@ -11,6 +11,29 @@ async function waitForCanvasReady(canvas,label){
  }
  throw new Error(label+' canvas never reached ready state');
 }
+async function waitForEditorDocument(page,label,failures){
+ await page.waitForFunction(()=>{
+  const mount=document.querySelector('#app-mount');if(!mount)return false;
+  if(mount.querySelector('[role=alert]'))return true;
+  const frame=mount.querySelector('iframe');if(!frame)return false;
+  try{return !!(frame.contentDocument&&frame.contentDocument.getElementById('board-canvas'));}catch(error){return false;}
+ },{timeout:15000}).catch(async error=>{
+  const mount=await page.locator('#app-mount').innerText().catch(()=>'(no app mount)');
+  throw new Error(label+' editor document was not attached: '+mount+'; '+error.message+'\\n'+failures.join('\\n'));
+ });
+ const alert=await page.locator('#app-mount [role=alert]').innerText().catch(()=>null);
+ if(alert)throw new Error(label+' app-loader rejected editor startup:\\n'+alert+'\\nBrowser diagnostics:\\n'+failures.join('\\n'));
+ const frameCount=await page.locator('#app-mount iframe').count();
+ if(!frameCount)throw new Error(label+' app-loader removed the editor iframe without a startup panel.\\n'+failures.join('\\n'));
+}
+async function waitForCanvasVisible(canvas,page,label,failures){
+ try{await canvas.waitFor({state:'visible',timeout:15000});}
+ catch(error){
+  const alert=await page.locator('#app-mount [role=alert]').innerText().catch(()=>null);
+  const frameInfo=await page.locator('#app-mount iframe').evaluate(frame=>({src:frame.src,loaded:!!frame.contentDocument,readyState:frame.contentDocument&&frame.contentDocument.readyState,canvasState:frame.contentDocument&&frame.contentDocument.getElementById('board-canvas')&&frame.contentDocument.getElementById('board-canvas').dataset.renderState,canvasError:frame.contentDocument&&frame.contentDocument.getElementById('board-canvas')&&frame.contentDocument.getElementById('board-canvas').dataset.renderError})).catch(()=>null);
+  throw new Error(label+' canvas did not become visible. App-loader panel: '+(alert||'none')+'; frame: '+JSON.stringify(frameInfo)+'; '+error.message+'\\nBrowser diagnostics:\\n'+failures.join('\\n'));
+ }
+}
 async function touchDrag(page,start,end){
  const client=await page.context().newCDPSession(page);
  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:start.x,y:start.y,id:1}]});
@@ -75,4 +98,4 @@ async function touchDrag(page,start,end){
  }finally{await browser.close();}
  if(failures.length){console.error(failures.join('\n'));process.exit(1);}
  console.log('PCB editor startup smoke test passed at desktop, Android-style mobile and local-file mode, including database bridge and ruler-origin marquee selection.');
-})().catch(error=>{console.error(error);process.exit(1);});
+})().catch(error=>{console.error(error&&error.stack||error);process.exit(1);});
