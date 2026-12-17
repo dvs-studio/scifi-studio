@@ -23,6 +23,7 @@ function cubicPoint(p0,p1,p2,p3,t){
  var u=1-t,u2=u*u,t2=t*t;
  return {x:u2*u*p0.x+3*u2*t*p1.x+3*u*t2*p2.x+t2*t*p3.x,y:u2*u*p0.y+3*u2*t*p1.y+3*u*t2*p2.y+t2*t*p3.y};
 }
+function clamp(value,min,max){return Math.max(min,Math.min(max,value));}
 function normalizedDirection(a,b){var x=b.x-a.x,y=b.y-a.y,length=Math.hypot(x,y);return length>1e-10?{x:x/length,y:y/length}:null;}
 function fitCubicOnce(samples){
  if(!samples||samples.length<3)return null;
