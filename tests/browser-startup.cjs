@@ -8,7 +8,7 @@ const path = require('path');
   try {
     for (const viewport of [{ width: 1365, height: 768 }, { width: 390, height: 844 }]) {
       const deviceScaleFactor = viewport.width === 1365 ? 4 : 1;
-      const page = await browser.newPage({ viewport, deviceScaleFactor });
+      const page = await browser.newPage({ viewport, deviceScaleFactor, hasTouch: viewport.width === 390, isMobile: viewport.width === 390 });
       page.on('pageerror', error => failures.push(viewport.width + 'px page error: ' + error.stack));
       page.on('console', message => {
         if (message.type() === 'error') failures.push(viewport.width + 'px console error: ' + message.text());
