@@ -445,3 +445,13 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Source changes in this iteration so far:** Fixed the node tap-selection undefined-ring reference with ring/vertex validation and stable node-ID initialization. Removed implicit double-tap node-representation switching. Added the <100° BCI influence-pin visibility predicate. Board Boolean Merge now accepts two or more selected Board shapes, while Intersect/Subtract remain two-shape operations; source shapes are retained if geometry computation fails.
 - **Verification:** No browser/device verification has been claimed. The node selection and Boolean changes are source edits only; run syntax, geometry and touch-browser regressions before treating them as complete.
 
+
+## 2026-12-17 — Android touch node-selection recovery
+
+- Confirmed the previous repair branch was not merged to main; the Android app built from main therefore could not contain the first fix.
+- Found an additional fragile path in Node Edit: clicking the already-active Node Edit shelf item could only toggle its flyout without reasserting Node Edit activation, and pointer input could be rejected by the separate nodeEditMode guard. The tool now acts as the authoritative activation, including repeated taps.
+- Added a touch-specific nearest-node hit test in canvas pixel coordinates with a 32 CSS-pixel target radius. It searches editable Board geometry on the active Board layer, returns the exact ring and node index, and bypasses the narrower vector-edge hit test for touch node selection.
+- Pointerdown now accepts touch pointers independently of the mouse button value. Node selection ring resolution now falls back safely to the active ring or first ring if a hit omits a valid ring index.
+- Added Playwright mobile touch emulation and a touchscreen node-tap regression scenario. The browser workflow now includes pull-request and isolated repair-branch push triggers while retaining main push checks.
+- **Verification remains pending:** the GitHub workflow run list currently returns no runs for the latest branch commits. The mobile touch regression has been added but has not yet been executed in GitHub Actions or on the user's Android device. The branch is still not merged into main.
+
