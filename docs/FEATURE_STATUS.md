@@ -1,5 +1,25 @@
 # Feature Status — Sci-Fi Designer Studio
 
+**Last updated: 2026-12-17**
+
+Status labels distinguish source implementation from verified runtime behaviour. Main-branch commit `abc378b` passed the geometry regression suite, desktop + Android-style mobile browser smoke test, Package Testing Build, and source archive extraction. Physical Android hardware testing, saved-project round-trip, and export/visual QA remain outstanding. PR #1 is closed as superseded; useful Board-first changes were reconciled into main directly, not merged from its divergent branch.
+
+## Board vector editing — current pass
+
+| Capability | Current state | Verification |
+|---|---|---|
+| Node tap selection | Safe ring/vertex selection, explicit Node Edit activation, touch-radius hit testing and active-object selection status | Playwright desktop + Android-style mobile smoke passed on `abc378b`; physical device still pending |
+| Workspace-origin marquee | Square/Lasso selection can start on the workspace ruler outside the canvas and finish over the board | Browser smoke test passed on desktop and mobile emulation |
+| Select / Node Edit transforms | Move, Resize and Rotate controls are exposed in contextual flyouts; Move can operate on selected nodes | Source implemented; needs focused interaction test and physical touch QA |
+| Board Boolean | Merge for 2+ Board shapes; Intersect/Subtract for exactly 2; actions placed in Select flyout; source shapes retained on failed operation | Geometry regression suite passed; full UI operation sequence still needs manual QA |
+| Bézier / BCI | Explicit BCI↔Bézier conversion, alternate metadata retention, three Bézier tangent modes; Bézier Sharp removed from the active mode shelf | Geometry regression suite passed; tangent manipulation needs manual QA |
+| BCI edge editing | Edge hover/selection feedback; dragging an edge whose adjacent anchors are BCI moves both anchors without rewriting dormant Bézier handles | Source implemented; focused browser and physical touch drag QA still pending |
+| Board Pen variants | Bézier Pen generates cubic handles; Bevel and Chamfer assign distinct corner data; double-tap closes without adding a duplicate node | Source implemented; dedicated pen workflow QA pending |
+| Boolean curve preservation | Fully-contained intersections retain original cubic source handles; clipped runs use tolerance-bounded fitting; hard intersections remain Standard/BCI corners | Geometry regression suite passed, including full and clipped ellipse cases |
+| Hole Cutter | No new feature work in this pass; kept separate from Board geometry | Deferred as requested |
+
+## Automation baseline
+
 **Last updated: 2026-12-15**
 
 Status labels distinguish source implementation from verified runtime behaviour. The current source includes the Nexus refresh, mode-specific BCI/Bézier node controls, seeded route weighting, visual stroke controls and logical endpoint pads. Geometry regression suites and GitHub Actions browser smoke run #27 passed. Physical touchscreen and saved-project visual QA remain outstanding. Physical touchscreen and saved-project visual QA remain outstanding.
