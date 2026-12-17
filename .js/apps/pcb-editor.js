@@ -886,12 +886,8 @@ function renderToolFlyout(){
  flyout.hidden=!hasFlyout;
  if(!hasFlyout)return;
  title.textContent=subtitle;content.innerHTML=html;
- var button=root.querySelector('[data-tool="'+tool+'"]'),zone=root.querySelector('.canvas-zone');
- if(button&&zone){
-  var br=button.getBoundingClientRect(),zr=zone.getBoundingClientRect();
-  flyout.style.left=Math.max(8,Math.min(br.left-zr.left,zone.clientWidth-Math.min(flyout.offsetWidth||480,zone.clientWidth)-8))+'px';
-  flyout.style.top=(br.bottom-zr.top+5)+'px';
- }
+ // The active flyout is part of the canvas-zone layout; do not apply the old absolute-position offsets.
+ flyout.style.left='auto';flyout.style.right='auto';flyout.style.top='auto';flyout.style.bottom='auto';
  refreshSelectionActions();
 }
 function refreshLayerTools(){
