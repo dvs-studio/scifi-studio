@@ -1,6 +1,6 @@
 (function(global){'use strict';
 function uid(prefix){return (prefix||'shape')+'-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
-function point(x,y,corner,meta){var p={x:Number(x),y:Number(y),corner:corner||'sharp',nodeType:'standard'};if(meta){if(meta.handleIn)p.handleIn={x:Number(meta.handleIn.x),y:Number(meta.handleIn.y)};if(meta.handleOut)p.handleOut={x:Number(meta.handleOut.x),y:Number(meta.handleOut.y)};['cornerInfluence','bezierMode','cornerPinDistance','bciWeight','bciMode','nodeType','controlMode','nodeId','bciNode','bciSplitId','bciSide','bciRole','booleanCurveIn','booleanCurveOut','booleanFitError'].forEach(function(key){if(meta[key]!==undefined)p[key]=meta[key];});if(meta.bciOrigin)p.bciOrigin=Object.assign({},meta.bciOrigin);}return p;}
+function point(x,y,corner,meta){var p={x:Number(x),y:Number(y),corner:corner||'sharp',nodeType:'standard'};if(meta){if(meta.handleIn)p.handleIn={x:Number(meta.handleIn.x),y:Number(meta.handleIn.y)};if(meta.handleOut)p.handleOut={x:Number(meta.handleOut.x),y:Number(meta.handleOut.y)};['cornerInfluence','bezierMode','cornerPinDistance','bciWeight','bciMode','nodeType','controlMode','nodeId','bciNode','bciSplitId','bciSide','bciRole','booleanCurveIn','booleanCurveOut','booleanFitError','booleanIntersection'].forEach(function(key){if(meta[key]!==undefined)p[key]=meta[key];});if(meta.bciOrigin)p.bciOrigin=Object.assign({},meta.bciOrigin);}return p;}
 function copyPoint(p){return point(p.x,p.y,p.corner||'sharp',p);}
 function ringArea(r){var a=0;for(var i=0;i<r.length;i++){var p=r[i],q=r[(i+1)%r.length];a+=p.x*q.y-q.x*p.y;}return a/2;}
 function cleanRing(r){var out=[];(r||[]).forEach(function(p){if(!out.length||Math.hypot(p.x-out[out.length-1].x,p.y-out[out.length-1].y)>1e-7)out.push(copyPoint(p));});if(out.length>2&&Math.hypot(out[0].x-out[out.length-1].x,out[0].y-out[out.length-1].y)<1e-7)out.pop();return out;}
@@ -11,7 +11,7 @@ else if(type==='polygon'){var n=Math.max(3,Math.min(64,Math.floor(options.sides|
 var ring=cleanRing(pts);return {id:options.id||uid(type),type:type,closed:true,points:ring,rings:[ring],name:options.name||type};}
 function inside(p,ring){var hit=false;for(var i=0,j=ring.length-1;i<ring.length;j=i++){var a=ring[i],b=ring[j];if(((a.y>p.y)!==(b.y>p.y))&&(p.x<(b.x-a.x)*(p.y-a.y)/(b.y-a.y)+a.x))hit=!hit;}return hit;}
 function intersection(a,b,c,d){var rx=b.x-a.x,ry=b.y-a.y,sx=d.x-c.x,sy=d.y-c.y,den=rx*sy-ry*sx;if(Math.abs(den)<1e-10)return null;var t=((c.x-a.x)*sy-(c.y-a.y)*sx)/den,u=((c.x-a.x)*ry-(c.y-a.y)*rx)/den;if(t<-1e-9||t>1+1e-9||u<-1e-9||u>1+1e-9)return null;return {t:Math.max(0,Math.min(1,t)),u:Math.max(0,Math.min(1,u))};}
-function splitEdges(ring,other){var edges=[];for(var i=0;i<ring.length;i++){var a=ring[i],b=ring[(i+1)%ring.length],ts=[0,1];for(var j=0;j<other.length;j++){var hit=intersection(a,b,other[j],other[(j+1)%other.length]);if(hit)ts.push(hit.t);}ts.sort(function(x,y){return x-y;});for(var k=0;k<ts.length-1;k++){if(ts[k+1]-ts[k]<1e-8)continue;var t=ts[k],u=ts[k+1];edges.push({a:point(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t),b:point(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u)});}}return edges;}
+function splitEdges(ring,other){var edges=[];for(var i=0;i<ring.length;i++){var a=ring[i],b=ring[(i+1)%ring.length],ts=[0,1];for(var j=0;j<other.length;j++){var hit=intersection(a,b,other[j],other[(j+1)%other.length]);if(hit)ts.push(hit.t);}ts.sort(function(x,y){return x-y;});for(var k=0;k<ts.length-1;k++){if(ts[k+1]-ts[k]<1e-8)continue;var t=ts[k],u=ts[k+1],start=point(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t),end=point(a.x+(b.x-a.x)*u,a.y+(b.y-a.y)*u);if(t>1e-8&&t<1-1e-8)start.booleanIntersection=true;if(u>1e-8&&u<1-1e-8)end.booleanIntersection=true;edges.push({a:start,b:end});}}return edges;}
 function booleanRings(a,b,operation){a=cleanRing(a);b=cleanRing(b);if(a.length<3||b.length<3)throw new Error('Boolean operations need two closed shapes.');var segments=[];
 function collect(source,other,fromA){splitEdges(source,other).forEach(function(edge){var mid=point((edge.a.x+edge.b.x)/2,(edge.a.y+edge.b.y)/2),isInside=inside(mid,other),keep=operation==='union'?!isInside:operation==='intersect'?isInside:fromA?!isInside:isInside;if(!keep)return;segments.push(fromA||operation!=='subtract'?edge:{a:edge.b,b:edge.a});});}
 collect(a,b,true);collect(b,a,false);
@@ -62,6 +62,7 @@ function ringCornerIndices(ring){
  for(var i=0;i<n;i++){
   var previous=ring[(i-1+n)%n],current=ring[i],next=ring[(i+1)%n],ax=previous.x-current.x,ay=previous.y-current.y,bx=next.x-current.x,by=next.y-current.y,la=Math.hypot(ax,ay),lb=Math.hypot(bx,by);
   if(la<1e-8||lb<1e-8)continue;
+  if(current.booleanIntersection){corners.push(i);continue;}
   var angle=Math.acos(Math.max(-1,Math.min(1,(ax*bx+ay*by)/(la*lb))))*180/Math.PI;
   if(angle<158||angle>202)corners.push(i);
  }
@@ -85,7 +86,7 @@ function restoreBooleanCurves(ring,tolerance){
   }
  }
  var nodeMap=Object.create(null),fallbackMap=Object.create(null);
- function ensureNode(index){if(!nodeMap[index]){nodeMap[index]=Object.assign({},ring[index]);delete nodeMap[index].handleIn;delete nodeMap[index].handleOut;nodeMap[index].nodeType='standard';nodeMap[index].controlMode='bci';nodeMap[index].bezierMode='sharp';nodeMap[index].corner='sharp';nodeMap[index].cornerPinDistance=0;nodeMap[index].bciWeight=1;nodeMap[index].bciMode='sharp';if(!nodeMap[index].nodeId)nodeMap[index].nodeId='bool-node-'+index;}return nodeMap[index];}
+ function ensureNode(index){if(!nodeMap[index]){nodeMap[index]=Object.assign({},ring[index]);delete nodeMap[index].handleIn;delete nodeMap[index].handleOut;nodeMap[index].nodeType='standard';nodeMap[index].controlMode='bci';nodeMap[index].bezierMode='sharp';nodeMap[index].corner='sharp';nodeMap[index].booleanIntersection=!!ring[index].booleanIntersection;nodeMap[index].cornerPinDistance=0;nodeMap[index].bciWeight=1;nodeMap[index].bciMode='sharp';if(!nodeMap[index].nodeId)nodeMap[index].nodeId='bool-node-'+index;}return nodeMap[index];}
  function addFallback(indices){indices.forEach(function(index){if(fallbackMap[index])return;fallbackMap[index]=true;ensureNode(index);});}
  runs.forEach(function(indices){
   var samples=indices.map(function(index){return ring[index];}),fit=fitCubicRun(samples,tolerance,0);
@@ -94,9 +95,9 @@ function restoreBooleanCurves(ring,tolerance){
    var startIndex=ring.indexOf(segment.p0),endIndex=ring.indexOf(segment.p3);
    if(startIndex<0||endIndex<0)return;
    var start=ensureNode(startIndex),end=ensureNode(endIndex),startIsCorner=corners.indexOf(startIndex)>=0,endIsCorner=corners.indexOf(endIndex)>=0;
-   if(startIsCorner){start.booleanCurveOut=true;start.handleOut={x:segment.p1.x,y:segment.p1.y};}
+   if(startIsCorner){start.booleanCurveOut=true;start.booleanIntersection=!!ring[startIndex].booleanIntersection;start.handleOut={x:segment.p1.x,y:segment.p1.y};}
    else{start.nodeType='bezier';start.controlMode='bezier';start.bezierMode='angled';start.handleOut={x:segment.p1.x,y:segment.p1.y};}
-   if(endIsCorner){end.booleanCurveIn=true;end.handleIn={x:segment.p2.x,y:segment.p2.y};}
+   if(endIsCorner){end.booleanCurveIn=true;end.booleanIntersection=!!ring[endIndex].booleanIntersection;end.handleIn={x:segment.p2.x,y:segment.p2.y};}
    else{end.nodeType='bezier';end.controlMode='bezier';end.bezierMode='angled';end.handleIn={x:segment.p2.x,y:segment.p2.y};}
    start.booleanFitError=Math.max(start.booleanFitError||0,segment.error);end.booleanFitError=Math.max(end.booleanFitError||0,segment.error);
   });
