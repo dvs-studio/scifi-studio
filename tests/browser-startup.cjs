@@ -89,9 +89,9 @@ async function touchDrag(page,start,end){
   const filePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
   filePage.on('pageerror',error=>failures.push('file mode page error: '+error.stack));
   filePage.on('console',message=>{if(message.type()==='error')failures.push('file mode console error: '+message.text());});
-  await filePage.goto('file://'+path.resolve('index.html'),{waitUntil:'domcontentloaded'});await filePage.waitForSelector('#app-mount iframe',{timeout:15000});
+  await filePage.goto('file://'+path.resolve('index.html'),{waitUntil:'domcontentloaded'});await waitForEditorDocument(filePage,'file mode',failures);
   const fileCanvas=filePage.frameLocator('#app-mount iframe').locator('#board-canvas');
-  await fileCanvas.waitFor({state:'visible',timeout:15000});await waitForCanvasReady(fileCanvas,'file mode');
+  await waitForCanvasVisible(fileCanvas,filePage,'file mode',failures);await waitForCanvasReady(fileCanvas,'file mode');
   const paint=await fileCanvas.evaluate(el=>{const rect=el.getBoundingClientRect(),pixel=Array.from(el.getContext('2d').getImageData(Math.floor(el.width/2),Math.floor(el.height/2),1,1).data);return {width:el.width,height:el.height,cssWidth:rect.width,cssHeight:rect.height,pixel};});
   if(paint.width*paint.height>6*1024*1024||paint.width<100||paint.height<100||paint.cssWidth<100||paint.cssHeight<100||paint.pixel[3]<200)failures.push('file mode canvas did not paint: '+JSON.stringify(paint));
   await filePage.close();
