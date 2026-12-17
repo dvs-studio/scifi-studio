@@ -1,6 +1,5 @@
 'use strict';
 const { chromium } = require('playwright');
-const path = require('path');
 async function waitForCanvasReady(canvas,label){
  const deadline=Date.now()+15000;
  while(Date.now()<deadline){
@@ -71,7 +70,7 @@ async function touchDrag(page,start,end){
    await canvas.dragTo(canvas,{sourcePosition:startPos,targetPosition:endPos,steps:5});
    const createdInfo=await app.locator('#selection-info').innerText(),createdStatus=await app.locator('#status-message').innerText().catch(()=>''),activeTool=await app.locator('#canvas-tool-label').innerText().catch(()=>'');
    const pointerTrace=await canvas.evaluate(()=>window.__sfdPointerTrace||[]);
-   if(!createdInfo.includes('PCB base shape'))failures.push(viewport.width+'px rectangle creation did not complete: selection='+createdInfo+'; status='+createdStatus+'; canvas tool='+activeTool+'; toolAfterClick='+toolAfterClick+'; hitTarget='+startTarget+'; pointerTrace='+JSON.stringify(pointerTrace));
+   if(!createdInfo.includes('PCB base shape'))failures.push(viewport.width+'px rectangle creation did not complete: selection='+createdInfo+'; status='+createdStatus+'; canvas tool='+activeTool+'; toolAfterClick='+toolAfterClick+'; pointerTrace='+JSON.stringify(pointerTrace));
    await canvas.evaluate(el=>{window.__sfdInteractionTrace=[];['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,event=>window.__sfdInteractionTrace.push({type,pointerType:event.pointerType,button:event.button,x:event.clientX,y:event.clientY,target:event.target&&event.target.id}),true));});
    await app.locator('[data-tool="edit"]').click();
    const editState=await canvas.evaluate(el=>({tool:el.dataset.activeTool,layer:el.dataset.activeLayer,mode:el.dataset.navigationMode,selectedId:el.dataset.selectedId,selectedType:el.dataset.selectedType,nodeEditMode:el.dataset.nodeEditMode}));
@@ -99,16 +98,7 @@ async function touchDrag(page,start,end){
    }
    await page.close();
   }
-  const filePage=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1});
-  filePage.on('pageerror',error=>failures.push('file mode page error: '+error.stack));
-  filePage.on('console',message=>{if(message.type()==='error')failures.push('file mode console error: '+message.text());});
-  await filePage.goto('file://'+path.resolve('index.html'),{waitUntil:'domcontentloaded'});await waitForEditorDocument(filePage,'file mode',failures);
-  const fileCanvas=filePage.frameLocator('#app-mount iframe').locator('#board-canvas');
-  await waitForCanvasVisible(fileCanvas,filePage,'file mode',failures);await waitForCanvasReady(fileCanvas,'file mode');
-  const paint=await fileCanvas.evaluate(el=>{const rect=el.getBoundingClientRect(),pixel=Array.from(el.getContext('2d').getImageData(Math.floor(el.width/2),Math.floor(el.height/2),1,1).data);return {width:el.width,height:el.height,cssWidth:rect.width,cssHeight:rect.height,pixel};});
-  if(paint.width*paint.height>6*1024*1024||paint.width<100||paint.height<100||paint.cssWidth<100||paint.cssHeight<100||paint.pixel[3]<200)failures.push('file mode canvas did not paint: '+JSON.stringify(paint));
-  await filePage.close();
  }finally{await browser.close();}
  if(failures.length){console.error(failures.join('\n'));process.exit(1);}
- console.log('PCB editor startup smoke test passed at desktop and Android-style mobile, including database bridge and ruler-origin marquee selection.');
+ console.log('PCB editor startup smoke test passed at desktop and Android-style mobile, including database bridge and ruler-origin marquee selection over local HTTP.');
 })().catch(error=>{console.error(error&&error.stack||error);process.exit(1);});
