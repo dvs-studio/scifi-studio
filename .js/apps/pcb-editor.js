@@ -264,7 +264,7 @@ function drawHoleCutters(box){
  if(!state.exporting&&(state.tool==='hole-cutter'||state.selectedType==='holeCutter')){ctx.save();state.holeCutters.forEach(function(shape){ctx.beginPath();traceVectorShape(ctx,shape,box);ctx.setLineDash([5,4]);ctx.lineWidth=1.5*(global.devicePixelRatio||1);ctx.strokeStyle=shape.id===state.selectedId?'#f0b86e':'#df8078';ctx.stroke();});ctx.restore();}
 }
 function nodeUsesBezier(point){return !!(point&&point.controlMode!=='bci'&&point.bezierMode&&point.bezierMode!=='sharp');}
-function cornerEligible(path,index){if(!path||['handdrawn','boardShape','holeCutter'].indexOf(path.kind)<0||!path.points||path.points.length<3)return false;if(path.closed!==true&&(index<=0||index>=path.points.length-1))return false;var data=global.StudioPathCorners&&global.StudioPathCorners.bciData?global.StudioPathCorners.bciData(path.points,index,path.closed===true):null;return !!(data&&Number(data.angle)>=100);}
+function cornerEligible(path,index){if(!path||['handdrawn','boardShape','holeCutter'].indexOf(path.kind)<0||!path.points||path.points.length<3)return false;if(path.closed!==true&&(index<=0||index>=path.points.length-1))return false;var data=global.StudioPathCorners&&global.StudioPathCorners.bciData?global.StudioPathCorners.bciData(path.points,index,path.closed===true):null;if(!data||!data.toPrev||!data.toNext)return false;var dot=clamp(data.toPrev.x*data.toNext.x+data.toPrev.y*data.toNext.y,-1,1),angle=Math.acos(dot)*180/Math.PI;return angle<100&&angle>1;}
 function drawPath(target,path,box,isSelected,overrideColor){
  if(!path.points||path.points.length<2)return;
  var api=global.StudioPathCorners;if(!api||typeof api.expandCorners!=='function')throw new Error('StudioPathCorners helper did not load before the editor.');
