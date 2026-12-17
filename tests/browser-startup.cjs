@@ -64,11 +64,12 @@ async function touchDrag(page,start,end){
    if(!mobile&&canvasInfo.renderDpr>=deviceScaleFactor)failures.push('4x-DPR canvas did not exercise a capped backing scale: '+JSON.stringify(canvasInfo));
    const dbStatus=await app.locator('body').evaluate(()=>Promise.race([window.StudioDB.getStorageStatus(),new Promise((_,reject)=>setTimeout(()=>reject(new Error('database bridge timed out')),5000))]));
    if(!dbStatus||typeof dbStatus!=='object')failures.push(viewport.width+'px database bridge returned no storage status');
-   const bounds=await canvas.boundingBox(),start={x:bounds.x+bounds.width*.28,y:bounds.y+bounds.height*.30},end={x:bounds.x+bounds.width*.47,y:bounds.y+bounds.height*.52};
-   await canvas.evaluate(el=>{window.__sfdPointerTrace=[];['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,event=>window.__sfdPointerTrace.push({type,pointerType:event.pointerType,button:event.button,x:event.clientX,y:event.clientY,target:event.target&&event.target.id}),true));});
    await app.locator('[data-tool="board-rect"]').click();
    const toolAfterClick=await app.locator('#canvas-tool-label').innerText().catch(()=>'');
-   const startTarget=await canvas.evaluate((el,p)=>{const rect=el.getBoundingClientRect();return document.elementFromPoint(p.x-rect.left,p.y-rect.top)?.id||document.elementFromPoint(p.x-rect.left,p.y-rect.top)?.tagName;},{x:start.x,y:start.y});
+   const bounds=await canvas.boundingBox(),start={x:bounds.x+bounds.width*.28,y:bounds.y+bounds.height*.30},end={x:bounds.x+bounds.width*.47,y:bounds.y+bounds.height*.52};
+   await canvas.evaluate(el=>{window.__sfdPointerTrace=[];['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,event=>window.__sfdPointerTrace.push({type,pointerType:event.pointerType,button:event.button,x:event.clientX,y:event.clientY,target:event.target&&event.target.id}),true));});
+   const startTarget=await canvas.evaluate((el,p)=>{const hit=el.ownerDocument.elementFromPoint(p.x,p.y);return {id:hit?.id||'',tag:hit?.tagName||'',canvasRect:(()=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()};},{x:start.x,y:start.y});
+   if(start.x<bounds.x||start.x>bounds.x+bounds.width||start.y<bounds.y||start.y>bounds.y+bounds.height)throw new Error('rectangle test point outside canvas bounds: '+JSON.stringify(startTarget));
    await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:5});await page.mouse.up();
    const createdInfo=await app.locator('#selection-info').innerText(),createdStatus=await app.locator('#status-message').innerText().catch(()=>''),activeTool=await app.locator('#canvas-tool-label').innerText().catch(()=>'');
    const pointerTrace=await canvas.evaluate(()=>window.__sfdPointerTrace||[]);
@@ -110,5 +111,5 @@ async function touchDrag(page,start,end){
   await filePage.close();
  }finally{await browser.close();}
  if(failures.length){console.error(failures.join('\n'));process.exit(1);}
- console.log('PCB editor startup smoke test passed at desktop, Android-style mobile and local-file mode, including database bridge and ruler-origin marquee selection.');
+ console.log('PCB editor startup smoke test passed at desktop and Android-style mobile, including database bridge and ruler-origin marquee selection.');
 })().catch(error=>{console.error(error&&error.stack||error);process.exit(1);});
