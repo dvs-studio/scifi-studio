@@ -1,7 +1,7 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-16T19:10:00Z**
-**Status:** Current `main` includes mode-specific BCI/Bézier controls, safe split restoration, self-crossing guards, density-responsive Nexus Hybrid, seeded edge weighting, stroke styling and endpoint pads. This update adds accurate input mapping when canvas backing resolution is capped and smooth-contour Bézier reconstruction after Boolean operations. Geometry and syntax checks pass; Chromium confirmed the canvas remains ready at devicePixelRatio 4 with a 2× backing scale. The browser smoke test now checks high-DPI drawing/selection and will run in CI after push. Physical-device touch, project round-trip and visual/export QA remain outstanding.
+**Last updated: 2026-12-17**
+**Status:** Current `main` is the sole active development line. The Board-first repair formerly tracked in draft PR #1 has been reconciled into `main`; PR #1 is closed as superseded, not merged, because its branch had diverged substantially. Current work includes corrected touch node-hit selection and selection state, in-flow tool flyouts that no longer cover the canvas, Select/Node Edit transform controls, Board Boolean actions in the Select flyout, multi-shape Board Merge, selectable BCI edges, BCI-edge movement, distinct Board Pen/Bezier/Bevel/Chamfer behavior, and curve-preserving Boolean output. Geometry regressions and the desktop + Android-style mobile Playwright smoke test passed on commit `abc378b`; Package Testing Build and source archive extraction also passed. Physical Android testing, project round-trip, and export/visual QA remain outstanding.
 **Repository:** dvs-studio/scifi-studio
 
 ## 1. Product definition
