@@ -75,9 +75,10 @@
     }
     function appendEdge(fromIndex,toIndex){
       var from=points[fromIndex],to=points[toIndex],start=exit(fromIndex),end=entry(toIndex);
-      if(isBezierNode(from)||isBezierNode(to)){
-        var c1=isBezierNode(from)&&from.handleOut?from.handleOut:start;
-        var c2=isBezierNode(to)&&to.handleIn?to.handleIn:end;
+      var usesCurveOut=isBezierNode(from)||!!from.booleanCurveOut,usesCurveIn=isBezierNode(to)||!!to.booleanCurveIn;
+      if(usesCurveOut||usesCurveIn){
+        var c1=usesCurveOut&&from.handleOut?from.handleOut:start;
+        var c2=usesCurveIn&&to.handleIn?to.handleIn:end;
         cmds.push({type:'C',c1x:c1.x,c1y:c1.y,c2x:c2.x,c2y:c2.y,x:end.x,y:end.y});
       }else cmds.push({type:'L',x:end.x,y:end.y});
       appendCorner(toIndex);
