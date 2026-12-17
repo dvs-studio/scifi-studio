@@ -53,7 +53,8 @@ async function touchDrag(page,start,end){
    const marquee=await app.locator('#selection-info').innerText();if(!marquee.includes('shape selected'))failures.push(viewport.width+'px workspace-ruler marquee failed: '+marquee);
    if(!mobile){
     await app.locator('.layer-row[data-layer="procedural"] span:nth-child(2)').click();
-    await app.locator('[data-tool="procedural"]').waitFor({state:'visible',timeout:5000});await app.locator('#tool-engine').waitFor({state:'visible',timeout:5000});await app.locator('#tool-engine').selectOption('nexus-hybrid');
+    await app.locator('[data-tool="procedural"]').waitFor({state:'visible',timeout:5000});
+    await app.locator('[data-tool="procedural"]').click();await app.locator('#tool-engine').waitFor({state:'visible',timeout:5000});await app.locator('#tool-engine').selectOption('nexus-hybrid');
     await app.locator('#trace-density').fill('85');await app.locator('#tool-edge-weighting').selectOption('on');await app.locator('#tool-proc-edge-strength').fill('0.4');
     await app.locator('#tool-proc-stroke-weight').selectOption('heavy');await app.locator('#tool-proc-stroke-variation').check();
     await app.locator('#tool-proc-start-pad').selectOption('outline-circle');await app.locator('#tool-proc-end-pad').selectOption('square');
