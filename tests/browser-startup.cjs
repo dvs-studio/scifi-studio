@@ -37,6 +37,21 @@ const path = require('path');
       if (deviceScaleFactor > 1 && canvas.renderDpr >= deviceScaleFactor) {
         failures.push(viewport.width + 'px high-DPI canvas did not exercise a capped backing scale: ' + JSON.stringify(canvas));
       }
+      if (viewport.width === 390) {
+        const mobileCanvas = page.locator('#board-canvas');
+        const mobileBounds = await mobileCanvas.boundingBox();
+        const mobileStart = { x: mobileBounds.x + mobileBounds.width * 0.30, y: mobileBounds.y + mobileBounds.height * 0.30 };
+        const mobileEnd = { x: mobileBounds.x + mobileBounds.width * 0.48, y: mobileBounds.y + mobileBounds.height * 0.52 };
+        await page.locator('[data-tool="board-rect"]').click();
+        await page.mouse.move(mobileStart.x, mobileStart.y);
+        await page.mouse.down();
+        await page.mouse.move(mobileEnd.x, mobileEnd.y);
+        await page.mouse.up();
+        await page.locator('[data-tool="edit"]').click();
+        await page.touchscreen.tap(mobileStart.x, mobileStart.y);
+        const touchSelection = await page.locator('#selection-info').innerText();
+        if (!touchSelection.includes('vertex selected')) failures.push('Android-style touch input did not select a Board node: ' + touchSelection);
+      }
       if (viewport.width === 1365) {
         await page.locator('[data-tool="procedural"]').click();
         await page.locator('#tool-engine').waitFor({ state: 'visible', timeout: 5000 });
