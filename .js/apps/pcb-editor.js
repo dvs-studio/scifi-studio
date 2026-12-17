@@ -644,7 +644,7 @@ canvas.addEventListener('pointerdown',function(e){
   return;
  }
  if(state.tool==='edit'){
-  if(!state.nodeEditMode){announce('Node Edit is off. Activate it before selecting vertices.');return;}
+  state.nodeEditMode=true;
   if(!hit||!objectSelectable(hit.type,hit.object)||['boardShape','holeCutter','path'].indexOf(hit.type)<0||hit.object.kind==='procedural'){announce('Select an editable Board, Hole Cutter or hand-drawn bus vertex.');return;}
   if(state.penSubtool==='add-point'){selectObject(hit.type,hit.object,-1,hit.ringIndex);state.lastPointer=p;addNode();return;}
   var nodePoints=(hit.object.rings&&hit.object.rings[hit.ringIndex])||hit.object.points||[];
