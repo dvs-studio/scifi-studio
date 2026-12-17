@@ -1,6 +1,16 @@
 name: PCB Editor Browser Smoke Test
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.js/**'
+      - 'app/pcb-editor.html'
+      - 'index.html'
+      - 'header.html'
+      - 'footer.html'
+      - 'tests/browser-startup.cjs'
+      - '.github/workflows/pcb-editor-browser-smoke.yml'
   pull_request:
     branches: [main]
     paths:
