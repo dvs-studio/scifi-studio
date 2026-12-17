@@ -684,6 +684,12 @@ canvas.addEventListener('pointerdown',function(e){
  if(state.tool==='select'){applyObjectTapSelection(hit);return;}
  if(state.tool==='move'){
   if(!hit||!objectSelectable(hit.type,hit.object)){clearSelection();renderToolFlyout();renderToolOptions();render();return;}
+  var activeTransformPick=selected();
+  if(state.nodeEditMode&&state.nodeSelection.length&&activeTransformPick&&activeTransformPick.object.id===hit.object.id&&(hit.type==='boardShape'||hit.type==='path'||hit.type==='holeCutter')){
+   state.drag={kind:'multi-vertex',object:activeTransformPick.object,ringIndex:state.selectedRingIndex,last:p,intersectionCount:vectorSelfIntersectionCount(activeTransformPick.object)};
+   announce(state.nodeSelection.length+' selected node(s) ready to move.');
+   return;
+  }
   if(selectedMulti(hit.type,hit.object.id)){
    if(state.multiSelection.length>1)state.drag={kind:'multi-object',last:p};
    else state.drag={kind:'object',type:hit.type,object:hit.object,last:p};
