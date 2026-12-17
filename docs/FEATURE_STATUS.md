@@ -20,10 +20,6 @@ Status labels distinguish source implementation from verified runtime behaviour.
 
 ## Automation baseline
 
-**Last updated: 2026-12-15**
-
-Status labels distinguish source implementation from verified runtime behaviour. The current source includes the Nexus refresh, mode-specific BCI/Bézier node controls, seeded route weighting, visual stroke controls and logical endpoint pads. Geometry regression suites and GitHub Actions browser smoke run #27 passed. Physical touchscreen and saved-project visual QA remain outstanding. Physical touchscreen and saved-project visual QA remain outstanding.
-
 ## Procedural engines
 
 | Capability | Current state | Verification |
