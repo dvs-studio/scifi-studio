@@ -832,3 +832,20 @@ The PCB editor must paint the base canvas before running initial procedural gene
 - Added persistent per-node IDs and `controlMode`; BCI and Bézier controls are mutually exclusive in the viewport while alternate data remains stored. Invalid straight-through BCI pins are suppressed. Untouched BCI split pairs restore exactly; edited cubic-to-quadratic restoration is tolerance-checked and refuses incompatible lossy merges.
 - Added adaptive curve flattening/self-intersection checks for BCI influence and Bézier handle drags. Added Node geometry regression steps to the browser-smoke workflow.
 - Source syntax and isolated geometry regression suites pass. GitHub Actions geometry/browser verification is being monitored; physical touchscreen, saved-project round-trip and visual export QA remain outstanding.
+
+
+## 2026-12-17 — Main-branch Android web startup and selection repair
+
+- HTTP startup: the shell previously injected Board Studio markup, CSS and scripts into the parent page, while the app database bridge sent requests to its parent and the shell only accepted requests from a registered child frame. No app frame was registered in HTTP injection mode, so project/library database requests could remain pending. HTTP and file serving now both load the app in an isolated iframe. This keeps the database bridge and app styling consistent.
+- Visible diagnostics: after the app frame loads, the shell checks that the Board Studio root/canvas exists and that the renderer reached a ready state. Missing app HTML or canvas-render errors now display an explanation instead of leaving a blank workspace.
+- Node selection: fixed the node-tap runtime exception caused by using an undeclared ring. The handler resolves and validates the ring and vertex, creates missing stable node IDs and sets the active node-control set from the selected node. The optional hidden double-tap representation switch is removed.
+- Android touch: Node Edit is authoritative even when tapped repeatedly. Touch pointerdown is accepted independently of mouse button state, and a dedicated hit test searches editable nodes with a 32 CSS-pixel target radius before the narrow edge/object hit test.
+- Workspace-originating selection: Square/Lasso selection can start on the visible workspace rulers outside the board canvas and continue into the board canvas. The workspace captures the pointer and maps the outside start point into board coordinates. touch-action:none prevents Android page scrolling from taking the gesture.
+- BCI influence pins require a genuine corner below 100 degrees; straight-through, degenerate and wide corners are excluded.
+- Board Merge accepts two or more selected Board shapes. Intersect and Subtract remain exactly-two operations. Hole Cutter merge behaviour remains restricted to two shapes. Source geometries remain intact if Boolean computation errors or returns an empty result.
+- Regression coverage: the browser smoke script now targets the app iframe; checks canvas readiness, backing-pixel budget and a painted pixel; verifies a database bridge round trip; tests touch node selection; and tests a Square marquee beginning on the top workspace ruler. The package workflow now creates a testing ZIP after relevant changes reach main.
+- Verification: JavaScript syntax checks and the ordered local geometry test suite passed in this working session. The container browser is blocked by its environment, so no local Chromium run or physical Android-device test is claimed. GitHub Actions browser and package runs are the next verification gate.
+
+### Still incomplete from the broader Board vector request
+
+MRS controls in Select and Node Edit, the full identity-based BCI/Bézier tool-shelf conversion workflow, edge selection/insertion and BCI edge dragging, Pen double-tap duplicate-node prevention, and tolerance-bounded Bézier curve fitting after Boolean clipping are not complete in this update. The current Boolean pipeline still flattens curves and performs approximate restoration; clipped ellipse curves must not be described as fully preserved. Hole Cutter authoring remains deferred.

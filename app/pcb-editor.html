@@ -119,7 +119,7 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
 .workspace-ruler[hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){.editor-grid,.side-panel,.side-panel>#layer-panel-content,.side-panel>#inspector-panel-content,.side-panel .panel-heading,.side-panel.collapsed .panel-heading-label{transition:none!important;animation:none!important}}
 
-.workspace-frame{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:26px minmax(0,1fr) 26px;grid-template-rows:26px minmax(0,1fr) 26px;overflow:hidden;background:var(--checker-a)}
+.workspace-frame{flex:1;min-height:0;min-width:0;display:grid;grid-template-columns:26px minmax(0,1fr) 26px;grid-template-rows:26px minmax(0,1fr) 26px;overflow:hidden;background:var(--checker-a);touch-action:none}
 .workspace-ruler{display:block;box-sizing:border-box;background-color:var(--checker-a);background-image:linear-gradient(45deg,var(--checker-b) 25%,transparent 25%,transparent 75%,var(--checker-b) 75%),linear-gradient(45deg,var(--checker-b) 25%,transparent 25%,transparent 75%,var(--checker-b) 75%);background-position:0 0,calc(var(--checker-size)/2) calc(var(--checker-size)/2);background-size:var(--checker-size) var(--checker-size);border-color:var(--edge2);border-style:solid}
 .workspace-ruler[hidden]{display:none!important}.ruler-horizontal{width:100%;height:26px;border-width:0 0 1px}.ruler-vertical{width:26px;height:100%;border-width:0 1px 0 0}
 #workspace-ruler-top{grid-column:2;grid-row:1}#workspace-ruler-bottom{grid-column:2;grid-row:3}#workspace-ruler-left{grid-column:1;grid-row:2}#workspace-ruler-right{grid-column:3;grid-row:2}
@@ -244,7 +244,7 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
     <span class="tool-divider" data-tool-divider="board-boolean"></span>
     <div class="tool-group" data-tool-group="board-boolean">
      <span class="tool-group-label">BOARD BOOLEAN</span>
-     <button class="boolean-action" data-board-boolean="union" data-boolean-layer="board" aria-label="Merge board shapes" title="Merge exactly two selected Board shapes" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-merge"/></svg><span>Merge</span></button>
+     <button class="boolean-action" data-board-boolean="union" data-boolean-layer="board" aria-label="Merge board shapes" title="Merge two or more selected Board shapes" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-merge"/></svg><span>Merge</span></button>
      <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="board" aria-label="Intersect board shapes" title="Keep the shared area of two selected Board shapes" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-intersect"/></svg><span>Intersect</span></button>
      <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="board" aria-label="Subtract board shapes" title="Subtract one selected Board shape from the other" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-subtract"/></svg><span>Subtract</span></button>
     </div>

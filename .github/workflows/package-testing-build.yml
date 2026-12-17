@@ -1,6 +1,18 @@
 name: Package Testing Build
 
 on:
+  push:
+    branches: [main]
+    paths:
+      - '.js/**'
+      - 'app/**'
+      - 'index.html'
+      - 'header.html'
+      - 'footer.html'
+      - 'logo.svg'
+      - 'contents/**'
+      - 'gallery/**'
+      - '.github/workflows/package-testing-build.yml'
   workflow_dispatch:
     inputs:
       retention_days:
@@ -19,7 +31,6 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
-
       - name: Validate artifact retention
         id: retention
         shell: bash
@@ -27,16 +38,9 @@ jobs:
           REQUESTED_DAYS: ${{ inputs.retention_days || 7 }}
         run: |
           days="$REQUESTED_DAYS"
-          if ! [[ "$days" =~ ^[0-9]+$ ]]; then
-            echo "Retention must be a whole number of days." >&2
-            exit 1
-          fi
-          if (( days < 1 || days > 90 )); then
-            echo "Retention must be between 1 and 90 days." >&2
-            exit 1
-          fi
+          if ! [[ "$days" =~ ^[0-9]+$ ]]; then echo "Retention must be a whole number of days." >&2; exit 1; fi
+          if (( days < 1 || days > 90 )); then echo "Retention must be between 1 and 90 days." >&2; exit 1; fi
           echo "days=$days" >> "$GITHUB_OUTPUT"
-
       - name: Assemble runtime-only package
         shell: bash
         run: |
@@ -52,11 +56,10 @@ jobs:
             echo "Built: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
             echo
             echo "This archive contains the active static application runtime."
-            echo "Open index.html directly where supported, or serve this folder over HTTP."
+            echo "Serve this folder over HTTP or HTTPS and open index.html."
             echo "Historical backup trees, agent skills, development notes and source archives are intentionally excluded."
           } > package/TESTING_PACKAGE.md
           (cd package && zip -qr ../sci-fi-designer-testing.zip .)
-
       - name: Upload testing artifact
         uses: actions/upload-artifact@v4
         with:

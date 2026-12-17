@@ -1,7 +1,7 @@
 (function(global){
 'use strict';
 var root=document.getElementById('board-studio');if(!root)return;
-var canvas=root.querySelector('#board-canvas');if(!canvas){console.error('PCB editor startup: #board-canvas is missing.');return;}var ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage'),rulerCanvases={top:root.querySelector('#workspace-ruler-top'),bottom:root.querySelector('#workspace-ruler-bottom'),left:root.querySelector('#workspace-ruler-left'),right:root.querySelector('#workspace-ruler-right')},rulerContexts={top:rulerCanvases.top&&rulerCanvases.top.getContext('2d'),bottom:rulerCanvases.bottom&&rulerCanvases.bottom.getContext('2d'),left:rulerCanvases.left&&rulerCanvases.left.getContext('2d'),right:rulerCanvases.right&&rulerCanvases.right.getContext('2d')};
+var canvas=root.querySelector('#board-canvas');if(!canvas){console.error('PCB editor startup: #board-canvas is missing.');return;}var ctx=canvas.getContext('2d'),stage=root.querySelector('#canvas-stage'),workspaceFrame=root.querySelector('#workspace-frame'),rulerCanvases={top:root.querySelector('#workspace-ruler-top'),bottom:root.querySelector('#workspace-ruler-bottom'),left:root.querySelector('#workspace-ruler-left'),right:root.querySelector('#workspace-ruler-right')},rulerContexts={top:rulerCanvases.top&&rulerCanvases.top.getContext('2d'),bottom:rulerCanvases.bottom&&rulerCanvases.bottom.getContext('2d'),left:rulerCanvases.left&&rulerCanvases.left.getContext('2d'),right:rulerCanvases.right&&rulerCanvases.right.getContext('2d')};
 var aborter=new AbortController(),observer=null,nextId=1;
 var procedureCanvas=document.createElement('canvas'),procedureContext=procedureCanvas.getContext('2d'),renderFrame=0;
 var componentAssets=[],componentAssetMap=Object.create(null),componentImages=Object.create(null),contactPadsByAsset=Object.create(null),componentSelectionId='',componentWorker=null;
@@ -87,12 +87,20 @@ function applyObjectTapSelection(hit){
 }
 function applyNodeTapSelection(hit,vertex,ringIndex){
  if(!hit||!objectSelectable(hit.type,hit.object)||['boardShape','holeCutter','path'].indexOf(hit.type)<0||hit.object.kind==='procedural'){announce('Choose an editable vector and a vertex.');return false;}
- if(state.selectedId!==hit.object.id||state.selectedType!==hit.type||state.selectedRingIndex!==ringIndex)state.nodeSelection=[];
- state.selectedType=hit.type;state.selectedId=hit.object.id;state.selectedRingIndex=ringIndex||0;state.multiSelection=[];
+ var rings=Array.isArray(hit.object.rings)&&hit.object.rings.length?hit.object.rings:null;
+ var normalizedRingIndex=rings&&Number.isInteger(ringIndex)&&ringIndex>=0&&ringIndex<rings.length?ringIndex:0;
+ var ring=rings?rings[normalizedRingIndex]:(Array.isArray(hit.object.points)?hit.object.points:null);
+ if(!Array.isArray(ring)||!Number.isInteger(vertex)||vertex<0||vertex>=ring.length){announce('That node is no longer available.');return false;}
  ring.forEach(function(point){if(!point.nodeId)point.nodeId=uid('node');});
+ if(state.selectedId!==hit.object.id||state.selectedType!==hit.type||state.selectedRingIndex!==normalizedRingIndex)state.nodeSelection=[];
+ state.selectedType=hit.type;state.selectedId=hit.object.id;state.selectedRingIndex=normalizedRingIndex;state.multiSelection=[];
  state.nodeSelection=global.StudioSelectionSets.applyNodeSelection(state.nodeSelection,vertex,state.selectionMode);
- state.selectedVertex=state.nodeSelection.length?(state.nodeSelection.indexOf(vertex)>=0?vertex:state.nodeSelection[state.nodeSelection.length-1]):-1;state.nodeControlSet=nodeUsesBezier(ring[vertex])?'bezier':'standard';
- var now=Date.now(),candidate=state.nodeDoubleTapCandidate,canSwitch=state.uiSettings.doubleTapNodeMode===true&&state.selectionShape==='tap'&&state.selectionMode==='replace'&&candidate&&candidate.objectId===hit.object.id&&candidate.type===hit.type&&candidate.ringIndex===(ringIndex||0)&&candidate.vertex===vertex&&now-candidate.at<=450;if(state.uiSettings.doubleTapNodeMode===true&&state.selectionShape==='tap'&&state.selectionMode==='replace'){if(canSwitch){state.nodeControlSet=state.nodeControlSet==='standard'?'bezier':'standard';state.nodeDoubleTapCandidate=null;announce(state.nodeControlSet==='bezier'?'Bézier node tools active (double-tap).':'Standard node tools active (double-tap).');}else state.nodeDoubleTapCandidate={objectId:hit.object.id,type:hit.type,ringIndex:ringIndex||0,vertex:vertex,at:now};}else state.nodeDoubleTapCandidate=null;state.nodeSelectionConfirmed=false;updateSelectionInfo();renderToolFlyout();renderToolOptions();render();return state.nodeSelection.indexOf(vertex)>=0;
+ state.selectedVertex=state.nodeSelection.length?(state.nodeSelection.indexOf(vertex)>=0?vertex:state.nodeSelection[state.nodeSelection.length-1]):-1;
+ var activePoint=state.selectedVertex>=0?ring[state.selectedVertex]:null;
+ state.nodeControlSet=nodeUsesBezier(activePoint)?'bezier':'standard';
+ state.nodeDoubleTapCandidate=null;state.nodeSelectionConfirmed=false;
+ updateSelectionInfo();renderToolFlyout();renderToolOptions();render();
+ return state.nodeSelection.indexOf(vertex)>=0;
 }
 function finishSelectionGesture(){
  var g=state.selectionGesture;if(!g)return;state.selectionGesture=null;var region=getSelectionRegion(g),matches=[];
@@ -189,6 +197,10 @@ function snapComponentPosition(component,x,y,excludeId){
  if(!rules||!rules.snapComponentToContactPads)return {x:Math.round(x/.025)*.025,y:Math.round(y/.025)*.025};
  return rules.snapComponentToContactPads(component.assetId,component.width||.075,component.height||.05,component.rotation||0,x,y,state.components,contactPadsByAsset,excludeId||null,.025,.024);
 }
+function workspaceSelectionPoint(event){
+ var rect=canvas.getBoundingClientRect(),box=geometry(),pixel=pointerPixel(event,rect);
+ return {x:clamp((pixel.x-box.x)/Math.max(1,box.w),0,1),y:clamp((pixel.y-box.y)/Math.max(1,box.h),0,1)};
+}
 function toNormal(event,applySnap){
  var rect=canvas.getBoundingClientRect(),box=geometry(),pixel=pointerPixel(event,rect);
  var nx=(pixel.x-box.x)/box.w,ny=(pixel.y-box.y)/box.h;
@@ -221,6 +233,18 @@ function findHit(point,layerFilter){
  return hit;
 }
 function closestPointOnSegment(point,a,b){var dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/len,0,1):0;return {x:a.x+t*dx,y:a.y+t*dy};}
+function nearestTouchNodeHit(event,layerFilter){
+ var box=geometry(),pixel=pointerPixel(event),scale=canvasScale(),limit=32*Math.max(scale.x,scale.y),best=limit,bestHit=null;
+ function scan(type,object){
+  if(!objectSelectable(type,object)||['boardShape','holeCutter','path'].indexOf(type)<0||object.kind==='procedural')return;
+  var rings=Array.isArray(object.rings)&&object.rings.length?object.rings:[object.points||[]];
+  rings.forEach(function(ring,ringIndex){(ring||[]).forEach(function(point,index){var p=toPixel(point,box),distance=Math.hypot(p.x-pixel.x,p.y-pixel.y);if(distance<best){best=distance;bestHit={type:type,object:object,ringIndex:ringIndex,nodeIndex:index,distance:distance};}});});
+ }
+ if(layerFilter==='board'||layerFilter===null||layerFilter===undefined)state.boardShapes.forEach(function(object){scan('boardShape',object);});
+ if(layerFilter==='holeCutters'||layerFilter===null||layerFilter===undefined)state.holeCutters.forEach(function(object){scan('holeCutter',object);});
+ if(layerFilter==='handdrawn'||layerFilter===null||layerFilter===undefined)state.paths.forEach(function(object){if(object.kind==='handdrawn')scan('path',object);});
+ return bestHit;
+}
 function nearestVertex(point,path){
  var index=-1,box=geometry(),rect=canvas.getBoundingClientRect(),scale=canvas.width/Math.max(1,rect.width),best=22*scale;
  path.points.forEach(function(p,i){var d=Math.hypot((p.x-point.x)*box.w,(p.y-point.y)*box.h);if(d<best){best=d;index=i;}});
@@ -259,7 +283,7 @@ function drawHoleCutters(box){
  if(!state.exporting&&(state.tool==='hole-cutter'||state.selectedType==='holeCutter')){ctx.save();state.holeCutters.forEach(function(shape){ctx.beginPath();traceVectorShape(ctx,shape,box);ctx.setLineDash([5,4]);ctx.lineWidth=1.5*(global.devicePixelRatio||1);ctx.strokeStyle=shape.id===state.selectedId?'#f0b86e':'#df8078';ctx.stroke();});ctx.restore();}
 }
 function nodeUsesBezier(point){return !!(point&&point.controlMode!=='bci'&&point.bezierMode&&point.bezierMode!=='sharp');}
-function cornerEligible(path,index){if(!path||['handdrawn','boardShape','holeCutter'].indexOf(path.kind)<0||!path.points||path.points.length<3)return false;return path.closed===true||(index>0&&index<path.points.length-1);}
+function cornerEligible(path,index){if(!path||['handdrawn','boardShape','holeCutter'].indexOf(path.kind)<0||!path.points||path.points.length<3)return false;if(path.closed!==true&&(index<=0||index>=path.points.length-1))return false;var data=global.StudioPathCorners&&global.StudioPathCorners.bciData?global.StudioPathCorners.bciData(path.points,index,path.closed===true):null;if(!data||!data.toPrev||!data.toNext)return false;var dot=clamp(data.toPrev.x*data.toNext.x+data.toPrev.y*data.toNext.y,-1,1),angle=Math.acos(dot)*180/Math.PI;return angle<100&&angle>1;}
 function drawPath(target,path,box,isSelected,overrideColor){
  if(!path.points||path.points.length<2)return;
  var api=global.StudioPathCorners;if(!api||typeof api.expandCorners!=='function')throw new Error('StudioPathCorners helper did not load before the editor.');
@@ -591,13 +615,37 @@ canvas.addEventListener('drop',function(e){
  var assetId=e.dataTransfer&&(e.dataTransfer.getData('application/x-sfd-component')||e.dataTransfer.getData('text/plain'));
  if(!assetId)return;e.preventDefault();var rect=canvas.getBoundingClientRect(),point=toNormal({clientX:e.clientX,clientY:e.clientY},false);placeGalleryComponent(assetId,point);
 },{signal:aborter.signal});
+if(workspaceFrame){
+ workspaceFrame.addEventListener('pointerdown',function(e){
+  var target=e.target;
+  if(!target||target===canvas||canvas.contains(target)||!target.closest||!target.closest('.workspace-ruler'))return;
+  if(['select','edit'].indexOf(state.tool)<0||state.navigationMode!=='edit'||state.selectionShape==='tap'||state.activePointerId!==null||e.isPrimary===false)return;
+  if(e.pointerType!=='touch'&&e.button!==0)return;
+  e.preventDefault();state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;state.interacting=true;
+  try{workspaceFrame.setPointerCapture(e.pointerId);}catch(error){}
+  var point=workspaceSelectionPoint(e);state.selectionGesture={shape:state.selectionShape,start:point,end:point,points:[point]};render();
+ },{signal:aborter.signal});
+ workspaceFrame.addEventListener('pointermove',function(e){
+  if(state.activePointerId!==e.pointerId||!state.selectionGesture)return;
+  var point=workspaceSelectionPoint(e),gesture=state.selectionGesture;gesture.end=point;
+  if(gesture.shape==='lasso'){var previous=gesture.points[gesture.points.length-1];if(Math.hypot(point.x-previous.x,point.y-previous.y)>.004)gesture.points.push(point);}
+  scheduleRender();
+ },{signal:aborter.signal});
+ workspaceFrame.addEventListener('pointerup',function(e){
+  if(state.activePointerId!==e.pointerId||!state.selectionGesture)return;
+  e.preventDefault();finishSelectionGesture();state.activePointerId=null;state.activePointerType=null;state.interacting=false;render();
+ },{signal:aborter.signal});
+ workspaceFrame.addEventListener('pointercancel',function(e){
+  if(state.activePointerId!==e.pointerId)return;state.activePointerId=null;state.activePointerType=null;state.selectionGesture=null;state.interacting=false;render();
+ },{signal:aborter.signal});
+}
 canvas.addEventListener('pointerdown',function(e){
  if(state.activePointerId!==null&&state.activePointerId!==e.pointerId)return;
  if(e.button===1||state.spaceHeld||state.navigationMode==='pan'){e.preventDefault();state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;canvas.setPointerCapture(e.pointerId);state.panning={x:e.clientX,y:e.clientY};canvas.style.cursor='grabbing';return;}
- if(e.button!==0)return;e.preventDefault();state.pointerMoved=false;state.pointerStart={x:e.clientX,y:e.clientY,at:Date.now()};state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;canvas.setPointerCapture(e.pointerId);state.interacting=true;
+ if(e.pointerType!=='touch'&&e.button!==0)return;e.preventDefault();state.pointerMoved=false;state.pointerStart={x:e.clientX,y:e.clientY,at:Date.now()};state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;canvas.setPointerCapture(e.pointerId);state.interacting=true;
  if(state.navigationMode==='zoom'){state.zooming={startY:e.clientY,startZoom:state.zoom};canvas.style.cursor='ns-resize';return;}if(e.detail>=2){var rect=canvas.getBoundingClientRect(),box=geometry(),pixel=pointerPixel(e,rect),px=pixel.x,py=pixel.y;if(px<box.x||px>box.x+box.w||py<box.y||py>box.y+box.h){clearSelection();renderToolOptions();updateSelectionInfo();render();announce('Selection cleared.');return;}}
  if((state.tool==='bus'||state.tool.indexOf('board-')===0)&&state.ignoreNextPenClick){state.ignoreNextPenClick=false;if(e.detail>=2)return;}
- var p=toNormal(e,['select','move','edit','component'].indexOf(state.tool)>=0?false:undefined),hit=findHit(p,['select','move','edit'].indexOf(state.tool)>=0?state.activeLayer:null),box=geometry(),dpr=canvasScale().x,screen=pointerPixel(e),screenX=screen.x,screenY=screen.y;if(state.tool==='edit'&&!hit){var previouslySelected=selected();if(previouslySelected)hit={type:previouslySelected.type,object:previouslySelected.object,ringIndex:state.selectedRingIndex||0};}state.lastPointer=p;beginHistory();
+ var p=toNormal(e,['select','move','edit','component'].indexOf(state.tool)>=0?false:undefined),hit=findHit(p,['select','move','edit'].indexOf(state.tool)>=0?state.activeLayer:null),box=geometry(),dpr=canvasScale().x,screen=pointerPixel(e),screenX=screen.x,screenY=screen.y,touchNodeHit=state.tool==='edit'&&e.pointerType==='touch'?nearestTouchNodeHit(e,state.activeLayer):null;if(touchNodeHit)hit=touchNodeHit;if(state.tool==='edit'&&!hit){var previouslySelected=selected();if(previouslySelected)hit={type:previouslySelected.type,object:previouslySelected.object,ringIndex:state.selectedRingIndex||0};}state.lastPointer=p;beginHistory();
  if(state.tool==='edit'&&state.selectionShape==='tap'&&state.nodeSelection.length>1){var activePick=selected(),bounds=getNodeSelectionBounds(activePick),corner=bounds&&toPixel({x:bounds.maxX,y:bounds.maxY},box);if(corner&&Math.hypot(screenX-corner.x,screenY-corner.y)<=16*dpr){var activeRing=(activePick.object.rings&&activePick.object.rings[state.selectedRingIndex])||activePick.object.points,original={};state.nodeSelection.forEach(function(index){original[index]={x:activeRing[index].x,y:activeRing[index].y};});state.drag={kind:'multi-vertex-scale',object:activePick.object,ringIndex:state.selectedRingIndex,anchor:{x:bounds.minX,y:bounds.minY},origin:{x:bounds.maxX,y:bounds.maxY},original:original,intersectionCount:vectorSelfIntersectionCount(activePick.object)};return;}}
  if((state.tool==='select'||state.tool==='edit')&&state.selectionShape!=='tap'){state.selectionGesture={shape:state.selectionShape,start:p,end:p,points:[p]};render();return;}
  if(['board-rect','board-circle','board-polygon'].indexOf(state.tool)>=0){state.drawingBoardShape={type:state.tool==='board-rect'?'rectangle':state.tool==='board-circle'?'circle':'polygon',lockAspect:state.boardShapeAspectLock,start:p,end:p};render();return;}
@@ -627,13 +675,13 @@ canvas.addEventListener('pointerdown',function(e){
   return;
  }
  if(state.tool==='edit'){
-  if(!state.nodeEditMode){announce('Node Edit is off. Activate it before selecting vertices.');return;}
+  state.nodeEditMode=true;
   if(!hit||!objectSelectable(hit.type,hit.object)||['boardShape','holeCutter','path'].indexOf(hit.type)<0||hit.object.kind==='procedural'){announce('Select an editable Board, Hole Cutter or hand-drawn bus vertex.');return;}
   if(state.penSubtool==='add-point'){selectObject(hit.type,hit.object,-1,hit.ringIndex);state.lastPointer=p;addNode();return;}
   var nodePoints=(hit.object.rings&&hit.object.rings[hit.ringIndex])||hit.object.points||[];
   if(state.penSubtool==='edit-handle'){for(var hi=0;hi<nodePoints.length;hi++){if(!nodeUsesBezier(nodePoints[hi])||(state.selectedVertex!==hi&&state.nodeSelection.indexOf(hi)<0))continue;['handleIn','handleOut'].forEach(function(side){var handle=nodePoints[hi][side];if(handle){var hpx=toPixel(handle,box);if(Math.hypot(screenX-hpx.x,screenY-hpx.y)<=15*dpr)state.drag={kind:'curve-handle',object:hit.object,index:hi,ringIndex:hit.ringIndex,side:side,originalIn:nodePoints[hi].handleIn&&Object.assign({},nodePoints[hi].handleIn),originalOut:nodePoints[hi].handleOut&&Object.assign({},nodePoints[hi].handleOut),intersectionCount:global.StudioPathCorners.selfIntersectionCount?global.StudioPathCorners.selfIntersectionCount(nodePoints,hit.object.closed===true):0};}});if(state.drag&&state.drag.kind==='curve-handle')return;}}
   for(var ci=0;ci<nodePoints.length;ci++){if(!nodeUsesBezier(nodePoints[ci])&&(state.selectedVertex===ci||state.nodeSelection.indexOf(ci)>=0)&&cornerEligible(Object.assign({},hit.object,{points:nodePoints}),ci)){var cornerData=cornerControlPoint(nodePoints,ci,hit.object.closed!==false);if(!cornerData)continue;var cornerPixel=toPixel(cornerData,box);if(Math.hypot(screenX-cornerPixel.x,screenY-cornerPixel.y)<=14*dpr){state.selectedId=hit.object.id;state.selectedType=hit.type;state.selectedRingIndex=hit.ringIndex;state.selectedVertex=ci;state.nodeSelection=[ci];state.multiSelection=[];updateSelectionInfo();renderToolFlyout();renderToolOptions();state.drag={kind:'corner-influence',object:hit.object,index:ci,ringIndex:hit.ringIndex,originalDistance:nodePoints[ci].cornerPinDistance||0,intersectionCount:global.StudioPathCorners.selfIntersectionCount?global.StudioPathCorners.selfIntersectionCount(nodePoints,hit.object.closed===true):0};return;}}}
-  var nodeIndex=nearestVertex(p,{points:nodePoints});
+  var nodeIndex=touchNodeHit&&touchNodeHit.object.id===hit.object.id&&touchNodeHit.ringIndex===hit.ringIndex?touchNodeHit.nodeIndex:nearestVertex(p,{points:nodePoints});
   if(nodeIndex<0){announce('Tap closer to a vertex.');return;}
   var isSelected=applyNodeTapSelection(hit,nodeIndex,hit.ringIndex);
   state.lastPointer=p;
@@ -693,8 +741,10 @@ function refreshSelectionActions(){
  if(del)del.disabled=!hasObjects&&!hasNodes;
  root.querySelectorAll('[data-boolean-layer]').forEach(function(button){
   var expected=button.getAttribute('data-boolean-layer')==='board'?'boardShape':'holeCutter';
-  button.disabled=state.activeLayer!==(expected==='boardShape'?'board':'holeCutters')||state.multiSelection.length!==2||!state.multiSelection.every(function(item){return item.type===expected;});
+  var count=state.multiSelection.length,operation=button.getAttribute('data-board-boolean')||button.value||button.textContent.toLowerCase(),merge=expected==='boardShape'&&(operation.indexOf('merge')>=0||operation.indexOf('union')>=0);
+  button.disabled=state.activeLayer!==(expected==='boardShape'?'board':'holeCutters')||count<2||(!merge&&count!==2)||!state.multiSelection.every(function(item){return item.type===expected;});
  });
+ updateHistoryButtons();
 }
 function flyoutButton(action,value,label,active,extra){return '<button type="button" class="flyout-button'+(active?' active':'')+'" data-flyout-action="'+action+'" data-value="'+value+'" aria-pressed="'+(active?'true':'false')+'" '+(extra||'')+'>'+label+'</button>';}
 function flyoutIconButton(action,value,icon,label,active,tooltip){
@@ -856,20 +906,20 @@ function removeNode(){
 }
 function applyBoardBoolean(operation){
  var expected=state.activeLayer==='holeCutters'?'holeCutter':state.activeLayer==='board'?'boardShape':null;
- if(!expected||state.multiSelection.length!==2||!state.multiSelection.every(function(item){return item.type===expected;})){
-  announce('Select exactly two shapes in the active '+(expected==='holeCutter'?'Hole Cutters':'Board')+' layer.');return;
- }
+ var valid=expected&&state.multiSelection.length>=2&&((expected==='boardShape'&&operation==='union')||state.multiSelection.length===2)&&state.multiSelection.every(function(item){return item.type===expected;});
+ if(!valid){announce(operation==='union'?'Select two or more shapes in the active Board layer to merge.':'Select exactly two compatible shapes for this Boolean operation.');return;}
  var collection=expected==='boardShape'?state.boardShapes:state.holeCutters;
- var ids=state.multiSelection.map(function(item){return item.id;}),base=collection.find(function(shape){return shape.id===ids[0];}),other=collection.find(function(shape){return shape.id===ids[1];});
- if(!base||!other){announce('One of the selected shapes is no longer available.');return;}
+ var ids=state.multiSelection.map(function(item){return item.id;}),sources=ids.map(function(id){return collection.find(function(shape){return shape.id===id;});});
+ if(sources.some(function(shape){return !shape;})){announce('One of the selected shapes is no longer available.');return;}
  try{
-  var rings=global.StudioVectorGeometry.combine([base,other],operation);
-  if(!rings.length){announce('The Boolean result is empty; source shapes were preserved.');return;}
-  var merged={id:uid(expected==='boardShape'?'board-shape':'hole-cutter'),kind:expected,type:'boolean',name:'Boolean '+operation,closed:true,points:rings[0],rings:rings,booleanOperation:operation};
-  if(expected==='boardShape')state.boardShapes=collection.filter(function(shape){return shape.id!==base.id&&shape.id!==other.id;}).concat([merged]);
-  else state.holeCutters=collection.filter(function(shape){return shape.id!==base.id&&shape.id!==other.id;}).concat([merged]);
-  state.multiSelection=[];selectObject(expected,merged,-1);updateSelectionInfo();renderToolFlyout();announce('Boolean '+operation+' baked into editable '+(expected==='boardShape'?'PCB base':'hole cutter')+' geometry.');
- }catch(error){announce('Boolean operation failed: '+error.message);}
+  var rings=global.StudioVectorGeometry.combine(sources,operation);
+  if(!rings||!rings.length){announce('The Boolean result is empty; source shapes were preserved.');return;}
+  var merged={id:uid(expected==='boardShape'?'board-shape':'hole-cutter'),kind:expected,type:'boolean',name:'Boolean '+operation,closed:true,points:rings[0],rings:rings,booleanOperation:operation,booleanSourceIds:ids.slice()};
+  var removed=Object.create(null);ids.forEach(function(id){removed[id]=true;});
+  if(expected==='boardShape')state.boardShapes=collection.filter(function(shape){return !removed[shape.id];}).concat([merged]);
+  else state.holeCutters=collection.filter(function(shape){return !removed[shape.id];}).concat([merged]);
+  state.multiSelection=[];selectObject(expected,merged,-1);updateSelectionInfo();renderToolFlyout();announce('Boolean '+operation+' baked from '+sources.length+' source shapes into editable '+(expected==='boardShape'?'Board':'Hole Cutter')+' geometry.');
+ }catch(error){announce('Boolean operation failed; source shapes were preserved: '+error.message);}
 }
 function action(name){
  if(name==='new'){state.navigationMode='edit';state.history=[];state.historyIndex=-1;if(state.pen)cancelPen('Unfinished pen stroke discarded.');state.backgroundTextureData=null;state.baseTextureData=null;state.backgroundTextureImage=null;state.baseTextureImage=null;state.name='Untitled circuit study';state.projectId=null;state.paths=[];state.holes=[];state.components=[];state.cutters=[];state.stamps=[];state.connectors=[];state.scatter=[];state.labels=[];state.boardShapes=[];state.holeCutters=[];state.drawingBoardShape=null;state.drawingHoleCutter=null;state.boardShapes=[];state.holeCutters=[];state.drawingBoardShape=null;state.drawingHoleCutter=null;state.mode='physical';state.width=160;state.height=100;state.padding=6;state.seed=48271;state.count=12;state.proceduralEngine='blue-noise';state.proceduralSettings={density:50,spacing:.085,branching:35,companions:1,irregularity:48,edgeWeightRandomization:false,edgeWeightStrength:.35,strokeWeight:'standard',strokeVariation:false,startPad:'off',endPad:'off',padRandomize:false,padProbability:.75,padStyleSet:['outline-circle','filled-circle','square']};state.zoom=1;state.panX=0;state.panY=0;clearSelection();buildPattern();reflectControls();loadProjectList();pushHistory();return;}
@@ -906,7 +956,7 @@ root.addEventListener('click',function(e){
   return;
  }
  var penSubtool=e.target.closest('[data-pen-subtool]');if(penSubtool){setPenSubtool(penSubtool.getAttribute('data-pen-subtool'));return;}
- var tool=e.target.closest('[data-tool]');if(tool){var chosenTool=tool.getAttribute('data-tool');if(state.navigationMode!=='edit')setNavigationMode('edit',true);var flyout=root.querySelector('#active-tool-flyout');if(chosenTool===state.tool&&flyout){state.toolFlyoutOpen=flyout.hidden;renderToolFlyout();return;}state.toolFlyoutOpen=true;if(chosenTool==='edit'){state.nodeEditMode=true;announce('Node Edit enabled. Select vertices, not whole shapes.');}else if(chosenTool!=='edit')state.nodeEditMode=false;setTool(chosenTool);return;}
+ var tool=e.target.closest('[data-tool]');if(tool){var chosenTool=tool.getAttribute('data-tool');if(state.navigationMode!=='edit')setNavigationMode('edit',true);var flyout=root.querySelector('#active-tool-flyout');if(chosenTool==='edit')state.nodeEditMode=true;if(chosenTool===state.tool&&flyout){if(chosenTool==='edit')announce('Node Edit enabled. Tap a visible node to select it.');state.toolFlyoutOpen=flyout.hidden;renderToolFlyout();renderToolOptions();return;}state.toolFlyoutOpen=true;if(chosenTool==='edit'){state.nodeEditMode=true;announce('Node Edit enabled. Tap a visible node to select it.');}else if(chosenTool!=='edit')state.nodeEditMode=false;setTool(chosenTool);return;}
  var mode=e.target.closest('[data-mode]');if(mode){switchMode(mode.getAttribute('data-mode'));return;}
  var booleanAction=e.target.closest('[data-board-boolean]');if(booleanAction){withHistory(function(){applyBoardBoolean(booleanAction.getAttribute('data-board-boolean'));});return;}
  var act=e.target.closest('[data-action]');if(act){action(act.getAttribute('data-action'));return;}

@@ -29,11 +29,25 @@ jobs:
           node-version: 22
       - name: Run geometry regression tests
         run: |
-          node --check .js/geometry/path-corners.js
-          node --check .js/geometry/procedural-engines.js
+          node --check .js/app-loader.js
           node --check .js/apps/pcb-editor.js
-          node .js/geometry/path-corners.test.js
-          node .js/geometry/procedural-engines.test.js
+          node --check .js/geometry/path-corners.js
+          node --check .js/geometry/vector-geometry.js
+          node --check tests/browser-startup.cjs
+          node - <<'NODE'
+          require('./.js/geometry/path-corners.js');
+          require('./.js/geometry/vector-geometry.js');
+          require('./.js/geometry/node-reduction.js');
+          require('./.js/geometry/selection-sets.js');
+          require('./.js/geometry/procedural-engines.js');
+          require('./.js/geometry/component-rules.js');
+          require('./.js/geometry/path-corners.test.js');
+          require('./.js/geometry/vector-geometry.test.js');
+          require('./.js/geometry/node-reduction.test.js');
+          require('./.js/geometry/selection-sets.test.js');
+          require('./.js/geometry/procedural-engines.test.js');
+          require('./.js/geometry/component-rules.test.js');
+          NODE
       - name: Install browser test runner
         run: |
           npm init -y
@@ -42,10 +56,7 @@ jobs:
       - name: Serve application
         run: |
           python3 -m http.server 4173 --bind 127.0.0.1 > /tmp/sfd-http.log 2>&1 &
-          for attempt in $(seq 1 30); do
-            if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi
-            sleep 1
-          done
+          for attempt in $(seq 1 30); do if curl -fsS http://127.0.0.1:4173/ > /dev/null; then exit 0; fi; sleep 1; done
           cat /tmp/sfd-http.log
           exit 1
       - name: Verify PCB editor renders on desktop and mobile
