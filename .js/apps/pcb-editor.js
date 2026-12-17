@@ -226,6 +226,18 @@ function findHit(point,layerFilter){
  return hit;
 }
 function closestPointOnSegment(point,a,b){var dx=b.x-a.x,dy=b.y-a.y,len=dx*dx+dy*dy,t=len?clamp(((point.x-a.x)*dx+(point.y-a.y)*dy)/len,0,1):0;return {x:a.x+t*dx,y:a.y+t*dy};}
+function nearestTouchNodeHit(event,layerFilter){
+ var box=geometry(),pixel=pointerPixel(event),rect=canvas.getBoundingClientRect(),scale=canvasScale(),limit=32*Math.max(scale.x,scale.y),best=limit,bestHit=null;
+ function scan(type,object){
+  if(!objectSelectable(type,object)||['boardShape','holeCutter','path'].indexOf(type)<0||object.kind==='procedural')return;
+  var rings=object.rings||[object.points||[]];
+  rings.forEach(function(ring,ringIndex){(ring||[]).forEach(function(point,index){var p=toPixel(point,box),d=Math.hypot(p.x-pixel.x,p.y-pixel.y);if(d<best){best=d;bestHit={type:type,object:object,ringIndex:ringIndex,nodeIndex:index,distance:d};}});});
+ }
+ if(layerFilter==='board'||layerFilter===null||layerFilter===undefined){state.boardShapes.forEach(function(object){scan('boardShape',object);});}
+ if(layerFilter==='holeCutters'||layerFilter===null||layerFilter===undefined){state.holeCutters.forEach(function(object){scan('holeCutter',object);});}
+ if(layerFilter==='handdrawn'||layerFilter===null||layerFilter===undefined){state.paths.forEach(function(object){if(object.kind==='handdrawn')scan('path',object);});}
+ return bestHit;
+}
 function nearestVertex(point,path){
  var index=-1,box=geometry(),rect=canvas.getBoundingClientRect(),scale=canvas.width/Math.max(1,rect.width),best=22*scale;
  path.points.forEach(function(p,i){var d=Math.hypot((p.x-point.x)*box.w,(p.y-point.y)*box.h);if(d<best){best=d;index=i;}});
@@ -602,7 +614,7 @@ canvas.addEventListener('pointerdown',function(e){
  if(e.button!==0)return;e.preventDefault();state.pointerMoved=false;state.pointerStart={x:e.clientX,y:e.clientY,at:Date.now()};state.activePointerId=e.pointerId;state.activePointerType=e.pointerType;canvas.setPointerCapture(e.pointerId);state.interacting=true;
  if(state.navigationMode==='zoom'){state.zooming={startY:e.clientY,startZoom:state.zoom};canvas.style.cursor='ns-resize';return;}if(e.detail>=2){var rect=canvas.getBoundingClientRect(),box=geometry(),pixel=pointerPixel(e,rect),px=pixel.x,py=pixel.y;if(px<box.x||px>box.x+box.w||py<box.y||py>box.y+box.h){clearSelection();renderToolOptions();updateSelectionInfo();render();announce('Selection cleared.');return;}}
  if((state.tool==='bus'||state.tool.indexOf('board-')===0)&&state.ignoreNextPenClick){state.ignoreNextPenClick=false;if(e.detail>=2)return;}
- var p=toNormal(e,['select','move','edit','component'].indexOf(state.tool)>=0?false:undefined),hit=findHit(p,['select','move','edit'].indexOf(state.tool)>=0?state.activeLayer:null),box=geometry(),dpr=canvasScale().x,screen=pointerPixel(e),screenX=screen.x,screenY=screen.y;if(state.tool==='edit'&&!hit){var previouslySelected=selected();if(previouslySelected)hit={type:previouslySelected.type,object:previouslySelected.object,ringIndex:state.selectedRingIndex||0};}state.lastPointer=p;beginHistory();
+ var p=toNormal(e,['select','move','edit','component'].indexOf(state.tool)>=0?false:undefined),hit=findHit(p,['select','move','edit'].indexOf(state.tool)>=0?state.activeLayer:null),box=geometry(),dpr=canvasScale().x,screen=pointerPixel(e),screenX=screen.x,screenY=screen.y,touchNodeHit=state.tool==='edit'&&e.pointerType==='touch'?nearestTouchNodeHit(e,state.activeLayer):null;if(touchNodeHit){hit=touchNodeHit;}if(state.tool==='edit'&&!hit){var previouslySelected=selected();if(previouslySelected)hit={type:previouslySelected.type,object:previouslySelected.object,ringIndex:state.selectedRingIndex||0};}state.lastPointer=p;beginHistory();
  if(state.tool==='edit'&&state.selectionShape==='tap'&&state.nodeSelection.length>1){var activePick=selected(),bounds=getNodeSelectionBounds(activePick),corner=bounds&&toPixel({x:bounds.maxX,y:bounds.maxY},box);if(corner&&Math.hypot(screenX-corner.x,screenY-corner.y)<=16*dpr){var activeRing=(activePick.object.rings&&activePick.object.rings[state.selectedRingIndex])||activePick.object.points,original={};state.nodeSelection.forEach(function(index){original[index]={x:activeRing[index].x,y:activeRing[index].y};});state.drag={kind:'multi-vertex-scale',object:activePick.object,ringIndex:state.selectedRingIndex,anchor:{x:bounds.minX,y:bounds.minY},origin:{x:bounds.maxX,y:bounds.maxY},original:original,intersectionCount:vectorSelfIntersectionCount(activePick.object)};return;}}
  if((state.tool==='select'||state.tool==='edit')&&state.selectionShape!=='tap'){state.selectionGesture={shape:state.selectionShape,start:p,end:p,points:[p]};render();return;}
  if(['board-rect','board-circle','board-polygon'].indexOf(state.tool)>=0){state.drawingBoardShape={type:state.tool==='board-rect'?'rectangle':state.tool==='board-circle'?'circle':'polygon',lockAspect:state.boardShapeAspectLock,start:p,end:p};render();return;}
@@ -638,7 +650,7 @@ canvas.addEventListener('pointerdown',function(e){
   var nodePoints=(hit.object.rings&&hit.object.rings[hit.ringIndex])||hit.object.points||[];
   if(state.penSubtool==='edit-handle'){for(var hi=0;hi<nodePoints.length;hi++){if(!nodeUsesBezier(nodePoints[hi])||(state.selectedVertex!==hi&&state.nodeSelection.indexOf(hi)<0))continue;['handleIn','handleOut'].forEach(function(side){var handle=nodePoints[hi][side];if(handle){var hpx=toPixel(handle,box);if(Math.hypot(screenX-hpx.x,screenY-hpx.y)<=15*dpr)state.drag={kind:'curve-handle',object:hit.object,index:hi,ringIndex:hit.ringIndex,side:side,originalIn:nodePoints[hi].handleIn&&Object.assign({},nodePoints[hi].handleIn),originalOut:nodePoints[hi].handleOut&&Object.assign({},nodePoints[hi].handleOut),intersectionCount:global.StudioPathCorners.selfIntersectionCount?global.StudioPathCorners.selfIntersectionCount(nodePoints,hit.object.closed===true):0};}});if(state.drag&&state.drag.kind==='curve-handle')return;}}
   for(var ci=0;ci<nodePoints.length;ci++){if(!nodeUsesBezier(nodePoints[ci])&&(state.selectedVertex===ci||state.nodeSelection.indexOf(ci)>=0)&&cornerEligible(Object.assign({},hit.object,{points:nodePoints}),ci)){var cornerData=cornerControlPoint(nodePoints,ci,hit.object.closed!==false);if(!cornerData)continue;var cornerPixel=toPixel(cornerData,box);if(Math.hypot(screenX-cornerPixel.x,screenY-cornerPixel.y)<=14*dpr){state.selectedId=hit.object.id;state.selectedType=hit.type;state.selectedRingIndex=hit.ringIndex;state.selectedVertex=ci;state.nodeSelection=[ci];state.multiSelection=[];updateSelectionInfo();renderToolFlyout();renderToolOptions();state.drag={kind:'corner-influence',object:hit.object,index:ci,ringIndex:hit.ringIndex,originalDistance:nodePoints[ci].cornerPinDistance||0,intersectionCount:global.StudioPathCorners.selfIntersectionCount?global.StudioPathCorners.selfIntersectionCount(nodePoints,hit.object.closed===true):0};return;}}}
-  var nodeIndex=nearestVertex(p,{points:nodePoints});
+  var nodeIndex=touchNodeHit&&touchNodeHit.object.id===hit.object.id&&touchNodeHit.ringIndex===hit.ringIndex?touchNodeHit.nodeIndex:nearestVertex(p,{points:nodePoints});
   if(nodeIndex<0){announce('Tap closer to a vertex.');return;}
   var isSelected=applyNodeTapSelection(hit,nodeIndex,hit.ringIndex);
   state.lastPointer=p;
@@ -911,7 +923,7 @@ root.addEventListener('click',function(e){
   return;
  }
  var penSubtool=e.target.closest('[data-pen-subtool]');if(penSubtool){setPenSubtool(penSubtool.getAttribute('data-pen-subtool'));return;}
- var tool=e.target.closest('[data-tool]');if(tool){var chosenTool=tool.getAttribute('data-tool');if(state.navigationMode!=='edit')setNavigationMode('edit',true);var flyout=root.querySelector('#active-tool-flyout');if(chosenTool===state.tool&&flyout){state.toolFlyoutOpen=flyout.hidden;renderToolFlyout();return;}state.toolFlyoutOpen=true;if(chosenTool==='edit'){state.nodeEditMode=true;announce('Node Edit enabled. Select vertices, not whole shapes.');}else if(chosenTool!=='edit')state.nodeEditMode=false;setTool(chosenTool);return;}
+ var tool=e.target.closest('[data-tool]');if(tool){var chosenTool=tool.getAttribute('data-tool');if(state.navigationMode!=='edit')setNavigationMode('edit',true);var flyout=root.querySelector('#active-tool-flyout');if(chosenTool==='edit'){state.nodeEditMode=true;}if(chosenTool===state.tool&&flyout){if(chosenTool==='edit')announce('Node Edit enabled. Tap a visible node to select it.');state.toolFlyoutOpen=flyout.hidden;renderToolFlyout();renderToolOptions();return;}state.toolFlyoutOpen=true;if(chosenTool==='edit'){state.nodeEditMode=true;announce('Node Edit enabled. Tap a visible node to select it.');}else if(chosenTool!=='edit')state.nodeEditMode=false;setTool(chosenTool);return;}
  var mode=e.target.closest('[data-mode]');if(mode){switchMode(mode.getAttribute('data-mode'));return;}
  var booleanAction=e.target.closest('[data-board-boolean]');if(booleanAction){withHistory(function(){applyBoardBoolean(booleanAction.getAttribute('data-board-boolean'));});return;}
  var act=e.target.closest('[data-action]');if(act){action(act.getAttribute('data-action'));return;}
