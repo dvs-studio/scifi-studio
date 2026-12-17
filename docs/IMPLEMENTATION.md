@@ -832,3 +832,14 @@ The PCB editor must paint the base canvas before running initial procedural gene
 - Added persistent per-node IDs and `controlMode`; BCI and Bézier controls are mutually exclusive in the viewport while alternate data remains stored. Invalid straight-through BCI pins are suppressed. Untouched BCI split pairs restore exactly; edited cubic-to-quadratic restoration is tolerance-checked and refuses incompatible lossy merges.
 - Added adaptive curve flattening/self-intersection checks for BCI influence and Bézier handle drags. Added Node geometry regression steps to the browser-smoke workflow.
 - Source syntax and isolated geometry regression suites pass. GitHub Actions geometry/browser verification is being monitored; physical touchscreen, saved-project round-trip and visual export QA remain outstanding.
+
+
+## 2026-12-17 — Board vector touch-first repair (in progress)
+
+- Fixed the node tap-selection runtime exception caused by an undeclared ring; the handler now resolves the selected ring, validates the requested vertex, and initializes persistent node IDs before selection.
+- Removed the old optional double-tap toggle that changed the active BCI/Bézier representation without an explicit conversion action.
+- BCI influence-pin visibility now checks the actual angle between adjacent segments and only allows the pin when the interior angle is below 100°. Straight-through corners are excluded.
+- Board Boolean Merge now accepts two or more selected Board shapes; Intersect and Subtract remain restricted to exactly two. Source objects are retained if Boolean processing fails. Hole Cutter behaviour is intentionally not being changed in this Board-first phase.
+- Still required before completion: touch-first selection from the workspace, persistent edge hit/activation and insertion preview, BCI edge dragging, explicit BCI→Bézier conversion UI and mutually exclusive active control shelf, MRS in both Select and Node Edit, Bézier Sharp removal, double-tap pen completion guard, selection colour refinement, and Boolean Bézier curve fitting. The curve-fitting acceptance algorithm is recorded in the conversation log.
+- Verification remains pending: JavaScript syntax, geometry regression suites, desktop/mobile browser interaction, and actual touch-device QA. Do not claim these source edits are fully verified until those runs complete.
+
