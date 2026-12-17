@@ -66,26 +66,25 @@ async function touchDrag(page,start,end){
    if(!dbStatus||typeof dbStatus!=='object')failures.push(viewport.width+'px database bridge returned no storage status');
    await app.locator('[data-tool="board-rect"]').click();
    const toolAfterClick=await app.locator('#canvas-tool-label').innerText().catch(()=>'');
-   const bounds=await canvas.boundingBox(),start={x:bounds.x+bounds.width*.28,y:bounds.y+bounds.height*.30},end={x:bounds.x+bounds.width*.47,y:bounds.y+bounds.height*.52};
+   const canvasSize=await canvas.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};}),startPos={x:canvasSize.width*.28,y:canvasSize.height*.30},endPos={x:canvasSize.width*.47,y:canvasSize.height*.52};
    await canvas.evaluate(el=>{window.__sfdPointerTrace=[];['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,event=>window.__sfdPointerTrace.push({type,pointerType:event.pointerType,button:event.button,x:event.clientX,y:event.clientY,target:event.target&&event.target.id}),true));});
-   const startTarget=await canvas.evaluate((el,p)=>{const hit=el.ownerDocument.elementFromPoint(p.x,p.y);return {id:hit?.id||'',tag:hit?.tagName||'',canvasRect:(()=>{const r=el.getBoundingClientRect();return {x:r.x,y:r.y,width:r.width,height:r.height};})()};},{x:start.x,y:start.y});
-   if(start.x<bounds.x||start.x>bounds.x+bounds.width||start.y<bounds.y||start.y>bounds.y+bounds.height)throw new Error('rectangle test point outside canvas bounds: '+JSON.stringify(startTarget));
-   await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:5});await page.mouse.up();
+   await canvas.dragTo(canvas,{sourcePosition:startPos,targetPosition:endPos,steps:5});
    const createdInfo=await app.locator('#selection-info').innerText(),createdStatus=await app.locator('#status-message').innerText().catch(()=>''),activeTool=await app.locator('#canvas-tool-label').innerText().catch(()=>'');
    const pointerTrace=await canvas.evaluate(()=>window.__sfdPointerTrace||[]);
    if(!createdInfo.includes('PCB base shape'))failures.push(viewport.width+'px rectangle creation did not complete: selection='+createdInfo+'; status='+createdStatus+'; canvas tool='+activeTool+'; toolAfterClick='+toolAfterClick+'; hitTarget='+startTarget+'; pointerTrace='+JSON.stringify(pointerTrace));
    await canvas.evaluate(el=>{window.__sfdInteractionTrace=[];['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,event=>window.__sfdInteractionTrace.push({type,pointerType:event.pointerType,button:event.button,x:event.clientX,y:event.clientY,target:event.target&&event.target.id}),true));});
    await app.locator('[data-tool="edit"]').click();
    const editState=await canvas.evaluate(el=>({tool:el.dataset.activeTool,layer:el.dataset.activeLayer,mode:el.dataset.navigationMode,selectedId:el.dataset.selectedId,selectedType:el.dataset.selectedType,nodeEditMode:el.dataset.nodeEditMode}));
-   const nodeBounds=await canvas.boundingBox(),nodeTap={x:nodeBounds.x+nodeBounds.width*.28,y:nodeBounds.y+nodeBounds.height*.30};
-   if(mobile)await page.touchscreen.tap(nodeTap.x,nodeTap.y);else await page.mouse.click(nodeTap.x,nodeTap.y);
+   const nodeSize=await canvas.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};}),nodePos={x:nodeSize.width*.28,y:nodeSize.height*.30};
+   if(mobile)await canvas.tap({position:nodePos});else await canvas.click({position:nodePos});
    const nodeInfo=await app.locator('#selection-info').innerText(),nodeState=await canvas.evaluate(el=>({tool:el.dataset.activeTool,layer:el.dataset.activeLayer,selectedId:el.dataset.selectedId,selectedType:el.dataset.selectedType,nodes:el.dataset.nodeSelection,selectedVertex:el.dataset.selectedVertex,ring:el.dataset.selectedRingIndex,lastHit:el.dataset.lastNodeHit,lastIndex:el.dataset.lastNodeIndex,lastPoint:el.dataset.lastNodePoint,lastDistance:el.dataset.lastNodeDistance,pointer:el.dataset.lastNodePointer,nodeEditMode:el.dataset.nodeEditMode}));
    const nodeTrace=await canvas.evaluate(el=>window.__sfdInteractionTrace||[]),nodeStatus=await app.locator('#status-message').innerText().catch(()=>'');
    if(!nodeInfo.includes('vertex selected'))failures.push((mobile?'Android-style touch':'4x-DPR mouse')+' input did not select a Board node: '+nodeInfo+'; before='+JSON.stringify(editState)+'; after='+JSON.stringify(nodeState)+'; status='+nodeStatus+'; pointerEvents='+JSON.stringify(nodeTrace));
    await app.locator('[data-tool="select"]').click();await app.locator('[data-flyout-action="selection-shape"][data-value="square"]').click();
-   const marqueeBounds=await canvas.boundingBox(),ruler=await app.locator('#workspace-ruler-top').boundingBox(),marqueeStart={x:marqueeBounds.x+marqueeBounds.width*.37,y:ruler.y+ruler.height/2},marqueeEnd={x:marqueeBounds.x+marqueeBounds.width*.40,y:marqueeBounds.y+marqueeBounds.height*.42};
-   if(mobile)await touchDrag(page,marqueeStart,marqueeEnd);
-   else{await page.mouse.move(marqueeStart.x,marqueeStart.y);await page.mouse.down();await page.mouse.move(marqueeEnd.x,marqueeEnd.y);await page.mouse.up();}
+   const ruler=app.locator('#workspace-ruler-top'),marqueeCanvasSize=await canvas.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};}),rulerSize=await ruler.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};});
+   await app.locator('#workspace-frame').evaluate(el=>{el.__sfdMarqueeTrace=[];['pointerdown','pointermove','pointerup','pointercancel'].forEach(type=>el.addEventListener(type,event=>el.__sfdMarqueeTrace.push({type,pointerType:event.pointerType,target:event.target&&event.target.id,x:event.clientX,y:event.clientY}),true));});
+   if(mobile){const frameBox=await page.locator('#app-mount iframe').boundingBox(),rulerBox=await ruler.boundingBox(),canvasBox=await canvas.boundingBox(),marqueeStart={x:rulerBox.x+rulerBox.width*.37,y:rulerBox.y+rulerBox.height*.5},marqueeEnd={x:canvasBox.x+canvasBox.width*.4,y:canvasBox.y+canvasBox.height*.42};await touchDrag(page,marqueeStart,marqueeEnd);}
+   else await ruler.dragTo(canvas,{sourcePosition:{x:rulerSize.width*.37,y:rulerSize.height*.5},targetPosition:{x:marqueeCanvasSize.width*.4,y:marqueeCanvasSize.height*.42},steps:6});
    const marquee=await app.locator('#selection-info').innerText(),marqueeState=await canvas.evaluate(el=>({tool:el.dataset.activeTool,layer:el.dataset.activeLayer,selectedId:el.dataset.selectedId,selectedType:el.dataset.selectedType,multi:el.dataset.multiSelection})),marqueeTrace=await canvas.evaluate(el=>window.__sfdInteractionTrace||[]);
    if(!marquee.includes('shape selected'))failures.push(viewport.width+'px workspace-ruler marquee failed: '+marquee+'; state='+JSON.stringify(marqueeState)+'; pointerEvents='+JSON.stringify(marqueeTrace));
    if(!mobile){
