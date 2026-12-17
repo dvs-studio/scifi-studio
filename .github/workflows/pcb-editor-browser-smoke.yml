@@ -2,7 +2,7 @@ name: PCB Editor Browser Smoke Test
 
 on:
   push:
-    branches: [main]
+    branches: [main, repair/board-vector-touch-first]
     paths:
       - '.js/**'
       - 'app/pcb-editor.html'
