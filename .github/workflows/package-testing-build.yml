@@ -12,6 +12,9 @@ on:
       - 'logo.svg'
       - 'contents/**'
       - 'gallery/**'
+      - 'tests/**'
+      - 'docs/IMPLEMENTATION.md'
+      - 'docs/conversation/CONVERSATION_LOG.md'
       - '.github/workflows/package-testing-build.yml'
   workflow_dispatch:
     inputs:
