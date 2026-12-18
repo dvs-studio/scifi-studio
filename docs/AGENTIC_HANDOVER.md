@@ -8,7 +8,7 @@
 
 - Work directly on `main` for all normal development. Do not create or use parallel development branches. After any temporary test operation, return to `main` before continuing.
 - The repository still has two historical refs (`project-consolidation/backup-and-handover` and `repair/board-vector-touch-first`). The current GitHub connector does not expose a branch-delete operation; do not write to these refs. Delete them through GitHub branch settings when available.
-- Latest application work is on main at `4d61a4d`; browser verification is pending for the newest interaction changes. Do not infer success from earlier CI runs.
+- Latest application work is on main at `4d61a4d`; geometry and desktop + Android-style browser smoke passed. The package build and source archive extraction also passed on `36e5221`. Physical Android testing remains required.
 - Workspace selection, delayed node movement, contextual BCI/Bézier controls, local Select/Node Edit MRS, compact Pan/Zoom placement, and multi-node Smooth are the current Board-first focus.
 - Keep BCI and Bézier metadata coexisting. Use active representation to show the matching control set; only enable modifier controls after Edit Controls is explicitly selected. Normal node movement must remain available without enabling Edit Controls.
 - Keep Hole Cutter separate and do not expand its feature scope until Board authoring is accepted.
@@ -16,7 +16,7 @@
 
 ## 0.1 Latest Board interaction pass
 
-Square/Lasso can start in the workspace outside the canvas. A node tap selects; a configurable hold delay (300 ms default) differentiates a subsequent drag from double-tap. Edit Controls gates BCI pins and Bézier tangent manipulation. Standard nodes show BCI controls; Bézier nodes show tangent modes plus Convert to BCI. Select and Node Edit have local Move/Resize/Rotate modes. Pan/Zoom/manual zoom are below Undo/Redo. Multi-node Smooth appears beside Reduce and rolls back self-intersecting results. Latest automation must be checked before declaring this pass verified; physical Android testing remains required.
+Square/Lasso can start in the workspace outside the canvas. A node tap selects; a configurable hold delay (300 ms default) differentiates a subsequent drag from double-tap. Edit Controls gates BCI pins and Bézier tangent manipulation. Standard nodes show BCI controls; Bézier nodes show tangent modes plus Convert to BCI. Select and Node Edit have local Move/Resize/Rotate modes. Pan/Zoom/manual zoom are below Undo/Redo. Multi-node Smooth appears beside Reduce and rolls back self-intersecting results. Geometry regression and desktop + Android-style browser automation passed on `4d61a4d`; package build and source archive extraction passed on `36e5221`. Physical Android testing remains required.
 
 ## 1. Important correction: build the product the user described
 
