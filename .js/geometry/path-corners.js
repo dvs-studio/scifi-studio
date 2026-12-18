@@ -24,12 +24,11 @@
     /* A BCI pin is meaningful only for a genuine, non-collinear corner. */
     if(turn<1e-6||alignment>0.999999||alignment< -0.999999)return null;
     if(Math.hypot(bx,by)<1e-7)return null;
-    if(closed&&cross*signedArea(points)<0){bx=-bx;by=-by;}
-    var direction=unit(bx,by),maxDistance=Math.max(.002,Math.min(n.ab,n.bc)*.45),point=n.current;
+    var direction=unit(bx,by),maxDistance=Math.max(.002,Math.min(n.ab,n.bc)*.45),point=n.current,dot=Math.max(-1,Math.min(1,alignment)),handleDistance=distance*Math.cos(Math.acos(dot)/2);
     var weight=Number.isFinite(Number(point.bciWeight))?Number(point.bciWeight):(Number.isFinite(Number(point.cornerInfluence))?Number(point.cornerInfluence):1);
     var requested=Number(point.cornerPinDistance)>0?Number(point.cornerPinDistance):DEFAULT_BCI_DISTANCE*Math.max(.2,weight||1);
     var distance=Math.max(.002,Math.min(maxDistance,requested));
-    return {x:point.x+direction.x*distance,y:point.y+direction.y*distance,direction:direction,distance:distance,maxDistance:maxDistance,prev:n.prev,current:point,next:n.next,toPrev:n.toPrev,toNext:n.toNext,ab:n.ab,bc:n.bc};
+    return {x:point.x+direction.x*handleDistance,y:point.y+direction.y*handleDistance,direction:direction,distance:distance,handleDistance:handleDistance,maxDistance:maxDistance,prev:n.prev,current:point,next:n.next,toPrev:n.toPrev,toNext:n.toNext,ab:n.ab,bc:n.bc};
   }
   function frame(prev,B,next){
     var ab=dist(prev,B),bc=dist(B,next);if(ab<1e-4||bc<1e-4)return {skip:true,B:B};
