@@ -21,7 +21,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0a1014}
 <main id="app-mount" aria-live="polite"><div style="padding:24px;color:#93a5a8;font:13px system-ui">Preparing the design workspace…</div></main>
 <div id="footer-mount" aria-label="Shared studio footer"></div>
 </div>
-<script src=".js/database.js"></script>
+<script>if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js",{scope:"./"}).then(function(reg){reg.update();}).catch(function(err){console.warn("Offline cache unavailable:",err);});});}</script><script src=".js/database.js"></script>
 <script src=".js/app-loader.js"></script>
 </body>
 </html>
