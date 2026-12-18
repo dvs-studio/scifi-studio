@@ -88,3 +88,9 @@ var mixedRestore=api.restoreCornerFromBezier(mixedHandles,mixedConversion.index,
 assert(mixedRestore.restored&&Math.hypot(mixedHandles[mixedRestore.index].handleIn.x-savedIn.x,mixedHandles[mixedRestore.index].handleIn.y-savedIn.y)<1e-8&&Math.hypot(mixedHandles[mixedRestore.index].handleOut.x-savedOut.x,mixedHandles[mixedRestore.index].handleOut.y-savedOut.y)<1e-8,'BCI round-trip preserves the alternate Bézier handles exactly');
 
 console.log('path-corners safety regressions passed');
+
+var rightAngle=[{x:0,y:0},{x:.5,y:0},{x:.5,y:.5}];
+var rightPin=api.cornerControlPoint(rightAngle,1,false);
+assert(rightPin&&Math.abs(rightPin.handleDistance-rightPin.distance*Math.SQRT1_2)<1e-8,'BCI pin radius is the midpoint radius for equal 90-degree edge offsets');
+var rightFrame=api.frameCorner(rightAngle[0],rightAngle[1],rightAngle[2]);
+assert(Math.abs(Math.hypot(rightFrame.P1.x-rightAngle[1].x,rightFrame.P1.y-rightAngle[1].y)-Math.hypot(rightFrame.P2.x-rightAngle[1].x,rightFrame.P2.y-rightAngle[1].y))<1e-10,'BCI bevel endpoints use equal distances along both edges');
