@@ -897,7 +897,7 @@ function renderToolFlyout(){
  }
  flyout.hidden=!hasFlyout;
  if(!hasFlyout)return;
- title.innerHTML=subtitle+' <span class="edit-mode-label" aria-live="polite">'+(state.penSubtool==='edit-handle'?'Edit handle':'Edit Node')+'</span>';content.innerHTML=html;
+ title.innerHTML=subtitle+(tool==='edit'?' <span class="edit-mode-label" aria-live="polite">'+(state.penSubtool==='edit-handle'?'Edit handle':'Edit Node')+'</span>':'');content.innerHTML=html;
  // The active flyout is part of the canvas-zone layout; do not apply the old absolute-position offsets.
  flyout.style.left='auto';flyout.style.right='auto';flyout.style.top='auto';flyout.style.bottom='auto';
  refreshSelectionActions();
