@@ -91,9 +91,9 @@ async function touchHoldDrag(page,start,end,delay=350){
    const bciButtons=app.locator('#tool-flyout-content [data-node-mode]'),bciCount=await bciButtons.count();
    if(bciCount!==4)failures.push(viewport.width+'px Node Edit did not expose the four BCI corner controls for a selected Standard node: '+bciCount);
    if(bciCount&&!(await bciButtons.first().isDisabled()))failures.push(viewport.width+'px BCI controls were not disabled before Edit Controls was activated');
-   await app.locator('[data-pen-subtool="edit-handle"]').click();
+   await app.locator('[data-flyout-action="pen-subtool"][data-value="edit-handle"]').click();
    if(bciCount&&await bciButtons.first().isDisabled())failures.push(viewport.width+'px BCI controls stayed disabled after Edit Controls activation');
-   await app.locator('[data-pen-subtool="select-point"]').click();
+   await app.locator('[data-flyout-action="pen-subtool"][data-value="select-point"]').click();
    const nodeBox=await canvas.boundingBox(),dragStart={x:nodeBox.x+nodePos.x,y:nodeBox.y+nodePos.y},dragEnd={x:dragStart.x+26,y:dragStart.y+18};
    if(mobile)await touchHoldDrag(page,dragStart,dragEnd,350);
    else{await page.mouse.move(dragStart.x,dragStart.y);await page.mouse.down();await page.waitForTimeout(350);await page.mouse.move(dragStart.x+8,dragStart.y+6);await page.mouse.move(dragEnd.x,dragEnd.y);await page.mouse.up();}
