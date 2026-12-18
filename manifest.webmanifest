@@ -1,0 +1,14 @@
+{
+  "name": "Sci-Fi Designer Studio",
+  "short_name": "Sci-Fi Studio",
+  "description": "Local-first PCB artwork and seamless circuit-surface design studio.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0a1014",
+  "theme_color": "#0a1014",
+  "icons": [
+    { "src": "./studio-icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}
