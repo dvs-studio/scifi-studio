@@ -1188,3 +1188,13 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Added a short animated fade/slide label in the Node Edit flyout that switches between “Edit Node” and “Edit handle” according to the active subtool.
 - Added a root-scoped service worker with runtime GET caching, network-first refresh when connected, offline cache fallback, and shell/editor precache. This preserves fetched app resources between wake/reload until browser site data/cache is cleared. IndexedDB/localStorage project data remains separate from the service-worker cache.
 - Automated geometry, browser, offline reload and physical Android testing are not yet verified in this documentation entry; do not claim device-level validation until performed.
+
+
+## Verification update — 2026-12-18
+
+- Geometry regression initially caught an initialization-order defect in the new radial-handle calculation (the derived handle radius was calculated before the edge influence distance). The calculation order was corrected and a regression assertion was added.
+- GitHub Actions browser smoke run #100 passed on the corrected BCI geometry; run #101 also passed the full geometry regression and desktop/mobile browser startup checks.
+- Package workflow was updated to include `service-worker.js`, `manifest.webmanifest`, and `studio-icon.svg`; the generated runtime archive was inspected and confirmed to contain all three PWA resources.
+- Package run #84 succeeded and produced artifact `17196822273` from main commit `9009022`. A follow-up cache-version bump is on main at `70de19a`; its package run is pending at the time of this note.
+- The service worker uses network-first refresh with cached fallback, so resources update when connectivity is available and remain available offline after they have been fetched. Browser cache/site-data clearing removes this offline copy; saved projects in IndexedDB/localStorage are a separate store.
+- Physical Android testing remains outstanding. The automated mobile viewport run is not a physical-device test.
