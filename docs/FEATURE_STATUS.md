@@ -358,3 +358,13 @@ Clean-profile browser smoke: passed in Chromium for HTTP desktop, HTTP mobile an
 - Handle and BCI influence drags reject newly introduced proper self-crossings using adaptive flattening. This is a conservative interactive guard, not a certified robust-geometry proof for every tangency or overlap.
 - Nexus Hybrid composes all nine modern engines and uses density. Graph-edge weighting, independent stroke appearance, seeded endpoint style selection and probability are implemented in source.
 - Source-level geometry checks pass; Actions run #27 is in progress. Browser/device QA, saved-project round-trip and actual PNG appearance parity remain outstanding.
+
+
+## 2026-12-18 — BCI angle, influence symmetry and offline cache refinement
+
+- User clarified the BCI influence-pin visibility rule: use the signed angle between the two outward edge vectors. Show the pin on the corresponding side from 0° through the configurable threshold (100° default), or on the opposite side from 360° minus that threshold through 360°. Angles between those ranges do not expose the pin.
+- Added a persisted Interface Settings numeric threshold (1°–179°, default 100°). BCI modifier trigger buttons remain present but disabled until Edit Controls is active; Bézier controls retain the same edit gating.
+- Corrected BCI pin geometry so the displayed handle sits at the midpoint implied by equal-distance start/end offsets. Dragging the radial handle now converts its radius back into the shared edge influence distance, preventing a slanted or uneven bevel/curve caused by mixing radial and along-edge distances.
+- Added a short animated fade/slide label in the Node Edit flyout that switches between “Edit Node” and “Edit handle” according to the active subtool.
+- Added a root-scoped service worker with runtime GET caching, network-first refresh when connected, offline cache fallback, and shell/editor precache. This preserves fetched app resources between wake/reload until browser site data/cache is cleared. IndexedDB/localStorage project data remains separate from the service-worker cache.
+- Automated geometry, browser, offline reload and physical Android testing are not yet verified in this documentation entry; do not claim device-level validation until performed.
