@@ -1,4 +1,4 @@
-const CACHE_NAME="sfd-studio-shell-v1";
+const CACHE_NAME="sfd-studio-shell-v2";
 const PRECACHE=["./","./index.html","./manifest.webmanifest","./studio-icon.svg","./header.html","./footer.html","./logo.svg","./app/pcb-editor.html","./app/gallery.html","./.js/app-loader.js","./.js/database.js","./.js/database-bridge.js","./.js/apps/pcb-editor.js","./.js/apps/gallery.js","./.js/geometry/path-corners.js","./.js/geometry/vector-geometry.js","./.js/geometry/node-reduction.js","./.js/geometry/procedural-engines.js","./.js/geometry/component-rules.js","./.js/geometry/selection-sets.js"];
 self.addEventListener("install",event=>{event.waitUntil(caches.open(CACHE_NAME).then(cache=>Promise.all(PRECACHE.map(url=>cache.add(new Request(url,{cache:"reload"})).catch(()=>null)))).then(()=>self.skipWaiting()));});
 self.addEventListener("activate",event=>{event.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(key=>key.startsWith("sfd-studio-")&&key!==CACHE_NAME).map(key=>caches.delete(key)))).then(()=>self.clients.claim()));});
