@@ -45,6 +45,7 @@ var testPath=[{x:0,y:0},{x:1,y:0,cornerPinDistance:.06,bciWeight:.06/api.DEFAULT
 var standardCount=testPath.length,pin=api.cornerControlPoint(testPath,1,false);
 assert(testPath.length===standardCount,'standard BCI remains one logical anchor before conversion');
 assert(pin&&Number.isFinite(pin.x)&&Number.isFinite(pin.y)&&Math.abs(pin.distance-.06)<1e-8,'BCI pin uses stored extended distance');
+assert(Number.isFinite(pin.handleDistance)&&pin.handleDistance>0&&pin.handleDistance<=pin.distance,'BCI pin uses a finite radial midpoint distance distinct from edge influence distance');
 assert(pin.maxDistance>.06,'BCI pin has geometry-aware movement range');
 var conversion=api.convertCornerToBezier(testPath,1,'angled',false);
 assert(conversion.split===true&&testPath.length===4,'extended BCI conversion creates exactly two split nodes');
