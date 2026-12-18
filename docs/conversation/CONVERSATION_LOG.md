@@ -457,3 +457,16 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Automated verification: commit `abc378b` passed the geometry regression suite, desktop and Android-style mobile Playwright smoke test (canvas render, database bridge, rectangle creation, node tap selection and ruler-origin marquee), Package Testing Build, and source archive extraction. These checks do not replace physical Android testing.
 - Remaining manual QA: physical Android tap/drag feel, edge selection and drag, MRS transforms, Board Pen double-tap closure, multi-shape Boolean UX/order, project save/reopen, and export/visual fidelity.
 - A main-branch testing artifact `sci-fi-designer-testing.zip` was produced from commit `abc378b` for direct local-server testing.
+
+## 2026-12-18 — Contextual node interaction pass (main only)
+
+- Committed every application change directly to `main`; no temporary branch was created.
+- Square and Lasso workspace gestures now start on any non-canvas area inside the workspace frame, not only the ruler.
+- Added a configurable hold delay for direct node movement (150–700 ms, 300 ms default). Selecting a node remains a tap; hold and then drag to move one node or the selected group. Edit Controls remains a distinct subtool for BCI pins and Bézier handles.
+- Updated BCI corner detection to expose the pin on ordinary acute/obtuse turns including 45-degree turns while rejecting near-straight and degenerate cases.
+- Replaced the always-visible mixed BCI/Bézier mode row with context-sensitive controls: Standard nodes show BCI corner modifiers and Convert to Bézier; Bézier nodes show the three tangent modes and Convert to BCI. These controls are disabled until Edit Controls is activated.
+- Kept Move/Resize/Rotate mode local to Select or Node Edit; activating them no longer changes the main tool to the global MRS tool.
+- Moved Pan, Zoom, and manual zoom controls into a compact row below Undo/Redo, with each button at approximately 75% of the history-button dimensions.
+- Added Smooth beside Reduce when more than one node is selected. It uses an immutable neighbour snapshot, adjusts selected anchors and Bézier tangents or BCI influence, and reverts on self-intersection.
+- Added browser coverage for BCI control gating, delayed node drag, contextual MRS retention, and workspace-origin selection. Latest run is pending; do not claim these interactions pass until its completion.
+- Repository currently still lists two historical branches besides main. The available GitHub integration exposes branch creation and ref updates but no branch-delete operation; all development stayed on main, and those historical refs were not modified. Remove them through GitHub branch settings when deletion access is available.
