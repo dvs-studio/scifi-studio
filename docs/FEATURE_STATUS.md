@@ -1,22 +1,23 @@
 # Feature Status — Sci-Fi Designer Studio
 
-**Last updated: 2026-12-17**
+**Last updated: 2026-12-18**
 
-Status labels distinguish source implementation from verified runtime behaviour. Main-branch commit `abc378b` passed the geometry regression suite, desktop + Android-style mobile browser smoke test, Package Testing Build, and source archive extraction. Physical Android hardware testing, saved-project round-trip, and export/visual QA remain outstanding. PR #1 is closed as superseded; useful Board-first changes were reconciled into main directly, not merged from its divergent branch.
+All changes in this pass were committed directly to `main`. Latest code commit: `4d61a4d`. CI is running for the newest interactions; do not treat previous green runs as verification of this commit. Physical Android testing remains outstanding.
 
-## Board vector editing — current pass
+## Board vector editing — latest interaction pass
 
-| Capability | Current state | Verification |
+| Capability | Current implementation | Verification |
 |---|---|---|
-| Node tap selection | Safe ring/vertex selection, explicit Node Edit activation, touch-radius hit testing and active-object selection status | Playwright desktop + Android-style mobile smoke passed on `abc378b`; physical device still pending |
-| Workspace-origin marquee | Square/Lasso selection can start on the workspace ruler outside the canvas and finish over the board | Browser smoke test passed on desktop and mobile emulation |
-| Select / Node Edit transforms | Move, Resize and Rotate controls are exposed in contextual flyouts; Move can operate on selected nodes | Source implemented; needs focused interaction test and physical touch QA |
-| Board Boolean | Merge for 2+ Board shapes; Intersect/Subtract for exactly 2; actions placed in Select flyout; source shapes retained on failed operation | Geometry regression suite passed; full UI operation sequence still needs manual QA |
-| Bézier / BCI | Explicit BCI↔Bézier conversion, alternate metadata retention, three Bézier tangent modes; Bézier Sharp removed from the active mode shelf | Geometry regression suite passed; tangent manipulation needs manual QA |
-| BCI edge editing | Edge hover/selection feedback; dragging an edge whose adjacent anchors are BCI moves both anchors without rewriting dormant Bézier handles | Source implemented; focused browser and physical touch drag QA still pending |
-| Board Pen variants | Bézier Pen generates cubic handles; Bevel and Chamfer assign distinct corner data; double-tap closes without adding a duplicate node | Source implemented; dedicated pen workflow QA pending |
-| Boolean curve preservation | Fully-contained intersections retain original cubic source handles; clipped runs use tolerance-bounded fitting; hard intersections remain Standard/BCI corners | Geometry regression suite passed, including full and clipped ellipse cases |
-| Hole Cutter | No new feature work in this pass; kept separate from Board geometry | Deferred as requested |
+| Workspace selection | Square/Lasso can begin outside the canvas anywhere within the workspace frame and continue into the canvas | Browser test pending |
+| Direct node movement | Tap selects; hold for configurable delay (150–700 ms, default 300 ms), then drag single or selected nodes | Browser test pending; physical Android pending |
+| BCI corner pins | Corner test now accepts 45° turns and excludes near-collinear corners | Geometry/browser tests pending |
+| Contextual node controls | Standard nodes show BCI modifiers; Bézier nodes show tangent modes and Convert to BCI; modifier buttons remain disabled until Edit Controls is active | Browser test pending |
+| Select / Node Edit MRS | Move/Resize/Rotate mode remains within its originating Select or Node Edit workspace | Browser test pending |
+| Pan/Zoom controls | Pan, Zoom, zoom-in and zoom-out are compact controls beneath Undo/Redo at approximately 75% button dimensions | Visual/mobile layout check pending |
+| Multi-node Smooth | Appears only when multiple nodes are selected; adjusts anchor and tangent/BCI influence data with self-intersection rollback | Geometry/interaction test pending |
+| Reduce | Remains available alongside Smooth | Existing node-reduction regression coverage |
+| Boolean curve preservation | Existing contained-ellipse and clipped-curve reconstruction remains in main | Previously passed geometry suite |
+| Hole Cutter | No scope expansion | Deferred as requested |
 
 ## Automation baseline
 
