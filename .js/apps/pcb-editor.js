@@ -681,7 +681,7 @@ canvas.addEventListener('pointerdown',function(e){
   else{var lastPoint=state.pen.points[state.pen.points.length-1];if(Math.hypot(p.x-lastPoint.x,p.y-lastPoint.y)>.012)state.pen.points.push({x:p.x,y:p.y,corner:'bevel'});state.pen.cursor=p;render();}
   render();return;
  }
- if(state.tool==='select'){if(state.selectTransformMode==='move'){if(!hit||!objectSelectable(hit.type,hit.object)){clearSelection();renderToolFlyout();renderToolOptions();render();return;}if(selectedMulti(hit.type,hit.object.id)){state.drag=state.multiSelection.length>1?{kind:'multi-object',last:p}:{kind:'object',type:hit.type,object:hit.object,last:p};}else{state.selectionMode='replace';applyObjectTapSelection(hit);state.drag={kind:'object',type:hit.type,object:hit.object,last:p};}return;}applyObjectTapSelection(hit);return;}
+ if(state.tool==='select'&&['resize','rotate'].indexOf(state.selectTransformMode)<0){if(state.selectTransformMode==='move'){if(!hit||!objectSelectable(hit.type,hit.object)){clearSelection();renderToolFlyout();renderToolOptions();render();return;}if(selectedMulti(hit.type,hit.object.id)){state.drag=state.multiSelection.length>1?{kind:'multi-object',last:p}:{kind:'object',type:hit.type,object:hit.object,last:p};}else{state.selectionMode='replace';applyObjectTapSelection(hit);state.drag={kind:'object',type:hit.type,object:hit.object,last:p};}return;}applyObjectTapSelection(hit);return;}
  if(state.tool==='move'){
   if(!hit||!objectSelectable(hit.type,hit.object)){clearSelection();renderToolFlyout();renderToolOptions();render();return;}
   var activeTransformPick=selected();
@@ -699,7 +699,7 @@ canvas.addEventListener('pointerdown',function(e){
   }
   return;
  }
- if(state.tool==='edit'){
+ if(state.tool==='edit'&&['resize','rotate'].indexOf(state.editTransformMode)<0){
   state.nodeEditMode=true;
   if(!hit||!objectSelectable(hit.type,hit.object)||['boardShape','holeCutter','path'].indexOf(hit.type)<0||hit.object.kind==='procedural'){announce('Select an editable Board, Hole Cutter or hand-drawn bus vertex.');return;}
   if(state.penSubtool==='add-point'){selectObject(hit.type,hit.object,-1,hit.ringIndex);state.lastPointer=p;addNode();return;}
