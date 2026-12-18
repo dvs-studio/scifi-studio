@@ -2,19 +2,19 @@
 
 **Last updated: 2026-12-18**
 
-All changes in this pass were committed directly to `main`. Latest code commit: `4d61a4d`. CI is running for the newest interactions; do not treat previous green runs as verification of this commit. Physical Android testing remains outstanding.
+All changes in this pass were committed directly to `main`. Latest code commit: `4d61a4d`. The latest geometry and desktop + Android-style browser tests passed on application commit `4d61a4d`; package build and source archive extraction passed on main commit `36e5221`. Physical Android testing remains outstanding.
 
 ## Board vector editing — latest interaction pass
 
 | Capability | Current implementation | Verification |
 |---|---|---|
-| Workspace selection | Square/Lasso can begin outside the canvas anywhere within the workspace frame and continue into the canvas | Browser test pending |
-| Direct node movement | Tap selects; hold for configurable delay (150–700 ms, default 300 ms), then drag single or selected nodes | Browser test pending; physical Android pending |
-| BCI corner pins | Corner test now accepts 45° turns and excludes near-collinear corners | Geometry/browser tests pending |
+| Workspace selection | Square/Lasso can begin outside the canvas anywhere within the workspace frame and continue into the canvas | Desktop + Android-style browser smoke passed on `4d61a4d` |
+| Direct node movement | Tap selects; hold for configurable delay (150–700 ms, default 300 ms), then drag single or selected nodes | Browser test passed on `4d61a4d`; physical Android pending |
+| BCI corner pins | Corner test now accepts 45° turns and excludes near-collinear corners | Geometry and browser tests passed on `4d61a4d` |
 | Contextual node controls | Standard nodes show BCI modifiers; Bézier nodes show tangent modes and Convert to BCI; modifier buttons remain disabled until Edit Controls is active | Browser test pending |
 | Select / Node Edit MRS | Move/Resize/Rotate mode remains within its originating Select or Node Edit workspace | Browser test pending |
-| Pan/Zoom controls | Pan, Zoom, zoom-in and zoom-out are compact controls beneath Undo/Redo at approximately 75% button dimensions | Visual/mobile layout check pending |
-| Multi-node Smooth | Appears only when multiple nodes are selected; adjusts anchor and tangent/BCI influence data with self-intersection rollback | Geometry/interaction test pending |
+| Pan/Zoom controls | Pan, Zoom, zoom-in and zoom-out are compact controls beneath Undo/Redo at approximately 75% button dimensions | Rendered in browser smoke; physical mobile layout check pending |
+| Multi-node Smooth | Appears only when multiple nodes are selected; adjusts anchor and tangent/BCI influence data with self-intersection rollback | Geometry/browser smoke passed; physical touch QA pending |
 | Reduce | Remains available alongside Smooth | Existing node-reduction regression coverage |
 | Boolean curve preservation | Existing contained-ellipse and clipped-curve reconstruction remains in main | Previously passed geometry suite |
 | Hole Cutter | No scope expansion | Deferred as requested |
