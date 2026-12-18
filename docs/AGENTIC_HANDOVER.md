@@ -1,22 +1,22 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-17**
-**Repository:** dvs-studio/scifi-studio (main; active line)
-**Purpose:** This document is the current product and engineering source of truth. Read this document, `docs/IMPLEMENTATION.md`, and `docs/conversation/CONVERSATION_LOG.md` before changing the active application.
+**Last updated: 2026-12-18**
+**Repository:** dvs-studio/scifi-studio (main; only active development line)
+**Purpose:** Current product and engineering source of truth. Read this document, `docs/IMPLEMENTATION.md`, and `docs/conversation/CONVERSATION_LOG.md` before changing the active application.
 
 ## 0. Current work order — read this before writing code
 
-- Work directly on `main`. Do not resume `repair/board-vector-touch-first` or create a parallel repair branch unless the user explicitly asks.
-- Draft PR #1 is closed as superseded, not merged. Its useful touch-selection, BCI pin, and Boolean changes are present in the newer main implementation; do not merge its old branch over current main.
-- Latest verified baseline: `abc378b`. Geometry regressions, desktop + Android-style mobile Playwright browser smoke, package build, and source-archive extraction all passed. A passing Playwright touch emulation is not a physical Android device test.
-- Board-first scope: safe node tap and touch hit testing; workspace-origin marquee; Select/Node Edit Move/Resize/Rotate controls; Boolean actions within Select; Board Merge 2+; BCI/Bezier identity and conversion; edge hover/selection and BCI-edge drag; distinct Board Pen/Bézier/Bevel/Chamfer behavior; bounded Boolean curve reconstruction.
-- Preserve Hole Cutter as a separate layer and do not expand its feature scope until Board authoring is accepted.
-- Keep BCI and Bézier metadata coexistence and explicit active-control selection. Do not destructively convert or erase the alternate representation.
-- Always provide a packaged source artefact from the latest main commit after substantial updates. State the exact commit and distinguish CI checks from physical-device/manual QA.
+- Work directly on `main` for all normal development. Do not create or use parallel development branches. After any temporary test operation, return to `main` before continuing.
+- The repository still has two historical refs (`project-consolidation/backup-and-handover` and `repair/board-vector-touch-first`). The current GitHub connector does not expose a branch-delete operation; do not write to these refs. Delete them through GitHub branch settings when available.
+- Latest application work is on main at `4d61a4d`; browser verification is pending for the newest interaction changes. Do not infer success from earlier CI runs.
+- Workspace selection, delayed node movement, contextual BCI/Bézier controls, local Select/Node Edit MRS, compact Pan/Zoom placement, and multi-node Smooth are the current Board-first focus.
+- Keep BCI and Bézier metadata coexisting. Use active representation to show the matching control set; only enable modifier controls after Edit Controls is explicitly selected. Normal node movement must remain available without enabling Edit Controls.
+- Keep Hole Cutter separate and do not expand its feature scope until Board authoring is accepted.
+- Always provide a packaged source artifact from the latest main commit after substantial updates, with the exact source commit and CI/manual verification status.
 
-## 0.1 Latest Board repair status
+## 0.1 Latest Board interaction pass
 
-The canvas flyout is now in the workspace layout rather than overlaying the canvas; legacy absolute offsets have been removed. Selection status reports the active single object. Touch Node Edit uses a dedicated node hit test, and the workspace frame can capture a ruler-origin selection gesture. The Boolean fitter preserves untouched source cubics for contained intersections and fits clipped samples with a bounded error target; straight runs are simplified, and true hard intersections remain Standard/BCI nodes with adjacent curve handles. Current manual QA should focus on touch drag continuity, edge drag, MRS transforms, Board Pen completion, Boolean multi-selection ordering, saved-project persistence, and export fidelity.
+Square/Lasso can start in the workspace outside the canvas. A node tap selects; a configurable hold delay (300 ms default) differentiates a subsequent drag from double-tap. Edit Controls gates BCI pins and Bézier tangent manipulation. Standard nodes show BCI controls; Bézier nodes show tangent modes plus Convert to BCI. Select and Node Edit have local Move/Resize/Rotate modes. Pan/Zoom/manual zoom are below Undo/Redo. Multi-node Smooth appears beside Reduce and rolls back self-intersecting results. Latest automation must be checked before declaring this pass verified; physical Android testing remains required.
 
 ## 1. Important correction: build the product the user described
 
