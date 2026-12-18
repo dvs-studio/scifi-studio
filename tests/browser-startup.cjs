@@ -40,6 +40,15 @@ async function touchDrag(page,start,end){
  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await client.detach();
 }
+async function touchHoldDrag(page,start,end,delay=350){
+ const client=await page.context().newCDPSession(page);
+ await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:start.x,y:start.y,id:2}]});
+ await new Promise(resolve=>setTimeout(resolve,delay));
+ await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:start.x+8,y:start.y+6,id:2}]});
+ await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:end.x,y:end.y,id:2}]});
+ await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await client.detach();
+}
 (async()=>{
  const browser=await chromium.launch({headless:true}),failures=[];
  try{
@@ -79,6 +88,21 @@ async function touchDrag(page,start,end){
    const nodeInfo=await app.locator('#selection-info').innerText(),nodeState=await canvas.evaluate(el=>({tool:el.dataset.activeTool,layer:el.dataset.activeLayer,selectedId:el.dataset.selectedId,selectedType:el.dataset.selectedType,nodes:el.dataset.nodeSelection,selectedVertex:el.dataset.selectedVertex,ring:el.dataset.selectedRingIndex,lastHit:el.dataset.lastNodeHit,lastIndex:el.dataset.lastNodeIndex,lastPoint:el.dataset.lastNodePoint,lastDistance:el.dataset.lastNodeDistance,pointer:el.dataset.lastNodePointer,nodeEditMode:el.dataset.nodeEditMode}));
    const nodeTrace=await canvas.evaluate(el=>window.__sfdInteractionTrace||[]),nodeStatus=await app.locator('#status-message').innerText().catch(()=>'');
    if(!nodeInfo.includes('vertex selected'))failures.push((mobile?'Android-style touch':'4x-DPR mouse')+' input did not select a Board node: '+nodeInfo+'; before='+JSON.stringify(editState)+'; after='+JSON.stringify(nodeState)+'; status='+nodeStatus+'; pointerEvents='+JSON.stringify(nodeTrace));
+   const bciButtons=app.locator('#tool-flyout-content [data-node-mode]'),bciCount=await bciButtons.count();
+   if(bciCount!==4)failures.push(viewport.width+'px Node Edit did not expose the four BCI corner controls for a selected Standard node: '+bciCount);
+   if(bciCount&&!(await bciButtons.first().isDisabled()))failures.push(viewport.width+'px BCI controls were not disabled before Edit Controls was activated');
+   await app.locator('[data-pen-subtool="edit-handle"]').click();
+   if(bciCount&&await bciButtons.first().isDisabled())failures.push(viewport.width+'px BCI controls stayed disabled after Edit Controls activation');
+   await app.locator('[data-pen-subtool="select-point"]').click();
+   const nodeBox=await canvas.boundingBox(),dragStart={x:nodeBox.x+nodePos.x,y:nodeBox.y+nodePos.y},dragEnd={x:dragStart.x+26,y:dragStart.y+18};
+   if(mobile)await touchHoldDrag(page,dragStart,dragEnd,350);
+   else{await page.mouse.move(dragStart.x,dragStart.y);await page.mouse.down();await page.waitForTimeout(350);await page.mouse.move(dragStart.x+8,dragStart.y+6);await page.mouse.move(dragEnd.x,dragEnd.y);await page.mouse.up();}
+   const moveStatus=await app.locator('#status-message').innerText().catch(()=>'');
+   if(!moveStatus.includes('Node move active'))failures.push(viewport.width+'px hold-to-drag did not activate direct node movement: '+moveStatus);
+   const localMoveButton=app.locator('#tool-flyout-content [data-flyout-action="tool-switch"][data-value="move"]');
+   await localMoveButton.click();
+   const localTool=await canvas.evaluate(el=>el.dataset.activeTool||'');
+   if(localTool!=='edit')failures.push(viewport.width+'px Node Edit local MRS changed the active tool to '+localTool);
    await app.locator('[data-tool="select"]').click();await app.locator('[data-flyout-action="selection-shape"][data-value="square"]').click();
    const ruler=app.locator('#workspace-ruler-top'),marqueeCanvasSize=await canvas.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};}),rulerSize=await ruler.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};});
    await app.locator('#workspace-frame').evaluate(el=>{el.__sfdMarqueeTrace=[];['pointerdown','pointermove','pointerup','pointercancel'].forEach(type=>el.addEventListener(type,event=>el.__sfdMarqueeTrace.push({type,pointerType:event.pointerType,target:event.target&&event.target.id,x:event.clientX,y:event.clientY}),true));});
