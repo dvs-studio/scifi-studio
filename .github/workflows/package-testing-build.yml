@@ -10,6 +10,9 @@ on:
       - 'header.html'
       - 'footer.html'
       - 'logo.svg'
+      - 'service-worker.js'
+      - 'manifest.webmanifest'
+      - 'studio-icon.svg'
       - 'contents/**'
       - 'gallery/**'
       - 'tests/**'
@@ -50,7 +53,7 @@ jobs:
           set -euo pipefail
           rm -rf package sci-fi-designer-testing.zip
           mkdir -p package
-          cp index.html header.html footer.html logo.svg package/
+          cp index.html header.html footer.html logo.svg service-worker.js manifest.webmanifest studio-icon.svg package/
           cp -R app .js contents gallery package/
           {
             echo "# Sci-Fi Designer Studio — Testing Package"
