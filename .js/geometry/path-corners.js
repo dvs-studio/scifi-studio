@@ -189,5 +189,33 @@
   }
   function segmentCross(a,b,c,d){var cross=function(p,q,r){return (q.x-p.x)*(r.y-p.y)-(q.y-p.y)*(r.x-p.x);};var ab1=cross(a,b,c),ab2=cross(a,b,d),cd1=cross(c,d,a),cd2=cross(c,d,b);return ab1*ab2< -1e-12&&cd1*cd2< -1e-12;}
   function selfIntersectionCount(points,closed){var commands=expandCorners(points,closed),segments=flattenCommands(commands,.001),count=0;for(var i=0;i<segments.length;i++)for(var j=i+1;j<segments.length;j++){if(j===i+1||(closed&&i===0&&j===segments.length-1))continue;if(segmentCross(segments[i].a,segments[i].b,segments[j].a,segments[j].b))count++;}return count;}
-  global.StudioPathCorners={expandCorners:expandCorners,frameCorner:frame,DEFAULT_BCI_DISTANCE:DEFAULT_BCI_DISTANCE,cornerControlPoint:function(points,index,closed){return bciData(points,index,closed!==false);},maxInfluenceDistance:function(points,index,closed){var data=bciData(points,index,closed!==false);return data?data.maxDistance:0;},convertCornerToBezier:convertCornerToBezier,restoreCornerFromBezier:restoreCornerFromBezier,selfIntersectionCount:selfIntersectionCount};
+  function cubicPoint(a,b,c,d,t){var mt=1-t,mt2=mt*mt,t2=t*t;return {x:mt2*mt*a.x+3*mt2*t*b.x+3*mt*t2*c.x+t2*t*d.x,y:mt2*mt*a.y+3*mt2*t*b.y+3*mt*t2*c.y+t2*t*d.y};}
+  function sampleCubicByLength(a,b,c,d,subdivisions){
+    var steps=64,table=[{t:0,p:{x:a.x,y:a.y},length:0}],total=0,previous=table[0].p;
+    for(var i=1;i<=steps;i++){var t=i/steps,p=cubicPoint(a,b,c,d,t);total+=dist(previous,p);table.push({t:t,p:p,length:total});previous=p;}
+    var samples=[];for(var k=1;k<subdivisions;k++){var target=total*k/subdivisions,lo=1;while(lo<table.length-1&&table[lo].length<target)lo++;var left=table[lo-1],right=table[lo],span=right.length-left.length,ratio=span>1e-12?(target-left.length)/span:0,t=left.t+(right.t-left.t)*ratio;samples.push(cubicPoint(a,b,c,d,t));}
+    return samples;
+  }
+  function convertBezierNodesToBci(points,indices,subdivisions,closed){
+    if(!Array.isArray(points)||!points.length)return {converted:false,reason:'empty-path'};
+    var selected=new Set((indices||[]).filter(function(i){return Number.isInteger(i)&&i>=0&&i<points.length;}));
+    if(!selected.size)return {converted:false,reason:'no-selected-nodes'};
+    var count=Math.max(1,Math.min(64,Math.floor(Number(subdivisions)||1))),segmentSamples=new Map(),n=points.length,segmentCount=closed?n:n-1;
+    for(var i=0;i<segmentCount;i++){
+      var j=(i+1)%n;if(!selected.has(i)&&!selected.has(j))continue;
+      var start=points[i],end=points[j],p0={x:start.x,y:start.y},p1=start.handleOut?{x:start.handleOut.x,y:start.handleOut.y}:p0,p3={x:end.x,y:end.y},p2=end.handleIn?{x:end.handleIn.x,y:end.handleIn.y}:p3;
+      segmentSamples.set(i,count>1?sampleCubicByLength(p0,p1,p2,p3,count):[]);
+      delete start.handleOut;delete end.handleIn;
+    }
+    var converted=[],mapped=new Map(),inserted=0;
+    for(var index=0;index<n;index++){
+      var original=cloneNode(points[index]);
+      if(selected.has(index)){delete original.handleIn;delete original.handleOut;delete original.bciSplitId;delete original.bciSide;delete original.bciSourceNode;original.controlMode='bci';original.bezierMode='sharp';original.corner='sharp';original.bciMode='sharp';original.cornerPinDistance=0;original.bciWeight=1;original.cornerInfluence=1;}
+      mapped.set(index,converted.length);converted.push(original);
+      var samples=segmentSamples.get(index)||[];
+      samples.forEach(function(sample){converted.push({x:sample.x,y:sample.y,nodeId:'bci-subdivision-'+index+'-'+inserted++,corner:'sharp',bciMode:'sharp',controlMode:'bci',bezierMode:'sharp',cornerPinDistance:0,bciWeight:1,cornerInfluence:1});});
+    }
+    return {converted:true,points:converted,selectedIndices:Array.from(selected).map(function(index){return mapped.get(index);}),inserted:inserted,subdivisions:count};
+  }
+  global.StudioPathCorners={expandCorners:expandCorners,frameCorner:frame,DEFAULT_BCI_DISTANCE:DEFAULT_BCI_DISTANCE,cornerControlPoint:function(points,index,closed){return bciData(points,index,closed!==false);},maxInfluenceDistance:function(points,index,closed){var data=bciData(points,index,closed!==false);return data?data.maxDistance:0;},convertCornerToBezier:convertCornerToBezier,restoreCornerFromBezier:restoreCornerFromBezier,convertBezierNodesToBci:convertBezierNodesToBci,selfIntersectionCount:selfIntersectionCount};
 })(typeof window !== 'undefined' ? window : globalThis);
