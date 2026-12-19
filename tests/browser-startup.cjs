@@ -98,6 +98,7 @@ async function touchHoldDrag(page,start,end,delay=350){
    if(bciPinCount<1)failures.push(viewport.width+'px eligible selected BCI corner did not render its corner pin: '+bciPinCount);
    if(await bciSlider.count()!==1)failures.push(viewport.width+'px BCI influence slider is missing for the selected BCI node');
    else if(await bciSlider.isDisabled())failures.push(viewport.width+'px BCI influence slider was disabled despite Edit Controls being active');
+   const angleLimit=app.locator('#bci-corner-angle-limit');if(await angleLimit.count()){await angleLimit.fill('45');const hiddenPinCount=Number(await canvas.getAttribute('data-bci-pin-count')||0);if(hiddenPinCount!==0)failures.push(viewport.width+'px BCI angle threshold did not hide the 90-degree pin at a 45-degree limit: '+hiddenPinCount);if(await bciSlider.count()!==1)failures.push(viewport.width+'px BCI slider disappeared when the automatic pin visibility threshold was lowered');await angleLimit.fill('100');const restoredPinCount=Number(await canvas.getAttribute('data-bci-pin-count')||0);if(restoredPinCount<1)failures.push(viewport.width+'px BCI pin did not return after restoring the 100-degree threshold');}
    await app.locator('[data-flyout-action="pen-subtool"][data-value="select-point"]').click();
    const nodeBox=await canvas.boundingBox(),dragStart={x:nodeBox.x+nodePos.x,y:nodeBox.y+nodePos.y},dragEnd={x:dragStart.x+26,y:dragStart.y+18};
    if(mobile)await touchHoldDrag(page,dragStart,dragEnd,350);
@@ -137,7 +138,10 @@ async function touchHoldDrag(page,start,end,delay=350){
    if(mobile){const frameBox=await page.locator('#app-mount iframe').boundingBox(),rulerBox=await ruler.boundingBox(),canvasBox=await canvas.boundingBox(),marqueeStart={x:rulerBox.x+rulerBox.width*.37,y:rulerBox.y+rulerBox.height*.5},marqueeEnd={x:canvasBox.x+canvasBox.width*.4,y:canvasBox.y+canvasBox.height*.42};await touchDrag(page,marqueeStart,marqueeEnd);}
    else await ruler.dragTo(canvas,{sourcePosition:{x:rulerSize.width*.37,y:rulerSize.height*.5},targetPosition:{x:marqueeCanvasSize.width*.4,y:marqueeCanvasSize.height*.42},steps:6});
    const marquee=await app.locator('#selection-info').innerText(),marqueeState=await canvas.evaluate(el=>({tool:el.dataset.activeTool,layer:el.dataset.activeLayer,selectedId:el.dataset.selectedId,selectedType:el.dataset.selectedType,multi:el.dataset.multiSelection})),marqueeTrace=await canvas.evaluate(el=>window.__sfdInteractionTrace||[]);
-   if(!marquee.includes('shape selected'))failures.push(viewport.width+'px workspace-ruler marquee failed: '+marquee+'; state='+JSON.stringify(marqueeState)+'; pointerEvents='+JSON.stringify(marqueeTrace));
+   if(!marquee.includes('shape selected'))failures.push(viewport.width+'px workspace-ruler Square marquee failed: '+marquee+'; state='+JSON.stringify(marqueeState)+'; pointerEvents='+JSON.stringify(marqueeTrace));
+   await app.locator('[data-flyout-action="selection-shape"][data-value="lasso"]').click();
+   if(mobile){const rulerBox=await ruler.boundingBox(),canvasBox=await canvas.boundingBox(),lassoStart={x:rulerBox.x+rulerBox.width*.25,y:rulerBox.y+rulerBox.height*.5},lassoEnd={x:canvasBox.x+canvasBox.width*.55,y:canvasBox.y+canvasBox.height*.6};await touchDrag(page,lassoStart,lassoEnd);}else await ruler.dragTo(canvas,{sourcePosition:{x:rulerSize.width*.25,y:rulerSize.height*.5},targetPosition:{x:marqueeCanvasSize.width*.55,y:marqueeCanvasSize.height*.6},steps:10});
+   const lassoInfo=await app.locator('#selection-info').innerText();if(!lassoInfo.includes('shape selected'))failures.push(viewport.width+'px workspace-origin Lasso selection failed: '+lassoInfo);
    if(!mobile){
     await app.locator('.layer-row[data-layer="procedural"] span:nth-child(2)').click();
     await app.locator('[data-tool="procedural"]').waitFor({state:'visible',timeout:5000});
