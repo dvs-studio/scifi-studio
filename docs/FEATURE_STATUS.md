@@ -378,3 +378,7 @@ Clean-profile browser smoke: passed in Chromium for HTTP desktop, HTTP mobile an
 - Package run #84 succeeded and produced artifact `17196822273` from main commit `9009022`. A follow-up cache-version bump is on main at `70de19a`; its package run is pending at the time of this note.
 - The service worker uses network-first refresh with cached fallback, so resources update when connectivity is available and remain available offline after they have been fetched. Browser cache/site-data clearing removes this offline copy; saved projects in IndexedDB/localStorage are a separate store.
 - Physical Android testing remains outstanding. The automated mobile viewport run is not a physical-device test.
+
+
+| Canvas default contrast | Darker default canvas (`#111b1d`) while retaining normal PCB board colour and saved custom appearance values | Source change committed 2026-12-19; automated/browser checks pending |
+| Bézier handle-only drag | Larger 23px handle grab radius; anchor coordinates preserved during handle movement; symmetric paired-handle modes retained | Source change committed 2026-12-19; automated/browser checks pending |
