@@ -95,3 +95,27 @@ var rightPin=api.cornerControlPoint(rightAngle,1,false);
 assert(rightPin&&Math.abs(rightPin.handleDistance-rightPin.distance*Math.SQRT1_2)<1e-8,'BCI pin radius is the midpoint radius for equal 90-degree edge offsets');
 var rightFrame=api.frameCorner(rightAngle[0],rightAngle[1],rightAngle[2]);
 assert(Math.abs(Math.hypot(rightFrame.P1.x-rightAngle[1].x,rightFrame.P1.y-rightAngle[1].y)-Math.hypot(rightFrame.P2.x-rightAngle[1].x,rightFrame.P2.y-rightAngle[1].y))<1e-10,'BCI bevel endpoints use equal distances along both edges');
+
+
+var conversionPath=[
+ {x:0,y:0,nodeId:'a',handleOut:{x:.16,y:-.04}},
+ {x:.5,y:.15,nodeId:'b',controlMode:'bezier',bezierMode:'angled',handleIn:{x:.35,y:.20},handleOut:{x:.65,y:.10}},
+ {x:1,y:0,nodeId:'c',handleIn:{x:.84,y:-.04}}
+];
+var oneSubdivision=api.convertBezierNodesToBci(JSON.parse(JSON.stringify(conversionPath)),[1],1,false);
+assert(oneSubdivision.converted&&oneSubdivision.points.length===3&&oneSubdivision.inserted===0,'one subdivision resets selected Bézier anchors without adding intermediate nodes');
+assert(oneSubdivision.points[1].controlMode==='bci'&&oneSubdivision.points[1].bezierMode==='sharp'&&!oneSubdivision.points[1].handleIn&&!oneSubdivision.points[1].handleOut,'one subdivision discards selected Bézier handles and returns sharp BCI nodes');
+assert(!oneSubdivision.points[0].handleOut&&!oneSubdivision.points[2].handleIn,'one subdivision clears adjacent handles that would otherwise alter the converted curve');
+var fourSubdivisions=api.convertBezierNodesToBci(JSON.parse(JSON.stringify(conversionPath)),[1],4,false);
+assert(fourSubdivisions.converted&&fourSubdivisions.inserted===6&&fourSubdivisions.points.length===9,'four subdivisions sample both adjacent cubic segments with six intermediate BCI nodes');
+assert(fourSubdivisions.selectedIndices.length===1&&fourSubdivisions.selectedIndices[0]===fourSubdivisions.indexMap[1],'subdivision conversion returns the updated selected-node index');
+assert(fourSubdivisions.points.slice(1,4).every(function(point){return point.controlMode==='bci'&&point.bezierMode==='sharp'&&!point.handleIn&&!point.handleOut;}),'sampled intermediate points are sharp BCI nodes without Bézier handles');
+var multiSubdivisionPath=[
+ {x:0,y:0,handleOut:{x:.1,y:.15}},
+ {x:.3,y:.3,controlMode:'bezier',bezierMode:'angled',handleIn:{x:.2,y:.25},handleOut:{x:.4,y:.35}},
+ {x:.7,y:.3,controlMode:'bezier',bezierMode:'angled',handleIn:{x:.6,y:.35},handleOut:{x:.8,y:.25}},
+ {x:1,y:0,handleIn:{x:.9,y:.15}}
+];
+var multiSubdivision=api.convertBezierNodesToBci(multiSubdivisionPath,[1,2],3,false);
+assert(multiSubdivision.converted&&multiSubdivision.inserted===6&&multiSubdivision.points.length===10,'multiple selected Bézier nodes subdivide each adjacent original segment exactly once');
+assert(multiSubdivision.selectedIndices.length===2&&multiSubdivision.selectedIndices[0]!==multiSubdivision.selectedIndices[1],'multi-node conversion preserves both selected anchor identities after insertion');
