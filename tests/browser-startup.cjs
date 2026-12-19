@@ -133,6 +133,7 @@ async function touchHoldDrag(page,start,end,delay=350){
     }else failures.push(viewport.width+'px Bézier-to-BCI conversion button was not available');
    }else failures.push(viewport.width+'px conversion to Bézier button was not available');
    await app.locator('[data-tool="select"]').click();await app.locator('[data-flyout-action="selection-shape"][data-value="square"]').click();
+   const rulerToggle=app.locator('#settings-ruler-toggle');await rulerToggle.evaluate(el=>{el.checked=true;el.dispatchEvent(new Event('input',{bubbles:true}));});await page.waitForTimeout(100);
    const ruler=app.locator('#workspace-ruler-top'),marqueeCanvasSize=await canvas.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};}),rulerSize=await ruler.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};});
    await app.locator('#workspace-frame').evaluate(el=>{el.__sfdMarqueeTrace=[];['pointerdown','pointermove','pointerup','pointercancel'].forEach(type=>el.addEventListener(type,event=>el.__sfdMarqueeTrace.push({type,pointerType:event.pointerType,target:event.target&&event.target.id,x:event.clientX,y:event.clientY}),true));});
    if(mobile){const frameBox=await page.locator('#app-mount iframe').boundingBox(),rulerBox=await ruler.boundingBox(),canvasBox=await canvas.boundingBox(),marqueeStart={x:rulerBox.x+rulerBox.width*.37,y:rulerBox.y+rulerBox.height*.5},marqueeEnd={x:canvasBox.x+canvasBox.width*.4,y:canvasBox.y+canvasBox.height*.42};await touchDrag(page,marqueeStart,marqueeEnd);}
