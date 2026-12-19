@@ -215,7 +215,7 @@
       var samples=segmentSamples.get(index)||[];
       samples.forEach(function(sample){converted.push({x:sample.x,y:sample.y,nodeId:'bci-subdivision-'+index+'-'+inserted++,corner:'sharp',bciMode:'sharp',controlMode:'bci',bezierMode:'sharp',cornerPinDistance:0,bciWeight:1,cornerInfluence:1});});
     }
-    return {converted:true,points:converted,selectedIndices:Array.from(selected).map(function(index){return mapped.get(index);}),inserted:inserted,subdivisions:count};
+    return {converted:true,points:converted,indexMap:Array.from({length:n},function(_,index){return mapped.get(index);}),selectedIndices:Array.from(selected).map(function(index){return mapped.get(index);}),inserted:inserted,subdivisions:count};
   }
   global.StudioPathCorners={expandCorners:expandCorners,frameCorner:frame,DEFAULT_BCI_DISTANCE:DEFAULT_BCI_DISTANCE,cornerControlPoint:function(points,index,closed){return bciData(points,index,closed!==false);},maxInfluenceDistance:function(points,index,closed){var data=bciData(points,index,closed!==false);return data?data.maxDistance:0;},convertCornerToBezier:convertCornerToBezier,restoreCornerFromBezier:restoreCornerFromBezier,convertBezierNodesToBci:convertBezierNodesToBci,selfIntersectionCount:selfIntersectionCount};
 })(typeof window !== 'undefined' ? window : globalThis);
