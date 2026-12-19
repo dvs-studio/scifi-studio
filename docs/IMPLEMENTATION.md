@@ -1,6 +1,6 @@
 # Sci-Fi Designer Studio — Product Specification & Implementation Plan
 
-**Last updated: 2026-12-18**
+**Last updated: 2026-12-19**
 **Status:** All development in this pass was committed directly to `main`. Square/Lasso selection can start anywhere in the workspace outside the canvas. Node Edit now supports delayed hold-to-drag for a single or selected group of nodes, with a configurable 150–700 ms delay (300 ms default); the explicit Edit Controls subtool gates BCI and Bézier modifier controls, and BCI/Bezier controls are shown according to the selected node representation. BCI corner eligibility now supports 45-degree corners while excluding near-collinear points. Select and Node Edit each retain their own contextual Move/Resize/Rotate mode instead of switching to the global MRS tool. Pan, Zoom and manual zoom controls are compactly placed below Undo/Redo. Multi-node Smooth is available beside Reduce and preserves control-mode metadata with self-intersection rollback. Geometry regressions and the updated desktop + Android-style browser smoke passed on application commit `4d61a4d`; package build and source archive extraction passed on documentation-updated main commit `36e5221`. Physical Android testing remains outstanding. Physical Android testing remains outstanding.
 **Repository:** dvs-studio/scifi-studio
 
@@ -889,3 +889,13 @@ MRS controls in Select and Node Edit, the full identity-based BCI/Bézier tool-s
 - **Bézier → BCI conversion:** added a modal subdivision dialogue (default 1, range 1–64). One resets selected anchors to sharp BCI and discards the associated Bézier handles. Higher values sample each affected cubic by approximate arc length and insert sharp BCI nodes along every affected segment, with each shared segment processed once for multi-node selections.
 - **Regression coverage:** added geometry tests for default reset, four-way curve sampling, multi-node shared-segment handling, and browser smoke checks for control overlap, BCI pin threshold/slider, magnetic handle-only movement, conversion dialogue, and Square/Lasso workspace-origin selection.
 - **Verification:** GitHub Actions geometry regression passed; browser smoke run #129 passed on desktop (1365px) and Android-style mobile (390px); package build run #119 passed; source archive backup run #560 passed. The source archive was downloaded and both nested ZIP archives passed integrity checks. Physical Android testing remains outstanding.
+
+
+## 18.3 Workspace selection and edge performance follow-up — 2026-12-19
+
+- Updated `.js/apps/pcb-editor.js` so the workspace capture handler no longer excludes the canvas. Selection gestures can therefore begin in the workspace and continue across the canvas/board. The canvas pointerdown handler now yields to an already-started workspace selection gesture.
+- Select and Node Edit tap mode clears selection when the user clicks/taps within the workspace but outside the canvas.
+- Replaced the selected-edge dashed overlay and midpoint marker with a direct solid accent stroke.
+- Removed the repeated `vectorSelfIntersectionCount` call from BCI edge pointer movement to reduce interaction latency. This deliberately trades away the previous per-move self-intersection rollback check for that specific edge drag path; validate resulting geometry manually.
+- Source commit: `4f9283788d15cac63a3912e5e110e8822dae4d12`.
+- Verification: source-level replacement assertions passed during editing. No Node CLI suite, browser automation, mobile touch run, or physical Android test was run in this session. Do not mark the Board layer accepted until those checks pass.
