@@ -490,3 +490,11 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Package run #84 succeeded and produced artifact `17196822273` from main commit `9009022`. A follow-up cache-version bump is on main at `70de19a`; its package run is pending at the time of this note.
 - The service worker uses network-first refresh with cached fallback, so resources update when connectivity is available and remain available offline after they have been fetched. Browser cache/site-data clearing removes this offline copy; saved projects in IndexedDB/localStorage are a separate store.
 - Physical Android testing remains outstanding. The automated mobile viewport run is not a physical-device test.
+
+
+## 2026-12-19 — Canvas contrast and Bézier handle-only interaction
+
+- **User request:** Darken the default canvas colour so the canvas mode is easier to distinguish from the normal-coloured PCB board when a PCB shape is drawn. Also ensure magnetic Bézier handle dragging affects handles only, not the middle/anchor node.
+- **Implementation on `main`:** Changed all six default/fallback canvas colour occurrences in `.js/apps/pcb-editor.js` from `#202d30` to `#111b1d`; the PCB board default remains `#17302d`. Saved project appearance values are retained when loading. Increased Bézier handle hit radius from 15 to 23 scaled pixels and captured/restored the anchor coordinates on every handle drag update. Symmetric tangent modes continue to adjust the opposite handle where appropriate.
+- **Commit:** `df452e000647e77668cfa5a8c9d772d5fc5169ea`.
+- **Verification:** Code changes are committed; automated syntax, geometry, browser interaction and package checks are pending. Physical Android testing has not been performed.
