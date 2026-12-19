@@ -61,6 +61,7 @@ async function touchHoldDrag(page,start,end,delay=350){
    await page.waitForSelector('#app-mount iframe',{timeout:15000});
    const app=page.frameLocator('#app-mount iframe'),canvas=app.locator('#board-canvas');
    await canvas.waitFor({state:'visible',timeout:15000});await waitForCanvasReady(canvas,viewport.width+'px');await page.waitForTimeout(300);
+   const historyBox=await app.locator('.history-controls').boundingBox(),navigationBox=await app.locator('.navigation-controls-below').boundingBox();if(historyBox&&navigationBox&&historyBox.x<navigationBox.x+navigationBox.width&&historyBox.x+historyBox.width>navigationBox.x&&historyBox.y<navigationBox.y+navigationBox.height&&historyBox.y+historyBox.height>navigationBox.y)failures.push(viewport.width+'px Undo/Redo overlaps Pan/Zoom controls: history='+JSON.stringify(historyBox)+' navigation='+JSON.stringify(navigationBox));
    const canvasInfo=await canvas.evaluate(el=>{
     const rect=el.getBoundingClientRect(),context=el.getContext('2d'),x=Math.max(0,Math.min(el.width-1,Math.floor(el.width/2))),y=Math.max(0,Math.min(el.height-1,Math.floor(el.height/2)));
     const pixel=context&&el.width&&el.height?Array.from(context.getImageData(x,y,1,1).data):[];
@@ -93,6 +94,10 @@ async function touchHoldDrag(page,start,end,delay=350){
    if(bciCount&&!(await bciButtons.first().isDisabled()))failures.push(viewport.width+'px BCI controls were not disabled before Edit Controls was activated');
    await app.locator('[data-flyout-action="pen-subtool"][data-value="edit-handle"]').click();
    if(bciCount&&await bciButtons.first().isDisabled())failures.push(viewport.width+'px BCI controls stayed disabled after Edit Controls activation');
+   const bciPinCount=Number(await canvas.getAttribute('data-bci-pin-count')||0),bciSlider=app.locator('#bci-influence-slider');
+   if(bciPinCount<1)failures.push(viewport.width+'px eligible selected BCI corner did not render its corner pin: '+bciPinCount);
+   if(await bciSlider.count()!==1)failures.push(viewport.width+'px BCI influence slider is missing for the selected BCI node');
+   else if(await bciSlider.isDisabled())failures.push(viewport.width+'px BCI influence slider was disabled despite Edit Controls being active');
    await app.locator('[data-flyout-action="pen-subtool"][data-value="select-point"]').click();
    const nodeBox=await canvas.boundingBox(),dragStart={x:nodeBox.x+nodePos.x,y:nodeBox.y+nodePos.y},dragEnd={x:dragStart.x+26,y:dragStart.y+18};
    if(mobile)await touchHoldDrag(page,dragStart,dragEnd,350);
@@ -103,6 +108,29 @@ async function touchHoldDrag(page,start,end,delay=350){
    await localMoveButton.click();
    const localTool=await canvas.evaluate(el=>el.dataset.activeTool||'');
    if(localTool!=='edit')failures.push(viewport.width+'px Node Edit local MRS changed the active tool to '+localTool);
+   await app.locator('[data-flyout-action="pen-subtool"][data-value="edit-handle"]').click();
+   const bezierConvert=app.locator('[data-flyout-action="node-set"][data-value="bezier"]');
+   if(await bezierConvert.count()){
+    await bezierConvert.click();
+    const beforeConversion=Number(await canvas.getAttribute('data-vector-node-count')||0),selectedHandles=JSON.parse(await canvas.getAttribute('data-selected-vector-nodes')||'[]'),handleNode=selectedHandles.find(node=>node.handleIn||node.handleOut),handle=handleNode&&(handleNode.handleOut||handleNode.handleIn);
+    if(handleNode&&handle){
+     const geometryBox=JSON.parse(await canvas.getAttribute('data-vector-box')||'{}'),canvasBox=await canvas.boundingBox(),scale=await canvas.evaluate(el=>el.width/Math.max(1,el.getBoundingClientRect().width)),start={x:canvasBox.x+(geometryBox.x+handle.x*geometryBox.w)/scale,y:canvasBox.y+(geometryBox.y+handle.y*geometryBox.h)/scale},end={x:start.x+12,y:start.y+9};
+     if(mobile)await touchDrag(page,start,end);else{await page.mouse.move(start.x,start.y);await page.mouse.down();await page.mouse.move(end.x,end.y,{steps:4});await page.mouse.up();}
+     const afterHandles=JSON.parse(await canvas.getAttribute('data-selected-vector-nodes')||'[]'),afterNode=afterHandles.find(node=>node.index===handleNode.index),anchorStable=afterNode&&Math.abs(afterNode.x-handleNode.x)<1e-8&&Math.abs(afterNode.y-handleNode.y)<1e-8,handleChanged=afterNode&&((handleNode.handleIn&&afterNode.handleIn&&(Math.abs(handleNode.handleIn.x-afterNode.handleIn.x)>1e-7||Math.abs(handleNode.handleIn.y-afterNode.handleIn.y)>1e-7))||(handleNode.handleOut&&afterNode.handleOut&&(Math.abs(handleNode.handleOut.x-afterNode.handleOut.x)>1e-7||Math.abs(handleNode.handleOut.y-afterNode.handleOut.y)>1e-7)));
+     if(!anchorStable)failures.push(viewport.width+'px magnetic Bézier handle drag moved the middle anchor node');
+     if(!handleChanged)failures.push(viewport.width+'px magnetic Bézier handle drag did not move its handle');
+    }else failures.push(viewport.width+'px Bézier conversion did not expose a draggable selected handle');
+    const toBci=app.locator('[data-flyout-action="node-set"][data-value="standard"]');
+    if(await toBci.count()){
+     await toBci.click();const dialog=app.locator('#bci-subdivision-dialog');
+     await dialog.waitFor({state:'visible',timeout:3000});
+     const defaultSubdivision=await dialog.locator('#bci-subdivision-count').inputValue();
+     if(defaultSubdivision!=='1')failures.push(viewport.width+'px Bézier-to-BCI dialogue did not default subdivision count to 1: '+defaultSubdivision);
+     await dialog.locator('#bci-subdivision-count').fill('3');await dialog.locator('button[type="submit"]').click();await page.waitForTimeout(100);
+     const afterConversion=Number(await canvas.getAttribute('data-vector-node-count')||0);
+     if(afterConversion<=beforeConversion)failures.push(viewport.width+'px Bézier-to-BCI subdivision did not add sampled nodes: before='+beforeConversion+' after='+afterConversion);
+    }else failures.push(viewport.width+'px Bézier-to-BCI conversion button was not available');
+   }else failures.push(viewport.width+'px conversion to Bézier button was not available');
    await app.locator('[data-tool="select"]').click();await app.locator('[data-flyout-action="selection-shape"][data-value="square"]').click();
    const ruler=app.locator('#workspace-ruler-top'),marqueeCanvasSize=await canvas.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};}),rulerSize=await ruler.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};});
    await app.locator('#workspace-frame').evaluate(el=>{el.__sfdMarqueeTrace=[];['pointerdown','pointermove','pointerup','pointercancel'].forEach(type=>el.addEventListener(type,event=>el.__sfdMarqueeTrace.push({type,pointerType:event.pointerType,target:event.target&&event.target.id,x:event.clientX,y:event.clientY}),true));});
