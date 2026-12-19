@@ -1205,3 +1205,15 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Main commit `df452e0` changes the default canvas fill/fallback from `#202d30` to `#111b1d`; the PCB board remains `#17302d`. Existing saved project appearance values are not overwritten on load.
 - Bézier handle hit radius is now 23 scaled pixels instead of 15. The drag state captures the anchor coordinates and restores them during every handle pointer update, so the central anchor cannot be moved by a handle drag. Symmetric tangent modes may still move the opposite handle as designed.
 - Automated and physical-device verification is pending. Next: run editor syntax and geometry tests, browser smoke (including a Bézier handle drag asserting unchanged anchor coordinates and changed handle coordinates), then package workflow. Do not claim physical Android testing unless performed.
+
+
+## 2026-12-19 — Seven touch/vector repairs on main
+
+- Undo/Redo controls now occupy a compact lane above the Pan/Zoom row, with safe-area spacing and short-landscape separation.
+- `cornerEligible()` no longer rejects board/hole vector records just because their internal `kind` differs from the selected object type. It still excludes `kind==='procedural'`. BCI angle limit remains an automatic pin-visibility setting only.
+- The BCI flyout now includes a `data-bci-influence` range control for selected BCI node(s), independent of angle eligibility. Input changes update `cornerPinDistance`, `bciWeight` and `cornerInfluence`.
+- Bézier handle hit radius is 28 scaled pixels; pointer updates preserve the anchor and safely adjust paired handles in symmetric modes.
+- Workspace-origin Square/Lasso listens in capture phase on `#workspace-frame`, captures the pointer and normalizes coordinates relative to the canvas rectangle, allowing starts outside the canvas.
+- `StudioPathCorners.convertBezierNodesToBci(points, indices, subdivisions, closed)` samples affected cubic segments by approximate arc length. The modal dialogue defaults to 1 subdivision; 1 produces sharp BCI nodes and discards Bézier handles; higher values insert sampled sharp BCI nodes. The return value includes `indexMap` for selection remapping.
+- New tests cover reset/subdivision/multi-node conversion and browser assertions cover the pin threshold, slider, handle-only drag, conversion dialogue, Square/Lasso origin and control overlap.
+- **Current verification:** geometry regression passed in Actions. Expanded browser and package runs are still pending. Do not mark the feature group fully verified until those runs succeed. Physical Android testing remains outstanding.
