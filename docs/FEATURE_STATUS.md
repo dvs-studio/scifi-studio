@@ -382,3 +382,11 @@ Clean-profile browser smoke: passed in Chromium for HTTP desktop, HTTP mobile an
 
 | Canvas default contrast | Darker default canvas (`#111b1d`) while retaining normal PCB board colour and saved custom appearance values | Source change committed 2026-12-19; automated/browser checks pending |
 | Bézier handle-only drag | Larger 23px handle grab radius; anchor coordinates preserved during handle movement; symmetric paired-handle modes retained | Source change committed 2026-12-19; automated/browser checks pending |
+
+
+| Undo/Redo + Pan/Zoom layout | Separate non-overlapping touch lanes; history controls reduced to about 75% size; safe-area and short-landscape handling | Source committed 2026-12-19; browser layout check running |
+| BCI corner pin visibility | Board/hole vector objects no longer suppressed by an internal-kind mismatch; threshold still governs pin visibility only | Source committed 2026-12-19; threshold browser check running |
+| Manual BCI Corner Pin slider | Always available for selected BCI nodes regardless of automatic pin threshold; updates influence distance | Source committed 2026-12-19; browser check running |
+| Magnetic Bézier handles | 28px scaled hit radius; anchor stays fixed; symmetric counterpart handled safely | Source committed 2026-12-19; browser drag check running |
+| Workspace-origin Square/Lasso | Workspace capture-phase pointer handling starts selections outside canvas | Source committed 2026-12-19; desktop/mobile browser checks running |
+| Bézier-to-BCI conversion | Modal subdivision count default 1; arc-length sampled subdivisions for affected curves and multi-node selections | Source + geometry tests committed 2026-12-19; browser dialog check running |
