@@ -40,6 +40,13 @@ async function touchDrag(page,start,end){
  await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
  await client.detach();
 }
+async function touchPath(page,points){
+ const client=await page.context().newCDPSession(page);
+ await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:points[0].x,y:points[0].y,id:3}]});
+ for(let i=1;i<points.length;i++)await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:points[i].x,y:points[i].y,id:3}]});
+ await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
+ await client.detach();
+}
 async function touchHoldDrag(page,start,end,delay=350){
  const client=await page.context().newCDPSession(page);
  await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:start.x,y:start.y,id:2}]});
@@ -141,7 +148,8 @@ async function touchHoldDrag(page,start,end,delay=350){
    const marquee=await app.locator('#selection-info').innerText(),marqueeState=await canvas.evaluate(el=>({tool:el.dataset.activeTool,layer:el.dataset.activeLayer,selectedId:el.dataset.selectedId,selectedType:el.dataset.selectedType,multi:el.dataset.multiSelection})),marqueeTrace=await canvas.evaluate(el=>window.__sfdInteractionTrace||[]);
    if(!marquee.includes('shape selected'))failures.push(viewport.width+'px workspace-ruler Square marquee failed: '+marquee+'; state='+JSON.stringify(marqueeState)+'; pointerEvents='+JSON.stringify(marqueeTrace));
    await app.locator('[data-flyout-action="selection-shape"][data-value="lasso"]').click();
-   if(mobile){const rulerBox=await ruler.boundingBox(),canvasBox=await canvas.boundingBox(),lassoStart={x:rulerBox.x+rulerBox.width*.25,y:rulerBox.y+rulerBox.height*.5},lassoEnd={x:canvasBox.x+canvasBox.width*.55,y:canvasBox.y+canvasBox.height*.6};await touchDrag(page,lassoStart,lassoEnd);}else await ruler.dragTo(canvas,{sourcePosition:{x:rulerSize.width*.25,y:rulerSize.height*.5},targetPosition:{x:marqueeCanvasSize.width*.55,y:marqueeCanvasSize.height*.6},steps:10});
+   const lassoRulerBox=await ruler.boundingBox(),lassoCanvasBox=await canvas.boundingBox(),lassoStart={x:lassoRulerBox.x+lassoRulerBox.width*.30,y:lassoRulerBox.y+lassoRulerBox.height*.5},lassoPoints=[lassoStart,{x:lassoCanvasBox.x+lassoCanvasBox.width*.25,y:lassoCanvasBox.y+lassoCanvasBox.height*.15},{x:lassoCanvasBox.x+lassoCanvasBox.width*.55,y:lassoCanvasBox.y+lassoCanvasBox.height*.15},{x:lassoCanvasBox.x+lassoCanvasBox.width*.55,y:lassoCanvasBox.y+lassoCanvasBox.height*.65},{x:lassoCanvasBox.x+lassoCanvasBox.width*.25,y:lassoCanvasBox.y+lassoCanvasBox.height*.65},lassoStart];
+   if(mobile)await touchPath(page,lassoPoints);else{await page.mouse.move(lassoPoints[0].x,lassoPoints[0].y);await page.mouse.down();for(let i=1;i<lassoPoints.length;i++)await page.mouse.move(lassoPoints[i].x,lassoPoints[i].y,{steps:5});await page.mouse.up();}
    const lassoInfo=await app.locator('#selection-info').innerText();if(!lassoInfo.includes('shape selected'))failures.push(viewport.width+'px workspace-origin Lasso selection failed: '+lassoInfo);
    if(!mobile){
     await app.locator('.layer-row[data-layer="procedural"] span:nth-child(2)').click();
