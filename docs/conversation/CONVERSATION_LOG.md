@@ -1,6 +1,6 @@
 # Conversation Log
 
-**Last updated: 2026-12-16T19:10:00Z**
+**Last updated: 2026-12-19T20:20:00Z**
 **Timezone:** UTC  
 **Scope note:** This is a chronological project record reconstructed from the conversation history and project context currently available to the assistant. It is not a verbatim export of every message from every past chat. Entries labelled “summary” preserve decisions and outcomes without inventing unavailable wording. Future sessions must append dated entries and update the timestamp.
 
@@ -510,3 +510,13 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Square/Lasso:** workspace-frame capture-phase pointer handling supports starting a selection outside the canvas and dragging into it.
 - **Bézier-to-BCI:** added a modal subdivision dialogue defaulting to 1. One resets to sharp BCI and discards handles; higher values sample affected Bézier segments by approximate arc length and insert intermediate sharp BCI nodes. Multi-node conversion processes each affected segment once and remaps selection indices.
 - **Tests:** geometry assertions and browser smoke coverage added for conversion, pin threshold, slider, handle-only movement, selection origin and layout. Geometry regression passed; expanded browser smoke run #129 passed on desktop and Android-style mobile; package build run #119 passed; source archive backup run #560 passed; both nested ZIP archives passed integrity checks. Physical Android testing remains outstanding.
+
+
+## 2026-12-19T20:20:00Z — Workspace selection and edge performance repair
+
+- **User report:** Selection still could not start outside the canvas and pass through the workspace/canvas/board; outside-canvas deselection did not work; edge selection was slow.
+- **Source changes on main:** Workspace capture now accepts gestures over the canvas as well as the surrounding workspace, and the canvas handler yields to the captured gesture. In Select/Node Edit tap mode, a workspace click outside the canvas clears selection. Selected-edge feedback is now a direct solid accent stroke. BCI edge dragging no longer runs the expensive full-vector self-intersection scan on every pointer move.
+- **Performance trade-off:** The BCI edge-drag path no longer has the previous per-move self-intersection rollback check. This needs manual validation for acceptable geometry behaviour.
+- **Source commit:** `4f9283788d15cac63a3912e5e110e8822dae4d12`.
+- **Verification:** Edit-time source replacement assertions passed. No browser automation, touch testing, or physical Android test was run; this is not yet a verified acceptance of the Board layer.
+- **Next:** Run desktop and Android browser checks for workspace-originated selection, click/double-tap deselection, edge selection/drag responsiveness, and geometry integrity before advancing layers.
