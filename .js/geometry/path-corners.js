@@ -213,7 +213,7 @@
       if(selected.has(index)){delete original.handleIn;delete original.handleOut;delete original.bciSplitId;delete original.bciSide;delete original.bciSourceNode;original.controlMode='bci';original.bezierMode='sharp';original.corner='sharp';original.bciMode='sharp';original.cornerPinDistance=0;original.bciWeight=1;original.cornerInfluence=1;}
       mapped.set(index,converted.length);converted.push(original);
       var samples=segmentSamples.get(index)||[];
-      samples.forEach(function(sample){converted.push({x:sample.x,y:sample.y,nodeId:'bci-subdivision-'+index+'-'+inserted++,corner:'sharp',bciMode:'sharp',controlMode:'bci',bezierMode:'sharp',cornerPinDistance:0,bciWeight:1,cornerInfluence:1});});
+      samples.forEach(function(sample){converted.push({x:sample.x,y:sample.y,nodeId:'bci-subdivision-'+Date.now().toString(36)+'-'+index+'-'+inserted++,corner:'sharp',bciMode:'sharp',controlMode:'bci',bezierMode:'sharp',cornerPinDistance:0,bciWeight:1,cornerInfluence:1});});
     }
     return {converted:true,points:converted,indexMap:Array.from({length:n},function(_,index){return mapped.get(index);}),selectedIndices:Array.from(selected).map(function(index){return mapped.get(index);}),inserted:inserted,subdivisions:count};
   }
