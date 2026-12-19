@@ -877,3 +877,15 @@ MRS controls in Select and Node Edit, the full identity-based BCI/Bézier tool-s
 - Increased the Bézier handle grab radius from 15 to 23 backing-scale pixels (23 CSS pixels at the normal 1× scale) for more forgiving touch/mouse capture.
 - Bézier handle drags now retain the selected anchor's original coordinates on every pointer update. Only the dragged handle changes; the paired handle is also adjusted only for symmetric tangent modes. Existing self-intersection rollback remains in place.
 - **Verification status:** Source edits committed to `main`. Automated syntax, geometry, browser interaction and package checks are pending; no physical Android test is claimed.
+
+
+## 2026-12-19 — Seven requested touch/vector repairs
+
+- **Undo/Redo vs Pan/Zoom:** moved the history pair into a separate vertical lane above the compact navigation row; history buttons are reduced to approximately 75% of their prior dimensions. Safe-area offsets and a short-landscape layout keep the groups apart.
+- **BCI corner pin visibility:** removed the incorrect requirement that every editable vector object's internal `kind` equal its selection type. Board-shape and hole-cutter records do not necessarily carry those strings, so eligible selected corners were being suppressed. Procedural paths remain excluded. The configured angle threshold still controls only automatic pin visibility.
+- **Manual BCI influence:** added a Corner Pin slider immediately below the BCI mode buttons. It adjusts influence on selected BCI nodes and remains available when the angle threshold hides the automatic pin.
+- **Magnetic Bézier handles:** expanded the handle hit radius to 28 scaled pixels, retained the anchor coordinates during every handle drag, and guarded symmetric tangent updates when the opposite handle is absent.
+- **Workspace-origin selection:** workspace pointerdown now runs in capture phase, captures the pointer on the workspace frame and converts starts outside the canvas into clamped canvas-normalized selection coordinates. Square and Lasso both use the same path.
+- **Bézier → BCI conversion:** added a modal subdivision dialogue (default 1, range 1–64). One resets selected anchors to sharp BCI and discards the associated Bézier handles. Higher values sample each affected cubic by approximate arc length and insert sharp BCI nodes along every affected segment, with each shared segment processed once for multi-node selections.
+- **Regression coverage:** added geometry tests for default reset, four-way curve sampling, multi-node shared-segment handling, and browser smoke checks for control overlap, BCI pin threshold/slider, magnetic handle-only movement, conversion dialogue, and Square/Lasso workspace-origin selection.
+- **Verification:** geometry regression step passed in GitHub Actions. The expanded browser smoke and package workflow were still running at the time of this documentation update; do not claim those checks complete until the corresponding runs report success. Physical Android testing remains outstanding.
