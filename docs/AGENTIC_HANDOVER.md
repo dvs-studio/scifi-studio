@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-18**
+**Last updated: 2026-12-19**
 **Repository:** dvs-studio/scifi-studio (main; only active development line)
 **Purpose:** Current product and engineering source of truth. Read this document, `docs/IMPLEMENTATION.md`, and `docs/conversation/CONVERSATION_LOG.md` before changing the active application.
 
@@ -13,6 +13,14 @@
 - Keep BCI and Bézier metadata coexisting. Use active representation to show the matching control set; only enable modifier controls after Edit Controls is explicitly selected. Normal node movement must remain available without enabling Edit Controls.
 - Keep Hole Cutter separate and do not expand its feature scope until Board authoring is accepted.
 - Always provide a packaged source artifact from the latest main commit after substantial updates, with the exact source commit and CI/manual verification status.
+
+## 0.2 Workspace selection and edge feedback repair (2026-12-19)
+
+- Workspace selection pointer handling now includes the canvas surface instead of excluding it. A single captured gesture can start in the surrounding workspace and continue across the canvas/board without the canvas pointer handler replacing it.
+- In Select and Node Edit tap mode, clicking or tapping in the workspace outside the canvas clears the current selection.
+- BCI edge dragging no longer runs a full vector self-intersection scan on every pointer move. The selected edge is highlighted with a single solid accent stroke rather than a dashed overlay plus marker.
+- This is a performance-oriented trade-off: BCI edge dragging no longer performs the previous per-move self-intersection rollback check. Geometry still needs browser/touch regression testing.
+- Source commit: `4f9283788d15cac63a3912e5e110e8822dae4d12`. Static source review only; no real-browser or physical Android test has yet been run.
 
 ## 0.1 Latest Board interaction pass
 
