@@ -869,3 +869,11 @@ MRS controls in Select and Node Edit, the full identity-based BCI/Bézier tool-s
 - Package run #84 succeeded and produced artifact `17196822273` from main commit `9009022`. A follow-up cache-version bump is on main at `70de19a`; its package run is pending at the time of this note.
 - The service worker uses network-first refresh with cached fallback, so resources update when connectivity is available and remain available offline after they have been fetched. Browser cache/site-data clearing removes this offline copy; saved projects in IndexedDB/localStorage are a separate store.
 - Physical Android testing remains outstanding. The automated mobile viewport run is not a physical-device test.
+
+
+## 2026-12-19 — Canvas contrast and Bézier handle isolation
+
+- Changed the default canvas surface colour from `#202d30` to `#111b1d` in the editor's initial appearance state and rendering fallbacks. The PCB board fill remains `#17302d`; saved project appearance values and user-selected canvas colours are preserved when loading projects.
+- Increased the Bézier handle grab radius from 15 to 23 backing-scale pixels (23 CSS pixels at the normal 1× scale) for more forgiving touch/mouse capture.
+- Bézier handle drags now retain the selected anchor's original coordinates on every pointer update. Only the dragged handle changes; the paired handle is also adjusted only for symmetric tangent modes. Existing self-intersection rollback remains in place.
+- **Verification status:** Source edits committed to `main`. Automated syntax, geometry, browser interaction and package checks are pending; no physical Android test is claimed.
