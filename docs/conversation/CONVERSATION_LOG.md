@@ -498,3 +498,15 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Implementation on `main`:** Changed all six default/fallback canvas colour occurrences in `.js/apps/pcb-editor.js` from `#202d30` to `#111b1d`; the PCB board default remains `#17302d`. Saved project appearance values are retained when loading. Increased Bézier handle hit radius from 15 to 23 scaled pixels and captured/restored the anchor coordinates on every handle drag update. Symmetric tangent modes continue to adjust the opposite handle where appropriate.
 - **Commit:** `df452e000647e77668cfa5a8c9d772d5fc5169ea`.
 - **Verification:** Code changes are committed; automated syntax, geometry, browser interaction and package checks are pending. Physical Android testing has not been performed.
+
+
+## 2026-12-19 — Complete the seven earlier touch/vector fixes
+
+- **User clarification:** The earlier seven-item list was not included in the previous change; user asked to finish all seven together with the canvas colour and Bézier handle fix.
+- **Undo/Redo layout:** separated history and Pan/Zoom into compact, safe-area-aware vertical lanes; history buttons reduced to about 75% size.
+- **BCI pin:** fixed the incorrect internal `kind` check that hid valid Board/Hole corner pins; procedural paths remain excluded. Angle threshold still only affects automatic pin visibility.
+- **BCI slider:** added a manual Corner Pin influence slider under the BCI button row, independent of angle threshold and applicable to selected BCI nodes.
+- **Magnetic handles:** expanded handle capture to 28 scaled pixels, kept the anchor node fixed during handle drags and guarded symmetric counterpart updates.
+- **Square/Lasso:** workspace-frame capture-phase pointer handling supports starting a selection outside the canvas and dragging into it.
+- **Bézier-to-BCI:** added a modal subdivision dialogue defaulting to 1. One resets to sharp BCI and discards handles; higher values sample affected Bézier segments by approximate arc length and insert intermediate sharp BCI nodes. Multi-node conversion processes each affected segment once and remaps selection indices.
+- **Tests:** geometry assertions and browser smoke coverage added for conversion, pin threshold, slider, handle-only movement, selection origin and layout. Geometry regression passed; expanded browser and package checks were pending at the time of this entry. No physical Android test claimed.
