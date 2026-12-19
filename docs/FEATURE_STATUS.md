@@ -384,9 +384,9 @@ Clean-profile browser smoke: passed in Chromium for HTTP desktop, HTTP mobile an
 | Bézier handle-only drag | Larger 23px handle grab radius; anchor coordinates preserved during handle movement; symmetric paired-handle modes retained | Source change committed 2026-12-19; automated/browser checks pending |
 
 
-| Undo/Redo + Pan/Zoom layout | Separate non-overlapping touch lanes; history controls reduced to about 75% size; safe-area and short-landscape handling | Source committed 2026-12-19; browser layout check running |
-| BCI corner pin visibility | Board/hole vector objects no longer suppressed by an internal-kind mismatch; threshold still governs pin visibility only | Source committed 2026-12-19; threshold browser check running |
-| Manual BCI Corner Pin slider | Always available for selected BCI nodes regardless of automatic pin threshold; updates influence distance | Source committed 2026-12-19; browser check running |
-| Magnetic Bézier handles | 28px scaled hit radius; anchor stays fixed; symmetric counterpart handled safely | Source committed 2026-12-19; browser drag check running |
-| Workspace-origin Square/Lasso | Workspace capture-phase pointer handling starts selections outside canvas | Source committed 2026-12-19; desktop/mobile browser checks running |
-| Bézier-to-BCI conversion | Modal subdivision count default 1; arc-length sampled subdivisions for affected curves and multi-node selections | Source + geometry tests committed 2026-12-19; browser dialog check running |
+| Undo/Redo + Pan/Zoom layout | Separate non-overlapping touch lanes; history controls reduced to about 75% size; safe-area and short-landscape handling | Desktop + mobile browser layout check passed in Actions run #129 |
+| BCI corner pin visibility | Board/hole vector objects no longer suppressed by an internal-kind mismatch; threshold still governs pin visibility only | Desktop + mobile BCI pin threshold check passed in Actions run #129 |
+| Manual BCI Corner Pin slider | Always available for selected BCI nodes regardless of automatic pin threshold; updates influence distance | Desktop + mobile BCI slider check passed in Actions run #129 |
+| Magnetic Bézier handles | 28px scaled hit radius; anchor stays fixed; symmetric counterpart handled safely | Desktop + mobile Bézier anchor-stability check passed in Actions run #129 |
+| Workspace-origin Square/Lasso | Workspace capture-phase pointer handling starts selections outside canvas | Square + Lasso workspace-origin selection passed in Actions run #129 |
+| Bézier-to-BCI conversion | Modal subdivision count default 1; arc-length sampled subdivisions for affected curves and multi-node selections | Geometry + desktop/mobile conversion dialogue and subdivision check passed in Actions run #129 |
