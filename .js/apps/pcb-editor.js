@@ -629,7 +629,7 @@ canvas.addEventListener('drop',function(e){
  if(!assetId)return;e.preventDefault();var rect=canvas.getBoundingClientRect(),point=toNormal({clientX:e.clientX,clientY:e.clientY},false);placeGalleryComponent(assetId,point);
 },{signal:aborter.signal});
 if(workspaceFrame){
- workspaceFrame.addEventListener('pointerdown',function(e){
+ root.addEventListener('pointerdown',function(e){
   var target=e.target;
   if(!target||target===canvas||canvas.contains(target)||!workspaceFrame.contains(target))return;
   if(['select','edit'].indexOf(state.tool)<0||state.navigationMode!=='edit'||state.selectionShape==='tap'||state.activePointerId!==null||e.isPrimary===false)return;
