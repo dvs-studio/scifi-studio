@@ -528,3 +528,9 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Initial implementation:** Added `standalone/board-studio.html` with the PCB editor markup/styles and the database, geometry and editor runtime scripts inlined. The database implementation is embedded directly, avoiding the parent-frame bridge used by the full application.
 - **Repeatability:** Added `.tools/build-standalone.mjs`; regenerate the standalone after source changes using `node .tools/build-standalone.mjs`. The multi-file source remains authoritative.
 - **Scope:** This initial standalone is the Board Studio page only, not the Asset Gallery. The active PCB page has no external image-file references; texture images are handled as runtime data URLs. Further verification is needed before treating this as a fully validated standalone build.
+
+
+## 2026-12-20 — Unified selector, BCI conversion and edge timeout
+- **User request:** Implement the combined Board-layer fixes and add automatic edge deselection after 4 seconds of inactivity, editable through settings. Support duration inputs such as `400 ms` and seconds; `0` disables the timeout. Provide an updated standalone HTML for direct review.
+- **Changes:** Replaced the separate Select and Node Edit shelf buttons with Select / Edit; made node editing contextual after selecting an editable vector; retained independent shape creation and Boolean actions; removed workspace selection coordinate clamping; constrained BCI-to-Bézier conversion to explicitly selected nodes and reset converted angled handles to zero length; made explicit zero BCI distance valid; added a configurable 50 px initial visual pin offset and an editable edge auto-deselect timeout.
+- **Verification status:** Static/source and geometry regression tests are prepared, but browser and physical Android testing remain required. Manual confirmation remains necessary for pointer/touch capture, edge dragging and selected-node conversion.

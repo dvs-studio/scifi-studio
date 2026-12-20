@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-19**
+**Last updated: 2026-12-20**
 **Repository:** dvs-studio/scifi-studio (main; only active development line)
 **Purpose:** Current product and engineering source of truth. Read this document, `docs/IMPLEMENTATION.md`, and `docs/conversation/CONVERSATION_LOG.md` before changing the active application.
 
@@ -9,7 +9,8 @@
 - Work directly on `main` for all normal development. Do not create or use parallel development branches. After any temporary test operation, return to `main` before continuing.
 - The repository still has two historical refs (`project-consolidation/backup-and-handover` and `repair/board-vector-touch-first`). The current GitHub connector does not expose a branch-delete operation; do not write to these refs. Delete them through GitHub branch settings when available.
 - Latest application work is on main at `4d61a4d`; geometry and desktop + Android-style browser smoke passed. The package build and source archive extraction also passed on `36e5221`. Physical Android testing remains required.
-- Workspace selection, delayed node movement, contextual BCI/Bézier controls, local Select/Node Edit MRS, compact Pan/Zoom placement, and multi-node Smooth are the current Board-first focus.
+- Board-layer focus: one intelligent Select / Edit tool (shape selection first, contextual node editing for editable vectors); keep shape creation and Boolean actions independent. Lasso and rectangular selection use unbounded workspace coordinates. BCI conversion must be scoped to selected nodes only; new BCI influence is explicitly zero, with a configurable 50 px visual pin offset. Angled Bézier conversion starts with both handles collapsed at the anchor. Edge selection auto-clears after 4 s of inactivity by default; `0` disables it, and settings accept seconds or milliseconds.
+- Keep the multi-file project authoritative and regenerate `standalone/board-studio.html` from it for every Board-layer change.
 - Keep BCI and Bézier metadata coexisting. Use active representation to show the matching control set; only enable modifier controls after Edit Controls is explicitly selected. Normal node movement must remain available without enabling Edit Controls.
 - Keep Hole Cutter separate and do not expand its feature scope until Board authoring is accepted.
 - Always provide a packaged source artifact from the latest main commit after substantial updates, with the exact source commit and CI/manual verification status.
@@ -1233,3 +1234,9 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - The standalone contains the Board Studio markup, CSS, database implementation, geometry modules and editor runtime inline. It does not load external scripts, stylesheets or image assets. The current PCB editor shell has no static raster-image dependencies; user-selected canvas/base textures are already stored as data URLs by the app.
 - Regenerate after changing any source dependency with `node .tools/build-standalone.mjs`. Commit the regenerated HTML alongside the normal source changes. Do not edit the generated standalone independently.
 - The standalone is for direct review/manual testing; it is not a replacement for the multi-file source, and it does not yet include the separate Asset Gallery application. Component-layer work remains gated until Board-layer regression testing is accepted.
+
+
+## 2026-12-20 — Unified Board vector editing and edge lifecycle
+- **User direction:** Combine shape and node selection/editing into one intelligent selector while retaining independent shape creation and existing Shapes/Boolean quick actions. Lasso and rectangle selection treat the surrounding workspace as unbounded. Convert only selected BCI nodes to Bézier; angled handles begin at zero length. New BCI influence starts at absolute zero while the visible corner-pin affordance begins 50 px away, configurable in settings. Automatically clear selected edges after 4 seconds of inactivity; accept `s`, `ms`, and bare seconds; zero disables.
+- **Implementation:** Added contextual node-edit mode to Select, removed the separate Node Edit shelf button, removed workspace coordinate clamping, scoped BCI conversion to selected indices with index-shift handling and preservation of unselected nodes, added zero-distance angled handles and BCI geometry, and added configurable edge timeout and BCI pin display offset.
+- **Verification:** Static checks and geometry regression tests are being updated. Browser and physical Android testing remain required; do not mark the Board layer complete until manually tested.

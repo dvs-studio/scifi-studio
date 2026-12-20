@@ -26,15 +26,15 @@
     if(Math.hypot(bx,by)<1e-7)return null;
     var direction=unit(bx,by),maxDistance=Math.max(.002,Math.min(n.ab,n.bc)*.45),point=n.current,dot=Math.max(-1,Math.min(1,alignment));
     var weight=Number.isFinite(Number(point.bciWeight))?Number(point.bciWeight):(Number.isFinite(Number(point.cornerInfluence))?Number(point.cornerInfluence):1);
-    var requested=Number(point.cornerPinDistance)>0?Number(point.cornerPinDistance):DEFAULT_BCI_DISTANCE*Math.max(.2,weight||1);
-    var distance=Math.max(.002,Math.min(maxDistance,requested)),handleDistance=distance*Math.cos(Math.acos(dot)/2);
+    var requested=Number.isFinite(Number(point.cornerPinDistance))?Math.max(0,Number(point.cornerPinDistance)):DEFAULT_BCI_DISTANCE*Math.max(.2,weight||1);
+    var distance=Math.max(0,Math.min(maxDistance,requested)),handleDistance=distance*Math.cos(Math.acos(dot)/2);
     return {x:point.x+direction.x*handleDistance,y:point.y+direction.y*handleDistance,direction:direction,distance:distance,handleDistance:handleDistance,maxDistance:maxDistance,prev:n.prev,current:point,next:n.next,toPrev:n.toPrev,toNext:n.toNext,ab:n.ab,bc:n.bc};
   }
   function frame(prev,B,next){
     var ab=dist(prev,B),bc=dist(B,next);if(ab<1e-4||bc<1e-4)return {skip:true,B:B};
     var mode=B.corner||B.mode||'sharp',d=mode==='chamfer'?Math.min(.48*Math.min(ab,bc),.12):Math.min(.35*Math.min(ab,bc),.08);
-    if(Number(B.cornerPinDistance)>0)d=Number(B.cornerPinDistance);
-    else {var influence=Number(B.cornerInfluence);if(Number.isFinite(influence))d*=Math.max(.15,Math.min(2.5,influence));}
+    if(Number.isFinite(Number(B.cornerPinDistance)))d=Math.max(0,Number(B.cornerPinDistance));
+    else {var influence=Number(B.cornerInfluence);if(Number.isFinite(influence))d*=Math.max(0,Math.min(2.5,influence));}
     d=Math.min(d,.45*Math.min(ab,bc));
     var Ux=(B.x-prev.x)/ab,Uy=(B.y-prev.y)/ab,Vx=(next.x-B.x)/bc,Vy=(next.y-B.y)/bc;
     return {skip:false,B:B,P1:{x:B.x-Ux*d,y:B.y-Uy*d},P2:{x:B.x+Vx*d,y:B.y+Vy*d},mode:mode,distance:d};

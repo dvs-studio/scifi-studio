@@ -119,3 +119,12 @@ var multiSubdivisionPath=[
 var multiSubdivision=api.convertBezierNodesToBci(multiSubdivisionPath,[1,2],3,false);
 assert(multiSubdivision.converted&&multiSubdivision.inserted===6&&multiSubdivision.points.length===10,'multiple selected Bézier nodes subdivide each adjacent original segment exactly once');
 assert(multiSubdivision.selectedIndices.length===2&&multiSubdivision.selectedIndices[0]!==multiSubdivision.selectedIndices[1],'multi-node conversion preserves both selected anchor identities after insertion');
+
+
+/* Regression: explicit zero BCI influence stays at zero; angled conversion starts with collapsed handles. */
+var zeroBci=[{x:0,y:0},{x:.5,y:0,corner:'sharp',cornerPinDistance:0,bciWeight:0,cornerInfluence:0},{x:.5,y:.5}];
+var zeroPin=api.cornerControlPoint(zeroBci,1,false);
+assert(zeroPin&&zeroPin.distance===0&&zeroPin.handleDistance===0,'explicit zero BCI distance remains absolute zero');
+var zeroConversion=api.convertCornerToBezier(zeroBci,1,'angled',false);
+assert(zeroConversion.converted,'zero-distance BCI node can convert to Bézier');
+assert(zeroBci[1].controlMode==='bezier'&&zeroBci[1].bezierMode==='angled'&&zeroBci[1].handleIn.x===zeroBci[1].x&&zeroBci[1].handleOut.x===zeroBci[1].x,'zero-distance conversion starts with both angled handles collapsed');
