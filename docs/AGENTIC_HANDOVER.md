@@ -1247,3 +1247,10 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Added an explicit **Edit nodes and handles** action to the Select flyout. It requires a selected vector, switches into node-edit mode, and exposes the node controls.
 - Grouped node selection, transforms, BCI/Bézier conversion, corner-pin controls, point add/delete, and refinement actions inside a native collapsible **Node Edit Subtools** disclosure, open by default and operable on touch and desktop.
 - Kept the workspace-wide shape selection behaviour and existing shape/Boolean tools unchanged. Updated the standalone HTML with the same application source and disclosure styling.
+
+
+### Focused Board-layer MRS and Bézier path pass (2026-12-20)
+- Select-tool Move/Resize/Rotate now share one transform-mode resolver with Node Edit. With selected vector nodes, MRS targets those nodes; with no node selection, the same controls target the whole selected vector. Move supports a single selected node as well as multi-node selections.
+- Added explicit **Exit to Select** and **Standard tools** actions so Bézier editing cannot trap the user in its submode. Transform buttons toggle off when pressed again.
+- Path expansion now curves an edge only when that edge has a live, non-collapsed outgoing handle on its source or incoming handle on its destination (or an explicit Boolean curve control). Collapsed handles and dormant Bézier data on BCI nodes remain straight; BCI corner transitions still use the existing BCI algorithm.
+- Added regression coverage for one-sided handles, collapsed handles, and dormant handles on BCI nodes. Canvas colour semantics were deliberately left unchanged in this pass to avoid mixing a visual preference change into geometry repair.

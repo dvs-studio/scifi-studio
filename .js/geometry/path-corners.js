@@ -52,6 +52,7 @@
     else cmds.push({type:'L',x:c.P2.x,y:c.P2.y});
   }
   function isBezierNode(point){return !!(point&&point.controlMode!=='bci'&&point.bezierMode&&point.bezierMode!=='sharp');}
+  function activeBezierHandle(point,side){if(!isBezierNode(point))return null;var handle=point[side];if(!handle||!Number.isFinite(handle.x)||!Number.isFinite(handle.y)||Math.hypot(handle.x-point.x,handle.y-point.y)<1e-8)return null;return handle;}
   function expandCorners(points,closed){
     var cmds=[];if(!points||!points.length)return cmds;
     var n=points.length,hasBezier=points.some(isBezierNode);
@@ -74,11 +75,13 @@
     }
     function appendEdge(fromIndex,toIndex){
       var from=points[fromIndex],to=points[toIndex],start=exit(fromIndex),end=entry(toIndex);
-      var usesCurveOut=isBezierNode(from)||!!from.booleanCurveOut,usesCurveIn=isBezierNode(to)||!!to.booleanCurveIn;
+      var outgoingHandle=activeBezierHandle(from,'handleOut'),incomingHandle=activeBezierHandle(to,'handleIn');
+      var usesCurveOut=!!outgoingHandle||!!from.booleanCurveOut,usesCurveIn=!!incomingHandle||!!to.booleanCurveIn;
       if(usesCurveOut||usesCurveIn){
-        var c1=usesCurveOut&&from.handleOut?from.handleOut:start;
-        var c2=usesCurveIn&&to.handleIn?to.handleIn:end;
-        cmds.push({type:'C',c1x:c1.x,c1y:c1.y,c2x:c2.x,c2y:c2.y,x:end.x,y:end.y});
+        var c1=usesCurveOut?(outgoingHandle||from.handleOut||start):start;
+        var c2=usesCurveIn?(incomingHandle||to.handleIn||end):end;
+        if(Math.hypot(c1.x-start.x,c1.y-start.y)<1e-8&&Math.hypot(c2.x-end.x,c2.y-end.y)<1e-8)cmds.push({type:'L',x:end.x,y:end.y});
+        else cmds.push({type:'C',c1x:c1.x,c1y:c1.y,c2x:c2.x,c2y:c2.y,x:end.x,y:end.y});
       }else cmds.push({type:'L',x:end.x,y:end.y});
       appendCorner(toIndex);
     }

@@ -128,3 +128,15 @@ assert(zeroPin&&zeroPin.distance===0&&zeroPin.handleDistance===0,'explicit zero 
 var zeroConversion=api.convertCornerToBezier(zeroBci,1,'angled',false);
 assert(zeroConversion.converted,'zero-distance BCI node can convert to Bézier');
 assert(zeroBci[1].controlMode==='bezier'&&zeroBci[1].bezierMode==='angled'&&zeroBci[1].handleIn.x===zeroBci[1].x&&zeroBci[1].handleOut.x===zeroBci[1].x,'zero-distance conversion starts with both angled handles collapsed');
+
+
+/* Regression: only the active Bézier handle side curves its adjacent edge; collapsed and dormant handles stay straight. */
+var oneSidedBezier=[{x:0,y:0},{x:.5,y:0,controlMode:'bezier',bezierMode:'angled',handleIn:{x:.5,y:0},handleOut:{x:.65,y:-.18}},{x:1,y:0}];
+var oneSidedCommands=api.expandCorners(oneSidedBezier,false);
+assert(oneSidedCommands.filter(function(command){return command.type==='C';}).length===1,'only the outgoing side with an active Bézier handle is curved');
+assert(oneSidedCommands.filter(function(command){return command.type==='L';}).length===1,'the opposite side of a one-sided Bézier anchor stays a straight line');
+var collapsedBezier=[{x:0,y:0},{x:.5,y:0,controlMode:'bezier',bezierMode:'angled',handleIn:{x:.5,y:0},handleOut:{x:.5,y:0}},{x:1,y:0}];
+assert(!api.expandCorners(collapsedBezier,false).some(function(command){return command.type==='C';}),'collapsed Bézier handles do not create a spurious cubic segment');
+var dormantBci=[{x:0,y:0},{x:.5,y:0,controlMode:'bci',bezierMode:'angled',handleIn:{x:.35,y:-.2},handleOut:{x:.65,y:-.2}},{x:1,y:0}];
+assert(!api.expandCorners(dormantBci,false).some(function(command){return command.type==='C';}),'dormant Bézier handles on a BCI node never curve its path');
+console.log('one-sided Bézier path regressions passed');
