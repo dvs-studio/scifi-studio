@@ -520,3 +520,11 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **Source commit:** `4f9283788d15cac63a3912e5e110e8822dae4d12`.
 - **Verification:** Edit-time source replacement assertions passed. No browser automation, touch testing, or physical Android test was run; this is not yet a verified acceptance of the Board layer.
 - **Next:** Run desktop and Android browser checks for workspace-originated selection, click/double-tap deselection, edge selection/drag responsiveness, and geometry integrity before advancing layers.
+
+
+## 2026-12-20T20:xx:00Z — Begin paired standalone Board Studio build
+
+- **User direction:** Maintain two project versions until the Component layer stage: the existing multi-file web app and a single-file HTML5 standalone for direct review, with pictures/assets embedded so repeated testing does not require downloading and extracting the full package.
+- **Initial implementation:** Added `standalone/board-studio.html` with the PCB editor markup/styles and the database, geometry and editor runtime scripts inlined. The database implementation is embedded directly, avoiding the parent-frame bridge used by the full application.
+- **Repeatability:** Added `.tools/build-standalone.mjs`; regenerate the standalone after source changes using `node .tools/build-standalone.mjs`. The multi-file source remains authoritative.
+- **Scope:** This initial standalone is the Board Studio page only, not the Asset Gallery. The active PCB page has no external image-file references; texture images are handled as runtime data URLs. Further verification is needed before treating this as a fully validated standalone build.
