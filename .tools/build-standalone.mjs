@@ -18,7 +18,7 @@ const scripts = [
 ];
 
 let html = read(appPath).replace(/<script src="\.\.\/\.js\/database-bridge\.js"><\/script>/, '');
-const inline = (file) => '<script data-inline-source="' + file + '">\\n' + read(file) + '\\n</script>';
+const inline = (file) => '<script data-inline-source="' + file + '">\n' + read(file) + '\n</script>';
 const firstGeometry = '<script src="../.js/geometry/path-corners.js"></script>';
 if (!html.includes(firstGeometry)) throw new Error('PCB editor script insertion point not found.');
 html = html.replace(firstGeometry, inline(scripts[0]) + inline(scripts[1]));
