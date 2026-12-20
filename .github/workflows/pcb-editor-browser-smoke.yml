@@ -5,6 +5,8 @@ on:
     branches: [main]
     paths:
       - '.js/**'
+      - 'standalone/**'
+      - '.tools/**'
       - 'app/pcb-editor.html'
       - 'index.html'
       - 'header.html'
@@ -27,6 +29,19 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Validate standalone review page
+        run: |
+          node --input-type=commonjs - <<'NODE'
+          const fs = require('node:fs');
+          const vm = require('node:vm');
+          const html = fs.readFileSync('standalone/board-studio.html', 'utf8');
+          if (/<script\\b[^>]*\\bsrc=/i.test(html)) throw new Error('Standalone contains an external script reference.');
+          if (/<link\\b[^>]*\\bhref=/i.test(html)) throw new Error('Standalone contains an external stylesheet reference.');
+          const blocks = [...html.matchAll(/<script data-inline-source="([^"]+)">([\\s\\S]*?)<\\/script>/g)];
+          if (blocks.length !== 8) throw new Error('Expected 8 inline runtime scripts; found ' + blocks.length);
+          for (const block of blocks) new vm.Script(block[2], { filename: block[1] });
+          console.log('Standalone verified: 8 inline scripts; no external script or stylesheet dependencies.');
+          NODE
       - name: Run geometry regression tests
         run: |
           node --check .js/app-loader.js
