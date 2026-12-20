@@ -534,3 +534,10 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - **User request:** Implement the combined Board-layer fixes and add automatic edge deselection after 4 seconds of inactivity, editable through settings. Support duration inputs such as `400 ms` and seconds; `0` disables the timeout. Provide an updated standalone HTML for direct review.
 - **Changes:** Replaced the separate Select and Node Edit shelf buttons with Select / Edit; made node editing contextual after selecting an editable vector; retained independent shape creation and Boolean actions; removed workspace selection coordinate clamping; constrained BCI-to-Bézier conversion to explicitly selected nodes and reset converted angled handles to zero length; made explicit zero BCI distance valid; added a configurable 50 px initial visual pin offset and an editable edge auto-deselect timeout.
 - **Verification status:** Static/source and geometry regression tests are prepared, but browser and physical Android testing remain required. Manual confirmation remains necessary for pointer/touch capture, edge dragging and selected-node conversion.
+
+
+### Node-edit subtools repair (2026-12-20)
+- Restored the context-sensitive node-edit flyout when the unified Select / Edit tool is active; the shape-selection flyout no longer shadows the node-edit branch.
+- Added an explicit **Edit nodes and handles** action to the Select flyout. It requires a selected vector, switches into node-edit mode, and exposes the node controls.
+- Grouped node selection, transforms, BCI/Bézier conversion, corner-pin controls, point add/delete, and refinement actions inside a native collapsible **Node Edit Subtools** disclosure, open by default and operable on touch and desktop.
+- Kept the workspace-wide shape selection behaviour and existing shape/Boolean tools unchanged. Updated the standalone HTML with the same application source and disclosure styling.

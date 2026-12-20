@@ -1240,3 +1240,10 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - **User direction:** Combine shape and node selection/editing into one intelligent selector while retaining independent shape creation and existing Shapes/Boolean quick actions. Lasso and rectangle selection treat the surrounding workspace as unbounded. Convert only selected BCI nodes to Bézier; angled handles begin at zero length. New BCI influence starts at absolute zero while the visible corner-pin affordance begins 50 px away, configurable in settings. Automatically clear selected edges after 4 seconds of inactivity; accept `s`, `ms`, and bare seconds; zero disables.
 - **Implementation:** Added contextual node-edit mode to Select, removed the separate Node Edit shelf button, removed workspace coordinate clamping, scoped BCI conversion to selected indices with index-shift handling and preservation of unselected nodes, added zero-distance angled handles and BCI geometry, and added configurable edge timeout and BCI pin display offset.
 - **Verification:** Static checks and geometry regression tests are being updated. Browser and physical Android testing remain required; do not mark the Board layer complete until manually tested.
+
+
+### Node-edit subtools repair (2026-12-20)
+- Restored the context-sensitive node-edit flyout when the unified Select / Edit tool is active; the shape-selection flyout no longer shadows the node-edit branch.
+- Added an explicit **Edit nodes and handles** action to the Select flyout. It requires a selected vector, switches into node-edit mode, and exposes the node controls.
+- Grouped node selection, transforms, BCI/Bézier conversion, corner-pin controls, point add/delete, and refinement actions inside a native collapsible **Node Edit Subtools** disclosure, open by default and operable on touch and desktop.
+- Kept the workspace-wide shape selection behaviour and existing shape/Boolean tools unchanged. Updated the standalone HTML with the same application source and disclosure styling.

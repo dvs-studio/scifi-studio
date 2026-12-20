@@ -825,14 +825,17 @@ function renderToolFlyout(){
  if(!state.toolFlyoutOpen){flyout.hidden=true;refreshSelectionActions();return;}
  var html='',tool=state.tool,hasFlyout=false,subtitle='';
  function row(label,buttons){html+='<div class="flyout-row"><span class="flyout-label">'+label+'</span><div class="flyout-options">'+buttons+'</div></div>';}
- if(tool==='select'){
+ if(tool==='select'&&!state.nodeEditMode){
   hasFlyout=true;subtitle='Select complete shapes and objects';
   row('SELECT BY',flyoutIconButton('selection-shape','tap','pointer','Tap',state.selectionShape==='tap','Tap selection')+flyoutIconButton('selection-shape','square','square-dashed','Square',state.selectionShape==='square','Rectangular selection')+flyoutIconButton('selection-shape','lasso','lasso','Lasso',state.selectionShape==='lasso','Freeform lasso selection'));
   row('TAP MODE',flyoutIconButton('selection-mode','replace','select','Replace',state.selectionMode==='replace','Replace the current selection')+flyoutIconButton('selection-mode','add','plus','Add',state.selectionMode==='add','Add to the current selection')+flyoutIconButton('selection-mode','subtract','minus','Subtract',state.selectionMode==='subtract','Remove from the current selection'));
   row('TRANSFORM',flyoutIconButton('tool-switch','move','move','Move',(state.tool==='select'?state.selectTransformMode:state.editTransformMode)==='move','Move within the current selection workspace')+flyoutIconButton('tool-switch','resize','resize','Resize',(state.tool==='select'?state.selectTransformMode:state.editTransformMode)==='resize','Resize within the current selection workspace')+flyoutIconButton('tool-switch','rotate','rotate','Rotate',(state.tool==='select'?state.selectTransformMode:state.editTransformMode)==='rotate','Rotate within the current selection workspace'));
   if(state.activeLayer==='board')row('BOARD BOOLEAN','<button type="button" class="flyout-button" data-board-boolean="union" data-boolean-layer="board" title="Merge two or more selected Board shapes" aria-label="Merge selected Board shapes" disabled>Merge</button><button type="button" class="flyout-button" data-board-boolean="intersect" data-boolean-layer="board" title="Keep the shared area of two selected Board shapes" aria-label="Intersect selected Board shapes" disabled>Intersect</button><button type="button" class="flyout-button" data-board-boolean="subtract" data-boolean-layer="board" title="Subtract the second selected Board shape from the first" aria-label="Subtract selected Board shapes" disabled>Subtract</button>');
-  html+='<p class="flyout-hint">Tap to select shapes, or drag a Square/Lasso region. Add and Subtract change the current selection. Board Boolean operations are available here and leave the source shapes unchanged if a result cannot be created.</p>';
+  row('NODE EDITING','<button type="button" class="flyout-button node-edit-launch" data-flyout-action="node-edit-toggle" title="Open the collapsible node editing tools for the selected vector" aria-label="Edit selected vector nodes">Edit nodes and handles</button>');
+  html+='<p class="flyout-hint">Tap to select shapes, or drag a Square/Lasso region. Add and Subtract change the current selection. Choose Edit nodes and handles to open the vector subtools.</p>';
  }else if(tool==='edit'||(tool==='select'&&state.nodeEditMode)){
+  html+='<details class="node-tools-disclosure" open><summary>NODE EDIT SUBTOOLS</summary><div class="node-tools-disclosure-content">';
+  
   hasFlyout=true;subtitle='Select and edit vertices on the active vector';
   row('SELECT BY',flyoutIconButton('selection-shape','tap','pointer','Tap vertex',state.selectionShape==='tap','Tap to select a vertex')+flyoutIconButton('selection-shape','square','square-dashed','Square',state.selectionShape==='square','Select vertices inside a rectangle')+flyoutIconButton('selection-shape','lasso','lasso','Lasso',state.selectionShape==='lasso','Select vertices inside a freeform lasso'));
   row('TAP MODE',flyoutIconButton('selection-mode','replace','select','Replace',state.selectionMode==='replace','Replace the current node selection')+flyoutIconButton('selection-mode','add','plus','Add',state.selectionMode==='add','Add vertices to the current selection')+flyoutIconButton('selection-mode','subtract','minus','Subtract',state.selectionMode==='subtract','Remove vertices from the current selection'));
@@ -853,7 +856,7 @@ function renderToolFlyout(){
 
   if(nodePick&&['path','boardShape','holeCutter'].indexOf(nodePick.type)>=0){var reductionTools='<input class="flyout-number" id="node-reduction-tolerance" type="number" min="0.0005" max="0.05" step="0.0005" value="0.003" aria-label="Node reduction tolerance"><button type="button" class="flyout-button" data-object-action="reduce-nodes">Reduce nodes</button>';if(state.nodeSelection.length>1)reductionTools+='<button type="button" class="flyout-button" data-object-action="smooth-nodes">Smooth nodes</button>';row('NODE REFINEMENT',reductionTools);}
   if(state.nodeControlSet==='bezier'&&nodePoint&&nodeUsesBezier(nodePoint)){var bm=nodePoint.bezierMode||'angled';row('BÉZIER MODE',bezierIconButton('angled','spline','Bézier Angled — independent incoming and outgoing tangent handles',bm==='angled')+bezierIconButton('symmetric-distance','symmetric-distance','Symmetry Line + Distance — mirrored handles with equal lengths',bm==='symmetric-distance')+bezierIconButton('symmetric','symmetric-line','Symmetry Line — mirrored tangent direction with independent handle lengths',bm==='symmetric'));}
-  html+='<p class="flyout-hint">BCI and Bézier data are retained together. Convert selected nodes when needed; switching back restores the original BCI definition when it remains compatible.</p><p class="flyout-hint">Tap vertices to build a stacked selection. Add and Subtract operate on individual vertices; Square and Lasso select vertex regions.</p>';
+  html+='</div></details><p class="flyout-hint">BCI and Bézier data are retained together. Convert selected nodes when needed; switching back restores the original BCI definition when it remains compatible.</p><p class="flyout-hint">Tap vertices to build a stacked selection. Add and Subtract operate on individual vertices; Square and Lasso select vertex regions.</p>';
  }else if(['board-pen','board-bezier','board-bevel','board-chamfer','bus'].indexOf(tool)>=0){
   hasFlyout=true;subtitle='Pen editing options';
   row('POINT MODE','<button type="button" class="flyout-button'+(state.penSubtool==='select-point'?' active':'')+'" data-pen-subtool="select-point">Select point</button><button type="button" class="flyout-button'+(state.penSubtool==='edit-handle'?' active':'')+'" data-pen-subtool="edit-handle">Edit handle</button><button type="button" class="flyout-button'+(state.penSubtool==='add-point'?' active':'')+'" data-pen-subtool="add-point">Add point</button><button type="button" class="flyout-button'+(state.penSubtool==='delete-point'?' active':'')+'" data-pen-subtool="delete-point">Delete point</button>');
@@ -1011,6 +1014,14 @@ root.addEventListener('click',function(e){
  var flyoutAction=e.target.closest('[data-flyout-action]');
  if(flyoutAction){
   var fa=flyoutAction.getAttribute('data-flyout-action'),value=flyoutAction.getAttribute('data-value');
+  if(fa==='node-edit-toggle'){
+   var currentPick=selected();
+   if(!currentPick||['path','boardShape','holeCutter'].indexOf(currentPick.type)<0){announce('Select a Board shape or vector path first, then choose Edit nodes and handles.');return;}
+   state.nodeEditMode=!state.nodeEditMode;
+   if(state.nodeEditMode){state.penSubtool='select-point';state.nodeSelection=[];state.selectedVertex=-1;state.selectionShape='tap';state.selectionMode='replace';state.toolFlyoutOpen=true;}
+   else{state.nodeSelection=[];state.selectedVertex=-1;state.penSubtool='select-point';}
+   refreshLayerTools();renderToolOptions();render();announce(state.nodeEditMode?'Node editing enabled. Select a point to expose its BCI or Bézier controls.':'Node editing closed; shape selection is active.');return;
+  }
   if(fa==='node-set'){
  var pick=selected(),ring=pick&&((pick.object.rings&&pick.object.rings[state.selectedRingIndex])||pick.object.points)||[],indices=state.nodeSelection.slice();
  if(!pick||!indices.length){state.nodeControlSet=value;renderToolFlyout();return;}

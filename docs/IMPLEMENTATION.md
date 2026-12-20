@@ -916,3 +916,10 @@ MRS controls in Select and Node Edit, the full identity-based BCI/Bézier tool-s
 - BCI geometry treats explicit `cornerPinDistance: 0` as zero rather than substituting a default. The visible pin is offset by 50 px initially; the offset is adjustable in Interface Settings.
 - Edge auto-deselect defaults to 4 s of inactivity, resets during pointer activity, accepts `400 ms`, `2 s`, or plain seconds, and is disabled by `0`.
 - Validation still required: run geometry/browser workflows, then test on Android touch. Confirm selected-only conversion and edge timeout behaviour before marking complete.
+
+
+### Node-edit subtools repair (2026-12-20)
+- Restored the context-sensitive node-edit flyout when the unified Select / Edit tool is active; the shape-selection flyout no longer shadows the node-edit branch.
+- Added an explicit **Edit nodes and handles** action to the Select flyout. It requires a selected vector, switches into node-edit mode, and exposes the node controls.
+- Grouped node selection, transforms, BCI/Bézier conversion, corner-pin controls, point add/delete, and refinement actions inside a native collapsible **Node Edit Subtools** disclosure, open by default and operable on touch and desktop.
+- Kept the workspace-wide shape selection behaviour and existing shape/Boolean tools unchanged. Updated the standalone HTML with the same application source and disclosure styling.
