@@ -35,9 +35,9 @@ jobs:
           const fs = require('node:fs');
           const vm = require('node:vm');
           const html = fs.readFileSync('standalone/board-studio.html', 'utf8');
-          if (/<script\\b[^>]*\\bsrc=/i.test(html)) throw new Error('Standalone contains an external script reference.');
-          if (/<link\\b[^>]*\\bhref=/i.test(html)) throw new Error('Standalone contains an external stylesheet reference.');
-          const blocks = [...html.matchAll(/<script data-inline-source="([^"]+)">([\\s\\S]*?)<\\/script>/g)];
+          if (/<script\b[^>]*\bsrc=/i.test(html)) throw new Error('Standalone contains an external script reference.');
+          if (/<link\b[^>]*\bhref=/i.test(html)) throw new Error('Standalone contains an external stylesheet reference.');
+          const blocks = [...html.matchAll(/<script data-inline-source="([^"]+)">([\s\S]*?)<\/script>/g)];
           if (blocks.length !== 8) throw new Error('Expected 8 inline runtime scripts; found ' + blocks.length);
           for (const block of blocks) new vm.Script(block[2], { filename: block[1] });
           console.log('Standalone verified: 8 inline scripts; no external script or stylesheet dependencies.');
