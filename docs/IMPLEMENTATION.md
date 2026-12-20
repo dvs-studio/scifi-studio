@@ -899,3 +899,11 @@ MRS controls in Select and Node Edit, the full identity-based BCI/Bézier tool-s
 - Removed the repeated `vectorSelfIntersectionCount` call from BCI edge pointer movement to reduce interaction latency. This deliberately trades away the previous per-move self-intersection rollback check for that specific edge drag path; validate resulting geometry manually.
 - Source commit: `4f9283788d15cac63a3912e5e110e8822dae4d12`.
 - Verification: source-level replacement assertions passed during editing. No Node CLI suite, browser automation, mobile touch run, or physical Android test was run in this session. Do not mark the Board layer accepted until those checks pass.
+
+
+## 18.4 Paired multi-file and standalone review builds — 2026-12-20
+
+- Added `standalone/board-studio.html`, a single-file HTML5 Board Studio review build with the editor CSS and all eight runtime scripts embedded inline. The database is embedded directly rather than using the parent-frame database bridge.
+- Added `.tools/build-standalone.mjs` as the repeatable generator. Run `node .tools/build-standalone.mjs` from the repository root after changing `app/pcb-editor.html`, `.js/database.js`, `.js/geometry/*`, or `.js/apps/pcb-editor.js`; commit the generated standalone with the source changes.
+- The normal multi-file app remains authoritative. The standalone is a review twin intended to avoid repeated extraction of the testing archive. The current PCB page contains no external image file references; texture uploads are runtime data URLs. Browser storage support for `file://` varies, so serve the HTML locally if persistent IndexedDB storage is unavailable.
+- Initial generated file was assembled from the active `main` source at the preceding commit. Static HTML/script-reference verification is still required; no physical Android test is claimed by this change.
