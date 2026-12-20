@@ -28,7 +28,8 @@ for (const file of scripts.slice(2)) {
   html = html.replace(tag, inline(file));
 }
 html = html.replace('<title>Board Studio — Sci-Fi Designer</title>', '<title>Board Studio — Sci-Fi Designer (Standalone)</title>');
-html = html.replace('</head>', '<meta name="sfd-build" content="standalone-inline-v1"><meta name="description" content="Self-contained Board Studio review build."><style>body:after{content:"STANDALONE REVIEW BUILD";position:fixed;top:5px;right:8px;z-index:9999;pointer-events:none;color:#78d9ba99;font:8px ui-monospace,monospace;letter-spacing:.14em}</style></head>');
+const logoDataUrl = 'data:image/svg+xml;base64,' + Buffer.from(read('logo.svg')).toString('base64');
+html = html.replace('</head>', '<link rel="icon" type="image/svg+xml" href="' + logoDataUrl + '"><meta name="sfd-build" content="standalone-inline-v1"><meta name="description" content="Self-contained Board Studio review build."><style>body:after{content:"STANDALONE REVIEW BUILD";position:fixed;top:5px;right:8px;z-index:9999;pointer-events:none;color:#78d9ba99;font:8px ui-monospace,monospace;letter-spacing:.14em}</style></head>');
 const out = path.join(root, 'standalone', 'board-studio.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
