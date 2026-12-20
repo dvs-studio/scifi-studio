@@ -1225,3 +1225,11 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - `StudioPathCorners.convertBezierNodesToBci(points, indices, subdivisions, closed)` samples affected cubic segments by approximate arc length. The modal dialogue defaults to 1 subdivision; 1 produces sharp BCI nodes and discards Bézier handles; higher values insert sampled sharp BCI nodes. The return value includes `indexMap` for selection remapping.
 - New tests cover reset/subdivision/multi-node conversion and browser assertions cover the pin threshold, slider, handle-only drag, conversion dialogue, Square/Lasso origin and control overlap.
 - **Final verification:** geometry regression passed; browser smoke run #129 passed on desktop and Android-style mobile; package build run #119 passed; source archive backup run #560 passed. Both nested source ZIP archives passed integrity checks. Physical Android testing remains outstanding.
+
+
+## Standalone review twin — 2026-12-20
+
+- The project now maintains two active Board Studio representations until the Component layer work begins: the normal multi-file application remains authoritative, and `standalone/board-studio.html` is a self-contained HTML5 review twin.
+- The standalone contains the Board Studio markup, CSS, database implementation, geometry modules and editor runtime inline. It does not load external scripts, stylesheets or image assets. The current PCB editor shell has no static raster-image dependencies; user-selected canvas/base textures are already stored as data URLs by the app.
+- Regenerate after changing any source dependency with `node .tools/build-standalone.mjs`. Commit the regenerated HTML alongside the normal source changes. Do not edit the generated standalone independently.
+- The standalone is for direct review/manual testing; it is not a replacement for the multi-file source, and it does not yet include the separate Asset Gallery application. Component-layer work remains gated until Board-layer regression testing is accepted.
