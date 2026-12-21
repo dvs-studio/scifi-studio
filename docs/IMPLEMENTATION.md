@@ -930,3 +930,8 @@ MRS controls in Select and Node Edit, the full identity-based BCI/Bézier tool-s
 - Added explicit **Exit to Select** and **Standard tools** actions so Bézier editing cannot trap the user in its submode. Transform buttons toggle off when pressed again.
 - Path expansion now curves an edge only when that edge has a live, non-collapsed outgoing handle on its source or incoming handle on its destination (or an explicit Boolean curve control). Collapsed handles and dormant Bézier data on BCI nodes remain straight; BCI corner transitions still use the existing BCI algorithm.
 - Added regression coverage for one-sided handles, collapsed handles, and dormant handles on BCI nodes. Canvas colour semantics were deliberately left unchanged in this pass to avoid mixing a visual preference change into geometry repair.
+
+
+## Inner-edge crop and persistent shrink
+
+The Inspector's inner-padding distance is now a non-destructive crop distance. A cached board-derived mask follows the actual vector board boundary and active hole-cutter boundaries, masking procedural and hand-drawn bus artwork in preview while retaining source paths and creating no contact pads. PNG export applies the same mask to the exported raster. The numeric millimetre field is not constrained by the quick slider range. The explicit persistent Shrink action stores each path's original geometry, scales anchors and control points to the board's projected four-side inset, and reapplies after procedural regeneration; changing crop distance never triggers shrink or regeneration. Procedural generation is passed zero padding so crop distance is not baked into generated coordinates.

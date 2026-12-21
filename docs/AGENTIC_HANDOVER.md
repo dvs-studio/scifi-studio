@@ -1,6 +1,6 @@
 # SCI-FI DESIGNER STUDIO — AUTHORITATIVE AGENT HANDOVER
 
-**Last updated: 2026-12-20**
+**Last updated: 2026-12-21**
 **Repository:** dvs-studio/scifi-studio (main; only active development line)
 **Purpose:** Current product and engineering source of truth. Read this document, `docs/IMPLEMENTATION.md`, and `docs/conversation/CONVERSATION_LOG.md` before changing the active application.
 
@@ -1254,3 +1254,13 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Added explicit **Exit to Select** and **Standard tools** actions so Bézier editing cannot trap the user in its submode. Transform buttons toggle off when pressed again.
 - Path expansion now curves an edge only when that edge has a live, non-collapsed outgoing handle on its source or incoming handle on its destination (or an explicit Boolean curve control). Collapsed handles and dormant Bézier data on BCI nodes remain straight; BCI corner transitions still use the existing BCI algorithm.
 - Added regression coverage for one-sided handles, collapsed handles, and dormant handles on BCI nodes. Canvas colour semantics were deliberately left unchanged in this pass to avoid mixing a visual preference change into geometry repair.
+
+
+## 0.3 Inner-edge crop and persistent path shrink (2026-12-21)
+
+- Inspector inner padding is an inner-edge crop distance in millimetres, separate from procedural path generation. The slider remains a quick range; the adjacent numeric field accepts larger exact values.
+- Preview cropping uses a cached inset mask derived from the editable board outline and active hole-cutter boundaries. It hides procedural and hand-drawn bus artwork without creating contact pads or mutating source paths. PNG export renders the same crop into the exported raster image.
+- Shrink is an explicit persistent toggle. It scales bus path anchors and Bézier/BCI controls to the projected inner rectangle of the board's four outer sides, stores original geometry for restoration, and reapplies to regenerated routes. It does not run when only the crop distance changes.
+- Procedural generation receives zero padding so the Inspector distance is not baked into generator geometry. Board/hole mask cache invalidates when geometry, dimensions, or crop distance changes.
+- Updated `standalone/board-studio-unified-selector.html` from the exact current multi-file editor source.
+- Verification in this commit: source-level replacement and embed consistency checks only; automated browser/Android checks remain required.

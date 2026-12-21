@@ -548,3 +548,12 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Added explicit **Exit to Select** and **Standard tools** actions so Bézier editing cannot trap the user in its submode. Transform buttons toggle off when pressed again.
 - Path expansion now curves an edge only when that edge has a live, non-collapsed outgoing handle on its source or incoming handle on its destination (or an explicit Boolean curve control). Collapsed handles and dormant Bézier data on BCI nodes remain straight; BCI corner transitions still use the existing BCI algorithm.
 - Added regression coverage for one-sided handles, collapsed handles, and dormant handles on BCI nodes. Canvas colour semantics were deliberately left unchanged in this pass to avoid mixing a visual preference change into geometry repair.
+
+
+## 2026-12-21 — Inspector inner-edge crop and persistent path shrink
+
+- Reworked Inspector inner padding into a live non-destructive inner-edge crop distance with a separate exact millimetre input beyond the slider range.
+- The preview mask follows the board outline and active hole-cutter boundaries; it hides route artwork without adding pads or modifying stored path geometry. PNG export includes the crop.
+- Added explicit persistent Shrink paths toggle. It stores original route geometry, scales path anchors and controls to the projected four-side board inset, and reapplies after regeneration. Slider changes only update cropping.
+- Removed the generator's use of the padding distance so crop is not pre-baked into newly generated routes.
+- Updated the standalone HTML with the exact editor JavaScript source. Source-level consistency checks passed; browser and physical Android testing remain outstanding.
