@@ -557,3 +557,12 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Added explicit persistent Shrink paths toggle. It stores original route geometry, scales path anchors and controls to the projected four-side board inset, and reapplies after regeneration. Slider changes only update cropping.
 - Removed the generator's use of the padding distance so crop is not pre-baked into newly generated routes.
 - Updated the standalone HTML with the exact editor JavaScript source. Source-level consistency checks passed; browser and physical Android testing remain outstanding.
+
+
+## 2026-12-21 — Inspector shrink visibility and physical additive crop repair
+
+- User reported that Shrink paths was missing and that Inner Edge Crop behaved like a zoom-dependent multiplier; overlapping shapes also needed additive boundary treatment.
+- Source analysis found the control was nested inside the crop field, while the older standalone review file did not contain the latest Inspector markup. The crop mask cache key omitted current viewport bounds, and its pixel conversion averaged X/Y scales.
+- Separated Shrink paths into its own Inspector group with a prominent touch-sized button. Physical crop now runs in millimetre coordinates with independent X/Y viewport transforms and a cache key containing board position and dimensions. Board and hole-cutter contours are processed independently as additive crop contributors.
+- Updated the standalone review file with the exact current editor JavaScript and matching Inspector controls. Backup archives were not read or changed.
+- Automated verification and browser smoke are pending; physical Android testing remains with the user.

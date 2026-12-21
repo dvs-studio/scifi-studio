@@ -31,6 +31,8 @@ html = html.replace('<title>Board Studio — Sci-Fi Designer</title>', '<title>B
 const logoDataUrl = 'data:image/svg+xml;base64,' + Buffer.from(read('logo.svg')).toString('base64');
 html = html.replace('</head>', '<link rel="icon" type="image/svg+xml" href="' + logoDataUrl + '"><meta name="sfd-build" content="standalone-inline-v1"><meta name="description" content="Self-contained Board Studio review build."><style>body:after{content:"STANDALONE REVIEW BUILD";position:fixed;top:5px;right:8px;z-index:9999;pointer-events:none;color:#78d9ba99;font:8px ui-monospace,monospace;letter-spacing:.14em}</style></head>');
 const out = path.join(root, 'standalone', 'board-studio.html');
+const compatibilityOut = path.join(root, 'standalone', 'board-studio-unified-selector.html');
 fs.mkdirSync(path.dirname(out), { recursive: true });
 fs.writeFileSync(out, html);
-console.log('Built ' + out + ' (' + Buffer.byteLength(html) + ' bytes; ' + scripts.length + ' inline scripts).');
+fs.writeFileSync(compatibilityOut, html);
+console.log('Built ' + out + ' and ' + compatibilityOut + ' (' + Buffer.byteLength(html) + ' bytes each; ' + scripts.length + ' inline scripts).');

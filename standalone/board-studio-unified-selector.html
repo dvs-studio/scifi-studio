@@ -148,7 +148,7 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
 .bci-dialog-actions button[type=submit]{border-color:var(--mint);background:#1b3a34;color:var(--mint)}
 @media(max-height:520px){.history-controls{right:auto;left:12px;bottom:calc(8px + env(safe-area-inset-bottom))}.navigation-controls-below{right:12px;bottom:calc(8px + env(safe-area-inset-bottom))}}
 .node-tools-disclosure{margin:8px 0;border:1px solid var(--edge2);border-radius:8px;background:#0d191b;overflow:hidden}.node-tools-disclosure>summary{min-height:42px;padding:12px 14px;display:flex;align-items:center;cursor:pointer;list-style:none;color:var(--mint);font:700 10px var(--font);letter-spacing:.12em}.node-tools-disclosure>summary::-webkit-details-marker{display:none}.node-tools-disclosure>summary:after{content:'＋';margin-left:auto;font-size:14px}.node-tools-disclosure[open]>summary:after{content:'−'}.node-tools-disclosure-content{padding:0 10px 10px}.node-edit-launch{min-height:42px;border-color:var(--mint)!important;color:var(--mint)!important}
-</style>
+\n#shrink-paths-field{display:flex;flex-direction:column;gap:7px}#shrink-paths-field[hidden]{display:none!important}#shrink-paths-action{display:flex!important;visibility:visible!important;min-height:46px}\n</style>
 <meta name="sfd-build" content="standalone-inline-v1"><meta name="sfd-source-ref" content="main:a6d46899a72db36aa6d309e853c378f58274eb71"><meta name="description" content="Self-contained offline-capable Board Studio review build."><style>body:after{content:"STANDALONE REVIEW BUILD";position:fixed;top:5px;right:8px;z-index:9999;pointer-events:none;color:#78d9ba99;font:8px ui-monospace,monospace;letter-spacing:.14em}</style><link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCIgZmlsbD0ibm9uZSI+CjxyZWN0IHg9IjQiIHk9IjQiIHdpZHRoPSI1NiIgaGVpZ2h0PSI1NiIgcng9IjE1IiBmaWxsPSIjMTExZDIwIiBzdHJva2U9IiMyOTQxM2QiIHN0cm9rZS13aWR0aD0iMiIvPgo8cGF0aCBkPSJNMTUgMjNoOWw1IDloMTJsNS05aDRNMTUgNDFoOWw1LTloMTJsNSA5aDQiIHN0cm9rZT0iIzc4ZDliYSIgc3Ryb2tlLXdpZHRoPSIzIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiLz4KPGNpcmNsZSBjeD0iMTQiIGN5PSIyMyIgcj0iMyIgZmlsbD0iI2YwYjg2ZSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iMjMiIHI9IjMiIGZpbGw9IiNmMGI4NmUiLz4KPGNpcmNsZSBjeD0iMTQiIGN5PSI0MSIgcj0iMyIgZmlsbD0iI2YwYjg2ZSIvPjxjaXJjbGUgY3g9IjUwIiBjeT0iNDEiIHI9IjMiIGZpbGw9IiNmMGI4NmUiLz4KPGNpcmNsZSBjeD0iMzIiIGN5PSIzMiIgcj0iNCIgZmlsbD0iI2YwYjg2ZSIvPgo8L3N2Zz4K"></head>
 <body>
 <div id="board-studio">
@@ -302,7 +302,7 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
    <section class="panel-block inspector-pane" data-pane="geometry">
     <h3 class="block-title">Board dimensions</h3>
     <div class="field-pair"><div class="field"><label for="board-width">Width · mm</label><input id="board-width" type="number" min="30" max="500" value="160"></div><div class="field"><label for="board-height">Height · mm</label><input id="board-height" type="number" min="30" max="500" value="100"></div></div>
-    <div class="field" id="padding-field"><label for="board-padding">Inner padding · mm</label><div class="range-line"><input id="board-padding" type="range" min="0" max="20" value="6"><span class="range-value" id="padding-value">6</span></div><span class="field-hint">Keeps generated geometry clear of the physical board edge.</span></div>
+    <div class="field" id="padding-field"><label for="board-padding">Inner edge crop · mm</label><div class="range-line"><input id="board-padding" type="range" min="0" max="20" step="0.5" value="6"><span class="range-value" id="padding-value">6 mm</span></div><label class="field-sub-label" for="board-padding-mm">Exact distance · mm</label><input id="board-padding-mm" type="number" min="0" step="0.1" value="6" inputmode="decimal"><span class="field-hint">Preview hides bus artwork within this exact physical distance of each board edge and hole boundary. Original paths remain intact; export includes the crop.</span></div><div class="field" id="shrink-paths-field"><label>Path geometry</label><button type="button" class="action-button primary" id="shrink-paths-action" data-action="shrink-paths" aria-pressed="false" style="display:flex!important;visibility:visible!important;width:100%;min-height:46px;justify-content:center;align-items:center">Shrink paths · Off</button><span class="field-hint">Independent persistent operation. Fits paths to the four projected board sides and reapplies after regeneration.</span></div>
     <div class="field"><label for="trace-density">Route density</label><div class="range-line"><input id="trace-density" type="range" min="1" max="100" step="1" value="50"><span class="range-value" id="trace-density-value">50</span></div><span class="field-hint" id="trace-density-hint">The shared slider changes route density; the selected engine determines its layout.</span></div>
     <div class="field"><label for="generator-seed">Pattern seed</label><input id="generator-seed" type="number" value="48271"></div>
     <button class="action-button" style="width:100%;justify-content:center" data-action="regenerate">Regenerate paths</button>
@@ -2333,7 +2333,7 @@ function updateStatus(){
  setText('#status-seed',state.seed);setText('#canvas-mode-label',state.mode==='physical'?'PHYSICAL BOARD':'SEAMLESS CANVAS');
  setText('#canvas-tool-label',state.navigationMode==='edit'?state.tool.toUpperCase()+' TOOL':state.navigationMode.toUpperCase()+' NAVIGATION');
  setText('#canvas-subtitle',state.mode==='physical'?state.width+' × '+state.height+' mm · physical board':'Seamless canvas · toroidal edge mode');
- var pad=root.querySelector('#padding-field');if(pad)pad.hidden=state.mode==='seamless';
+ var pad=root.querySelector('#padding-field');if(pad)pad.hidden=state.mode==='seamless';var shrinkField=root.querySelector('#shrink-paths-field');if(shrinkField)shrinkField.hidden=state.mode==='seamless';
  setText('#padding-value',Number(state.padding).toString()+' mm');var mp=root.querySelector('#board-padding-mm');if(mp&&document.activeElement!==mp)mp.value=state.padding;var ps=root.querySelector('#board-padding');if(ps)ps.value=clamp(state.padding,Number(ps.min)||0,Number(ps.max)||20);var sb=root.querySelector('#shrink-paths-action');if(sb){sb.textContent=state.shrinkPaths?'Shrink paths · On':'Shrink paths · Off';sb.setAttribute('aria-pressed',state.shrinkPaths?'true':'false');}setText('#trace-density-value',state.proceduralSettings.density);setText('#status-engine',state.proceduralEngine||'blue-noise');
  var density=root.querySelector('#trace-density'),densityHint=root.querySelector('#trace-density-hint'),densityEnabled=true;
  if(density)density.disabled=!densityEnabled;
@@ -2572,7 +2572,31 @@ function drawGrid(c,box){
 function traceVectorRings(target,rings,box,reverse){(rings||[]).forEach(function(sourceRing){var ring=reverse?sourceRing.slice().reverse():sourceRing;if(!ring||ring.length<3)return;var api=global.StudioPathCorners,commands=api&&api.expandCorners?api.expandCorners(ring,true):[];if(!commands.length){var first=toPixel(ring[0],box);target.moveTo(first.x,first.y);for(var i=1;i<ring.length;i++){var p=toPixel(ring[i],box);target.lineTo(p.x,p.y);}target.closePath();return;}commands.forEach(function(command){if(command.type==='M'){var m=toPixel(command,box);target.moveTo(m.x,m.y);}else if(command.type==='L'){var l=toPixel(command,box);target.lineTo(l.x,l.y);}else if(command.type==='Q'){var cp=toPixel({x:command.cx,y:command.cy},box),ep=toPixel(command,box);target.quadraticCurveTo(cp.x,cp.y,ep.x,ep.y);}else if(command.type==='C'){var c1=toPixel({x:command.c1x,y:command.c1y},box),c2=toPixel({x:command.c2x,y:command.c2y},box),ce=toPixel(command,box);target.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,ce.x,ce.y);}else if(command.type==='Z')target.closePath();});});}
 function traceVectorShape(target,shape,box,reverse){traceVectorRings(target,shape.rings||[shape.points],box,!!reverse);}
 function applyBoardClip(box){ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);if(state.layers.holeCutters)state.holeCutters.forEach(function(shape){traceVectorShape(ctx,shape,box,true);});ctx.clip('nonzero');}
-function buildInnerCropMask(box){var key=canvas.width+'x'+canvas.height+'|'+state.width+'x'+state.height+'|'+state.padding+'|'+JSON.stringify(state.boardShapes)+'|'+JSON.stringify(state.layers.holeCutters?state.holeCutters:[]);if(key===cropMaskCacheKey&&cropMaskCanvas.width===canvas.width&&cropMaskCanvas.height===canvas.height)return cropMaskCanvas;cropMaskCacheKey=key;cropMaskCanvas.width=canvas.width;cropMaskCanvas.height=canvas.height;cropMaskContext=cropMaskCanvas.getContext('2d');var m=cropMaskContext;m.clearRect(0,0,cropMaskCanvas.width,cropMaskCanvas.height);m.save();m.fillStyle='#fff';m.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(m,shape,box);});else m.rect(box.x,box.y,box.w,box.h);m.fill('nonzero');if(state.layers.holeCutters&&state.holeCutters.length){m.globalCompositeOperation='destination-out';m.beginPath();state.holeCutters.forEach(function(shape){traceVectorShape(m,shape,box);});m.fill('nonzero');}var pad=Math.max(0,Number(state.padding)||0);if(pad>0){var ppm=(box.w/Math.max(1,state.width)+box.h/Math.max(1,state.height))*.5,sw=Math.min(Math.max(cropMaskCanvas.width,cropMaskCanvas.height)*4,pad*ppm*2);m.globalCompositeOperation='destination-out';m.lineWidth=sw;m.lineJoin='round';m.lineCap='round';m.strokeStyle='#000';m.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(m,shape,box);});else m.rect(box.x,box.y,box.w,box.h);m.stroke();if(state.layers.holeCutters&&state.holeCutters.length){m.beginPath();state.holeCutters.forEach(function(shape){traceVectorShape(m,shape,box);});m.stroke();}}m.restore();return cropMaskCanvas;}
+function buildInnerCropMask(box){
+ var pad=Math.max(0,Number(state.padding)||0),key=[canvas.width,canvas.height,state.width,state.height,pad,box.x,box.y,box.w,box.h,JSON.stringify(state.boardShapes),JSON.stringify(state.layers.holeCutters?state.holeCutters:[])].join('|');
+ if(key===cropMaskCacheKey&&cropMaskCanvas.width===canvas.width&&cropMaskCanvas.height===canvas.height)return cropMaskCanvas;
+ cropMaskCacheKey=key;cropMaskCanvas.width=canvas.width;cropMaskCanvas.height=canvas.height;cropMaskContext=cropMaskCanvas.getContext('2d');
+ var m=cropMaskContext;m.clearRect(0,0,cropMaskCanvas.width,cropMaskCanvas.height);
+ // Construct the inset in physical millimetres, then map it into the viewport.
+ // Separate X/Y scales preserve exact millimetre distances on non-square boards.
+ var ppmX=box.w/Math.max(1,state.width),ppmY=box.h/Math.max(1,state.height),mmBox={x:0,y:0,w:state.width,h:state.height};
+ m.save();m.setTransform(ppmX,0,0,ppmY,box.x,box.y);
+ m.fillStyle='#fff';m.globalCompositeOperation='source-over';m.beginPath();
+ if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(m,shape,mmBox);});
+ else m.rect(0,0,state.width,state.height);
+ m.fill('nonzero');
+ if(state.layers.holeCutters&&state.holeCutters.length){
+  m.globalCompositeOperation='destination-out';
+  state.holeCutters.forEach(function(shape){m.beginPath();traceVectorShape(m,shape,mmBox);m.fill('nonzero');});
+ }
+ if(pad>0){
+  m.globalCompositeOperation='destination-out';m.lineWidth=pad*2;m.lineJoin='round';m.lineCap='round';m.strokeStyle='#000';
+  if(state.boardShapes.length)state.boardShapes.forEach(function(shape){m.beginPath();traceVectorShape(m,shape,mmBox);m.stroke();});
+  else{m.beginPath();m.rect(0,0,state.width,state.height);m.stroke();}
+  if(state.layers.holeCutters&&state.holeCutters.length)state.holeCutters.forEach(function(shape){m.beginPath();traceVectorShape(m,shape,mmBox);m.stroke();});
+ }
+ m.restore();return cropMaskCanvas;
+}
 function applyInnerCropMask(target,box){var mask=buildInnerCropMask(box);target.save();target.globalCompositeOperation='destination-in';target.drawImage(mask,0,0);target.restore();}
 function drawHanddrawnLayer(box){var off=handdrawnCanvas,oc=handdrawnContext;if(!oc)return;if(off.width!==canvas.width||off.height!==canvas.height){off.width=canvas.width;off.height=canvas.height;}oc.clearRect(0,0,off.width,off.height);if(state.layers.handdrawn)state.paths.filter(function(p){return p.kind==='handdrawn';}).forEach(function(p){drawPath(oc,p,box,p.id===state.selectedId&&state.selectedType==='path');});applyInnerCropMask(oc,box);ctx.drawImage(off,0,0);}
 function drawCanvasSurface(box){
@@ -3508,6 +3532,7 @@ activateLayer('board');
 root.querySelectorAll('.layer-eye').forEach(function(eye){var key=eye.closest('.layer-row').getAttribute('data-layer');eye.classList.toggle('off',!state.layers[key]);});
 setTool('select');reflectControls();pushHistory();loadProjectList();refreshComponentLibrary();global.addEventListener('focus',refreshComponentLibrary,{signal:aborter.signal});global.addEventListener('online',refreshComponentLibrary,{signal:aborter.signal});render();global.requestAnimationFrame(function(){if(aborter.signal.aborted)return;try{buildPattern();pushHistory();}catch(error){console.error('PCB procedural startup failed:',error);announce('Canvas is ready, but the initial procedural pattern could not be generated: '+error.message);}});
 })(window);
+
 </script>
 </body>
 </html>

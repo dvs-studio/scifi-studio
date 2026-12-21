@@ -935,3 +935,8 @@ MRS controls in Select and Node Edit, the full identity-based BCI/Bézier tool-s
 ## Inner-edge crop and persistent shrink
 
 The Inspector's inner-padding distance is now a non-destructive crop distance. A cached board-derived mask follows the actual vector board boundary and active hole-cutter boundaries, masking procedural and hand-drawn bus artwork in preview while retaining source paths and creating no contact pads. PNG export applies the same mask to the exported raster. The numeric millimetre field is not constrained by the quick slider range. The explicit persistent Shrink action stores each path's original geometry, scales anchors and control points to the board's projected four-side inset, and reapplies after procedural regeneration; changing crop distance never triggers shrink or regeneration. Procedural generation is passed zero padding so crop distance is not baked into generated coordinates.
+
+
+## Inspector crop and shrink visibility repair — 2026-12-21
+
+The Shrink paths control is a separate Inspector group, independent of the Inner Edge Crop field, with a touch-sized always-visible button in physical-board mode and explicit On/Off state. The crop mask is constructed in physical millimetres and mapped into the current viewport with separate X/Y scales. Its cache key includes the zoomed/panned board bounds to prevent stale masks. Each board and hole-cutter contour is processed independently, preserving overlapping and nested boundary contributions instead of collapsing them into one compound stroke. This remains non-destructive preview masking; PNG export uses the same renderer. Shrink remains a separate persistent geometry operation and reapplies after procedural regeneration.

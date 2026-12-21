@@ -1264,3 +1264,12 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Procedural generation receives zero padding so the Inspector distance is not baked into generator geometry. Board/hole mask cache invalidates when geometry, dimensions, or crop distance changes.
 - Updated `standalone/board-studio-unified-selector.html` from the exact current multi-file editor source.
 - Verification in this commit: source-level replacement and embed consistency checks only; automated browser/Android checks remain required.
+
+
+## 0.4 Inspector shrink visibility and physical additive crop repair (2026-12-21)
+
+- Moved **Shrink paths** out of the crop field into its own Inspector control group so it cannot be visually coupled to the crop slider/input. The action has a prominent touch-sized button, explicit On/Off state, and is hidden only in seamless mode where physical-board shrink is not applicable.
+- Rebuilt the crop mask in board millimetres with independent X/Y viewport transforms. The cache key now includes the actual board viewport bounds, so zoom and pan cannot reuse a stale mask or change the requested physical inset.
+- Board contours and hole-cutter contours are processed as independent crop contributors in separate passes. Overlapping and nested boundaries are no longer collapsed into one compound stroke; each boundary contributes its own crop band.
+- The standalone review file is synchronised with the authoritative multi-file editor. Backup archives are excluded from source inspection and modification.
+- Verification required: source consistency, syntax, geometry tests, browser smoke, and manual Android web-server validation. No physical-device result is claimed until the user tests it.

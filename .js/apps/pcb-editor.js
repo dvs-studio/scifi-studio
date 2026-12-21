@@ -42,7 +42,7 @@ function updateStatus(){
  setText('#status-seed',state.seed);setText('#canvas-mode-label',state.mode==='physical'?'PHYSICAL BOARD':'SEAMLESS CANVAS');
  setText('#canvas-tool-label',state.navigationMode==='edit'?state.tool.toUpperCase()+' TOOL':state.navigationMode.toUpperCase()+' NAVIGATION');
  setText('#canvas-subtitle',state.mode==='physical'?state.width+' × '+state.height+' mm · physical board':'Seamless canvas · toroidal edge mode');
- var pad=root.querySelector('#padding-field');if(pad)pad.hidden=state.mode==='seamless';
+ var pad=root.querySelector('#padding-field');if(pad)pad.hidden=state.mode==='seamless';var shrinkField=root.querySelector('#shrink-paths-field');if(shrinkField)shrinkField.hidden=state.mode==='seamless';
  setText('#padding-value',Number(state.padding).toString()+' mm');var mp=root.querySelector('#board-padding-mm');if(mp&&document.activeElement!==mp)mp.value=state.padding;var ps=root.querySelector('#board-padding');if(ps)ps.value=clamp(state.padding,Number(ps.min)||0,Number(ps.max)||20);var sb=root.querySelector('#shrink-paths-action');if(sb){sb.textContent=state.shrinkPaths?'Shrink paths · On':'Shrink paths · Off';sb.setAttribute('aria-pressed',state.shrinkPaths?'true':'false');}setText('#trace-density-value',state.proceduralSettings.density);setText('#status-engine',state.proceduralEngine||'blue-noise');
  var density=root.querySelector('#trace-density'),densityHint=root.querySelector('#trace-density-hint'),densityEnabled=true;
  if(density)density.disabled=!densityEnabled;
@@ -281,7 +281,31 @@ function drawGrid(c,box){
 function traceVectorRings(target,rings,box,reverse){(rings||[]).forEach(function(sourceRing){var ring=reverse?sourceRing.slice().reverse():sourceRing;if(!ring||ring.length<3)return;var api=global.StudioPathCorners,commands=api&&api.expandCorners?api.expandCorners(ring,true):[];if(!commands.length){var first=toPixel(ring[0],box);target.moveTo(first.x,first.y);for(var i=1;i<ring.length;i++){var p=toPixel(ring[i],box);target.lineTo(p.x,p.y);}target.closePath();return;}commands.forEach(function(command){if(command.type==='M'){var m=toPixel(command,box);target.moveTo(m.x,m.y);}else if(command.type==='L'){var l=toPixel(command,box);target.lineTo(l.x,l.y);}else if(command.type==='Q'){var cp=toPixel({x:command.cx,y:command.cy},box),ep=toPixel(command,box);target.quadraticCurveTo(cp.x,cp.y,ep.x,ep.y);}else if(command.type==='C'){var c1=toPixel({x:command.c1x,y:command.c1y},box),c2=toPixel({x:command.c2x,y:command.c2y},box),ce=toPixel(command,box);target.bezierCurveTo(c1.x,c1.y,c2.x,c2.y,ce.x,ce.y);}else if(command.type==='Z')target.closePath();});});}
 function traceVectorShape(target,shape,box,reverse){traceVectorRings(target,shape.rings||[shape.points],box,!!reverse);}
 function applyBoardClip(box){ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);if(state.layers.holeCutters)state.holeCutters.forEach(function(shape){traceVectorShape(ctx,shape,box,true);});ctx.clip('nonzero');}
-function buildInnerCropMask(box){var key=canvas.width+'x'+canvas.height+'|'+state.width+'x'+state.height+'|'+state.padding+'|'+JSON.stringify(state.boardShapes)+'|'+JSON.stringify(state.layers.holeCutters?state.holeCutters:[]);if(key===cropMaskCacheKey&&cropMaskCanvas.width===canvas.width&&cropMaskCanvas.height===canvas.height)return cropMaskCanvas;cropMaskCacheKey=key;cropMaskCanvas.width=canvas.width;cropMaskCanvas.height=canvas.height;cropMaskContext=cropMaskCanvas.getContext('2d');var m=cropMaskContext;m.clearRect(0,0,cropMaskCanvas.width,cropMaskCanvas.height);m.save();m.fillStyle='#fff';m.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(m,shape,box);});else m.rect(box.x,box.y,box.w,box.h);m.fill('nonzero');if(state.layers.holeCutters&&state.holeCutters.length){m.globalCompositeOperation='destination-out';m.beginPath();state.holeCutters.forEach(function(shape){traceVectorShape(m,shape,box);});m.fill('nonzero');}var pad=Math.max(0,Number(state.padding)||0);if(pad>0){var ppm=(box.w/Math.max(1,state.width)+box.h/Math.max(1,state.height))*.5,sw=Math.min(Math.max(cropMaskCanvas.width,cropMaskCanvas.height)*4,pad*ppm*2);m.globalCompositeOperation='destination-out';m.lineWidth=sw;m.lineJoin='round';m.lineCap='round';m.strokeStyle='#000';m.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(m,shape,box);});else m.rect(box.x,box.y,box.w,box.h);m.stroke();if(state.layers.holeCutters&&state.holeCutters.length){m.beginPath();state.holeCutters.forEach(function(shape){traceVectorShape(m,shape,box);});m.stroke();}}m.restore();return cropMaskCanvas;}
+function buildInnerCropMask(box){
+ var pad=Math.max(0,Number(state.padding)||0),key=[canvas.width,canvas.height,state.width,state.height,pad,box.x,box.y,box.w,box.h,JSON.stringify(state.boardShapes),JSON.stringify(state.layers.holeCutters?state.holeCutters:[])].join('|');
+ if(key===cropMaskCacheKey&&cropMaskCanvas.width===canvas.width&&cropMaskCanvas.height===canvas.height)return cropMaskCanvas;
+ cropMaskCacheKey=key;cropMaskCanvas.width=canvas.width;cropMaskCanvas.height=canvas.height;cropMaskContext=cropMaskCanvas.getContext('2d');
+ var m=cropMaskContext;m.clearRect(0,0,cropMaskCanvas.width,cropMaskCanvas.height);
+ // Construct the inset in physical millimetres, then map it into the viewport.
+ // Separate X/Y scales preserve exact millimetre distances on non-square boards.
+ var ppmX=box.w/Math.max(1,state.width),ppmY=box.h/Math.max(1,state.height),mmBox={x:0,y:0,w:state.width,h:state.height};
+ m.save();m.setTransform(ppmX,0,0,ppmY,box.x,box.y);
+ m.fillStyle='#fff';m.globalCompositeOperation='source-over';m.beginPath();
+ if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(m,shape,mmBox);});
+ else m.rect(0,0,state.width,state.height);
+ m.fill('nonzero');
+ if(state.layers.holeCutters&&state.holeCutters.length){
+  m.globalCompositeOperation='destination-out';
+  state.holeCutters.forEach(function(shape){m.beginPath();traceVectorShape(m,shape,mmBox);m.fill('nonzero');});
+ }
+ if(pad>0){
+  m.globalCompositeOperation='destination-out';m.lineWidth=pad*2;m.lineJoin='round';m.lineCap='round';m.strokeStyle='#000';
+  if(state.boardShapes.length)state.boardShapes.forEach(function(shape){m.beginPath();traceVectorShape(m,shape,mmBox);m.stroke();});
+  else{m.beginPath();m.rect(0,0,state.width,state.height);m.stroke();}
+  if(state.layers.holeCutters&&state.holeCutters.length)state.holeCutters.forEach(function(shape){m.beginPath();traceVectorShape(m,shape,mmBox);m.stroke();});
+ }
+ m.restore();return cropMaskCanvas;
+}
 function applyInnerCropMask(target,box){var mask=buildInnerCropMask(box);target.save();target.globalCompositeOperation='destination-in';target.drawImage(mask,0,0);target.restore();}
 function drawHanddrawnLayer(box){var off=handdrawnCanvas,oc=handdrawnContext;if(!oc)return;if(off.width!==canvas.width||off.height!==canvas.height){off.width=canvas.width;off.height=canvas.height;}oc.clearRect(0,0,off.width,off.height);if(state.layers.handdrawn)state.paths.filter(function(p){return p.kind==='handdrawn';}).forEach(function(p){drawPath(oc,p,box,p.id===state.selectedId&&state.selectedType==='path');});applyInnerCropMask(oc,box);ctx.drawImage(off,0,0);}
 function drawCanvasSurface(box){
