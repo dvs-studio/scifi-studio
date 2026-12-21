@@ -1,0 +1,19 @@
+{
+  "name": "scifi-designer-studio",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Local-first browser-based PCB artwork and board-layout studio",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js",
+    "build": "node --check server.js && node --check .js/app-loader.js && node --check .js/database.js && node --check .js/database-bridge.js && node --check .js/apps/pcb-editor.js && node --check .js/apps/gallery.js",
+    "lint": "node --check server.js && node --check .js/app-loader.js && node --check .js/database.js && node --check .js/database-bridge.js && node --check .js/apps/pcb-editor.js && node --check .js/apps/gallery.js && node --check .js/geometry/path-corners.js && node --check .js/geometry/vector-geometry.js && node --check .js/geometry/node-reduction.js && node --check .js/geometry/procedural-engines.js && node --check .js/geometry/component-rules.js && node --check .js/geometry/selection-sets.js && node --check .js/workers/component-library-worker.js",
+    "test": "node -e \"['path-corners','vector-geometry','node-reduction','selection-sets','procedural-engines','component-rules'].forEach(m=>{require('./.js/geometry/'+m+'.js')});['path-corners','vector-geometry','node-reduction','selection-sets','procedural-engines','component-rules'].forEach(m=>{require('./.js/geometry/'+m+'.test.js')});\" && node .js/workers/component-library-worker.test.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

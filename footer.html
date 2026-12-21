@@ -1,14 +1,25 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-*{box-sizing:border-box}html,body{margin:0;height:100%;overflow:hidden;background:#10191c;color:#91a5a4;font:10px Inter,system-ui,sans-serif}
-.studio-footer{height:30px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;border-top:1px solid #2a3b3d;letter-spacing:.04em}
-.footer-group{display:flex;align-items:center;gap:9px}.footer-key{color:#dce8e2}.footer-state{color:#78d9ba}.footer-sep{color:#415452}
-@media(max-width:580px){.footer-center{display:none}.studio-footer{padding:0 9px}}
-</style></head><body>
-<footer class="studio-footer">
-<div class="footer-group"><span class="footer-key">SFD / 01</span><span class="footer-sep">·</span><span id="footer-tool">Board Studio</span></div>
-<div class="footer-group footer-center"><span>SPACE + DRAG · PAN</span><span class="footer-sep">/</span><span>SCROLL · ZOOM</span><span class="footer-sep">/</span><span>G · GRID</span></div>
-<div class="footer-group"><span class="footer-state">● READY</span></div>
-</footer>
-</body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Studio Footer</title>
+  <style>
+    :root{color-scheme:dark;--bar:#101a1d;--text:#91a5a4;--mint:#78d9ba;--font:ui-monospace,SFMono-Regular,Menlo,monospace}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bar);color:var(--text);font:9px var(--font)}
+    .studio-footer{width:100%;height:100%;display:flex;align-items:center;gap:12px;padding:0 14px;letter-spacing:.08em;text-transform:uppercase}
+    #footer-tool{color:var(--mint);font-weight:600}
+    .spacer{flex:1}
+  </style>
+</head>
+<body>
+  <footer class="studio-footer">
+    <span>Sci-Fi Designer Studio</span>
+    <span>·</span>
+    <span id="footer-tool">Board Studio</span>
+    <span class="spacer"></span>
+    <span>Local-first storage</span>
+  </footer>
+</body>
+</html>

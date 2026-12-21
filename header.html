@@ -1,24 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<style>
-:root{color-scheme:dark;--ink:#0a1014;--surface:#111b1e;--surface-2:#172427;--line:#2a3b3d;--muted:#91a5a4;--paper:#e6eeea;--mint:#78d9ba;--amber:#f0b86e;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--surface);color:var(--paper);font-family:var(--font);font-size:13px}
-.studio-header{position:relative;height:58px;display:grid;grid-template-columns:minmax(190px,1fr) auto minmax(160px,1fr);align-items:center;gap:18px;padding:0 20px;background:linear-gradient(90deg,#142124,#10191c);border-bottom:1px solid var(--line)}
-.studio-brand{display:flex;align-items:center;gap:11px;min-width:0}.brand-icon{width:34px;height:34px;flex:none}.brand-copy{display:flex;flex-direction:column;gap:2px;min-width:0}.brand-name{font-size:13px;font-weight:750;letter-spacing:.07em;text-transform:uppercase;color:var(--paper)}.brand-subtitle{font-size:9px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
-.studio-nav{display:flex;align-items:center;gap:5px}.nav-link{display:inline-flex;align-items:center;gap:8px;height:34px;padding:0 13px;border:1px solid transparent;border-radius:6px;color:#a9bab6;text-decoration:none;font-size:11px;letter-spacing:.02em;white-space:nowrap}.nav-link:hover,.nav-link.active{background:#1b2b2c;border-color:#38514c;color:var(--mint)}.nav-dot{width:6px;height:6px;border-radius:50%;background:#526563}.nav-link.active .nav-dot{background:var(--mint);box-shadow:0 0 9px #78d9ba}
-.header-meta{justify-self:end;display:flex;align-items:center;gap:12px;color:var(--muted);font-size:10px;letter-spacing:.1em;text-transform:uppercase}.connection-mark{width:7px;height:7px;border-radius:50%;background:var(--mint);box-shadow:0 0 8px #78d9ba}.header-meta strong{font-weight:600;color:#c5d4cd}
-@media(max-width:760px){.studio-header{grid-template-columns:1fr auto;padding:0 10px;gap:8px}.studio-nav{grid-column:1/-1;grid-row:2;position:absolute;top:58px;left:0;right:0;background:#10191c;justify-content:center;border-bottom:1px solid var(--line);height:39px}.studio-header{height:97px}.brand-subtitle{display:none}.header-meta{font-size:9px}}
-@media(max-width:420px){.studio-brand{gap:7px}.brand-name{font-size:11px}.brand-icon{width:29px;height:29px}.nav-link{height:30px;padding:0 9px;font-size:10px}}
-</style></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Studio Header</title>
+  <style>
+    :root{color-scheme:dark;--bar:#101a1d;--edge:#2b3e40;--text:#e5efea;--muted:#91a5a4;--mint:#78d9ba;--font:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    *{box-sizing:border-box}
+    html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bar);color:var(--text);font:12px var(--font)}
+    .studio-header{width:100%;height:100%;display:flex;align-items:center;gap:14px;padding:0 14px}
+    .brand{display:inline-flex;align-items:center;gap:9px;color:var(--text);text-decoration:none;white-space:nowrap;flex:none}
+    .brand img{width:22px;height:22px;display:block}
+    .brand strong{font-size:12px;font-weight:700;letter-spacing:.04em}
+    .brand span{font-size:9px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+    .nav{display:flex;align-items:center;gap:6px;margin-left:auto}
+    .nav-link{height:30px;padding:0 12px;border:1px solid var(--edge);border-radius:6px;background:#162326;color:#b2c4bd;font-size:11px;font-weight:600;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;white-space:nowrap}
+    .nav-link:hover{border-color:#3a5351;color:var(--text)}
+    .nav-link.active{border-color:var(--mint);background:#1b3430;color:var(--mint)}
+    @media(max-width:520px){.brand span{display:none}.studio-header{padding:0 8px;gap:8px}.nav-link{padding:0 9px;font-size:10px}}
+  </style>
+</head>
 <body>
-<header class="studio-header">
-<div class="studio-brand"><a href="index.html?app=pcb-editor" target="_top" style="display:flex;align-items:center;gap:10px;text-decoration:none">
-<img class="brand-icon" src="logo.svg" alt=""><span class="brand-copy"><span class="brand-name">Sci-Fi Designer</span><span class="brand-subtitle">Visual Circuit Atelier</span></span>
-</a></div>
-<nav class="studio-nav" aria-label="Studio workspace">
-<a class="nav-link" data-app="pcb-editor" href="index.html?app=pcb-editor" target="_top"><span class="nav-dot"></span>Board Studio</a>
-<a class="nav-link" data-app="gallery" href="index.html?app=gallery" target="_top"><span class="nav-dot"></span>Asset Gallery</a>
-</nav>
-<div class="header-meta"><span class="connection-mark"></span><strong id="header-state">Local workspace</strong></div>
-</header>
-</body></html>
+  <header class="studio-header">
+    <a class="brand" href="index.html?app=pcb-editor" target="_parent">
+      <img src="logo.svg" alt="Sci-Fi Designer Studio logo">
+      <strong>Sci-Fi Designer</strong>
+      <span>Studio</span>
+    </a>
+    <nav class="nav" aria-label="Studio applications">
+      <a class="nav-link active" data-app="pcb-editor" href="index.html?app=pcb-editor" target="_parent">Board Studio</a>
+      <a class="nav-link" data-app="gallery" href="index.html?app=gallery" target="_parent">Asset Gallery</a>
+    </nav>
+  </header>
+</body>
+</html>

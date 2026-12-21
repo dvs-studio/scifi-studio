@@ -1,27 +1,31 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0a1014"><link rel="manifest" href="./manifest.webmanifest">
-<meta name="description" content="A local-first studio for procedural PCB artwork and seamless circuit surfaces.">
-<title>Sci-Fi Designer Studio</title>
-<style>
-html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#0a1014}
-#studio-root{width:100%;height:100%;display:flex;flex-direction:column;min-height:0}
-#header-mount{height:58px;min-height:58px;border:0;overflow:hidden}@media(max-width:760px){#header-mount{height:97px;min-height:97px}}
-#app-mount{flex:1;min-height:0;position:relative;overflow:hidden}
-#footer-mount{height:30px;min-height:30px;border:0;overflow:hidden}
-#app-mount>iframe{display:block;width:100%;height:100%;border:0}
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>Sci-Fi Designer Studio</title>
+  <meta name="description" content="Local-first browser-based PCB artwork and board-layout studio for bounded physical-board composition and seamless circuit-surface design.">
+  <meta property="og:title" content="Sci-Fi Designer Studio">
+  <meta property="og:description" content="Local-first browser-based PCB artwork and board-layout studio for bounded physical-board composition and seamless circuit-surface design.">
+  <link rel="icon" type="image/svg+xml" href="logo.svg">
+  <style>
+    :root{color-scheme:dark;--shell-bg:#0b1215;--shell-bar:#101a1d;--shell-edge:#2b3e40}
+    *{box-sizing:border-box}
+    html,body{width:100%;height:100%;margin:0;overflow:hidden;background:var(--shell-bg);color:#e5efea;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+    .studio-shell{width:100%;height:100%;display:grid;grid-template-rows:46px minmax(0,1fr) 26px;background:var(--shell-bg)}
+    #header-mount{border-bottom:1px solid var(--shell-edge);background:var(--shell-bar);min-height:0}
+    #app-mount{min-height:0;min-width:0;overflow:hidden;background:var(--shell-bg)}
+    #footer-mount{border-top:1px solid var(--shell-edge);background:var(--shell-bar);min-height:0}
+    #header-mount iframe,#app-mount iframe,#footer-mount iframe{width:100%;height:100%;border:0;display:block}
+  </style>
 </head>
 <body>
-<div id="studio-root">
-<div id="header-mount" aria-label="Shared studio header"></div>
-<main id="app-mount" aria-live="polite"><div style="padding:24px;color:#93a5a8;font:13px system-ui">Preparing the design workspace…</div></main>
-<div id="footer-mount" aria-label="Shared studio footer"></div>
-</div>
-<script>if("serviceWorker" in navigator && location.protocol!=="file:"){window.addEventListener("load",function(){navigator.serviceWorker.register("./service-worker.js",{scope:"./"}).then(function(reg){reg.update();}).catch(function(err){console.warn("Offline cache unavailable:",err);});});}</script><script src=".js/database.js"></script>
-<script src=".js/app-loader.js"></script>
+  <div class="studio-shell">
+    <div id="header-mount" aria-label="Studio header"></div>
+    <main id="app-mount" aria-label="Active studio application"></main>
+    <div id="footer-mount" aria-label="Studio footer"></div>
+  </div>
+  <script src=".js/database.js"></script>
+  <script src=".js/app-loader.js"></script>
 </body>
 </html>
