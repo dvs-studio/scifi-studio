@@ -566,3 +566,9 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Separated Shrink paths into its own Inspector group with a prominent touch-sized button. Physical crop now runs in millimetre coordinates with independent X/Y viewport transforms and a cache key containing board position and dimensions. Board and hole-cutter contours are processed independently as additive crop contributors.
 - Updated the standalone review file with the exact current editor JavaScript and matching Inspector controls. Backup archives were not read or changed.
 - Automated verification and browser smoke are pending; physical Android testing remains with the user.
+
+
+## 2026-12-21 — Hole Cutter Layer started
+
+- Added a first implementation pass for concentric screw cutter objects, one Corner Screws modifier with corner/side options, preliminary node-corner candidate placement, separate screw-outline visibility, project persistence, and positive/negative board-shape preview. A self-contained standalone page was rebuilt from the same active JS sources.
+- Not complete: exact offset placement, modifier regeneration, individual screw editing, robust node count feedback, grouping, polygon cutters and export-time mesh Boolean operations remain on the handover list.

@@ -940,3 +940,11 @@ The Inspector's inner-padding distance is now a non-destructive crop distance. A
 ## Inspector crop and shrink visibility repair — 2026-12-21
 
 The Shrink paths control is a separate Inspector group, independent of the Inner Edge Crop field, with a touch-sized always-visible button in physical-board mode and explicit On/Off state. The crop mask is constructed in physical millimetres and mapped into the current viewport with separate X/Y scales. Its cache key includes the zoomed/panned board bounds to prevent stale masks. Each board and hole-cutter contour is processed independently, preserving overlapping and nested boundary contributions instead of collapsing them into one compound stroke. This remains non-destructive preview masking; PNG export uses the same renderer. Shrink remains a separate persistent geometry operation and reapplies after procedural regeneration.
+
+
+## Hole Cutter Layer — foundation pass (2026-12-21)
+
+- Screw cutters are separate editable Hole Cutter Layer objects with concentric guide rings, inner/outer physical diameter metadata, and outer-circle board cut preview. Project save/load includes screw metadata.
+- Corner Screws is one modifier with two options: four corners or four side-centre positions. Node-corner target placement excludes Bézier nodes and rejects crowded candidates; target count may be higher than the number of viable positions.
+- Board base shapes now support positive/additive and negative/subtractive preview without merging source shapes. Actual mesh Boolean processing at export remains pending.
+- Outstanding: per-object diameter editing, snap enforcement, exact half-way placement against real padding boundaries, modifier identity/regeneration, polygon cutter drawing, groups, export mesh Boolean integration, and regression testing.

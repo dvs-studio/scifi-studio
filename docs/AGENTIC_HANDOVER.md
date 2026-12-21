@@ -1273,3 +1273,11 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Board contours and hole-cutter contours are processed as independent crop contributors in separate passes. Overlapping and nested boundaries are no longer collapsed into one compound stroke; each boundary contributes its own crop band.
 - The standalone review file is synchronised with the authoritative multi-file editor. Backup archives are excluded from source inspection and modification.
 - Verification required: source consistency, syntax, geometry tests, browser smoke, and manual Android web-server validation. No physical-device result is claimed until the user tests it.
+
+
+## 2026-12-21 — Hole Cutter Layer foundation pass
+
+- Added concentric screw-cutter objects with separate inner/outer physical diameter metadata, board cut preview, guide outlines, project persistence and basic placement controls.
+- Added one Corner Screws modifier with two placement options: four corner positions or four side-centre positions. Added a preliminary node-corner target placer that excludes Bézier nodes and rejects crowded/closely-spaced corners.
+- Added negative-polarity preview for board base shapes. Positive shapes add to the temporary board region; negative shapes subtract without merging the source objects. Export-time mesh Boolean integration remains pending.
+- This is a foundation, not feature-complete. Per-object diameter editing, snap enforcement, exact offset against the inner-padding contour, robust modifier regeneration, groups, polygon cutter creation and final export Boolean processing remain outstanding. Keep Board Layer Beta geometry protected.

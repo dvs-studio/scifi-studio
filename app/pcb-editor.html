@@ -22,7 +22,7 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
 .panel-block{padding:13px;border-bottom:1px solid #243638}.block-title{margin:0 0 10px;color:var(--muted);font-size:9px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
 .layer-list{display:flex;flex-direction:column;gap:3px}.layer-row{display:grid;grid-template-columns:18px 1fr 38px;align-items:center;gap:8px;min-height:48px;padding:4px 10px;border:1px solid transparent;border-radius:6px;color:#aebfba;font-size:12px;touch-action:manipulation}
 .layer-row:hover{background:#1a292b}.layer-row.active{border-color:#34524b;background:#1b302d;color:var(--mint)}.layer-swatch{width:9px;height:9px;border-radius:3px;background:var(--swatch,#78d9ba)}
-.layer-eye{border:0;background:transparent;color:#829b94;padding:6px;min-width:38px;min-height:38px;font-size:15px}.layer-eye.off{opacity:.28}.layer-note{margin-top:9px;color:#718781;font-size:10px;line-height:1.5}
+.layer-eye,.layer-outline-toggle{border:0;background:transparent;color:#829b94;padding:6px;min-width:34px;min-height:38px;font-size:15px}.layer-eye.off,.layer-outline-toggle.off{opacity:.28}.layer-note{margin-top:9px;color:#718781;font-size:10px;line-height:1.5}
 .canvas-zone{position:relative;min-width:0;min-height:0;display:flex;flex-direction:column;background:#0d1518;overflow:hidden}
 .canvas-toolbar{height:48px;min-height:48px;display:flex;align-items:center;gap:10px;padding:0 14px;border-bottom:1px solid #263739;background:#111c1f}
 .canvas-title{font-size:11px;font-weight:700;letter-spacing:.07em}.canvas-detail{color:var(--muted);font-size:10px;font-variant-numeric:tabular-nums}
@@ -217,8 +217,8 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
    <section class="panel-block">
     <h3 class="block-title">Composition</h3>
     <div class="layer-list" id="layer-list">
-     <div class="layer-row active" data-layer="board" style="--swatch:#254d44"><span class="layer-swatch"></span><span>Board / Breadboard</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
-     <div class="layer-row" data-layer="holeCutters" style="--swatch:#df8078"><span class="layer-swatch"></span><span>Hole cutters</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
+     <div class="layer-row active" data-layer="board" style="--swatch:#254d44"><span class="layer-swatch"></span><span>Board / Breadboard</span><button class="layer-outline-toggle" title="Toggle board outlines">◎</button><button class="layer-eye" title="Toggle visibility">◉</button></div>
+     <div class="layer-row" data-layer="holeCutters" style="--swatch:#df8078"><span class="layer-swatch"></span><span>Hole cutters</span><button class="layer-outline-toggle" title="Toggle screw outlines">◎</button><button class="layer-eye" title="Toggle visibility">◉</button></div>
      <div class="layer-row" data-layer="holes" style="--swatch:#e9c27f"><span class="layer-swatch"></span><span>Holes</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
      <div class="layer-row" data-layer="procedural" style="--swatch:#78d9ba"><span class="layer-swatch"></span><span>Procedural buses</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
      <div class="layer-row" data-layer="cutters" style="--swatch:#df8078"><span class="layer-swatch"></span><span>Line cutters</span><button class="layer-eye" title="Toggle visibility">◉</button></div>
@@ -266,9 +266,7 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
     <div class="tool-group" data-tool-group="hole-cutters">
      <span class="tool-group-label">HOLE CUTTERS</span>
      <button class="shelf-tool" data-tool="hole-cutter" data-tool-layer="holeCutters" aria-label="Hole cutter" aria-pressed="false" title="Draw an editable Board hole cutter"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hole"/></svg><span>Cutter</span></button>
-     <button class="boolean-action" data-board-boolean="union" data-boolean-layer="holeCutters" aria-label="Merge hole cutters" title="Merge exactly two selected Hole Cutters" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-merge"/></svg><span>Merge</span></button>
-     <button class="boolean-action" data-board-boolean="intersect" data-boolean-layer="holeCutters" aria-label="Intersect hole cutters" title="Intersect two selected Hole Cutters" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-intersect"/></svg><span>Intersect</span></button>
-     <button class="boolean-action" data-board-boolean="subtract" data-boolean-layer="holeCutters" aria-label="Subtract hole cutters" title="Subtract one selected Hole Cutter from the other" disabled><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-subtract"/></svg><span>Subtract</span></button>
+     
     </div>
     <span class="tool-divider" data-tool-divider="buses"></span>
     <div class="tool-group" data-tool-group="buses">
@@ -307,7 +305,7 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
     <div class="field"><label for="generator-seed">Pattern seed</label><input id="generator-seed" type="number" value="48271"></div>
     <button class="action-button" style="width:100%;justify-content:center" data-action="regenerate">Regenerate paths</button>
    </section>
-   <section class="panel-block inspector-pane" data-pane="appearance" hidden>
+   <section class="panel-block inspector-pane" data-hole-layer-tools hidden><h3 class="block-title">Hole Cutter Layer</h3><div class="option-row"><label for="screw-inner-setting">Inner diameter · mm</label><input id="screw-inner-setting" type="number" min="0.2" step="0.1" value="2"></div><div class="option-row"><label for="screw-outer-setting">Outer diameter · mm</label><input id="screw-outer-setting" type="number" min="0.4" step="0.1" value="4"></div><label class="touch-check"><input id="screw-snap-setting" type="checkbox" checked> Snap placement to grid</label><button class="action-button primary" data-screw-action="add">Add screw at board centre</button><h4>Corner Screws · one modifier</h4><button class="action-button" data-screw-action="corners">Option 1 · Four corners</button><button class="action-button" data-screw-action="sides">Option 2 · Four sides</button><div class="option-row"><label for="node-screw-count">Node-corner target count</label><input id="node-screw-count" type="number" min="0" max="128" value="0"></div><button class="action-button" data-screw-action="nodes">Place at free nodes</button><p class="field-hint">The node count is a target. Bézier and crowded nodes are excluded; unsuitable positions are skipped.</p></section><section class="panel-block inspector-pane" data-pane="appearance" hidden>
     <h3 class="block-title">Independent surface textures</h3>
     <div class="field-pair"><div class="field"><label for="canvas-color">Canvas fill</label><input id="canvas-color" type="color" value="#202d30"></div><div class="field"><label for="canvas-border-color">Canvas border</label><input id="canvas-border-color" type="color" value="#78918b"></div></div>
     <div class="field-pair"><div class="field"><label for="board-color">Board fill</label><input id="board-color" type="color" value="#17302d"></div><div class="field"><label for="board-border-color">Board border</label><input id="board-border-color" type="color" value="#56786c"></div></div>
