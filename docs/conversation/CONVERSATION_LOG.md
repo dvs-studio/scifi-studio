@@ -572,3 +572,12 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 
 - Added a first implementation pass for concentric screw cutter objects, one Corner Screws modifier with corner/side options, preliminary node-corner candidate placement, separate screw-outline visibility, project persistence, and positive/negative board-shape preview. A self-contained standalone page was rebuilt from the same active JS sources.
 - Not complete: exact offset placement, modifier regeneration, individual screw editing, robust node count feedback, grouping, polygon cutters and export-time mesh Boolean operations remain on the handover list.
+
+
+## 2026-12-22 — Board Boolean regression stabilisation
+
+- User reported that Hole Cutter work was also affecting Board Layer Boolean behaviour. Feature expansion was paused while the shared renderer, Boolean dispatch and browser smoke flow were inspected.
+- Fixed the Board renderer path-reset issue: the previous code began a new path for negative contours and then stroked only that path as though it were the complete board boundary. Positive and negative contours now render in separate passes, and negative contours remain cut out after texture/grid drawing.
+- Same-polarity Board Boolean results retain additive/subtractive polarity. Mixed-polarity selections are rejected with a clear status message rather than silently combined.
+- Updated browser smoke automation to use the unified Select/Edit workflow rather than the removed `[data-tool="edit"]` shelf control.
+- Automated validation and physical Android testing remain pending.

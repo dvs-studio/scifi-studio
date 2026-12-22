@@ -1281,3 +1281,12 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Added one Corner Screws modifier with two placement options: four corner positions or four side-centre positions. Added a preliminary node-corner target placer that excludes Bézier nodes and rejects crowded/closely-spaced corners.
 - Added negative-polarity preview for board base shapes. Positive shapes add to the temporary board region; negative shapes subtract without merging the source objects. Export-time mesh Boolean integration remains pending.
 - This is a foundation, not feature-complete. Per-object diameter editing, snap enforcement, exact offset against the inner-padding contour, robust modifier regeneration, groups, polygon cutter creation and final export Boolean processing remain outstanding. Keep Board Layer Beta geometry protected.
+
+
+## Stabilisation priority — Board Boolean and Hole Cutter regression
+
+- Do not add new Hole Cutter features until Board Layer Boolean and renderer regressions are verified.
+- Board rendering treats positive contours as additive contributions and negative contours as subtractive cutouts. Texture/grid drawing must preserve the same subtractive mask.
+- Board Boolean operations reject mixed positive/negative polarity selections until a defined polarity-aware Boolean model is implemented; same-polarity results retain polarity.
+- Browser smoke uses the unified Select/Edit workflow; the retired `[data-tool="edit"]` selector is not a current UI control.
+- Required validation: `npm test`, `npm run lint`, standalone inline-script validation, desktop/mobile browser smoke. Do not claim physical Android validation without a device test.

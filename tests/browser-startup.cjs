@@ -89,7 +89,8 @@ async function touchHoldDrag(page,start,end,delay=350){
    const pointerTrace=await canvas.evaluate(()=>window.__sfdPointerTrace||[]);
    if(!createdInfo.includes('PCB base shape'))failures.push(viewport.width+'px rectangle creation did not complete: selection='+createdInfo+'; status='+createdStatus+'; canvas tool='+activeTool+'; toolAfterClick='+toolAfterClick+'; pointerTrace='+JSON.stringify(pointerTrace));
    await canvas.evaluate(el=>{window.__sfdInteractionTrace=[];['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture'].forEach(type=>el.addEventListener(type,event=>window.__sfdInteractionTrace.push({type,pointerType:event.pointerType,button:event.button,x:event.clientX,y:event.clientY,target:event.target&&event.target.id}),true));});
-   await app.locator('[data-tool="edit"]').click();
+   await app.locator('[data-tool="select"]').click();
+   await app.locator('[data-flyout-action="node-edit-toggle"]').click();
    const editState=await canvas.evaluate(el=>({tool:el.dataset.activeTool,layer:el.dataset.activeLayer,mode:el.dataset.navigationMode,selectedId:el.dataset.selectedId,selectedType:el.dataset.selectedType,nodeEditMode:el.dataset.nodeEditMode}));
    const nodeSize=await canvas.evaluate(el=>{const r=el.getBoundingClientRect();return {width:r.width,height:r.height};}),nodePos={x:nodeSize.width*.28,y:nodeSize.height*.30};
    if(mobile)await canvas.tap({position:nodePos});else await canvas.click({position:nodePos});

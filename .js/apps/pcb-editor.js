@@ -317,8 +317,18 @@ function drawCanvasSurface(box){
 }
 function drawBoard(box){
  if(!state.layers.board)return;
- ctx.save();ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);
- ctx.fillStyle=state.colors.board||'#17302d';ctx.fill('nonzero');ctx.globalCompositeOperation='destination-out';ctx.beginPath();state.boardShapes.filter(function(s){return s.polarity==='negative';}).forEach(function(s){traceVectorShape(ctx,s,box);});ctx.fill('nonzero');ctx.globalCompositeOperation='source-over';ctx.strokeStyle=state.colors.boardBorder||'#56786c';ctx.lineWidth=2*(global.devicePixelRatio||1);ctx.stroke();if(!state.exporting&&!state.boardOutlinesHidden&&state.selectedType==='boardShape'){var selectedBoard=state.boardShapes.find(function(shape){return shape.id===state.selectedId;});if(selectedBoard){ctx.beginPath();traceVectorShape(ctx,selectedBoard,box);ctx.strokeStyle=state.colors.accent;ctx.lineWidth=2.5*(global.devicePixelRatio||1);ctx.stroke();}}
+  var positiveShapes=state.boardShapes.filter(function(shape){return shape.polarity!=='negative';}),negativeShapes=state.boardShapes.filter(function(shape){return shape.polarity==='negative';}),boardDpr=global.devicePixelRatio||1;
+  positiveShapes.forEach(function(shape){ctx.beginPath();traceVectorShape(ctx,shape,box);ctx.fillStyle=state.colors.board||'#17302d';ctx.fill('nonzero');});
+  if(!state.boardShapes.length){ctx.fillStyle=state.colors.board||'#17302d';ctx.fillRect(box.x,box.y,box.w,box.h);}
+  if(negativeShapes.length){ctx.save();ctx.globalCompositeOperation='destination-out';negativeShapes.forEach(function(shape){ctx.beginPath();traceVectorShape(ctx,shape,box);ctx.fill('nonzero');});ctx.restore();}
+  ctx.save();ctx.strokeStyle=state.colors.boardBorder||'#56786c';ctx.lineWidth=2*boardDpr;
+  positiveShapes.concat(negativeShapes).forEach(function(shape){ctx.beginPath();traceVectorShape(ctx,shape,box);ctx.stroke();});
+  if(!state.boardShapes.length)ctx.strokeRect(box.x,box.y,box.w,box.h);
+  if(!state.exporting&&!state.boardOutlinesHidden&&state.selectedType==='boardShape'){var selectedBoard=state.boardShapes.find(function(shape){return shape.id===state.selectedId;});if(selectedBoard){ctx.beginPath();traceVectorShape(ctx,selectedBoard,box);ctx.strokeStyle=state.colors.accent;ctx.lineWidth=2.5*boardDpr;ctx.stroke();}}ctx.restore();
+  ctx.save();ctx.beginPath();if(positiveShapes.length)positiveShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else if(!state.boardShapes.length)ctx.rect(box.x,box.y,box.w,box.h);ctx.clip('nonzero');
+  if(state.baseTextureImage&&state.baseTextureImage.complete&&state.baseTextureImage.naturalWidth){if(state.mode==='seamless'){var basePattern=ctx.createPattern(state.baseTextureImage,'repeat');ctx.fillStyle=basePattern;ctx.fillRect(box.x,box.y,box.w,box.h);}else ctx.drawImage(state.baseTextureImage,box.x,box.y,box.w,box.h);}
+  if(state.grid)drawGrid(ctx,box);ctx.restore();
+  if(negativeShapes.length){ctx.save();ctx.globalCompositeOperation='destination-out';negativeShapes.forEach(function(shape){ctx.beginPath();traceVectorShape(ctx,shape,box);ctx.fill('nonzero');});ctx.restore();}
  ctx.save();ctx.beginPath();if(state.boardShapes.length)state.boardShapes.forEach(function(shape){traceVectorShape(ctx,shape,box);});else ctx.rect(box.x,box.y,box.w,box.h);ctx.clip('nonzero');if(state.baseTextureImage&&state.baseTextureImage.complete&&state.baseTextureImage.naturalWidth){if(state.mode==='seamless'){var basePattern=ctx.createPattern(state.baseTextureImage,'repeat');ctx.fillStyle=basePattern;ctx.fillRect(box.x,box.y,box.w,box.h);}else ctx.drawImage(state.baseTextureImage,box.x,box.y,box.w,box.h);}if(state.grid)drawGrid(ctx,box);ctx.restore();
  if(state.mode==='physical'&&!state.boardShapes.length){[[box.x+13,box.y+13],[box.x+box.w-13,box.y+13],[box.x+13,box.y+box.h-13],[box.x+box.w-13,box.y+box.h-13]].forEach(function(p){ctx.beginPath();ctx.arc(p[0],p[1],4*(global.devicePixelRatio||1),0,Math.PI*2);ctx.fillStyle='#d8b477';ctx.fill();});}
  ctx.restore();
@@ -1031,10 +1041,11 @@ function applyBoardBoolean(operation){
  var collection=expected==='boardShape'?state.boardShapes:state.holeCutters;
  var ids=state.multiSelection.map(function(item){return item.id;}),sources=ids.map(function(id){return collection.find(function(shape){return shape.id===id;});});
  if(sources.some(function(shape){return !shape;})){announce('One of the selected shapes is no longer available.');return;}
+ if(expected==='boardShape'&&sources.some(function(shape){return (shape.polarity==='negative')!==(sources[0].polarity==='negative');})){announce('Boolean selection needs matching additive or subtractive Board shapes. Change polarity or select shapes with the same contribution first.');return;}
  try{
   var rings=global.StudioVectorGeometry.combine(sources,operation);
   if(!rings||!rings.length){announce('The Boolean result is empty; source shapes were preserved.');return;}
-  var merged={id:uid(expected==='boardShape'?'board-shape':'hole-cutter'),kind:expected,type:'boolean',name:'Boolean '+operation,closed:true,points:rings[0],rings:rings,booleanOperation:operation,booleanSourceIds:ids.slice()};
+  var merged={id:uid(expected==='boardShape'?'board-shape':'hole-cutter'),kind:expected,type:'boolean',name:'Boolean '+operation,closed:true,points:rings[0],rings:rings,polarity:expected==='boardShape'?(sources[0].polarity||'positive'):undefined,booleanOperation:operation,booleanSourceIds:ids.slice()};
   var removed=Object.create(null);ids.forEach(function(id){removed[id]=true;});
   if(expected==='boardShape')state.boardShapes=collection.filter(function(shape){return !removed[shape.id];}).concat([merged]);
   else state.holeCutters=collection.filter(function(shape){return !removed[shape.id];}).concat([merged]);

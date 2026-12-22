@@ -948,3 +948,12 @@ The Shrink paths control is a separate Inspector group, independent of the Inner
 - Corner Screws is one modifier with two options: four corners or four side-centre positions. Node-corner target placement excludes Bézier nodes and rejects crowded candidates; target count may be higher than the number of viable positions.
 - Board base shapes now support positive/additive and negative/subtractive preview without merging source shapes. Actual mesh Boolean processing at export remains pending.
 - Outstanding: per-object diameter editing, snap enforcement, exact half-way placement against real padding boundaries, modifier identity/regeneration, polygon cutter drawing, groups, export mesh Boolean integration, and regression testing.
+
+
+## 2026-12-22 — Board Boolean and renderer regression stabilisation
+
+- Board rendering now paints positive contours independently, applies negative contours after additive fills, and strokes each contour from its own path. This prevents a negative contour from replacing the complete board outline path.
+- Negative contours are applied again after texture/grid drawing so texture cannot repaint cutout regions. Overlapping positive board shapes remain additive.
+- Board Boolean operations reject mixed additive/subtractive selections rather than silently producing ambiguous polarity. Same-polarity Boolean results retain their source polarity.
+- Browser smoke automation now enters node editing through the unified Select/Edit flyout instead of the retired standalone Edit tool selector.
+- Automated validation remains pending; physical Android testing is not claimed.
