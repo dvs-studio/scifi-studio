@@ -1290,3 +1290,11 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Board Boolean operations reject mixed positive/negative polarity selections until a defined polarity-aware Boolean model is implemented; same-polarity results retain polarity.
 - Browser smoke uses the unified Select/Edit workflow; the retired `[data-tool="edit"]` selector is not a current UI control.
 - Required validation: `npm test`, `npm run lint`, standalone inline-script validation, desktop/mobile browser smoke. Do not claim physical Android validation without a device test.
+
+
+## 2026-12-23 — Hole Cutter cut-edge rendering and exposed-surface correction
+
+- Applied a distinct warm coloured cut-edge treatment to every Hole Cutter shape and screw cutter, not only screw objects. The effect is rendered independently of the editable screw-guide outlines, so hiding those guides does not remove the visual cut edge.
+- Corrected the exposed surface logic: when there is no user-drawn Board shape, cutter openings reveal the workspace checkerboard; when Board geometry exists, openings reveal the underlying canvas colour (and its configured background texture where applicable).
+- Kept cutter objects editable and retained the existing Board Boolean implementation. This pass is a rendering/integration correction, not a Board geometry rewrite.
+- Updated both standalone review pages with the same active editor source. Browser and physical Android validation are still required; no device test is claimed.

@@ -581,3 +581,11 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Same-polarity Board Boolean results retain additive/subtractive polarity. Mixed-polarity selections are rejected with a clear status message rather than silently combined.
 - Updated browser smoke automation to use the unified Select/Edit workflow rather than the removed `[data-tool="edit"]` shelf control.
 - Automated validation and physical Android testing remain pending.
+
+
+## 2026-12-23 — Hole Cutter cut-edge rendering and exposed-surface correction
+
+- Applied a distinct warm coloured cut-edge treatment to every Hole Cutter shape and screw cutter, not only screw objects. The effect is rendered independently of the editable screw-guide outlines, so hiding those guides does not remove the visual cut edge.
+- Corrected the exposed surface logic: when there is no user-drawn Board shape, cutter openings reveal the workspace checkerboard; when Board geometry exists, openings reveal the underlying canvas colour (and its configured background texture where applicable).
+- Kept cutter objects editable and retained the existing Board Boolean implementation. This pass is a rendering/integration correction, not a Board geometry rewrite.
+- Updated both standalone review pages with the same active editor source. Browser and physical Android validation are still required; no device test is claimed.
