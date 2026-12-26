@@ -589,3 +589,11 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Corrected the exposed surface logic: when there is no user-drawn Board shape, cutter openings reveal the workspace checkerboard; when Board geometry exists, openings reveal the underlying canvas colour (and its configured background texture where applicable).
 - Kept cutter objects editable and retained the existing Board Boolean implementation. This pass is a rendering/integration correction, not a Board geometry rewrite.
 - Updated both standalone review pages with the same active editor source. Browser and physical Android validation are still required; no device test is claimed.
+
+
+## 2026-12-26 — Backup archive-only repository cleanup
+
+- Reduced the tracked `backup/` tree to ZIP archives only: retained all 21 `.zip` files and removed 914 extracted/non-ZIP files.
+- Replaced the recursive source-archive extraction workflow with a read-only validation workflow. New pushes will no longer repopulate extracted backup trees.
+- This reduces the checked-out file count and clone working-tree overhead. Git history is preserved, so historical objects remain available and this cleanup does not rewrite repository history.
+- The active source tree and standalone review files are outside `backup/` and remain untouched.

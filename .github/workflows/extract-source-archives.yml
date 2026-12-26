@@ -1,4 +1,4 @@
-name: Extract source archives into backup
+name: Validate preserved source archives
 
 on:
   push:
@@ -7,131 +7,40 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-
-concurrency:
-  group: extract-original-source-archives
-  cancel-in-progress: false
+  contents: read
 
 jobs:
-  extract:
+  validate:
     runs-on: ubuntu-latest
     steps:
       - name: Check out main
         uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
 
-      - name: Recursively extract supplied source archives
+      - name: Ensure backup contains ZIP archives only
         shell: bash
         run: |
           python3 <<'PY'
-          from pathlib import Path, PurePosixPath
-          from zipfile import ZipFile
-          from collections import deque
-          import shutil
+          from pathlib import Path
 
           backup = Path("backup")
-          outer = backup / "Sci-Fi-Designer-Original-Source-Archives.zip"
-          if not outer.is_file():
-              raise SystemExit(f"Required source archive not found: {outer}")
+          if not backup.is_dir():
+              raise SystemExit("Required backup directory is missing.")
 
-          # Remove only extraction directories created by this workflow, plus the
-          # accidental backup/backup tree from the immediately preceding attempt.
-          for folder in list(backup.rglob("*-extracted")):
-              if folder.is_dir():
-                  shutil.rmtree(folder)
-          accidental = backup / "backup"
-          if accidental.is_dir():
-              shutil.rmtree(accidental)
+          files = [p for p in backup.rglob("*") if p.is_file()]
+          non_zip = [p for p in files if p.suffix.lower() != ".zip"]
+          archives = [p for p in files if p.suffix.lower() == ".zip"]
 
-          staging = Path("/tmp/scifi-backup-extract")
-          shutil.rmtree(staging, ignore_errors=True)
-          staging.mkdir(parents=True)
+          if non_zip:
+              print("Unexpected non-ZIP backup files:")
+              for path in non_zip:
+                  print(path)
+              raise SystemExit(f"Found {len(non_zip)} non-ZIP files in backup/.")
 
-          def members(zf):
-              safe = []
-              for info in zf.infolist():
-                  if info.is_dir():
-                      continue
-                  name = info.filename.replace("\\\\", "/")
-                  p = PurePosixPath(name)
-                  mode = (info.external_attr >> 16) & 0o170000
-                  if p.is_absolute() or ".." in p.parts or mode == 0o120000:
-                      raise SystemExit(f"Unsafe ZIP entry rejected: {info.filename}")
-                  parts = p.parts[1:] if p.parts and p.parts[0] == "backup" else p.parts
-                  if parts:
-                      safe.append((info, parts))
-              return safe
+          required = backup / "Sci-Fi-Designer-Original-Source-Archives.zip"
+          if not required.is_file():
+              raise SystemExit(f"Required source archive not found: {required}")
 
-          def unpack(zip_path, destination):
-              destination.mkdir(parents=True, exist_ok=True)
-              count = 0
-              with ZipFile(zip_path) as zf:
-                  entries = members(zf)
-                  if not entries:
-                      raise SystemExit(f"ZIP contains no files: {zip_path}")
-                  for info, parts in entries:
-                      target = destination.joinpath(*parts)
-                      target.parent.mkdir(parents=True, exist_ok=True)
-                      with zf.open(info) as src, target.open("wb") as dst:
-                          shutil.copyfileobj(src, dst)
-                      count += 1
-              return count
-
-          # Extract the supplied outer archive directly into the repository backup/.
-          outer_stage = staging / "outer"
-          outer_count = unpack(outer, outer_stage)
-          for source in outer_stage.rglob("*"):
-              if source.is_file():
-                  target = backup / source.relative_to(outer_stage)
-                  if target.exists() and target.read_bytes() != source.read_bytes():
-                      target = backup / "archive-import-collisions" / source.relative_to(outer_stage)
-                  target.parent.mkdir(parents=True, exist_ok=True)
-                  if target.exists() and target.read_bytes() != source.read_bytes():
-                      raise SystemExit(f"Unresolved outer archive collision: {target}")
-                  shutil.copy2(source, target)
-
-          # Recursively extract every nested ZIP into a sibling *-extracted folder.
-          queue = deque((p, 0) for p in sorted(backup.rglob("*.zip"))
-                        if "archive-import-collisions" not in p.parts)
-          processed = set()
-          total_files = 0
-          while queue:
-              archive, depth = queue.popleft()
-              archive = archive.resolve()
-              if archive in processed:
-                  continue
-              processed.add(archive)
-              if depth >= 8:
-                  raise SystemExit(f"Nested ZIP depth limit reached at {archive}")
-              archive_path = Path(archive)
-              destination = archive_path.parent / (archive_path.stem + "-extracted")
-              if destination.exists():
-                  shutil.rmtree(destination)
-              count = unpack(archive_path, destination)
-              total_files += count
-              print(f"Extracted {archive_path.name}: {count} files -> {destination}")
-              for child in sorted(destination.rglob("*.zip")):
-                  queue.append((child, depth + 1))
-
-          print(f"Outer archive files extracted: {outer_count}")
-          print(f"ZIP archives processed recursively: {len(processed)}")
-          print(f"Total nested files extracted: {total_files}")
+          print(f"Backup validation passed: {len(archives)} ZIP archives retained; no extracted files.")
           PY
-
-      - name: Commit extracted backup contents
-        shell: bash
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f backup/
-          if git diff --cached --quiet; then
-            echo "No new extracted files to commit."
-            exit 0
-          fi
-          git commit -m "Recursively extract source archives into backup"
-          git fetch origin main
-          git rebase origin/main
-          git push origin HEAD:main
