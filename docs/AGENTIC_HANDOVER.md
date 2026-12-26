@@ -1306,3 +1306,15 @@ The user explicitly rejected simultaneous visible BCI and Bézier handles. Both 
 - Replaced the recursive source-archive extraction workflow with a read-only validation workflow. New pushes will no longer repopulate extracted backup trees.
 - This reduces the checked-out file count and clone working-tree overhead. Git history is preserved, so historical objects remain available and this cleanup does not rewrite repository history.
 - The active source tree and standalone review files are outside `backup/` and remain untouched.
+
+
+## Hole Cutter integration repair — 2026-12-26
+
+- Restored the Hole Cutters shelf with three adjacent controls in this order: **Pin Hole**, **Template Pin**, **Add Shape**. The template selector offers standard (2/4 mm), fine (1.5/3 mm), and mounting (3/6 mm) circular pin presets.
+- Pin placements create independent editable screw-hole objects. They can be selected, moved, and have their inner and outer diameters edited independently in the Inspector. Pin snapping is a separate setting from the general canvas snap.
+- Reworked cutter rendering to clip the actual cutter footprints and paint the exposed surface: checkerboard when no custom board shape exists, canvas colour/texture when a custom board exists. The previous destination-out clearing approach was removed from this layer renderer because it erased shared canvas pixels rather than reliably revealing the intended surface.
+- The coloured cut-edge treatment is retained for both arbitrary cutting shapes and circular pin holes, independently of the optional screw guide rings.
+- BCI corner-pin markers are now circular, easier to hit on touch, and their radius/max travel are derived from the current adjacent edge lengths plus the stored corner-pin distance. Geometry edits therefore recalculate the modifier location instead of leaving a fixed detached pin.
+- Updated both the multi-file app shell and the standalone HTML review artifact; the standalone embeds the same .js/apps/pcb-editor.js source.
+- Validation completed: JavaScript syntax compilation and embedded-source equality check. Browser/touch visual validation and the GitHub browser-smoke workflow are still pending; do not treat the render behaviour as physically device-verified.
+- The requested Layer panel double-viewer UI enhancement is not included in this patch. The available earlier project notes specify a single central canvas and collapsible Layer/Inspector panels but do not define what the two views should display or how they should interact. Keep this item open rather than inventing an incompatible layout.

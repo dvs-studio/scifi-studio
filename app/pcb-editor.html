@@ -37,6 +37,7 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
 .shelf-tool:hover,.boolean-action:hover{border-color:#4b6a60;color:#e5efea;background:#1a292b}
 .shelf-tool.active{border-color:var(--mint);background:#1b302d;color:var(--mint);box-shadow:inset 0 0 0 1px #78d9ba24}
 .shelf-icon{width:21px;height:21px;flex:none;display:block;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.tool-group[data-tool-group="hole-cutters"] .shelf-tool{min-width:76px}.tool-group[data-tool-group="hole-cutters"] .shelf-tool span{font-size:9px}
 .shelf-action{min-width:72px}.shelf-action.danger-action{color:#d99a91}.shelf-action.danger-action:hover{border-color:var(--red);background:#301e20;color:#ffd2cc}
 .boolean-action{border-color:#354b47;background:#14201f}.boolean-action:disabled{opacity:.28}
 .tool-divider{width:1px;height:30px;flex:none;background:var(--edge);align-self:center;margin:0 2px}
@@ -265,8 +266,9 @@ button,input,select{font:inherit;color:inherit}#board-studio button,#board-studi
     <span class="tool-divider" data-tool-divider="hole-cutters"></span>
     <div class="tool-group" data-tool-group="hole-cutters">
      <span class="tool-group-label">HOLE CUTTERS</span>
-     <button class="shelf-tool" data-tool="hole-cutter" data-tool-layer="holeCutters" aria-label="Hole cutter" aria-pressed="false" title="Draw an editable Board hole cutter"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hole"/></svg><span>Cutter</span></button>
-     
+     <button class="shelf-tool" data-tool="pin-hole" data-tool-layer="holeCutters" aria-label="Pin hole" aria-pressed="false" title="Place an editable circular pin hole"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hole"/></svg><span>Pin Hole</span></button>
+     <button class="shelf-tool" data-tool="template-pin" data-tool-layer="holeCutters" aria-label="Template pin selector" aria-pressed="false" title="Choose a template and tap to place a pin"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-circle"/></svg><span>Template Pin</span></button>
+     <button class="shelf-tool" data-tool="hole-cutter" data-tool-layer="holeCutters" aria-label="Add cutting shape" aria-pressed="false" title="Draw a shape that cuts the board"><svg class="shelf-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#i-hole"/></svg><span>Add Shape</span></button>
     </div>
     <span class="tool-divider" data-tool-divider="buses"></span>
     <div class="tool-group" data-tool-group="buses">

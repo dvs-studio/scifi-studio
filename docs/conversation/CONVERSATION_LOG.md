@@ -597,3 +597,8 @@ The temporary mouse pass adds cursor-anchored wheel zoom and desktop cursor feed
 - Replaced the recursive source-archive extraction workflow with a read-only validation workflow. New pushes will no longer repopulate extracted backup trees.
 - This reduces the checked-out file count and clone working-tree overhead. Git history is preserved, so historical objects remain available and this cleanup does not rewrite repository history.
 - The active source tree and standalone review files are outside `backup/` and remain untouched.
+
+
+## 2026-12-26 — Hole Cutter shelf, pin modifier and cut-surface repair
+
+User reported that the layer-panel double-viewer enhancement was absent, corner pins did not track geometry, cutters did not visibly cut the board, and the Hole Cutters shelf was missing Pin Hole, Template Pin and Add Shape controls. Restored the three shelf controls; implemented standard/fine/mounting pin presets with individually editable circular pin objects; made pin snapping independent; replaced destructive shared-canvas clearing with clipped surface repainting (checkerboard for no custom board, canvas surface for custom board); and made BCI pin placement/travel geometry-relative. Updated standalone and app shell. Syntax and standalone embedded-source checks passed. Browser/touch verification remains pending. Double-viewer layout remains open pending its exact two-view behaviour.
